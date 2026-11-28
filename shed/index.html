@@ -4799,6 +4799,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:36,d:'Nov 28',t:'Bulk a player + a Warriors upgrade',items:['🗑️ New in the Binder: Bulk a player. Type a player or team and every extra copy goes in bulk. Hits, slabs, 1/1s, Team USA, College, Steamrollers and cards you need for a set are always kept, plus one of each.','💰 The Colton Townsend Warriors 1/1 is now worth $1 billion, the same as the swim 1/1!']},
   {id:35,d:'Nov 27',t:'Bigger gift boxes',items:['🎁 Gift boxes hold 200 cards now, and you can pick more than 10! Search (like "warriors") and tap Add all to fill a box fast.']},
   {id:34,d:'Nov 27',t:'Instant sort loose cards',items:['⚡ You can use an instant sort on "Loose cards from packs" now. Big piles show a progress bar while they sort.']},
   {id:33,d:'Nov 27',t:'Sort together',items:['👥 Pick family to sort with you! Tap "Sort together" on the shed screen. They help sort your pile, and they get paid a thank-you for every 500 cards.']},
@@ -5157,7 +5158,7 @@ function valueOf(c){
   const mil=typeof S!=='undefined'&&S&&S.bigOnes&&isOne(c)&&S.bigOnes[c.pid+'.'+c.year+'.'+c.par];if(mil)v=Math.max(v,mil*(c.g?Math.max(1,GRADE_MULT[c.g]/GRADE_MULT[9]):1));
   if(p.name==='Didi'&&p.sport==='soc'&&c.par===6&&c.year===1958)v=Math.max(v,4e6*(c.g?Math.max(1,GRADE_MULT[c.g]/GRADE_MULT[9]):1));
   if(p.name==='Colton & Dad'&&p.sport==='oly'&&c.par===6)v=Math.max(v,1e8*(c.g?Math.max(1,GRADE_MULT[c.g]/GRADE_MULT[9]):1));
-  if(p.name==='Colton Townsend'&&p.sport==='oly'&&c.par===6)v=Math.max(v,1e9*(c.g?Math.max(1,GRADE_MULT[c.g]/GRADE_MULT[9]):1));
+  if(p.name==='Colton Townsend'&&(p.sport==='oly'||p.sport==='nba')&&c.par===6)v=Math.max(v,1e9*(c.g?Math.max(1,GRADE_MULT[c.g]/GRADE_MULT[9]):1));
   return Math.max(.01,Math.round(v*100)/100);
 }
 const isHit=c=>c.par>0||valueOf(c)>=5;
@@ -7514,6 +7515,23 @@ function keepModal(){S.keep=S.keep||[];
     if(S.keep.some(x=>findPids(x).label===f.label)){msg.textContent=`${f.label} is already on your list.`;return}
     S.keep.push(f.label);KEEP_SET=null;save(true);msg.textContent=`Saved every ${f.label} card.`;$('#kpIn',m).value='';draw();if(tab==='binder')renderBinder()};
   $('#kpAdd',m).onclick=add;$('#kpIn',m).onkeydown=e=>{if(e.key==='Enter')add()};$('#kpIn',m).focus();draw()}
+// ---- bulk every unprotected card of one player (or team), keeping one of each (Colton's idea, Nov 2026)
+// same protections as Sell cheap cards, with no price limit
+function bulkPlayerModal(){
+  const m=modal(`<h2>Bulk a player</h2><p>Type a player or a team. Every extra copy of their cards goes in bulk. You keep one of each.</p>
+  <div class="row2" style="justify-content:flex-start"><input id="bpIn" placeholder="Stephen Curry, Warriors…" style="flex:1;min-width:180px;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:inherit"><button class="btn" id="bpFind">Find</button></div>
+  <div id="bpOut"></div><p class="note" style="margin:6px 0 0">Never bulked: autos, relics, graded slabs, numbered cards, 1/1s, Team USA and College cards, Steamrollers and your Save list, anything starred, shelved or in the showcase, and cards you still need for a set.</p>
+  <div class="row2"><button class="btn" data-close>Done</button></div>`);
+  const find=()=>{const f=findPids($('#bpIn',m).value),out=$('#bpOut',m);
+    if(!f.pids.length){out.innerHTML=`<p class="note">${f.many&&f.many.length?'Which one? '+esc(f.many.join(', ')):"Couldn't find that one."}</p>`;return}
+    const ci=cheapInfo(Infinity,new Set(f.pids),true);
+    if(!ci.n){out.innerHTML=`<p class="note">No ${esc(f.label)} cards to bulk. Everything left is one of a kind, protected or needed for a set.</p>`;return}
+    const top=ci.plan.slice().sort((a,b)=>valueOf(fromKey(b.k))-valueOf(fromKey(a.k))).slice(0,5).map(x=>`<li>${esc(cardTitle(fromKey(x.k)))}${x.n>1?` ×${x.n}`:''}</li>`).join('');
+    out.innerHTML=`<p>That's <b>${num(ci.n)}</b> ${esc(f.label)} card${ci.n>1?'s':''} for <b style="color:var(--good)">${money(ci.v)}</b>.</p><p class="note" style="margin:0">The best ones going:</p><ul style="text-align:left;margin:4px 0 8px">${top}</ul><div class="row2"><button class="btn go" id="bpYes">Bulk them</button><button class="btn" id="bpNo">Keep them</button></div>`;
+    $('#bpNo',m).onclick=()=>{out.innerHTML=''};
+    $('#bpYes',m).onclick=()=>{const c2=cheapInfo(Infinity,new Set(f.pids),true);c2.plan.forEach(x=>removeCards(x.k,x.n));S.cash+=c2.v;S.stats.sold+=c2.n;S.stats.earned+=c2.v;addXP(Math.max(1,Math.round(c2.n*.2)));
+      closeModal(true);toast(`Bulked ${num(c2.n)} ${f.label} card${c2.n>1?'s':''} for ${money(c2.v)}. Kept one of each.`,'good');save(true);updateHeader();if(tab==='binder')render()}};
+  $('#bpFind',m).onclick=find;$('#bpIn',m).onkeydown=e=>{if(e.key==='Enter')find()};$('#bpIn',m).focus()}
 // ---- grade every raw card of one player (or team) at the speed you picked
 function gradePlayerModal(){
   const m=modal(`<h2>Grade a player</h2><p>Type a player (or a team) and every raw card of theirs that isn't on the shelf or in the showcase goes to Slab Happy.</p>
@@ -7539,13 +7557,13 @@ function sellDupes(){
 // Team USA or College cards, Steamrollers, or your last card of a player you still need for a set
 const CHEAP_STEPS=[.1,.25,.5,1,2,3,5,10,25,50,100];
 const cheapMax=()=>CHEAP_STEPS.includes(S.cheapMax)?S.cheapMax:1;
-function cheapInfo(max=cheapMax()){
+function cheapInfo(max=cheapMax(),ids=null,keep1=false){
   const plan=[],need={};
   SETS.forEach(s=>{if(S.sets[s.id]==='claimed'||(s.g&&!S.garageOpen)||(s.lost&&!S.basementOpen))return;s.pids.forEach(id=>{need[id]=need[id]||{any:false,rc:false};if(s.rc)need[id].rc=true;else need[id].any=true})});
   const left={};for(const k in S.stacks){const pid=+k.split('.')[0];left[pid]=(left[pid]||0)+S.stacks[k]}
-  const keys=Object.keys(S.stacks).map(k=>({k,c:fromKey(k)})).filter(({c})=>!c.g&&![6,7,8,9,10,12,13,14,15].includes(c.par)&&!isNumbered(c)&&!isSteam(c)&&valueOf(c)<max).sort((a,b)=>valueOf(a.c)-valueOf(b.c));
+  const keys=Object.keys(S.stacks).map(k=>({k,c:fromKey(k)})).filter(({c})=>!c.g&&![6,7,8,9,10,12,13,14,15].includes(c.par)&&!isNumbered(c)&&!isSteam(c)&&valueOf(c)<max&&(!ids||ids.has(c.pid))).sort((a,b)=>valueOf(a.c)-valueOf(b.c));
   const rate=up('bulk')?1:.5;let n=0,v=0;
-  for(const {k,c} of keys){let free=avail(k)-scCount(k);if(free<=0)continue;const nd=need[c.pid];
+  for(const {k,c} of keys){let free=avail(k)-scCount(k);if(keep1)free=Math.min(free,(S.stacks[k]||0)-1);if(free<=0)continue;const nd=need[c.pid];
     if(nd){if(nd.rc&&isRC(c))continue;if(nd.any)free=Math.min(free,left[c.pid]-1)}
     if(free<=0)continue;left[c.pid]-=free;plan.push({k,n:free});n+=free;v+=free*valueOf(c)*rate}
   return {n,v:Math.round(v*100)/100,plan}}
@@ -9059,7 +9077,7 @@ function renderBinder(v){
     <select id="bsort" aria-label="Sort by"><option value="value">Most valuable</option><option value="grade">Highest grade</option><option value="new">Newest</option><option value="year">Oldest</option><option value="count">Most copies</option><option value="name">Name A–Z</option></select>
     <button class="btn${selMode?' go':''}" id="selBtn">${selMode?'Done selecting':'Select'}</button>
     <button class="btn" id="keepBtn">💾 Save list${(S.keep||[]).length?' · '+S.keep.length:''}</button>
-    <button class="btn" id="gradePBtn">💎 Grade a player</button>
+    <button class="btn" id="gradePBtn">💎 Grade a player</button><button class="btn" id="bulkPBtn">🗑️ Bulk a player</button>
     <span class="bspace"></span>
     <button class="btn go" id="bulkBtn" ${bi.n?'':'disabled'} title="Extra base cards and anything under $1. Keeps one of each.">Sell bulk · ${num(bi.n)} · ${money(bi.v)}</button>
     <button class="btn" id="cheapBtn" title="Every card under the amount you pick, even your only copy. Never autos, relics, slabs, numbered cards or set needs.">Sell under ${money(cheapMax())} · ${num(ci.n)} · ${money(ci.v)}</button>
@@ -9075,7 +9093,7 @@ function renderBinder(v){
   $('#bsort').onchange=e=>{binderF.sort=e.target.value;renderRows()};
   {const r=$('#vRange');let t=0;r.oninput=()=>{binderF.vi=+r.value;$('#vLbl').textContent=minV()?vtxt(minV())+'+':'any amount';binderF.limit=48;binderF.lims={};clearTimeout(t);t=setTimeout(renderRows,120)};r.onchange=()=>renderBinder(v);const vc=$('#vClear');if(vc)vc.onclick=()=>{binderF.vi=0;renderBinder(v)}}
   v.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{binderF.g=+b.dataset.g;binderF.limit=48;binderF.lims={};renderBinder(v)});
-  $('#bulkBtn').onclick=()=>{sellBulk();renderBinder(v)};$('#dupeBtn').onclick=sellDupes;$('#keepBtn').onclick=keepModal;$('#gradePBtn').onclick=()=>gradePlayerModal();$('#cheapBtn').onclick=()=>sellCheap();$('#selBtn').onclick=()=>{selMode=!selMode;sel.clear();renderBinder(v)};renderSelBar();
+  $('#bulkBtn').onclick=()=>{sellBulk();renderBinder(v)};$('#dupeBtn').onclick=sellDupes;$('#keepBtn').onclick=keepModal;$('#gradePBtn').onclick=()=>gradePlayerModal();$('#bulkPBtn').onclick=()=>bulkPlayerModal();$('#cheapBtn').onclick=()=>sellCheap();$('#selBtn').onclick=()=>{selMode=!selMode;sel.clear();renderBinder(v)};renderSelBar();
   renderRows();
   renderGrader();
 }
@@ -9443,7 +9461,7 @@ $('#resetBtn').onclick=()=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-11-27.2033';
+const APP_VERSION = '2026-11-28.1208';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
