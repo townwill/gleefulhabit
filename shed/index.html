@@ -4799,6 +4799,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:37,d:'Nov 28',t:'Bulk a player gets every extra',items:['🗑️ Bulk a player now gets rid of every extra copy, hits too (extra hits sell at full price). You keep one of each, so no need for Sell dupes after.']},
   {id:36,d:'Nov 28',t:'Bulk a player + a Warriors upgrade',items:['🗑️ New in the Binder: Bulk a player. Type a player or team and every extra copy goes in bulk. Hits, slabs, 1/1s, Team USA, College, Steamrollers and cards you need for a set are always kept, plus one of each.','💰 The Colton Townsend Warriors 1/1 is now worth $1 billion, the same as the swim 1/1!']},
   {id:35,d:'Nov 27',t:'Bigger gift boxes',items:['🎁 Gift boxes hold 200 cards now, and you can pick more than 10! Search (like "warriors") and tap Add all to fill a box fast.']},
   {id:34,d:'Nov 27',t:'Instant sort loose cards',items:['⚡ You can use an instant sort on "Loose cards from packs" now. Big piles show a progress bar while they sort.']},
@@ -7517,19 +7518,23 @@ function keepModal(){S.keep=S.keep||[];
   $('#kpAdd',m).onclick=add;$('#kpIn',m).onkeydown=e=>{if(e.key==='Enter')add()};$('#kpIn',m).focus();draw()}
 // ---- bulk every unprotected card of one player (or team), keeping one of each (Colton's idea, Nov 2026)
 // same protections as Sell cheap cards, with no price limit
+// plan: unprotected extras go at the bulk rate (cheapInfo), then any extra copies still left (hits, slabs, Team USA…) sell like Sell dupes at full price, so nothing is left for Sell dupes
+function bulkPlayerInfo(ids){const ci=cheapInfo(Infinity,ids,true),took={};ci.plan.forEach(x=>took[x.k]=x.n);
+  const dupes=[];let dn=0,dv=0;for(const k in S.stacks){const c=fromKey(k);if(!ids.has(c.pid)||isOne(c)||isKeep(c))continue;const extra=S.stacks[k]-(took[k]||0)-dupeKeep(k);if(extra>0){const v=valueOf(c);dupes.push({k,n:extra});dn+=extra;dv+=extra*v}}
+  return {bulk:ci.plan,bn:ci.n,bv:ci.v,dupes,dn,dv:Math.round(dv*100)/100,n:ci.n+dn,v:Math.round((ci.v+dv)*100)/100}}
 function bulkPlayerModal(){
-  const m=modal(`<h2>Bulk a player</h2><p>Type a player or a team. Every extra copy of their cards goes in bulk. You keep one of each.</p>
+  const m=modal(`<h2>Bulk a player</h2><p>Type a player or a team. Every extra copy of their cards goes. You keep one of each, so there's nothing left for Sell dupes.</p>
   <div class="row2" style="justify-content:flex-start"><input id="bpIn" placeholder="Stephen Curry, Warriors…" style="flex:1;min-width:180px;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:inherit"><button class="btn" id="bpFind">Find</button></div>
-  <div id="bpOut"></div><p class="note" style="margin:6px 0 0">Never bulked: autos, relics, graded slabs, numbered cards, 1/1s, Team USA and College cards, Steamrollers and your Save list, anything starred, shelved or in the showcase, and cards you still need for a set.</p>
+  <div id="bpOut"></div><p class="note" style="margin:6px 0 0">Base cards and inserts go at the bulk price. Extra copies of hits (autos, relics, slabs, numbered, Team USA, College) sell at full price, like Sell dupes. Never touched: 1/1s, Steamrollers and your Save list, and your one copy of everything.</p>
   <div class="row2"><button class="btn" data-close>Done</button></div>`);
   const find=()=>{const f=findPids($('#bpIn',m).value),out=$('#bpOut',m);
     if(!f.pids.length){out.innerHTML=`<p class="note">${f.many&&f.many.length?'Which one? '+esc(f.many.join(', ')):"Couldn't find that one."}</p>`;return}
-    const ci=cheapInfo(Infinity,new Set(f.pids),true);
+    const ci=bulkPlayerInfo(new Set(f.pids));
     if(!ci.n){out.innerHTML=`<p class="note">No ${esc(f.label)} cards to bulk. Everything left is one of a kind, protected or needed for a set.</p>`;return}
-    const top=ci.plan.slice().sort((a,b)=>valueOf(fromKey(b.k))-valueOf(fromKey(a.k))).slice(0,5).map(x=>`<li>${esc(cardTitle(fromKey(x.k)))}${x.n>1?` ×${x.n}`:''}</li>`).join('');
-    out.innerHTML=`<p>That's <b>${num(ci.n)}</b> ${esc(f.label)} card${ci.n>1?'s':''} for <b style="color:var(--good)">${money(ci.v)}</b>.</p><p class="note" style="margin:0">The best ones going:</p><ul style="text-align:left;margin:4px 0 8px">${top}</ul><div class="row2"><button class="btn go" id="bpYes">Bulk them</button><button class="btn" id="bpNo">Keep them</button></div>`;
+    const top=ci.bulk.concat(ci.dupes).sort((a,b)=>valueOf(fromKey(b.k))-valueOf(fromKey(a.k))).slice(0,5).map(x=>`<li>${esc(cardTitle(fromKey(x.k)))}${x.n>1?` ×${x.n}`:''}</li>`).join('');
+    out.innerHTML=`<p>That's <b>${num(ci.n)}</b> ${esc(f.label)} card${ci.n>1?'s':''} for <b style="color:var(--good)">${money(ci.v)}</b>.</p>${ci.dn&&ci.bn?`<p class="note" style="margin:0">${num(ci.bn)} in bulk (${money(ci.bv)}) + ${num(ci.dn)} extra hit${ci.dn>1?'s':''} at full price (${money(ci.dv)})</p>`:''}<p class="note" style="margin:0">The best ones going:</p><ul style="text-align:left;margin:4px 0 8px">${top}</ul><div class="row2"><button class="btn go" id="bpYes">Bulk them</button><button class="btn" id="bpNo">Keep them</button></div>`;
     $('#bpNo',m).onclick=()=>{out.innerHTML=''};
-    $('#bpYes',m).onclick=()=>{const c2=cheapInfo(Infinity,new Set(f.pids),true);c2.plan.forEach(x=>removeCards(x.k,x.n));S.cash+=c2.v;S.stats.sold+=c2.n;S.stats.earned+=c2.v;addXP(Math.max(1,Math.round(c2.n*.2)));
+    $('#bpYes',m).onclick=()=>{const c2=bulkPlayerInfo(new Set(f.pids));c2.bulk.forEach(x=>removeCards(x.k,x.n));c2.dupes.forEach(x=>{removeCards(x.k,x.n);trimShelf(x.k)});S.cash+=c2.v;S.stats.sold+=c2.n;S.stats.earned+=c2.v;addXP(Math.max(1,Math.round(c2.n*.2)));
       closeModal(true);toast(`Bulked ${num(c2.n)} ${f.label} card${c2.n>1?'s':''} for ${money(c2.v)}. Kept one of each.`,'good');save(true);updateHeader();if(tab==='binder')render()}};
   $('#bpFind',m).onclick=find;$('#bpIn',m).onkeydown=e=>{if(e.key==='Enter')find()};$('#bpIn',m).focus()}
 // ---- grade every raw card of one player (or team) at the speed you picked
@@ -9461,7 +9466,7 @@ $('#resetBtn').onclick=()=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-11-28.1208';
+const APP_VERSION = '2026-11-28.1224';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
