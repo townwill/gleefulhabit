@@ -539,7 +539,7 @@ body:has(.selbar) .wrap{padding-bottom:110px}body:has(.selbar) #toasts{bottom:12
 .bbfront{position:absolute;left:0;right:0;bottom:0;height:70px;z-index:3;background:linear-gradient(#cf9f62,#a9793f);border-radius:4px;box-shadow:0 10px 18px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.3),inset 0 -3px 0 rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center}
 .bbfront span{font-family:var(--display);letter-spacing:2px;color:#4a2f14;font-size:17px;border:2px solid rgba(74,47,20,.7);padding:4px 12px;transform:rotate(-2deg);opacity:.8}
 .bbv{min-height:20px;font-size:13px;color:var(--muted);text-align:center;max-width:380px}
-.bbst{font-size:13px;color:var(--ink);display:flex;align-items:center;gap:6px;min-height:0}.bbm{display:inline-block;width:110px;height:8px;border-radius:5px;background:rgba(255,255,255,.15);overflow:hidden}.bbm i{display:block;height:100%;transition:width .3s}
+.bbst{font-size:13px;color:var(--ink);display:flex;align-items:center;gap:6px;min-height:0}.bbm{display:inline-block;width:110px;height:8px;border-radius:5px;background:rgba(255,255,255,.15);overflow:hidden}.bbm i{display:block;height:100%;transition:width .12s linear,background .3s}.bbst b{font-weight:600;min-width:120px}
 @media (prefers-reduced-motion:reduce){.bbcard,.bbcard.out{animation:none}.bbcard.out{display:none}}
 </style>
 
@@ -4846,6 +4846,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:53,d:'Nov 30',t:'Steady hands',items:['🤲 The Steady hands meter in the bulk boxes is live now. Mashing drains it, and it fills back up when you slow down. Find a rhythm that keeps it full!']},
   {id:52,d:'Nov 30',t:"Grandpa's Bulk Boxes",items:["📦 A new room opens when the Storage Unit is empty: Grandpa's Bulk Boxes. 1,000 four-row boxes with 1,000 cards in each.","👵 Grandma lost two of Grandpa's one-of-ones somewhere in the bulk. Find them before he notices!","🃏 Tap the box or press the space bar to flip the front card forward and see the next one. Everything else is bulk and sells right away.","⚡ An instant sort in here flips through the next 10 boxes for you."]},
   {id:51,d:'Nov 30',t:'Fresh mornings',items:['☀️ The break clock starts fresh every morning, and your first stretch of the day is at least 30 minutes.']},
   {id:50,d:'Nov 29',t:'Faster digging',items:['⛏️ Auction lots only make you wait 1 second between grabs now.']},
@@ -6536,7 +6537,9 @@ function checkUnit(){
     const b=$('#goUnit');if(b)b.onclick=()=>{closeModal(true);switchLoc('storage')}});
   renderTabs()}
 /* ---------- Grandpa's Bulk Boxes ---------- */
-let bulkLastT=0,bulkRec=[],bulkCur=null;
+let bulkLastT=0,bulkCur=null,bulkMV=1,bulkMT=0;
+// live 🤲 meter: every mashed pull (under BULK_CALM_MS since the last) knocks it down by BULK_MASH_HIT, and it refills on its own at BULK_REFILL per second
+const BULK_MASH_HIT=.16,BULK_REFILL=.3;
 const SPLASH=()=>P.find(p=>p.duo);
 function bulkSpots(){if(!S.bulkSpots){S.bulkSpots={y:300000+Math.floor(Math.random()*100001),w:999900+Math.floor(Math.random()*100)};save(true)}return S.bulkSpots}
 function bulkLeft(){return S.loc==='bulk'?S.pile:(S.places.bulk?S.places.bulk.pile:LOCS.bulk.size)}
@@ -6546,16 +6549,21 @@ const bulkWilt=()=>P.find(p=>p.name==='Wilt Chamberlain'&&p.team==='PHW')||BY_NA
 function bulkOneCard(k){return k==='y'?{pid:BY_NAME['Yaxel Lendeborg'].id,year:2026,par:6}:{pid:bulkWilt().id,year:1962,par:6}}
 function bulkKind(c){if(!c||c.par!==6||c.g)return null;const got=S.bulkGot||{};if(P[c.pid].duo)return got.s?null:'s';if(S.loc!=='bulk')return null;
   if(!got.y&&c.pid===BY_NAME['Yaxel Lendeborg'].id&&c.year===2026)return 'y';if(!got.w&&c.pid===bulkWilt().id&&c.year===1962)return 'w';return null}
-function bulkSteady(){if(bulkRec.length<5)return 1;return bulkRec.reduce((a,b)=>a+b,0)/bulkRec.length}
+function bulkSteady(now=performance.now()){return Math.max(0,Math.min(1,bulkMV+(now-bulkMT)/1000*BULK_REFILL))}
+function bulkMeterDraw(){const st=$('#bbSt');if(!st)return;if(S.loc!=='bulk'||!S.bulkTip||(S.bulkGot||{}).s){if(st.innerHTML)st.innerHTML='';return}
+  const v=Math.round(bulkSteady()*100),col=v>=80?'var(--good)':v>=50?'#e8b93a':'#d9534f';let i=st.querySelector('i'),b=st.querySelector('b');
+  if(!i){st.innerHTML=`🤲 Steady hands <span class="bbm"><i></i></span> <b></b>`;i=st.querySelector('i');b=st.querySelector('b')}
+  i.style.width=v+'%';i.style.background=col;b.textContent=v>=100?'Steady!':v>=80?'Nice rhythm':v>=50?'Slow down a little':'Too fast!'}
+setInterval(()=>{if(S&&S.loc==='bulk'&&tab==='shed')bulkMeterDraw()},120);
 function bulkSell(c){const v=Math.round(valueOf(c)*(up('bulk')?1:.5)*100)/100;S.cash+=v;S.stats.sold++;S.stats.earned+=v;return v}
 function bulkPull(){
   if(!PROFILE||S.loc!=='bulk'||instaBusy)return;
   if(S.pile<=0){bulkEndCheck();return}
-  const now=performance.now(),calm=now-bulkLastT>=BULK_CALM_MS;bulkLastT=now;bulkRec.push(calm?1:0);if(bulkRec.length>20)bulkRec.shift();
+  const now=performance.now(),calm=now-bulkLastT>=BULK_CALM_MS;bulkLastT=now;const mv=bulkSteady(now);bulkMV=calm?mv:Math.max(0,mv-BULK_MASH_HIT);bulkMT=now;
   S.bulkHand=(S.bulkHand||0)+1;
   let c=drawFromPile();if(!c)return;
   // Grandpa's secret: only for hand pulls, only after Grandma's tip, and only when you're not mashing
-  if(S.bulkTip&&!(S.bulkGot||{}).s&&c.par!==6&&calm){S.bulkCalm=(S.bulkCalm||0)+1;const st=bulkSteady();if(Math.random()<BULK_SECRET_P*st*st||S.bulkCalm>=BULK_PITY){const sp=SPLASH();if(sp)c={pid:sp.id,year:2022,par:6}}}
+  const st=bulkSteady(now);if(S.bulkTip&&!(S.bulkGot||{}).s&&c.par!==6&&st>=.5){if(st>=.8)S.bulkCalm=(S.bulkCalm||0)+1;if(Math.random()<BULK_SECRET_P*st*st||S.bulkCalm>=BULK_PITY){const sp=SPLASH();if(sp)c={pid:sp.id,year:2022,par:6}}}
   challengeEvent('find',c);S.stats.flips++;addXP(1);tickStock(1);challengeEvent('sort',1);
   if(c.par===6){bulkCur={c,v:0};bulkShow(c,true,0);addCard(c,'hand');save('now')}
   else{const v=bulkSell(c);bulkCur={c,v};bulkShow(c,false,v)}
@@ -6591,14 +6599,14 @@ function bulkCounts(){if(S.loc!=='bulk')return;const done=LOCS.bulk.size-S.pile,
       h+=`<div class="bbrow${k===row?' now':''}">${t}</div>`}
     K.innerHTML=h}}
   const sl=$('#bbS');if(sl)sl.style.left=`calc(3% + 94% * ${((row+.5)/BULK_ROWS).toFixed(4)})`;
-  const st=$('#bbSt');if(st){if(S.bulkTip&&!(S.bulkGot||{}).s){const v=Math.round(bulkSteady()*100);st.innerHTML=`🤲 Steady hands <span class="bbm"><i style="width:${v}%;background:${v>=80?'var(--good)':v>=50?'#e8b93a':'#d9534f'}"></i></span> ${v}%`}else st.innerHTML=''}
+  bulkMeterDraw();
   const tl=$('#bbT');if(tl){const html=S.pile<=0?'':(S.instaTokens>0?`<button class="btn sm" id="bbIn">⚡ Instant sort (${S.instaTokens})</button>`:isColton()?`<button class="btn sm" id="bbEarn">⚡ Earn an instant sort</button>`:'');if(tl.dataset.h!==html){tl.dataset.h=html;tl.innerHTML=html;const a=$('#bbIn');if(a)a.onclick=()=>instaPick();const e=$('#bbEarn');if(e)e.onclick=earnInsta}}}
 function bulkPrimary(b,s2,kh){setTxt(b,S.pile>0?'Flip to the next card':'All 1,000 boxes are done');b.disabled=S.pile<=0;s2.hidden=true;
   setTxt(kh,S.pile>0?'Tap the box or press the space bar to flip the front card forward. Everything in here is bulk and sells right away.':'');renderAside()}
 function bulkInstaModal(intro){const n=Math.min(BULK_INSTA_BOXES*1000,bulkLeft());if(n<=0){toast('The bulk boxes are empty.');return}
   const m=modal(`<h2>⚡ Instant sort</h2><p>${intro==='free'?'Dad gave you a free instant sort. ':''}In the bulk boxes an instant sort flips through the next <b>${BULK_INSTA_BOXES} boxes</b> (${num(n)} cards) for you and sells them all. If one of Grandma's lost 1/1s is in there, it goes straight to your PC. <b>${S.instaTokens} left.</b></p><div class="row2"><button class="btn go" id="biGo">Sort ${num(n)} cards</button><button class="btn" data-close>Save ${S.instaTokens>1?'them':'it'} for later</button></div>`);
   $('#biGo',m).onclick=async()=>{if(!(S.instaTokens>0)||instaBusy)return;S.instaTokens--;closeModal(true);bulkCur=null;await instaSort({bulk:true,label:'bulk',left:n});if(S.instaTokens>0)queueModal(()=>instaPick())}}
-function bulkTipLetter(){modal(`<h2>A note from Grandma</h2><div class="letter">I told your grandfather. He laughed so hard he had to sit down.<br><br>Then he told me a secret of his own. There's a <b>third</b> one-of-one in those boxes. He hid it himself, years ago, and he won't tell me what it is.<br><br>He says it only turns up for somebody who actually looks at the cards. <b>The less you mash, the better your shot.</b> Slow and steady, he said. Like fishing.<br><br>— Grandma</div><p class="note">Watch the 🤲 Steady hands meter under the box. Only cards you pull yourself can turn up the secret one, not instant sorts or helpers.</p><div class="row2"><button class="btn go" data-close>Slow and steady</button></div>`)}
+function bulkTipLetter(){modal(`<h2>A note from Grandma</h2><div class="letter">I told your grandfather. He laughed so hard he had to sit down.<br><br>Then he told me a secret of his own. There's a <b>third</b> one-of-one in those boxes. He hid it himself, years ago, and he won't tell me what it is.<br><br>He says it only turns up for somebody who actually looks at the cards. <b>The less you mash, the better your shot.</b> Slow and steady, he said. Like fishing.<br><br>— Grandma</div><p class="note">Watch the 🤲 Steady hands meter under the box. Mashing drains it, and it fills back up when you slow down, so find a rhythm that keeps it full. Only cards you pull yourself can turn up the secret one, not instant sorts or helpers.</p><div class="row2"><button class="btn go" data-close>Slow and steady</button></div>`)}
 function bulkEndCheck(){if(S.loc!=='bulk'||S.pile>0||S.bulkEnd)return;S.bulkEnd=true;save('now');
   queueModal(()=>modal(`<h2>The bulk boxes are empty.</h2><div class="letter">A million cards of bulk, sweetheart. Every single box. Your grandfather finally noticed the back room was empty and asked where it all went. I told him you sold it.<br><br>He said that's the best news he's had all year.<br><br>— Grandma</div><div class="row2"><button class="btn go" data-close>Keep playing</button></div>`))}
 function bulkFound(c){const k=bulkKind(c);S.bulkGot=S.bulkGot||{};S.bulkGot[k]=true;const bonus=k==='s'?25000:2500;S.cash+=bonus;challengeEvent('one',c);save('now');
@@ -9999,7 +10007,7 @@ $('#resetBtn').onclick=()=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-11-30.1522';
+const APP_VERSION = '2026-11-30.1529';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
