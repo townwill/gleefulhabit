@@ -4106,7 +4106,7 @@ const BY_NAME = {};P.forEach(p=>{if(!(p.name in BY_NAME))BY_NAME[p.name]=p}); //
 const BY_TIER_S = {nba:{1:[],2:[],3:[],4:[],5:[]},mlb:{1:[],2:[],3:[],4:[],5:[]},nfl:{1:[],2:[],3:[],4:[],5:[]},nhl:{1:[],2:[],3:[],4:[],5:[]},soc:{1:[],2:[],3:[],4:[],5:[]},ns:{1:[],2:[],3:[],4:[],5:[]},oly:{1:[],2:[],3:[],4:[],5:[]}};
 P.forEach(p=>{if(!p.hide)BY_TIER_S[p.sport][p.tier].push(p)});
 // Grandpa's Bulk Boxes: 1,000 boxes x 1,000 cards of bulk. Grandma lost two of his 1/1s in there (fixed spots), plus Grandpa's own secret one for steady hands
-const SPLASH_VAL=3e6,BULK_CALM_MS=700,BULK_TIP_AT=2000,BULK_SECRET_P=1/2500,BULK_PITY=8000,BULK_INSTA_BOXES=10,BB_W=80,BULK_ROWS=4;
+const SPLASH_VAL=3e6,BULK_CALM_MS=500,BULK_TIP_AT=2000,BULK_SECRET_P=1/2500,BULK_PITY=8000,BULK_INSTA_BOXES=10,BB_W=80,BULK_ROWS=4;
 const BULK_LEDGER=[[0,"Grandma here. A thousand boxes of bulk, a thousand cards in each. Somewhere in all this are two cards that are NOT bulk. I'm so sorry, sweetheart."],[50000,"Fifty boxes. Your grandfather walked right past the back room this morning and didn't notice a thing. Keep going."],[150000,"I keep thinking about that afternoon. We'd been packing for a few weeks by then. Maybe longer."],[300000,"Three hundred boxes. I'm fairly sure the Warriors card went in before the halfway point. Fairly sure."],[400000,"Four hundred boxes. You're faster than he ever was."],[500000,"Halfway. Half a million cards nobody wanted, and you looked at every one."],[700000,"Seven hundred boxes. Grandpa asked why I keep smiling at the back room. I said it was the new curtains."],[900000,"Now I remember. I was still holding the Wilt when he handed me the very last box to pack."],[999000,"The last box. Go slow, sweetheart."]]; // hidden cards (the Splash Brothers 1/1) never turn up in a pile or pack
 const BY_TIER = BY_TIER_S.nba;
 /* ---------- the All-Star Hall: Olympians, golf, tennis, kid photos and awards ---------- */
@@ -10035,7 +10035,7 @@ $('#resetBtn').onclick=()=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-11-30.1535';
+const APP_VERSION = '2026-11-30.1536';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
