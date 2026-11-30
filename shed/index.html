@@ -4820,6 +4820,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:43,d:'Nov 29',t:'Fresh auctions',items:["🔨 Dad can open today's storage units again for anyone. It shows up like a gift box."]},
   {id:42,d:'Nov 29',t:'Auctions, the slow way',items:['🔨 You can bid on all three units every day now!','✋ Auction lots get sorted by hand, one handful at a time. No instant sorts or helpers. A lot takes about 15 to 20 minutes.','🗑️ Trash has to be carried out to the dumpster bag by bag before you pay the dump.','🤫 The pictures look more alike now, so you have to look closely.']},
   {id:41,d:'Nov 29',t:'Packed storage units',items:['📦 Storage units are packed fuller now: more boxes, more bags and more stuff to find in all three!']},
   {id:40,d:'Nov 29',t:'Auction secrets',items:["🤫 The opening bid is now a secret until you walk into the auction, so it can't give away which unit is epic. Once you walk in, the unit sells today, to you or a rival!"]},
@@ -5091,8 +5092,22 @@ function dadHTML(){if(!PROFILE)return '';const when=t=>new Date(t).toLocaleStrin
   return `<h3 class="sech">💡 Dad's ideas</h3><div class="grid">${list.map(o=>`<div class="up"><h4>💡 Dad has an idea! <small>${when(o.at)}</small></h4><p style="white-space:pre-wrap">${esc(o.text)}</p><p>Should Dad add this to the game?</p><div class="row2" style="justify-content:flex-start"><button class="btn go sm" data-dyes="${esc(o.id)}">👍 Yes</button><button class="btn sm" data-dno="${esc(o.id)}">👎 No</button></div></div>`).join('')}</div>`}
 /* ---------- Will gives instant sorts (Nov 2026): free and unlimited, to any other player, with a note.
    Sent as a gift-box doc carrying only `insta`, so the receiver's takeGiftBox + giftUnwrap handle it. Will's own tokens are untouched. */
-function giveInstaHTML(){if(!isApprover()||!allProfiles().some(p=>p.id!==PROFILE.id))return '';
-  return `<h3 class="sech">⚡ Give an instant sort</h3><div class="up" style="margin-bottom:10px"><h4>⚡ Give anyone an instant sort</h4><p>Free from you, as many as you like. They get it with your note.</p><button class="btn go" id="giOpen">Give an instant sort</button></div>`}
+function giveInstaHTML(){if(!isApprover())return '';
+  return aucResetHTML()+(!allProfiles().some(p=>p.id!==PROFILE.id)?'':`<h3 class="sech">⚡ Give an instant sort</h3><div class="up" style="margin-bottom:10px"><h4>⚡ Give anyone an instant sort</h4><p>Free from you, as many as you like. They get it with your note.</p><button class="btn go" id="giOpen">Give an instant sort</button></div>`)}
+// Will only: open today's auction units again, for himself (right away) or for another player (sent like a gift box, applied by takeGiftBox)
+function aucResetHTML(){return `<h3 class="sech">🔨 Reset auctions</h3><div class="up" style="margin-bottom:10px"><h4>🔨 Open today's auction units again</h4><p>Clears today's auction results so all three units can be bid on again. Lots, items and trash you already won stay.</p><button class="btn go" id="arOpen">Reset auctions</button></div>`}
+function aucResetModal(){const ps=allProfiles();const inp='font:inherit;font-size:16px;background:var(--panel2);color:inherit;border:1px solid var(--line);border-radius:10px;padding:10px';
+  const m=modal(`<h2>🔨 Reset auctions</h2><p>All three of today's units open again for the player you pick.</p>
+    <label style="display:block;margin:8px 0">For <select id="arTo" style="${inp}">${ps.map(p=>`<option value="${esc(p.id)}"${p.id===PROFILE.id?' selected':''}>${esc(p.id===PROFILE.id?p.name+' (me)':p.name)}</option>`).join('')}</select></label>
+    <p class="note" id="arMsg">For someone else it arrives like a gift box the next time their game checks the mail.</p>
+    <div class="row2"><button class="btn go" id="arGo">Reset</button><button class="btn" data-close>Cancel</button></div>`);
+  $('#arGo',m).onclick=async()=>{const b=$('#arGo',m);if(b.disabled)return;const to=ps.find(p=>p.id===$('#arTo',m).value);if(!to)return;
+    if(to.id===PROFILE.id){S.auc={day:puzDay(),res:{}};save('now');updateHeader();closeModal(true);toast('🔨 Your auctions are open again!','good');return}
+    if(!dbNS){$('#arMsg',m).textContent='Resetting someone else needs the online save.';return}
+    b.disabled=true;const id='o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    const doc={from:PROFILE.id,fromName:PROFILE.name,to:to.id,toName:to.name,give:[],want:[],gift:true,box:true,cash:0,packs:[],tboxes:[],insta:0,aucReset:true,note:'Fresh auctions! Go get those storage units.',status:'open',at:Date.now(),big:{},wantBig:{}};
+    try{await dbNS.doc('offers/'+id).set(doc)}catch(e){b.disabled=false;$('#arMsg',m).textContent="Couldn't send it. Try again.";return}
+    outAdd({...doc,id});mailLog(`🔨 Reset ${to.name}'s auctions.`);closeModal(true);toast(`🔨 ${to.name}'s auctions will reset when the game checks the mail.`,'good',6000);save(true)}}
 function giveInstaModal(){if(!dbNS){toast('Giving needs the online save.');return}const ps=allProfiles().filter(p=>p.id!==PROFILE.id);if(!ps.length){toast('There is nobody else to give to yet.');return}
   const inp='font:inherit;font-size:16px;background:var(--panel2);color:inherit;border:1px solid var(--line);border-radius:10px;padding:10px';
   const m=modal(`<h2>⚡ Give an instant sort</h2>
@@ -5106,7 +5121,7 @@ function giveInstaModal(){if(!dbNS){toast('Giving needs the online save.');retur
     const doc={from:PROFILE.id,fromName:PROFILE.name,to:to.id,toName:to.name,give:[],want:[],gift:true,box:true,cash:0,packs:[],tboxes:[],insta:n,note,status:'open',at:Date.now(),big:{},wantBig:{}};
     try{await dbNS.doc('offers/'+id).set(doc)}catch(e){sb.disabled=false;$('#giMsg',m).textContent="Couldn't send it. Try again.";return}
     outAdd({...doc,id});giftRemember({...doc,id},'sent');mailLog(`⚡ Gave ${to.name} ${plural(n,'instant sort')}.`);closeModal(true);toast(`⚡ Sent ${to.name} ${plural(n,'instant sort')}!`,'good',6000);save(true)}}
-function dadWire(v){const b=$('#dadOpen',v);if(b)b.onclick=dadModal;{const g=$('#giOpen',v);if(g)g.onclick=giveInstaModal}const fo=id=>OFF_OUT.find(x=>x.id===id),fi=id=>OFF_IN.find(x=>x.id===id);
+function dadWire(v){const b=$('#dadOpen',v);if(b)b.onclick=dadModal;{const g=$('#giOpen',v);if(g)g.onclick=giveInstaModal}{const ar=$('#arOpen',v);if(ar)ar.onclick=aucResetModal}const fo=id=>OFF_OUT.find(x=>x.id===id),fi=id=>OFF_IN.find(x=>x.id===id);
   v.querySelectorAll('[data-dclaude]').forEach(b=>b.onclick=()=>{const o=fo(b.dataset.dclaude);if(o)dadCopy(o)});
   v.querySelectorAll('[data-dbuilt]').forEach(b=>b.onclick=()=>{const o=fo(b.dataset.dbuilt);if(o)dadBuilt(o)});
   v.querySelectorAll('[data-ddrop]').forEach(b=>b.onclick=()=>{const o=fo(b.dataset.ddrop);if(!o)return;if(o.status==='open'&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to take it back';return}dadDrop(o)});
@@ -8833,9 +8848,9 @@ async function sendGiftBox(){const to=GB.to,cards=gbCards(),cost=gbCost(),msg=t=
   outAdd({...doc,id});giftRemember({...doc,id},'sent');mailLog(`🎁 Sent ${to.name} a gift box: ${giftTxt(doc)}.`);GB=null;closeModal(true);toast(`🎁 Gift box sent to ${to.name}!`,'good',6000);renderTabs();if(tab==='trade')render()}
 function giftTxt(o){if(o.summary)return o.summary;const a=[];if((o.give||[]).length)a.push(plural(o.give.length,'card'));const c={};(o.packs||[]).forEach(id=>c[id]=(c[id]||0)+1);
   Object.entries(c).forEach(([id,n])=>{const p=PACKS.find(x=>x.id===id);if(p)a.push(`${n>1?n+' ':''}${p.name}${n>1?'s':''}`)});(o.tboxes||[]).forEach(t=>a.push(`a ${t.nick} box`));
-  if(o.insta)a.push(plural(o.insta,'instant sort'));if(o.cash>0)a.push(money(o.cash));return a.join(', ')||'nothing'}
+  if(o.insta)a.push(plural(o.insta,'instant sort'));if(o.cash>0)a.push(money(o.cash));if(o.aucReset)a.push("a fresh day at BidBarn (all of today's auction units are open again)");return a.join(', ')||'nothing'}
 // the receiving side; cards and big-card info were already added by settleOffers
-function takeGiftBox(o){if(o.cash>0)S.cash+=Math.round(+o.cash*100)/100;if(o.insta>0)S.instaTokens=(S.instaTokens||0)+(o.insta|0);
+function takeGiftBox(o){if(o.aucReset){S.auc={day:puzDay(),res:{}};updateHeader()}if(o.cash>0)S.cash+=Math.round(+o.cash*100)/100;if(o.insta>0)S.instaTokens=(S.instaTokens||0)+(o.insta|0);
   (o.packs||[]).forEach(id=>{if(PACKS.find(x=>x.id===id))(S.giftPacks=S.giftPacks||[]).push({id,from:o.fromName})});
   (o.tboxes||[]).forEach(t=>{if(!addTeamBox(t.val,t.n,o.fromName)){S.cash+=TB_PRICE[t.n]||0;mailLog(`${o.fromName}'s ${t.nick} box needs a room you haven't opened yet, so it turned into ${money(TB_PRICE[t.n]||0)}.`)}});
   giftRemember(o,'got');mailLog(`🎁 ${o.fromName} sent you a gift box: ${giftTxt(o)}.${o.note?' "'+o.note+'"':''}`);updateHeader();queueModal(()=>giftUnwrap(o))}
@@ -9809,7 +9824,7 @@ $('#resetBtn').onclick=()=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-11-29.1640';
+const APP_VERSION = '2026-11-29.1645';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
