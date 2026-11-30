@@ -4820,6 +4820,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:41,d:'Nov 29',t:'Packed storage units',items:['📦 Storage units are packed fuller now: more boxes, more bags and more stuff to find in all three!']},
   {id:40,d:'Nov 29',t:'Auction secrets',items:["🤫 The opening bid is now a secret until you walk into the auction, so it can't give away which unit is epic. Once you walk in, the unit sells today, to you or a rival!"]},
   {id:39,d:'Nov 29',t:'Better auction pictures',items:['🔍 Storage unit pictures are bigger and more detailed: shelves, a light bulb, real trash bags, card boxes and tarps. Tap one to see it full size!']},
   {id:38,d:'Nov 29',t:'🔨 Storage auctions!',items:['🔨 Tap the hammer at the top for BidBarn.com: three storage units every day.','🤫 One is a dud, one is good and one is EPIC, but nobody knows which. Look closely at the pictures!','🤠 Bid against Dottie, Cowboy Ray, Penny Pincher and Vinnie. Win the epic one and you are done for the day.','🃏 Cards you win go to My Auction Units to sort. Guitars, motorcycles, jerseys and more go to My stuff, where you can haggle with buyers.','🗑️ Duds have trash, and you have to pay to haul it away!']},
@@ -5767,6 +5768,14 @@ function aucUnits(){const day=puzDay();if(AUC_MEMO&&AUC_MEMO.day===day)return AU
       const pp=packsOf(['hobbybox','jumbo']);for(let k=ri(1,3);k--&&pp.length;)u.packs.push(pk(pp).id);
       for(let k=ri(2,3);k--;)u.show.push('cbox');u.show.push('pack','box');if(u.items.some(x=>x.e==='👕'))u.show.push('frame');
       u.items.filter(x=>x.e!=='👕').slice(0,1).forEach(x=>u.show.push(x.e));if(r()<.5)u.show.push('tarp');if(r()<.3)u.show.push('bag')}
+    // packed fuller (Nov 2026): more stuff from a second seed, so the first draws (and the tiers) never change
+    {const r2=srand(hash(day+'|auc2|'+i)),qi=(a,b)=>a+Math.floor(r2()*(b-a+1)),have=new Set(u.items.map(x=>x.name));
+      const add=(list,kind)=>{const l=list.filter(d=>!d[4]&&!have.has(d[1]));if(!l.length)return;const d=l[Math.floor(r2()*l.length)];have.add(d[1]);const v=d[2]+(d[3]-d[2])*Math.pow(r2(),1.6);u.items.push({e:d[0],name:d[1],v:v>=1000?Math.round(v/50)*50:Math.round(v),kind})};
+      const sh=(t,n)=>{for(let k=0;k<n;k++)u.show.push(t)};
+      if(t==='dud'){for(let k=qi(2,4);k--;)add(AUC_JUNK,'junk');sh('bag',qi(2,4));sh('box',qi(2,3))}
+      else if(t==='good'){add(AUC_GOOD,'good');for(let k=qi(1,2);k--;)add(AUC_JUNK,'junk');sh('cbox',1);sh('box',qi(1,2));sh('bag',1)}
+      else{add(AUC_EPIC,'epic');add(AUC_GOOD,'good');add(AUC_JUNK,'junk');sh('cbox',1);sh('box',qi(1,2));if(u.packs.length>1)sh('pack',1)}
+      u.items.forEach(it=>{if(!(it.e==='👕'&&u.show.includes('frame'))&&!u.show.includes(it.e))u.show.push(it.e)})}
     // the rivals who showed up, each with a hidden top price
     const ids=draw([0,1,2,3],ri(2,4)).map(x=>x),base=t==='dud'?rr(4000,15000):t==='good'?rr(25000,105000):rr(90000,400000),loud=u.show.some(s=>s==='🎸'||s==='🏍️'||s==='tarp');
     u.riv=ids.map(id=>{const st=AUC_RIVALS[id].st;let mx=st==='fast'?base*rr(.5,.85):st==='big'?base*rr(.8,1.15)*(loud?1.3:1):st==='cheap'?Math.min(base*.6,25000):base*rr(.3,1.2);return {id,max:Math.round(Math.min(AUC_CAP,mx))}});
@@ -5817,10 +5826,11 @@ function drawUnitPic(cv,u,W){W=Math.max(240,Math.round(W));const H=Math.round(W*
     x.fillStyle=face;x.fillRect(cx-w/2,by-h,w,h);x.fillStyle='rgba(0,0,0,.08)';x.fillRect(cx-w/2,by-h*.08,w,h*.08);
     return {w,h,d}};
   const tok=(t,cx,by,s)=>{x.save();shadow(cx+s*.1,by,t==='cbox'?s*1.7:t==='tarp'?s*1.9:s*1.2);
-    if(t==='box'){const {w,h,d}=box3(cx,by,s,'#b0814d','#8a6237','#c99a63');
+    if(t==='box'){const n=1+(r()<.55?1:0)+(r()<.25?1:0);for(let k=0;k<n;k++){const sk=s*(1-k*.1),yk=by-k*s*.8,xk=cx+rr(-s*.08,s*.08);const {w,h,d}=box3(xk,yk,sk,['#b0814d','#a67645','#bb8b56'][k%3],'#8a6237','#c99a63');const cx2=xk,by2=yk;
+      ((cx,by,s)=>{
       x.fillStyle='rgba(235,220,185,.75)';x.fillRect(cx-w*.07,by-h,w*.14,h*.45);poly([[cx-w*.07+d*.5,by-h-d*.3],[cx+w*.07+d*.5,by-h-d*.3],[cx+w*.07,by-h],[cx-w*.07,by-h]],'rgba(235,220,185,.75)');
       if(r()<.45){poly([[cx-w/2,by-h],[cx-w/2-s*.12,by-h-s*.28],[cx,by-h-s*.3],[cx,by-h]],'#c08d57')}
-      x.fillStyle='#1d1d1d';x.font=`700 ${s*.17}px "Marker Felt","Comic Sans MS",cursive`;x.textAlign='center';x.fillText(LBL[Math.floor(r()*LBL.length)],cx,by-h*.42)}
+      x.fillStyle='#1d1d1d';x.font=`700 ${s*.17}px "Marker Felt","Comic Sans MS",cursive`;x.textAlign='center';x.fillText(LBL[Math.floor(r()*LBL.length)],cx,by-h*.42)})(cx2,by2,sk)}}
     else if(t==='cbox'){const n=1+Math.floor(r()*2);for(let k=0;k<n;k++){const yb=by-k*s*.5,w=s*1.6,h=s*.46,d=s*.26;
         poly([[cx-w/2,yb-h],[cx-w/2+d,yb-h-d*.55],[cx+w/2+d,yb-h-d*.55],[cx+w/2,yb-h]],'#f4f2ec');poly([[cx+w/2,yb],[cx+w/2,yb-h],[cx+w/2+d,yb-h-d*.55],[cx+w/2+d,yb-d*.55]],'#c9c6bc');
         x.fillStyle='#e6e3da';x.fillRect(cx-w/2,yb-h,w,h);x.fillStyle='#d4d0c5';x.fillRect(cx-w/2,yb-h,w,h*.24);x.strokeStyle='rgba(0,0,0,.18)';x.strokeRect(cx-w/2,yb-h,w,h);
@@ -5857,8 +5867,9 @@ function drawUnitPic(cv,u,W){W=Math.max(240,Math.round(W));const H=Math.round(W*
     x.restore()};
   // place everything in three rows from the back wall to the door
   const toks=u.show.slice();for(let i=toks.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[toks[i],toks[j]]=[toks[j],toks[i]]}
-  const rows=[[],[],[]];toks.forEach((t,i)=>rows[t==='tarp'||t==='frame'?(i%2):i%3].push(t));
-  [0,1,2].forEach(ri=>{const list=rows[ri],dep=[.12,.52,.95][ri],yb=by1+(fy-by1)*dep-1,lw=(bx1-bx0)+((ox+ow)-ox-(bx1-bx0))*dep,lx0=W/2-lw/2,s=U*(7.5+ri*3.6);
+  const NR=toks.length>11?4:3,rows=Array.from({length:NR},()=>[]);toks.forEach((t,i)=>rows[t==='tarp'||t==='frame'?(i%2):i%NR].push(t));
+  const DEP=NR===4?[.06,.36,.66,.96]:[.12,.52,.95],SZ=NR===4?[6.4,8.2,10,11.6]:[7.5,11.1,14.7];
+  rows.forEach((list,ri)=>{const dep=DEP[ri],yb=by1+(fy-by1)*dep-1,lw=(bx1-bx0)+((ox+ow)-ox-(bx1-bx0))*dep,lx0=W/2-lw/2,s=U*SZ[ri];
     list.forEach((t,k)=>{const cx=lx0+lw*((k+.5)/Math.max(1,list.length))+rr(-lw*.04,lw*.04);tok(t,Math.max(ox+s*.8,Math.min(ox+ow-s*.9,cx)),yb,s)})});
   // dust in the light
   x.fillStyle='rgba(255,240,200,.35)';for(let i=0;i<40;i++)x.fillRect(lx+rr(-ow*.3,ow*.3),ly+rr(0,oh*.6),rr(.6,1.4),rr(.6,1.4));
@@ -9764,7 +9775,7 @@ $('#resetBtn').onclick=()=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-11-29.1610';
+const APP_VERSION = '2026-11-29.1623';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
