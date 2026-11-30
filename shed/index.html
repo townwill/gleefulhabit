@@ -538,6 +538,11 @@ body:has(.selbar) .wrap{padding-bottom:110px}body:has(.selbar) #toasts{bottom:12
 @keyframes bbFlip{0%{transform:rotateX(0)}100%{transform:rotateX(-88deg);filter:brightness(.55)}}
 .bbfront{position:absolute;left:0;right:0;bottom:0;height:70px;z-index:3;background:linear-gradient(#cf9f62,#a9793f);border-radius:4px;box-shadow:0 10px 18px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.3),inset 0 -3px 0 rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center}
 .bbfront span{font-family:var(--display);letter-spacing:2px;color:#4a2f14;font-size:17px;border:2px solid rgba(74,47,20,.7);padding:4px 12px;transform:rotate(-2deg);opacity:.8}
+.bbfull{position:fixed;inset:0;z-index:45;background:radial-gradient(circle at 50% 40%,#3a2a18,#120c06 75%);overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:calc(54px + env(safe-area-inset-top,0px)) 12px 12px}
+.bbfin{width:100%;display:flex;justify-content:center}.bbfin .bbx{transform-origin:top center;width:380px;flex:none}
+.bbfx{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:2;font-size:16px;padding:10px 16px;min-height:44px}
+.bbflip{position:relative;z-index:2;margin-top:auto;margin-bottom:calc(8px + env(safe-area-inset-bottom,0px));min-width:260px}
+body.bbopen{overflow:hidden}
 .bbv{min-height:20px;font-size:13px;color:var(--muted);text-align:center;max-width:380px}
 .bbst{font-size:13px;color:var(--ink);display:flex;align-items:center;gap:6px;min-height:0}.bbm{display:inline-block;width:110px;height:8px;border-radius:5px;background:rgba(255,255,255,.15);overflow:hidden}.bbm i{display:block;height:100%;transition:width .12s linear,background .3s}.bbst b{font-weight:600;min-width:120px}
 @media (prefers-reduced-motion:reduce){.bbcard,.bbcard.out{animation:none}.bbcard.out{display:none}}
@@ -4846,6 +4851,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:55,d:'Nov 30',t:'Big box',items:['📦 The bulk box pops out big when you start flipping. Tap ✕ Smaller to shrink it, or ⤢ Big box to make it big again.','🤲 The Steady hands meter shows right away now.']},
   {id:54,d:'Nov 30',t:'Steady meter settings',items:['🛠️ Dad can now tune the Steady hands meter in the bulk boxes, if it feels too slow.']},
   {id:53,d:'Nov 30',t:'Steady hands',items:['🤲 The Steady hands meter in the bulk boxes is live now. Mashing drains it, and it fills back up when you slow down. Find a rhythm that keeps it full!']},
   {id:52,d:'Nov 30',t:"Grandpa's Bulk Boxes",items:["📦 A new room opens when the Storage Unit is empty: Grandpa's Bulk Boxes. 1,000 four-row boxes with 1,000 cards in each.","👵 Grandma lost two of Grandpa's one-of-ones somewhere in the bulk. Find them before he notices!","🃏 Tap the box or press the space bar to flip the front card forward and see the next one. Everything else is bulk and sells right away.","⚡ An instant sort in here flips through the next 10 boxes for you."]},
@@ -5323,6 +5329,7 @@ function oneOfOne(){
 function hideOne(){if(S.loc==='bulk'||S.loc==='auction'||S.loc==='basement'||S.loc==='stadium'||S.loc==='grandma'||S.loc==='allstar'||S.loc==='storage'||(S.loc==='rink'&&(S.rinkBoxes||[]).some(b=>b.one))){S.oneLeft=null;return}S.oneLeft=S.pile>1?Math.floor(S.pile*rnd(.15,.7)):0}
 function addToPile(loc,n){if(!n)return;const rb=boxedRoom(loc)&&roomBoxes(loc);if(rb){let lb=rb.find(b=>b.loose);if(!lb){lb={id:LOOSE_ID[loc],label:'Loose cards from packs',loose:true,total:0,left:0};rb.push(lb)}lb.total+=n;lb.left+=n}if(S.loc===loc){S.pile+=n;if(S.level>=6&&S.oneLeft===null&&S.pile>0&&!(S.oneDone||{})[loc])hideOne()}else{const pl=S.places[loc];if(pl)pl.pile+=n}}
 function switchLoc(to){
+  if(to!=='bulk'){bulkFullOff=false;bulkFullClose()}
   if(to===S.loc||(to==='attic'&&!S.atticOpen)||(to==='barn'&&!S.barnOpen)||(to==='garage'&&!S.garageOpen)||(to==='basement'&&!S.basementOpen)||(to==='rink'&&!S.rinkOpen)||(to==='stadium'&&!S.stadiumOpen)||(to==='grandma'&&!S.gmaOpen)||(to==='allstar'&&!S.allOpen)||(to==='storage'&&!S.unitOpen)||(to==='bulk'&&!S.bulkOpen)||(to==='auction'&&!(S.aucBoxes&&S.aucBoxes.length)))return;
   if(phase==='up')sortHand('marks',true);
   if(to==='grandma')S.gpaLast=S.loc;
@@ -6577,7 +6584,7 @@ function bulkTuneModal(){const ps=allProfiles(),k=kidProfile(),inp='font:inherit
     const doc={from:PROFILE.id,fromName:PROFILE.name,to:to.id,toName:to.name,give:[],want:[],gift:true,cash:0,bulkTune:t,status:'open',at:Date.now(),big:{},wantBig:{}};
     try{await dbNS.doc('offers/'+id).set(doc)}catch(e){b.disabled=false;$('#btMsg',m).textContent="Couldn't send it. Try again.";return}
     outAdd({...doc,id});S.bulkTuneSent=S.bulkTuneSent||{};S.bulkTuneSent[to.id]=t;save(true);closeModal(true);toast(`🤲 ${to.name}'s Steady meter will update when the game checks the mail.`,'good',6000)}}
-function bulkMeterDraw(){const st=$('#bbSt');if(!st)return;if(S.loc!=='bulk'||!S.bulkTip||(S.bulkGot||{}).s){if(st.innerHTML)st.innerHTML='';return}
+function bulkMeterDraw(){const st=$('#bbSt');if(!st)return;if(S.loc!=='bulk'||(S.bulkGot||{}).s||S.pile<=0){if(st.innerHTML)st.innerHTML='';return}
   const v=Math.round(bulkSteady()*100),col=v>=80?'var(--good)':v>=50?'#e8b93a':'#d9534f';let i=st.querySelector('i'),b=st.querySelector('b');
   if(!i){st.innerHTML=`🤲 Steady hands <span class="bbm"><i></i></span> <b></b>`;i=st.querySelector('i');b=st.querySelector('b')}
   i.style.width=v+'%';i.style.background=col;b.textContent=v>=100?'Steady!':v>=80?'Nice rhythm':v>=50?'Slow down a little':'Too fast!'}
@@ -6586,6 +6593,7 @@ function bulkSell(c){const v=Math.round(valueOf(c)*(up('bulk')?1:.5)*100)/100;S.
 function bulkPull(){
   if(!PROFILE||S.loc!=='bulk'||instaBusy)return;
   if(S.pile<=0){bulkEndCheck();return}
+  if(!bulkFull&&!bulkFullOff&&S.pile>0)bulkFullOpen();
   const now=performance.now(),tu=bulkT(),calm=now-bulkLastT>=tu.calm;bulkLastT=now;const mv=bulkSteady(now);bulkMV=calm?mv:Math.max(0,mv-tu.hit);bulkMT=now;
   S.bulkHand=(S.bulkHand||0)+1;
   let c=drawFromPile();if(!c)return;
@@ -6601,20 +6609,34 @@ function bulkPull(){
 function bulkAuto(n,onCard){const rate=up('bulk')?1:.5;let bv=0,bn=0;
   while(n-->0&&S.pile>0){const c=drawFromPile();if(!c)break;S.stats.flips++;addXP(1);if(c.par===6)addCard(c,'auto');else{bv+=valueOf(c)*rate;bn++}if(onCard)onCard(c)}
   if(bn){bv=Math.round(bv*100)/100;S.cash+=bv;S.stats.sold+=bn;S.stats.earned+=bv}tickStock(bn);bulkCounts();bulkEndCheck()}
-function bulkRender(t){
+// the box pops out to fill the screen once he starts flipping (Will, 2026-11-30); ✕ shrinks it back until he leaves the room
+let bulkFull=false,bulkFullOff=false;
+const bulkScale=()=>bulkFull?(+(document.getElementById('bbFull')||{}).dataset?.s||1):1;
+function bulkFullOpen(){if(bulkFull||S.loc!=='bulk'||tab!=='shed')return;bulkFull=true;let o=$('#bbFull');
+  if(!o){o=document.createElement('div');o.id='bbFull';o.className='bbfull';o.innerHTML=`<button class="btn sm bbfx" id="bbFx">✕ Smaller</button><div class="bbfin" id="bbFin"></div><button class="btn go big bbflip" id="bbFlip">Flip to the next card</button>`;document.body.appendChild(o);{const f=$('#bbFlip',o);f.onclick=bulkPull;fastTap(f,bulkPull)}
+    $('#bbFx',o).onclick=e=>{e.stopPropagation();bulkFullOff=true;bulkFullClose()}}
+  o.hidden=false;document.body.classList.add('bbopen');bulkFullFit();bulkRedraw()}
+function bulkFullClose(){if(!bulkFull)return;bulkFull=false;const o=$('#bbFull');if(o){o.hidden=true}document.body.classList.remove('bbopen');const x=$('#bbFin .bbx'),t=$('#table');if(x&&t){t.innerHTML='';t.appendChild(x);x.style.transform='';x.style.margin=''}bulkRedraw()}
+function bulkFullFit(){const o=$('#bbFull'),fin=$('#bbFin'),t=$('#table');if(!o||!fin)return;let x=$('#bbFin .bbx');if(!x){x=t&&t.querySelector('.bbx');if(!x)return;fin.innerHTML='';fin.appendChild(x)}
+  x.style.transform='';const w=x.offsetWidth||380,h=x.offsetHeight||360;const sc=Math.max(1,Math.min(3,(innerWidth-24)/w,(innerHeight-170)/h));o.dataset.s=sc.toFixed(3);
+  x.style.transform=`scale(${sc})`;x.style.margin=`${Math.round((sc-1)*h/2)}px auto`}
+function bulkRedraw(){const sc=bulkScale();document.querySelectorAll('.bbcard canvas').forEach(cv=>{const c=cv._bc;if(c)drawCard(cv,c,BB_W*sc),cv.style.width=BB_W+'px'})}
+addEventListener('resize',()=>{if(bulkFull){bulkFullFit();bulkRedraw()}});
+setInterval(()=>{if(bulkFull&&(!PROFILE||S.loc!=='bulk'||tab!=='shed'))bulkFullClose()},300);
+function bulkRender(t){if(bulkFull&&$('#bbFin .bbx'))$('#bbFin').innerHTML='';
   t.innerHTML=S.pile>0||bulkCur?`<div class="bbx"><div class="bbhead"><b id="bbN"></b><span id="bbC"></span></div>
     <div class="bbbox" id="bbBox" role="button" aria-label="Pull the next card forward"><div class="bbin"></div><div class="bbstack" id="bbK"></div><div class="bbslot" id="bbS"></div><div class="bbfront"><span id="bbF"></span></div></div>
     <div class="bbv" id="bbV"></div><div class="bbst" id="bbSt"></div><div class="bbtools" id="bbT"></div></div>`
     :`<div class="empty">All 1,000 boxes are done. Every card of bulk, gone.</div>`;
   const bx=$('#bbBox');if(bx){bx.onclick=bulkPull;fastTap(bx,bulkPull)}
-  if(bulkCur){const sl=$('#bbS');if(sl){const d=document.createElement('div');d.className='bbcard still'+(bulkCur.c.par===6?' one':'');const cv=document.createElement('canvas');drawCard(cv,bulkCur.c,BB_W);cv.style.width=BB_W+'px';d.appendChild(cv);sl.appendChild(d)}bulkVal()}
+  if(bulkCur){const sl=$('#bbS');if(sl){const d=document.createElement('div');d.className='bbcard still'+(bulkCur.c.par===6?' one':'');const cv=document.createElement('canvas');cv._bc=bulkCur.c;drawCard(cv,bulkCur.c,BB_W*bulkScale());cv.style.width=BB_W+'px';d.appendChild(cv);sl.appendChild(d)}bulkVal()}
   else{const v=$('#bbV');if(v)v.textContent='Every card in here is bulk. It sells the second you pull it.'}
-  bulkCounts();renderSummary();updatePrimary();bulkEndCheck()}
+  bulkCounts();renderSummary();updatePrimary();bulkEndCheck();if(bulkFull){bulkFullFit();bulkRedraw()}}
 function bulkVal(){const v=$('#bbV');if(!v||!bulkCur)return;const c=bulkCur.c;v.innerHTML=c.par===6?`<b style="color:var(--gold)">ONE OF ONE!</b> ${esc(cardTitle(c))}`:`${esc(cardTitle(c))} · sold for <b style="color:var(--good)">${money(bulkCur.v)}</b>`}
 function bulkShow(c,one){const sl=$('#bbS');if(!sl){bulkCounts();return}
   [...sl.children].forEach(el=>{if(el.classList.contains('out'))return;el.classList.add('out');setTimeout(()=>el.remove(),270)});
   while(sl.children.length>4)sl.firstChild.remove();
-  const d=document.createElement('div');d.className='bbcard'+(one?' one':'');sl.insertBefore(d,sl.firstChild);const cv=document.createElement('canvas');drawCard(cv,c,BB_W);cv.style.width=BB_W+'px';d.appendChild(cv);
+  const d=document.createElement('div');d.className='bbcard'+(one?' one':'');sl.insertBefore(d,sl.firstChild);const cv=document.createElement('canvas');cv._bc=c;drawCard(cv,c,BB_W*bulkScale());cv.style.width=BB_W+'px';d.appendChild(cv);
   bulkVal();bulkCounts()}
 function bulkCounts(){if(S.loc!=='bulk')return;const done=LOCS.bulk.size-S.pile,box=Math.min(1000,Math.floor(done/1000)+1),inBox=S.pile>0?done%1000:1000;const per=1000/BULK_ROWS,row=Math.min(BULK_ROWS-1,Math.floor(inBox/per)),inRow=inBox-row*per;
   const pc=$('#pcN');if(pc)setTxt(pc,num(S.pile));
@@ -6627,7 +6649,7 @@ function bulkCounts(){if(S.loc!=='bulk')return;const done=LOCS.bulk.size-S.pile,
     K.innerHTML=h}}
   const sl=$('#bbS');if(sl)sl.style.left=`calc(3% + 94% * ${((row+.5)/BULK_ROWS).toFixed(4)})`;
   bulkMeterDraw();
-  const tl=$('#bbT');if(tl){const html=S.pile<=0?'':(S.instaTokens>0?`<button class="btn sm" id="bbIn">⚡ Instant sort (${S.instaTokens})</button>`:isColton()?`<button class="btn sm" id="bbEarn">⚡ Earn an instant sort</button>`:'');if(tl.dataset.h!==html){tl.dataset.h=html;tl.innerHTML=html;const a=$('#bbIn');if(a)a.onclick=()=>instaPick();const e=$('#bbEarn');if(e)e.onclick=earnInsta}}}
+  const tl=$('#bbT');if(tl){const html=S.pile<=0?'':(!bulkFull?`<button class="btn sm" id="bbBig">⤢ Big box</button> `:'')+(S.instaTokens>0?`<button class="btn sm" id="bbIn">⚡ Instant sort (${S.instaTokens})</button>`:isColton()?`<button class="btn sm" id="bbEarn">⚡ Earn an instant sort</button>`:'');if(tl.dataset.h!==html){tl.dataset.h=html;tl.innerHTML=html;const bg=$('#bbBig');if(bg)bg.onclick=e=>{e.stopPropagation();bulkFullOff=false;bulkFullOpen()};const a=$('#bbIn');if(a)a.onclick=()=>instaPick();const e=$('#bbEarn');if(e)e.onclick=earnInsta}}}
 function bulkPrimary(b,s2,kh){setTxt(b,S.pile>0?'Flip to the next card':'All 1,000 boxes are done');b.disabled=S.pile<=0;s2.hidden=true;
   setTxt(kh,S.pile>0?'Tap the box or press the space bar to flip the front card forward. Everything in here is bulk and sells right away.':'');renderAside()}
 function bulkInstaModal(intro){const n=Math.min(BULK_INSTA_BOXES*1000,bulkLeft());if(n<=0){toast('The bulk boxes are empty.');return}
@@ -10035,7 +10057,7 @@ $('#resetBtn').onclick=()=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-11-30.1536';
+const APP_VERSION = '2026-11-30.1546';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
