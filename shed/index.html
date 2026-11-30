@@ -4821,6 +4821,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:46,d:'Nov 29',t:'Faster trash runs',items:['🗑️ Each trip to the dumpster takes 5 seconds now instead of 10.']},
   {id:45,d:'Nov 29',t:'Buy it back',items:["🤝 Lost an auction? The winner will always sell you the unit, for a little more than they paid. Same if nobody bid on it.","🧱 My stuff is a neat grid now."]},
   {id:44,d:'Nov 29',t:'Sneakier storage units',items:['🕵️ Storage unit pictures are trickier now: that guitar case might be empty and that sneaker might be one ugly shoe. All three units look more alike, so guess carefully!']},
   {id:43,d:'Nov 29',t:'Fresh auctions',items:["🔨 Dad can open today's storage units again for anyone. It shows up like a gift box."]},
@@ -6022,7 +6023,7 @@ function aucStuff(){const its=(S.aucItems||[]).slice().sort((a,b)=>(b.kind==='tr
   m.querySelectorAll('[data-pawn]').forEach(b=>b.onclick=()=>{const it=its.find(x=>x.id===b.dataset.pawn);if(!it)return;const p=it.v>=1000?Math.round(it.v*.5/100)*100:Math.round(it.v*.5);aucSold(it,p,'the pawn shop');aucStuff()});
   m.querySelectorAll('[data-neg]').forEach(b=>b.onclick=()=>aucNeg(b.dataset.neg))}
 // hauling trash takes a while: carry every bag to the dumpster yourself (one trip at a time), then pay the dump fee
-const AUC_TRIP_MS=10000,aucBags=it=>Math.max(8,Math.min(25,Math.round((it.fee||2000)/300)));
+const AUC_TRIP_MS=5000,aucBags=it=>Math.max(8,Math.min(25,Math.round((it.fee||2000)/300)));
 function aucHaul(it){const N=aucBags(it);it.hauled=it.hauled||0;let busy=false;
   const draw=()=>{const left=N-it.hauled;
     const m=modal(aucShell(`<div id="trStage" class="bbneg"><h3 style="margin:0">🗑️ Hauling the trash</h3><p>Carry every bag out to the dumpster, one trip at a time. Then the dump charges <b>${aucM(it.fee)}</b>.</p>
@@ -9842,7 +9843,7 @@ $('#resetBtn').onclick=()=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-11-29.1649';
+const APP_VERSION = '2026-11-29.1651';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
