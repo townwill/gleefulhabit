@@ -4846,6 +4846,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:54,d:'Nov 30',t:'Steady meter settings',items:['🛠️ Dad can now tune the Steady hands meter in the bulk boxes, if it feels too slow.']},
   {id:53,d:'Nov 30',t:'Steady hands',items:['🤲 The Steady hands meter in the bulk boxes is live now. Mashing drains it, and it fills back up when you slow down. Find a rhythm that keeps it full!']},
   {id:52,d:'Nov 30',t:"Grandpa's Bulk Boxes",items:["📦 A new room opens when the Storage Unit is empty: Grandpa's Bulk Boxes. 1,000 four-row boxes with 1,000 cards in each.","👵 Grandma lost two of Grandpa's one-of-ones somewhere in the bulk. Find them before he notices!","🃏 Tap the box or press the space bar to flip the front card forward and see the next one. Everything else is bulk and sells right away.","⚡ An instant sort in here flips through the next 10 boxes for you."]},
   {id:51,d:'Nov 30',t:'Fresh mornings',items:['☀️ The break clock starts fresh every morning, and your first stretch of the day is at least 30 minutes.']},
@@ -5138,7 +5139,7 @@ function dadHTML(){if(!PROFILE)return '';const when=t=>new Date(t).toLocaleStrin
    Sent as a gift-box doc carrying only `insta`, so the receiver's takeGiftBox + giftUnwrap handle it. Will's own tokens are untouched. */
 // Will's tools, one compact row of small buttons (was three big cards)
 function giveInstaHTML(){if(!isApprover())return '';const k=kidProfile(),others=allProfiles().some(p=>p.id!==PROFILE.id);
-  return `<h3 class="sech">🛠️ Dad's tools</h3><div class="row2" style="display:flex;justify-content:flex-start;flex-wrap:wrap;gap:8px;margin:0 0 12px"><button class="btn sm" id="arOpen" title="Open today's auction units again (lots, items and trash already won stay)">🔨 Reset auctions</button>${others?`<button class="btn sm" id="giOpen" title="Free from you, as many as you like">⚡ Give an instant sort</button>`:''}${k?`<button class="btn sm" id="dadOpen" title="He says yes or no; a yes comes back here (and to ntfy)">💡 Suggest a feature to ${esc(k.name)}</button>`:''}</div>`}
+  return `<h3 class="sech">🛠️ Dad's tools</h3><div class="row2" style="display:flex;justify-content:flex-start;flex-wrap:wrap;gap:8px;margin:0 0 12px"><button class="btn sm" id="arOpen" title="Open today's auction units again (lots, items and trash already won stay)">🔨 Reset auctions</button><button class="btn sm" id="btOpen" title="How fast the bulk boxes' Steady hands meter drains and refills">🤲 Steady meter</button>${others?`<button class="btn sm" id="giOpen" title="Free from you, as many as you like">⚡ Give an instant sort</button>`:''}${k?`<button class="btn sm" id="dadOpen" title="He says yes or no; a yes comes back here (and to ntfy)">💡 Suggest a feature to ${esc(k.name)}</button>`:''}</div>`}
 // Will only: open today's auction units again, for himself (right away) or for another player (sent like a gift box, applied by takeGiftBox)
 function aucResetHTML(){return `<h3 class="sech">🔨 Reset auctions</h3><div class="up" style="margin-bottom:10px"><h4>🔨 Open today's auction units again</h4><p>Clears today's auction results so all three units can be bid on again. Lots, items and trash you already won stay.</p><button class="btn go" id="arOpen">Reset auctions</button></div>`}
 function aucResetModal(){const ps=allProfiles();const inp='font:inherit;font-size:16px;background:var(--panel2);color:inherit;border:1px solid var(--line);border-radius:10px;padding:10px';
@@ -5166,7 +5167,7 @@ function giveInstaModal(){if(!dbNS){toast('Giving needs the online save.');retur
     const doc={from:PROFILE.id,fromName:PROFILE.name,to:to.id,toName:to.name,give:[],want:[],gift:true,box:true,cash:0,packs:[],tboxes:[],insta:n,note,status:'open',at:Date.now(),big:{},wantBig:{}};
     try{await dbNS.doc('offers/'+id).set(doc)}catch(e){sb.disabled=false;$('#giMsg',m).textContent="Couldn't send it. Try again.";return}
     outAdd({...doc,id});giftRemember({...doc,id},'sent');mailLog(`⚡ Gave ${to.name} ${plural(n,'instant sort')}.`);closeModal(true);toast(`⚡ Sent ${to.name} ${plural(n,'instant sort')}!`,'good',6000);save(true)}}
-function dadWire(v){const b=$('#dadOpen',v);if(b)b.onclick=dadModal;{const g=$('#giOpen',v);if(g)g.onclick=giveInstaModal}{const ar=$('#arOpen',v);if(ar)ar.onclick=aucResetModal}const fo=id=>OFF_OUT.find(x=>x.id===id),fi=id=>OFF_IN.find(x=>x.id===id);
+function dadWire(v){const b=$('#dadOpen',v);if(b)b.onclick=dadModal;{const g=$('#giOpen',v);if(g)g.onclick=giveInstaModal}{const ar=$('#arOpen',v);if(ar)ar.onclick=aucResetModal}{const bt=$('#btOpen',v);if(bt)bt.onclick=bulkTuneModal}const fo=id=>OFF_OUT.find(x=>x.id===id),fi=id=>OFF_IN.find(x=>x.id===id);
   v.querySelectorAll('[data-dclaude]').forEach(b=>b.onclick=()=>{const o=fo(b.dataset.dclaude);if(o)dadCopy(o)});
   v.querySelectorAll('[data-dbuilt]').forEach(b=>b.onclick=()=>{const o=fo(b.dataset.dbuilt);if(o)dadBuilt(o)});
   v.querySelectorAll('[data-ddrop]').forEach(b=>b.onclick=()=>{const o=fo(b.dataset.ddrop);if(!o)return;if(o.status==='open'&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to take it back';return}dadDrop(o)});
@@ -6549,7 +6550,33 @@ const bulkWilt=()=>P.find(p=>p.name==='Wilt Chamberlain'&&p.team==='PHW')||BY_NA
 function bulkOneCard(k){return k==='y'?{pid:BY_NAME['Yaxel Lendeborg'].id,year:2026,par:6}:{pid:bulkWilt().id,year:1962,par:6}}
 function bulkKind(c){if(!c||c.par!==6||c.g)return null;const got=S.bulkGot||{};if(P[c.pid].duo)return got.s?null:'s';if(S.loc!=='bulk')return null;
   if(!got.y&&c.pid===BY_NAME['Yaxel Lendeborg'].id&&c.year===2026)return 'y';if(!got.w&&c.pid===bulkWilt().id&&c.year===1962)return 'w';return null}
-function bulkSteady(now=performance.now()){return Math.max(0,Math.min(1,bulkMV+(now-bulkMT)/1000*BULK_REFILL))}
+// tunable from Dad's tools (bulkTuneModal), sent to another player like a silent gift-box doc ({bulkTune})
+function cleanTune(t){t=t||{};const n=(v,lo,hi,d)=>{v=+v;return isFinite(v)&&v>=lo&&v<=hi?v:d};return {calm:n(t.calm,200,2000,BULK_CALM_MS),hit:n(t.hit,.02,.6,BULK_MASH_HIT),refill:n(t.refill,.05,1.5,BULK_REFILL)}}
+const bulkT=()=>cleanTune(S&&S.bulkTune);
+function bulkSteady(now=performance.now()){return Math.max(0,Math.min(1,bulkMV+(now-bulkMT)/1000*bulkT().refill))}
+const tuneSays=t=>{const full=1000/t.calm,hold=Math.max(full,t.refill/t.hit);return `Stays full at up to ${full.toFixed(1)} flips a second. Drains when he goes faster than about ${hold.toFixed(1)} a second. Empty to full in ${(1/t.refill).toFixed(1)} s.`};
+function bulkTuneModal(){const ps=allProfiles(),k=kidProfile(),inp='font:inherit;font-size:16px;background:var(--panel2);color:inherit;border:1px solid var(--line);border-radius:10px;padding:10px';
+  const first=(k&&ps.find(p=>p.id===k.id))||ps[0];const cur=id=>id===PROFILE.id?bulkT():cleanTune((S.bulkTuneSent||{})[id]);
+  const m=modal(`<h2>🤲 Steady meter</h2><p>Tune the bulk boxes' Steady hands meter. Make it easier if he thinks it's too slow.</p>
+    <label style="display:block;margin:8px 0">For <select id="btTo" style="${inp}">${ps.map(p=>`<option value="${esc(p.id)}"${p.id===first.id?' selected':''}>${esc(p.id===PROFILE.id?p.name+' (me)':p.name)}</option>`).join('')}</select></label>
+    <label class="note" style="display:block;margin-top:10px">A flip counts as mashing if it's faster than <b id="btCv"></b><input type="range" id="btC" min="300" max="1500" step="50" style="width:100%"></label>
+    <label class="note" style="display:block;margin-top:10px">Each mashed flip drains <b id="btHv"></b><input type="range" id="btH" min="4" max="40" step="1" style="width:100%"></label>
+    <label class="note" style="display:block;margin-top:10px">It refills <b id="btRv"></b><input type="range" id="btR" min="10" max="100" step="5" style="width:100%"></label>
+    <p class="note" id="btSay" style="margin-top:10px"></p><p class="note" id="btMsg">For someone else it's sent quietly and kicks in the next time their game checks the mail.</p>
+    <div class="row2"><button class="btn go" id="btGo">Save</button><button class="btn" id="btDef">Back to normal</button><button class="btn" data-close>Cancel</button></div>`);
+  const C=$('#btC',m),H=$('#btH',m),R=$('#btR',m);
+  const val=()=>cleanTune({calm:+C.value,hit:+H.value/100,refill:+R.value/100});
+  const show=()=>{const t=val();$('#btCv',m).textContent=`${(t.calm/1000).toFixed(2)} s apart`;$('#btHv',m).textContent=`${Math.round(t.hit*100)}%`;$('#btRv',m).textContent=`${Math.round(t.refill*100)}% a second`;$('#btSay',m).textContent=tuneSays(t)};
+  const load=id=>{const t=cur(id);C.value=t.calm;H.value=Math.round(t.hit*100);R.value=Math.round(t.refill*100);show()};
+  [C,H,R].forEach(x=>x.oninput=show);$('#btTo',m).onchange=e=>load(e.target.value);load(first.id);
+  $('#btDef',m).onclick=()=>{C.value=BULK_CALM_MS;H.value=Math.round(BULK_MASH_HIT*100);R.value=Math.round(BULK_REFILL*100);show()};
+  $('#btGo',m).onclick=async()=>{const b=$('#btGo',m);if(b.disabled)return;const to=ps.find(p=>p.id===$('#btTo',m).value);if(!to)return;const t=val();
+    if(to.id===PROFILE.id){S.bulkTune=t;save('now');closeModal(true);toast('🤲 Steady meter saved.','good');return}
+    if(!dbNS){$('#btMsg',m).textContent='Tuning someone else needs the online save.';return}
+    b.disabled=true;const id='o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    const doc={from:PROFILE.id,fromName:PROFILE.name,to:to.id,toName:to.name,give:[],want:[],gift:true,cash:0,bulkTune:t,status:'open',at:Date.now(),big:{},wantBig:{}};
+    try{await dbNS.doc('offers/'+id).set(doc)}catch(e){b.disabled=false;$('#btMsg',m).textContent="Couldn't send it. Try again.";return}
+    outAdd({...doc,id});S.bulkTuneSent=S.bulkTuneSent||{};S.bulkTuneSent[to.id]=t;save(true);closeModal(true);toast(`🤲 ${to.name}'s Steady meter will update when the game checks the mail.`,'good',6000)}}
 function bulkMeterDraw(){const st=$('#bbSt');if(!st)return;if(S.loc!=='bulk'||!S.bulkTip||(S.bulkGot||{}).s){if(st.innerHTML)st.innerHTML='';return}
   const v=Math.round(bulkSteady()*100),col=v>=80?'var(--good)':v>=50?'#e8b93a':'#d9534f';let i=st.querySelector('i'),b=st.querySelector('b');
   if(!i){st.innerHTML=`🤲 Steady hands <span class="bbm"><i></i></span> <b></b>`;i=st.querySelector('i');b=st.querySelector('b')}
@@ -6559,7 +6586,7 @@ function bulkSell(c){const v=Math.round(valueOf(c)*(up('bulk')?1:.5)*100)/100;S.
 function bulkPull(){
   if(!PROFILE||S.loc!=='bulk'||instaBusy)return;
   if(S.pile<=0){bulkEndCheck();return}
-  const now=performance.now(),calm=now-bulkLastT>=BULK_CALM_MS;bulkLastT=now;const mv=bulkSteady(now);bulkMV=calm?mv:Math.max(0,mv-BULK_MASH_HIT);bulkMT=now;
+  const now=performance.now(),tu=bulkT(),calm=now-bulkLastT>=tu.calm;bulkLastT=now;const mv=bulkSteady(now);bulkMV=calm?mv:Math.max(0,mv-tu.hit);bulkMT=now;
   S.bulkHand=(S.bulkHand||0)+1;
   let c=drawFromPile();if(!c)return;
   // Grandpa's secret: only for hand pulls, only after Grandma's tip, and only when you're not mashing
@@ -8895,7 +8922,8 @@ async function settleOffers(){if(!PROFILE||!dbNS)return;const me=PROFILE.id;S.of
   OFF_IN.forEach(o=>{if(o.box&&o.status!=='open')giftRemember(o,'got')});OFF_OUT.forEach(o=>{if(o.box)giftRemember(o,'sent')});
   for(const o of OFF_IN){if(o.kind==='dadidea'){if(o.status==='open'&&!cuTold.has(o.id)){cuTold.add(o.id);toast(`💡 Dad has an idea for the game! Say yes or no.`,'gold',8000);queueModal(()=>dadAskModal(OFF_IN.find(x=>x.id===o.id)))}
       else if(o.status==='built'){S.dadSeen=S.dadSeen||{};if(!S.dadSeen[o.id]){S.dadSeen[o.id]=1;const m=`✅ Dad built the idea you said yes to: "${(o.text||'').slice(0,60)}"`;toast(m,'gold',9000);mailLog(m);save(true)}try{await dbNS.doc('offers/'+o.id).delete()}catch(e){}}continue}
-    if(o.kind){if(o.status==='open'&&!cuTold.has(o.id)){cuTold.add(o.id);toast(o.kind==='idea'?`💡 ${o.fromName} has an idea for the game: "${(o.text||'').slice(0,60)}". See Upgrades.`:o.kind==='upshare'?`📬 ${o.fromName} sent you an upgrade: ${o.up&&o.up.name}. See Upgrades.`:`📬 ${o.fromName} made an upgrade for you to approve: ${o.up&&o.up.name}. See Upgrades.`,'gold',8000)}continue}if(!(o.gift&&o.status==='open')||S.offerDone[o.id]||offerBusy.has(me+':'+o.id)||PROFILE.id!==me)continue;offerBusy.add(me+':'+o.id);
+    if(o.kind){if(o.status==='open'&&!cuTold.has(o.id)){cuTold.add(o.id);toast(o.kind==='idea'?`💡 ${o.fromName} has an idea for the game: "${(o.text||'').slice(0,60)}". See Upgrades.`:o.kind==='upshare'?`📬 ${o.fromName} sent you an upgrade: ${o.up&&o.up.name}. See Upgrades.`:`📬 ${o.fromName} made an upgrade for you to approve: ${o.up&&o.up.name}. See Upgrades.`,'gold',8000)}continue}if(o.bulkTune&&o.gift&&o.status==='open'&&!S.offerDone[o.id]&&PROFILE.id===me){markDone(o.id);S.bulkTune=cleanTune(o.bulkTune);changed=true;bulkMeterDraw();try{await dbNS.doc('offers/'+o.id).update({status:'accepted',doneAt:Date.now()})}catch(e){}continue}
+    if(!(o.gift&&o.status==='open')||S.offerDone[o.id]||offerBusy.has(me+':'+o.id)||PROFILE.id!==me)continue;offerBusy.add(me+':'+o.id);
     markDone(o.id);takeBig(o.big);(o.give||[]).forEach(k=>addCard(fromKey(k),'gift'));changed=true;
     if(o.box)takeGiftBox(o);
     else if(o.cash>0){const c=Math.round(+o.cash*100)/100;S.cash+=c;mailLog(`💵 ${o.fromName} sent you ${money(c)}.`);toast(`💵 ${o.fromName} sent you ${money(c)}!`,'gold',8000);updateHeader()}
@@ -8906,7 +8934,7 @@ async function settleOffers(){if(!PROFILE||!dbNS)return;const me=PROFILE.id;S.of
     if(o.kind==='upshare'){const nm=o.toName||'They',n=(o.up&&o.up.name)||'your upgrade';toast(o.status==='accepted'?`${nm} added "${n}" to their Upgrades.`:`${nm} passed on "${n}".`,'good',6000);mailLog(o.status==='accepted'?`${nm} added your upgrade "${n}".`:`${nm} passed on your upgrade "${n}".`);try{await dbNS.doc('offers/'+o.id).delete()}catch(e){}continue}
     if(o.kind==='upgrade'){cuSettle(o);try{await dbNS.doc('offers/'+o.id).delete()}catch(e){}continue}const nm=o.toName||'They';
     if(o.status==='accepted'){if(!o.gift){takeBig(o.wantBig);(o.want||[]).forEach(k=>addCard(fromKey(k),'trade'));S.stats.trades++;addXP(15);mailLog(`${nm} took your trade. You got ${cardsTxt(o.want)}.`);toast(`${nm} took your trade! You got ${cardsTxt(o.want)}.`,'gold',8000)}
-      else mailLog(o.box?`🎁 ${nm} opened your gift box.`:o.cash>0?`${nm} got the ${money(o.cash)} you sent.`:`${nm} got the ${plural(o.give.length,'card')} you sent.`)}
+      else mailLog(o.bulkTune?`🤲 ${nm}'s Steady meter is updated.`:o.box?`🎁 ${nm} opened your gift box.`:o.cash>0?`${nm} got the ${money(o.cash)} you sent.`:`${nm} got the ${plural(o.give.length,'card')} you sent.`)}
     else{(o.give||[]).forEach(k=>addCard(fromKey(k),'trade'));const why=o.status==='passed'?`${nm} passed on your trade.`:o.status==='countered'?`${nm} sent back a counter offer.`:'You canceled your offer.';
       mailLog(why);toast(`${why} Your cards are back in your binder.`,'',6000)}
     try{await dbNS.doc('offers/'+o.id).delete()}catch(e){}}
@@ -10007,7 +10035,7 @@ $('#resetBtn').onclick=()=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-11-30.1529';
+const APP_VERSION = '2026-11-30.1535';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
