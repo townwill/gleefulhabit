@@ -4820,6 +4820,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:44,d:'Nov 29',t:'Sneakier storage units',items:['🕵️ Storage unit pictures are trickier now: that guitar case might be empty and that sneaker might be one ugly shoe. All three units look more alike, so guess carefully!']},
   {id:43,d:'Nov 29',t:'Fresh auctions',items:["🔨 Dad can open today's storage units again for anyone. It shows up like a gift box."]},
   {id:42,d:'Nov 29',t:'Auctions, the slow way',items:['🔨 You can bid on all three units every day now!','✋ Auction lots get sorted by hand, one handful at a time. No instant sorts or helpers. A lot takes about 15 to 20 minutes.','🗑️ Trash has to be carried out to the dumpster bag by bag before you pay the dump.','🤫 The pictures look more alike now, so you have to look closely.']},
   {id:41,d:'Nov 29',t:'Packed storage units',items:['📦 Storage units are packed fuller now: more boxes, more bags and more stuff to find in all three!']},
@@ -5084,7 +5085,7 @@ async function dadCopy(o){const txt=dadPrompt(o);try{await navigator.clipboard.w
 const DAD_WORD={open:'⏳ Waiting for Colton',yes:'👍 Colton said yes! Build it',no:'👎 Colton said no',built:'✅ Built'};
 function dadHTML(){if(!PROFILE)return '';const when=t=>new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
   if(isApprover()){const k=kidProfile();if(!k)return giveInstaHTML();const list=OFF_OUT.filter(o=>o.kind==='dadidea').sort((a,b)=>({yes:0,open:1,no:2,built:3}[a.status]-{yes:0,open:1,no:2,built:3}[b.status])||b.at-a.at);
-    return giveInstaHTML()+`<h3 class="sech">🧒 Ask ${esc(k.name)}</h3><div class="up" style="margin-bottom:10px"><h4>💡 Suggest a feature to ${esc(k.name)}</h4><p>He says yes or no. A yes comes back here (and to ntfy) for you to build.</p><button class="btn go" id="dadOpen">Suggest a feature</button></div>`
+    return giveInstaHTML()
       +(list.length?`<div class="grid">${list.map(o=>`<div class="up"><h4>${DAD_WORD[o.status]||''} <small>${when(o.at)}</small></h4><p style="white-space:pre-wrap">${esc(o.text)}</p><div class="row2" style="justify-content:flex-start;flex-wrap:wrap">`
         +(o.status==='yes'?`<button class="btn go sm" data-dclaude="${esc(o.id)}">Copy for Claude</button><button class="btn sm" data-dbuilt="${esc(o.id)}">It's built ✓</button>`:'')
         +(o.status==='open'?`<button class="btn sm" data-ddrop="${esc(o.id)}">Take it back</button>`:o.status==='yes'?'':`<button class="btn sm" data-ddrop="${esc(o.id)}">Clear</button>`)+`</div></div>`).join('')}</div>`:'')}
@@ -5092,8 +5093,9 @@ function dadHTML(){if(!PROFILE)return '';const when=t=>new Date(t).toLocaleStrin
   return `<h3 class="sech">💡 Dad's ideas</h3><div class="grid">${list.map(o=>`<div class="up"><h4>💡 Dad has an idea! <small>${when(o.at)}</small></h4><p style="white-space:pre-wrap">${esc(o.text)}</p><p>Should Dad add this to the game?</p><div class="row2" style="justify-content:flex-start"><button class="btn go sm" data-dyes="${esc(o.id)}">👍 Yes</button><button class="btn sm" data-dno="${esc(o.id)}">👎 No</button></div></div>`).join('')}</div>`}
 /* ---------- Will gives instant sorts (Nov 2026): free and unlimited, to any other player, with a note.
    Sent as a gift-box doc carrying only `insta`, so the receiver's takeGiftBox + giftUnwrap handle it. Will's own tokens are untouched. */
-function giveInstaHTML(){if(!isApprover())return '';
-  return aucResetHTML()+(!allProfiles().some(p=>p.id!==PROFILE.id)?'':`<h3 class="sech">⚡ Give an instant sort</h3><div class="up" style="margin-bottom:10px"><h4>⚡ Give anyone an instant sort</h4><p>Free from you, as many as you like. They get it with your note.</p><button class="btn go" id="giOpen">Give an instant sort</button></div>`)}
+// Will's tools, one compact row of small buttons (was three big cards)
+function giveInstaHTML(){if(!isApprover())return '';const k=kidProfile(),others=allProfiles().some(p=>p.id!==PROFILE.id);
+  return `<h3 class="sech">🛠️ Dad's tools</h3><div class="row2" style="justify-content:flex-start;flex-wrap:wrap;gap:8px;margin:0 0 12px"><button class="btn sm" id="arOpen" title="Open today's auction units again (lots, items and trash already won stay)">🔨 Reset auctions</button>${others?`<button class="btn sm" id="giOpen" title="Free from you, as many as you like">⚡ Give an instant sort</button>`:''}${k?`<button class="btn sm" id="dadOpen" title="He says yes or no; a yes comes back here (and to ntfy)">💡 Suggest a feature to ${esc(k.name)}</button>`:''}</div>`}
 // Will only: open today's auction units again, for himself (right away) or for another player (sent like a gift box, applied by takeGiftBox)
 function aucResetHTML(){return `<h3 class="sech">🔨 Reset auctions</h3><div class="up" style="margin-bottom:10px"><h4>🔨 Open today's auction units again</h4><p>Clears today's auction results so all three units can be bid on again. Lots, items and trash you already won stay.</p><button class="btn go" id="arOpen">Reset auctions</button></div>`}
 function aucResetModal(){const ps=allProfiles();const inp='font:inherit;font-size:16px;background:var(--panel2);color:inherit;border:1px solid var(--line);border-radius:10px;padding:10px';
@@ -5762,6 +5764,8 @@ const AUC_JUNK=[['👶','Bag of baby clothes',5,40],['📦','Stack of empty boxe
 const AUC_GEM=[['📻','1950s tube radio',1500,4000],['🪧','Old diner neon sign',3000,9000],['🎺','Old trumpet in a case',800,3000]];
 const AUC_GOOD=[['🎸','Electric guitar',6000,30000],['🏄','Longboard surfboard',2000,8000],['👟','Rare sneakers, still in the box',3000,18000],['⛳','Set of golf clubs',2000,10000],['🚲','Vintage road bike',1500,7000],['🛹','Skateboard deck collection',1000,5000],['🥁','Drum kit',4000,16000],['⚾','Signed baseball',6000,40000,'mem'],['🏈','Signed football helmet',8000,36000,'mem'],['🎮','Box of old video games',2000,10000]];
 const AUC_EPIC=[['🏍️','Classic motorcycle',60000,240000],['🎸','1959 sunburst guitar',80000,400000],['🎰','Pinball machine',16000,80000],['🎶','Jukebox that still works',20000,70000],['🕹️','Arcade cabinet',10000,50000],['⌚','Gold watch',30000,160000],['👕','Signed jersey, framed',60000,500000,'mem'],['🏀','Signed game ball',20000,120000,'mem']];
+// what decoys turn out to be when you open the unit
+const AUC_DECOYS=[['🎸','Guitar case… empty'],['👟','One sneaker. Just one.'],['👞','Ugly old dress shoes'],['🥾','Muddy boots with holes'],['👠','A single high heel'],['🏄','Boogie board, snapped in half'],['🧸','Teddy bear missing an eye'],['🎮','Game controller, no console'],['📻','Radio full of dead batteries'],['🏆','Participation trophy, 1997'],['🕹️','Joystick from a broken arcade game'],['🚲','Bike with no wheels'],['⛳','One golf club, bent'],['🛹','Skateboard with no wheels'],['📺','Old TV with a cracked screen'],['🧳','Suitcase full of socks'],['🪞','Cracked mirror'],['⌚','Plastic toy watch'],['🎰','Piggy bank shaped like a slot machine (empty)'],['🏀','Flat basketball'],['⚾','Dog-chewed baseball']];
 const AUC_BUYERS=[['🧔','Marco from Reno'],['👩‍💼','Collector Kim'],['🧢','Dusty the Picker'],['👩‍🎤','Gail from the guitar shop'],['🛻','A guy in a red truck'],['👨‍🦳','Big Lou'],['👩','Tina the Reseller'],['🎓','Professor Pete'],['🕵️','A quiet man in a hat'],['👨‍🍳','Chef Tony']];
 const AUC_SPS=['nba','mlb','nfl','nhl'];
 let AUC_MEMO=null;
@@ -5802,10 +5806,13 @@ function aucUnits(){const day=puzDay();if(AUC_MEMO&&AUC_MEMO.day===day)return AU
     // what you can see through the door (Nov 2026): the same kind of clutter in every unit, plus a few of the real things inside.
     // Labels and box counts never depend on the tier, so the picture hints but never gives it away.
     {const r3=srand(hash(day+'|auc3|'+i)),qi=(a,b)=>a+Math.floor(r3()*(b-a+1)),sh=[],put=(t,n)=>{for(let k=0;k<n;k++)sh.push(t)};
-      put('bag',qi(2,5));put('box',qi(3,5));put('cbox',qi(1,3));if(r3()<(u.packs.length?.55:.3))put('pack',1);
-      const moto=u.items.some(x=>x.e==='🏍️');if(r3()<(moto?.7:.3))put('tarp',1);if(u.items.some(x=>x.e==='👕')&&r3()<.5)put('frame',1);
+      put('bag',qi(2,5));put('box',qi(3,5));put('cbox',qi(1,3));if(r3()<.4)put('pack',1);
+      if(r3()<.4)put('tarp',1);if(r3()<(u.items.some(x=>x.e==='👕')?.5:.3))put('frame',1);
       const vis=u.items.filter(x=>x.e!=='👕').slice();for(let k=vis.length-1;k>0;k--){const j=Math.floor(r3()*(k+1));[vis[k],vis[j]]=[vis[j],vis[k]]}
-      vis.slice(0,qi(2,4)).forEach(x=>sh.push(x.e));u.show=sh}
+      vis.slice(0,2).forEach(x=>sh.push(x.e));
+      // decoys: things you can see that turn out to be nothing (an empty guitar case, one ugly shoe…)
+      const have=new Set(sh);u.decoys=[];const dl=AUC_DECOYS.slice();for(let k=qi(2,3);k>0&&dl.length;){const d=dl.splice(Math.floor(r3()*dl.length),1)[0];if(have.has(d[0])||u.items.some(x=>x.e===d[0]))continue;have.add(d[0]);sh.push(d[0]);u.decoys.push(d);k--}
+      u.show=sh}
     // the rivals who showed up, each with a hidden top price
     const ids=draw([0,1,2,3],ri(2,4)).map(x=>x),base=t==='dud'?rr(4000,15000):t==='good'?rr(25000,105000):rr(90000,400000),loud=u.show.some(s=>s==='🎸'||s==='🏍️'||s==='tarp');
     u.riv=ids.map(id=>{const st=AUC_RIVALS[id].st;let mx=st==='fast'?base*rr(.5,.85):st==='big'?base*rr(.8,1.15)*(loud?1.3:1):st==='cheap'?Math.min(base*.6,25000):base*rr(.3,1.2);return {id,max:Math.round(Math.min(AUC_CAP,mx))}});
@@ -5987,7 +5994,7 @@ function aucWin(u,price){const a=aucDay();a.res[u.i]={by:'you',price};S.cash-=pr
 function aucReveal(u,price){const tr=AUC_TIER[u.t],cards=u.lots.reduce((s,l)=>s+l.n,0);
   const rows=[].concat(u.lots.map(l=>`<li>🃏 <b>${num(l.n)}</b> cards: ${esc(l.label)}${l.kone?' <span class="note">(something special at the bottom…)</span>':''}</li>`),
     u.packs.length?[`<li>📦 ${u.packs.length} sealed ${u.packs.length>1?'boxes':'box'}: ${u.packs.map(id=>esc((PACKS.find(p=>p.id===id)||{}).name||id)).join(', ')} <span class="note">(Packs tab, Gift packs)</span></li>`]:[],
-    u.items.map(it=>`<li>${it.e} ${esc(it.name)}</li>`),u.trash?[`<li>🗑️ Trash. Haul-away costs <b>${aucM(u.trash)}</b></li>`]:[]).join('');
+    u.items.map(it=>`<li>${it.e} ${esc(it.name)}</li>`),(u.decoys||[]).map(d=>`<li style="opacity:.7">${d[0]} ${esc(d[1])} <span class="note">(worth nothing)</span></li>`),u.trash?[`<li>🗑️ Trash. Haul-away costs <b>${aucM(u.trash)}</b></li>`]:[]).join('');
   const m=modal(`<h2>You won ${u.name}!</h2><div class="bbtier" style="background:${tr[2]}">${tr[0]} ${tr[1]}</div><p>You paid <b>${aucM(price)}</b>. You roll up the door and look inside…</p><ul class="bblist">${rows}</ul>
     <p class="note">${u.t==='dud'?"Mostly junk. Sell what you can and haul the trash.":u.t==='good'?'A good haul! Sort the cards and sell the rest.':'JACKPOT. This is the one everybody wanted.'}</p>
     <div class="row2">${cards?`<button class="btn go" id="arSort">Sort the cards</button>`:''}${u.items.length||u.trash?`<button class="btn${cards?'':' go'}" id="arSell">My stuff</button>`:''}<button class="btn" id="arBack">Back to BidBarn</button></div>`);
@@ -9824,7 +9831,7 @@ $('#resetBtn').onclick=()=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-11-29.1645';
+const APP_VERSION = '2026-11-29.1647';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
