@@ -538,10 +538,10 @@ body:has(.selbar) .wrap{padding-bottom:110px}body:has(.selbar) #toasts{bottom:12
 @keyframes bbFlip{0%{transform:rotateX(0)}100%{transform:rotateX(-88deg);filter:brightness(.55)}}
 .bbfront{position:absolute;left:0;right:0;bottom:0;height:70px;z-index:3;background:linear-gradient(#cf9f62,#a9793f);border-radius:4px;box-shadow:0 10px 18px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.3),inset 0 -3px 0 rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center}
 .bbfront span{font-family:var(--display);letter-spacing:2px;color:#4a2f14;font-size:17px;border:2px solid rgba(74,47,20,.7);padding:4px 12px;transform:rotate(-2deg);opacity:.8}
-.bbfull{position:fixed;inset:0;z-index:45;background:radial-gradient(circle at 50% 40%,#3a2a18,#120c06 75%);overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:calc(54px + env(safe-area-inset-top,0px)) 12px 12px}
+.bbfull{position:fixed;inset:0;z-index:45;background:radial-gradient(circle at 50% 40%,#3a2a18,#120c06 75%);overflow-x:hidden;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(58px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))}
 .bbfin{width:100%;display:flex;justify-content:center}.bbfin .bbx{transform-origin:top center;width:380px;flex:none}
 .bbfx{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:2;font-size:16px;padding:10px 16px;min-height:44px}
-.bbflip{position:relative;z-index:2;margin-top:auto;margin-bottom:calc(8px + env(safe-area-inset-bottom,0px));min-width:260px}
+.bbflip{position:relative;z-index:2;flex:none;margin-top:14px;min-width:260px}
 body.bbopen{overflow:hidden}
 .bbv{min-height:20px;font-size:13px;color:var(--muted);text-align:center;max-width:380px}
 .bbst{font-size:13px;color:var(--ink);display:flex;align-items:center;gap:6px;min-height:0}.bbm{display:inline-block;width:110px;height:8px;border-radius:5px;background:rgba(255,255,255,.15);overflow:hidden}.bbm i{display:block;height:100%;transition:width .12s linear,background .3s}.bbst b{font-weight:600;min-width:120px}
@@ -4851,6 +4851,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:56,d:'Nov 30',t:'Big box fix',items:['📦 The big bulk box fits the screen now, with the Flip button underneath.']},
   {id:55,d:'Nov 30',t:'Big box',items:['📦 The bulk box pops out big when you start flipping. Tap ✕ Smaller to shrink it, or ⤢ Big box to make it big again.','🤲 The Steady hands meter shows right away now.']},
   {id:54,d:'Nov 30',t:'Steady meter settings',items:['🛠️ Dad can now tune the Steady hands meter in the bulk boxes, if it feels too slow.']},
   {id:53,d:'Nov 30',t:'Steady hands',items:['🤲 The Steady hands meter in the bulk boxes is live now. Mashing drains it, and it fills back up when you slow down. Find a rhythm that keeps it full!']},
@@ -6618,8 +6619,8 @@ function bulkFullOpen(){if(bulkFull||S.loc!=='bulk'||tab!=='shed')return;bulkFul
   o.hidden=false;document.body.classList.add('bbopen');bulkFullFit();bulkRedraw()}
 function bulkFullClose(){if(!bulkFull)return;bulkFull=false;const o=$('#bbFull');if(o){o.hidden=true}document.body.classList.remove('bbopen');const x=$('#bbFin .bbx'),t=$('#table');if(x&&t){t.innerHTML='';t.appendChild(x);x.style.transform='';x.style.margin=''}bulkRedraw()}
 function bulkFullFit(){const o=$('#bbFull'),fin=$('#bbFin'),t=$('#table');if(!o||!fin)return;let x=$('#bbFin .bbx');if(!x){x=t&&t.querySelector('.bbx');if(!x)return;fin.innerHTML='';fin.appendChild(x)}
-  x.style.transform='';const w=x.offsetWidth||380,h=x.offsetHeight||360;const sc=Math.max(1,Math.min(3,(innerWidth-24)/w,(innerHeight-170)/h));o.dataset.s=sc.toFixed(3);
-  x.style.transform=`scale(${sc})`;x.style.margin=`${Math.round((sc-1)*h/2)}px auto`}
+  x.style.transform='';const w=x.offsetWidth||380,h=x.offsetHeight||360;const sc=Math.max(1,Math.min(3,(innerWidth-24)/w,(innerHeight-160)/h));o.dataset.s=sc.toFixed(3);
+  x.style.transform=`scale(${sc})`;x.style.margin=`0 auto ${Math.round((sc-1)*h)}px`}
 function bulkRedraw(){const sc=bulkScale();document.querySelectorAll('.bbcard canvas').forEach(cv=>{const c=cv._bc;if(c)drawCard(cv,c,BB_W*sc),cv.style.width=BB_W+'px'})}
 addEventListener('resize',()=>{if(bulkFull){bulkFullFit();bulkRedraw()}});
 setInterval(()=>{if(bulkFull&&(!PROFILE||S.loc!=='bulk'||tab!=='shed'))bulkFullClose()},300);
@@ -10057,7 +10058,7 @@ $('#resetBtn').onclick=()=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-11-30.1546';
+const APP_VERSION = '2026-11-30.1549';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
