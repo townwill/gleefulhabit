@@ -129,7 +129,7 @@ button:focus-visible, input:focus-visible, select:focus-visible{outline:2px soli
 #breakLock{position:fixed;inset:0;z-index:9999;background:rgba(10,12,18,.96);display:grid;place-items:center;padding:16px}
 #breakLock[hidden]{display:none}
 .mbox.bbbox{padding:0;overflow:hidden;background:#f6f1e6;color:#2b2620;border-color:#d9cdb5}
-.bbsite{width:100%;text-align:left;display:flex;flex-direction:column}.bbsite h2,.bbsite h3{color:#2b2620}.bbsite p,.bbsite .bbnote,.bbsite .acnow{color:#3d352b}.bbsite .note{color:#7a6f60}.bbsite .note{color:#7a6f60}
+.bbsite{width:100%;text-align:left;display:flex;flex-direction:column}.bbsite h2,.bbsite h3,.mbox.bbbox .bbsite h2{color:#2b2620}.bbsite p,.bbsite .bbnote,.bbsite .acnow{color:#3d352b}.bbsite .note{color:#7a6f60}.bbsite .note{color:#7a6f60}
 .bbhead{background:#c4562e;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .bblogo{font:900 24px/1 system-ui;letter-spacing:-.5px}.bblogo small{font-size:14px;opacity:.85}.bbtag{font-size:13px;opacity:.9}
 .bbtabs{display:flex;gap:4px;background:#e9dfcb;padding:6px 10px 0}.bbtab{font:inherit;font-weight:700;border:0;background:transparent;color:#6b5f4d;padding:8px 14px;border-radius:10px 10px 0 0;cursor:pointer;min-height:40px}.bbtab.on{background:#f6f1e6;color:#2b2620}
@@ -144,8 +144,9 @@ button:focus-visible, input:focus-visible, select:focus-visible{outline:2px soli
 #acStage{display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center}#acPic{border-radius:10px;width:100%;max-width:640px;height:auto}
 .acnow{display:flex;flex-direction:column;font-size:20px}.accall{font:800 22px/1.2 system-ui;color:#c4562e;min-height:28px}.accall.pulse{animation:pop .3s ease-out}
 .acriv{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.acr{position:relative;background:#fff;border:2px solid #e0d5c0;border-radius:12px;padding:6px 10px;display:flex;flex-direction:column;align-items:center;font-size:12px;min-width:84px}.acr.hi{border-color:#c4562e;background:#fff3ec}.ace{font-size:26px}
-.acsay{position:absolute;top:-26px;left:50%;transform:translateX(-50%);background:#2b2620;color:#fff;border-radius:8px;padding:3px 8px;white-space:nowrap;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none}.acsay.on{opacity:1}
+.acsay{display:block;min-height:15px;max-width:120px;margin-top:2px;font-size:11px;line-height:1.3;font-style:italic;color:#9a4a22;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}.acsay.on{opacity:1}
 .bbtier{color:#111;font:900 18px/1 system-ui;padding:8px 16px;border-radius:999px}.bblist{text-align:left;margin:0;padding-left:20px;line-height:1.7}
+.bbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.bbgrid .bbitem{flex-direction:column;align-items:stretch;text-align:center}.bbgrid .bbitem>div{min-width:0;flex:1}.bbgrid .bbitem.trash{grid-column:1/-1;flex-direction:row;text-align:left;align-items:center}.bbgrid .bbbtns{flex-direction:column}.bbgrid .bbitem .bbe{font-size:40px;line-height:1}
 .bbitem{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #e0d5c0;border-radius:12px;padding:10px;flex-wrap:wrap}.bbitem>div{flex:1;min-width:160px;font-size:14px}.bbitem.trash{background:#fbe9e7}.bbe{font-size:34px}.bbe.big{font-size:56px;text-align:center}
 .bbbtns{display:flex;gap:6px;flex-wrap:wrap}.bbsite #trStage p,.bbsite #acStage p{color:#3d352b}.trbags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:460px}.trbag{font-size:26px;width:52px;height:52px;border-radius:12px;border:2px solid #d9cdb5;background:#fff;cursor:pointer}.trbag.gone{background:#e8f5e9;border-color:#a5d6a7;font-size:20px;color:#2e7d32}.trbag:disabled:not(.gone){opacity:.5}.trbar{width:100%;max-width:460px;height:12px;border-radius:8px;background:#e9dfcb;overflow:hidden}.trbar i{display:block;height:100%;background:#c4562e}.bbneg{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
 .bbchat{display:flex;flex-direction:column;gap:6px;width:100%;max-width:420px}.bbchat .them{align-self:flex-start;background:#fff;border:1px solid #e0d5c0;border-radius:12px;padding:6px 10px;text-align:left}.bbchat .me{align-self:flex-end;background:#c4562e;color:#fff;border-radius:12px;padding:6px 10px}
@@ -4820,6 +4821,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:45,d:'Nov 29',t:'Buy it back',items:["🤝 Lost an auction? The winner will always sell you the unit, for a little more than they paid. Same if nobody bid on it.","🧱 My stuff is a neat grid now."]},
   {id:44,d:'Nov 29',t:'Sneakier storage units',items:['🕵️ Storage unit pictures are trickier now: that guitar case might be empty and that sneaker might be one ugly shoe. All three units look more alike, so guess carefully!']},
   {id:43,d:'Nov 29',t:'Fresh auctions',items:["🔨 Dad can open today's storage units again for anyone. It shows up like a gift box."]},
   {id:42,d:'Nov 29',t:'Auctions, the slow way',items:['🔨 You can bid on all three units every day now!','✋ Auction lots get sorted by hand, one handful at a time. No instant sorts or helpers. A lot takes about 15 to 20 minutes.','🗑️ Trash has to be carried out to the dumpster bag by bag before you pay the dump.','🤫 The pictures look more alike now, so you have to look closely.']},
@@ -5095,7 +5097,7 @@ function dadHTML(){if(!PROFILE)return '';const when=t=>new Date(t).toLocaleStrin
    Sent as a gift-box doc carrying only `insta`, so the receiver's takeGiftBox + giftUnwrap handle it. Will's own tokens are untouched. */
 // Will's tools, one compact row of small buttons (was three big cards)
 function giveInstaHTML(){if(!isApprover())return '';const k=kidProfile(),others=allProfiles().some(p=>p.id!==PROFILE.id);
-  return `<h3 class="sech">🛠️ Dad's tools</h3><div class="row2" style="justify-content:flex-start;flex-wrap:wrap;gap:8px;margin:0 0 12px"><button class="btn sm" id="arOpen" title="Open today's auction units again (lots, items and trash already won stay)">🔨 Reset auctions</button>${others?`<button class="btn sm" id="giOpen" title="Free from you, as many as you like">⚡ Give an instant sort</button>`:''}${k?`<button class="btn sm" id="dadOpen" title="He says yes or no; a yes comes back here (and to ntfy)">💡 Suggest a feature to ${esc(k.name)}</button>`:''}</div>`}
+  return `<h3 class="sech">🛠️ Dad's tools</h3><div class="row2" style="display:flex;justify-content:flex-start;flex-wrap:wrap;gap:8px;margin:0 0 12px"><button class="btn sm" id="arOpen" title="Open today's auction units again (lots, items and trash already won stay)">🔨 Reset auctions</button>${others?`<button class="btn sm" id="giOpen" title="Free from you, as many as you like">⚡ Give an instant sort</button>`:''}${k?`<button class="btn sm" id="dadOpen" title="He says yes or no; a yes comes back here (and to ntfy)">💡 Suggest a feature to ${esc(k.name)}</button>`:''}</div>`}
 // Will only: open today's auction units again, for himself (right away) or for another player (sent like a gift box, applied by takeGiftBox)
 function aucResetHTML(){return `<h3 class="sech">🔨 Reset auctions</h3><div class="up" style="margin-bottom:10px"><h4>🔨 Open today's auction units again</h4><p>Clears today's auction results so all three units can be bid on again. Lots, items and trash you already won stay.</p><button class="btn go" id="arOpen">Reset auctions</button></div>`}
 function aucResetModal(){const ps=allProfiles();const inp='font:inherit;font-size:16px;background:var(--panel2);color:inherit;border:1px solid var(--line);border-radius:10px;padding:10px';
@@ -5932,13 +5934,14 @@ function aucWire(m){m.querySelectorAll('[data-bb]').forEach(b=>b.onclick=()=>b.d
 function aucSite(){if(!PROFILE)return;const a=aucDay(),units=aucUnits(),trash=aucTrash();
   const cards=units.map(u=>{const res=a.res[u.i];let st;
     if(res&&res.by==='you')st=`<span class="bbwon">You won it for ${aucM(res.price)} · ${AUC_TIER[u.t][0]} ${AUC_TIER[u.t][1]}</span>`;
-    else if(res)st=`<span class="bbsold">${res.price?`Sold to ${esc(res.by)} for ${aucM(res.price)}`:esc(res.by)}</span>`;
+    else if(res){const bp=aucBuyPrice(u,res);st=`<span class="bbsold">${res.price?`Sold to ${esc(res.by)} for ${aucM(res.price)}`:esc(res.by)}</span>${bp?`<button class="btn go" data-buy="${u.i}"${S.cash<bp?' disabled':''}>${res.price?`Buy it from ${esc(res.by.split(' ')[0])}`:'Buy it from the office'} for ${aucM(bp)}</button>`:''}`}
     else st=`<button class="btn go" data-ac="${u.i}">Go to auction</button>`;
     const riv=u.riv.map(x=>AUC_RIVALS[x.id].e).join(' ');
     return `<div class="bbunit"><canvas data-pic="${u.i}"></canvas><div class="bbinfo"><b>${u.name}</b> · ${u.size} ft<br><span class="note">${esc(u.town)}</span><br><span class="note">Opening bid: a secret until you walk in</span><br><span class="note">Bidders here: ${riv}</span></div>${st}</div>`}).join('');
   const top=trash.length?`<p class="bbnote">🗑️ Haul away your trash before the next auction. <button class="btn sm" data-bb="stuff">Go to My stuff</button></p>`:`<p class="bbnote">Three units today. One is a dud, one is good and one is <b>epic</b>, but nobody knows which. Look closely at the pictures (tap one to see it big). The opening bid is only revealed once you walk in, and once you're in, the unit sells today: win it, or a rival takes it. You can bid on all three. Card lots have to be sorted by hand, one handful at a time.</p>`;
   const m=modal(aucShell(top+`<div class="bbunits">${cards}</div>`,'units'));m.querySelector('.mbox').classList.add('wide','bbbox');aucWire(m);
   m.querySelectorAll('[data-pic]').forEach(cv=>{const u=units[+cv.dataset.pic];drawUnitPic(cv,u,Math.min(640,cv.parentElement.clientWidth-20||300));cv.onclick=()=>aucZoom(u)});
+  m.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>aucBuy(+b.dataset.buy));
   m.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{if(aucTrash().length){toast('Haul your trash away first (My stuff).');return}if(a.done){toast("You're done for today.");return}aucBid(+b.dataset.ac)});
   updateHeader()}
 // live bidding
@@ -5963,10 +5966,10 @@ function aucBid(i){const u=aucUnits()[i],a=aucDay();if(!u||a.res[i]||a.done)retu
   const call=t=>{const c=$('#acCall',m);if(c){c.textContent=t;c.classList.remove('pulse');void c.offsetWidth;c.classList.add('pulse')}};
   const say=(k,t)=>{const e=$('#acSay'+k,m);if(e){e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1600)}};
   const finish=()=>{if(st.over)return;st.over=true;clearInterval(aucTimer);aucTimer=null;
-    if(st.high==null){a.res[i]={by:'Nobody bid. The unit was closed.'};save(true);call('No bids. Closed!');setTimeout(()=>{if($('#acStage'))aucSite()},1500);return}
+    if(st.high==null){a.res[i]={by:'Nobody bid. The unit was closed.',nobid:true};save(true);call('No bids. Closed!');setTimeout(()=>{if($('#acStage'))aucSite()},1500);return}
     if(st.high==='you'){call(`SOLD to you for ${aucM(st.cur)}!`);fanfare();aucWin(u,st.cur);setTimeout(()=>{closeModal(true);aucReveal(u,st.cur)},1400)}
-    else{const w=riv[st.high];a.res[i]={by:w.n,price:st.cur};save(true);call(`SOLD to ${w.n} for ${aucM(st.cur)}`);say(st.high,'Ha!');
-      setTimeout(()=>{if(!$('#acStage'))return;$('#acStage').insertAdjacentHTML('beforeend',`<div class="bbnote">Word around the lot: it was ${AUC_TIER[u.t][0]} <b>${AUC_TIER[u.t][1]}</b>. ${u.t==='epic'?'Ouch.':u.t==='dud'?'Dodged that one!':'Not bad for them.'}</div><div class="row2"><button class="btn go" id="acBack">Back to the units</button></div>`);$('#acBack').onclick=()=>aucSite()},900)}};
+    else{const w=riv[st.high];a.res[i]={by:w.n,price:st.cur,rid:w.id};save(true);call(`SOLD to ${w.n} for ${aucM(st.cur)}`);say(st.high,'Ha!');
+      setTimeout(()=>{if(!$('#acStage'))return;const bp=aucBuyPrice(u,a.res[i]);$('#acStage').insertAdjacentHTML('beforeend',`<div class="bbnote">${w.e} ${esc(w.n)}: "${esc(aucFlipLine(w))}"</div><div class="row2"><button class="btn go" id="acBuy"${S.cash<bp?' disabled':''}>Buy it from ${esc(w.n)} for ${aucM(bp)}</button><button class="btn" id="acBack">Back to the units</button></div>`);$('#acBack').onclick=()=>aucSite();$('#acBuy').onclick=()=>aucBuy(u.i)},900)}};
   $('#acBid',m).onclick=()=>{if(st.over||st.high==='you')return;const n=nextAmt();if(S.cash<n){toast('Not enough cash.');return}st.cur=n;st.high='you';st.count=0;call(st.cur>=AUC_CAP?'Top price! Nobody can go higher.':'You bid!');paint();if(st.cur>=AUC_CAP)setTimeout(finish,900)};
   $('#acDrop',m).onclick=()=>{if(st.over)return;if(st.high==='you'){toast("You have the high bid. Wait for the gavel!");return}
     // you're out: the rivals finish it between themselves
@@ -5974,13 +5977,21 @@ function aucBid(i){const u=aucUnits()[i],a=aucDay();if(!u||a.res[i]||a.done)retu
     st.cur=c;st.high=h;finish()};
   const tick=()=>{if(!$('#acStage')){if(!st.over){$('#acDrop')||0;st.over=true;clearInterval(aucTimer);aucTimer=null;
       // closed mid-auction: you keep a winning bid, otherwise you dropped out
-      if(st.high==='you'){aucWin(u,st.cur);setTimeout(()=>aucReveal(u,st.cur),200)}else{let c=st.cur,h=st.high;for(let k=0;k<60;k++){const n=c==null?u.start:aucNext(c);const can=riv.map((x,j)=>j).filter(j=>j!==h&&riv[j].max>=n);if(!can.length)break;h=can[Math.floor(Math.random()*can.length)];c=n}a.res[i]=h==null?{by:'Nobody bid. The unit was closed.'}:{by:riv[h].n,price:c};save(true)}}return}
+      if(st.high==='you'){aucWin(u,st.cur);setTimeout(()=>aucReveal(u,st.cur),200)}else{let c=st.cur,h=st.high;for(let k=0;k<60;k++){const n=c==null?u.start:aucNext(c);const can=riv.map((x,j)=>j).filter(j=>j!==h&&riv[j].max>=n);if(!can.length)break;h=can[Math.floor(Math.random()*can.length)];c=n}a.res[i]=h==null?{by:'Nobody bid. The unit was closed.',nobid:true}:{by:riv[h].n,price:c,rid:riv[h].id};save(true)}}return}
     const bl=$('#breakLock');if(bl&&!bl.hidden)return;if(st.over)return;
     const n=nextAmt(),capped=st.cur!=null&&st.cur>=AUC_CAP;
     const want=capped?[]:riv.map((x,j)=>j).filter(j=>j!==st.high&&riv[j].max>=n&&Math.random()<({fast:.6,big:.45,cheap:st.count>=1?.55:0,bluff:.42})[riv[j].st]);
     if(want.length&&!(st.cur==null&&st.count===0&&Math.random()<.5)){const j=want[Math.floor(Math.random()*want.length)];st.cur=n;st.high=j;st.count=0;call(`${riv[j].e} ${riv[j].n} bids ${aucM(n)}!`);say(j,pick(riv[j].say));paint();if(st.cur>=AUC_CAP)setTimeout(finish,900);return}
     st.count++;if(st.count===1)call(st.cur==null?'Who will start the bidding?':`${aucM(st.cur)}… going once…`);else if(st.count===2)call(st.cur==null?'Anybody? Last call…':'Going twice…');else finish()};
   paint();clearInterval(aucTimer);aucTimer=setInterval(tick,window.AUC_TICK||1300)}
+// lost it? the winner will always sell it to you, for a profit (each rival marks it up their own way); a no-bid unit sells at the opening bid
+const AUC_FLIP={fast:1.2,big:1.5,cheap:1.25,bluff:1.4};
+function aucBuyPrice(u,res){if(!res||res.by==='you')return 0;if(res.nobid)return u.start;if(!res.price)return 0;
+  const rid=res.rid!=null?res.rid:AUC_RIVALS.findIndex(x=>x.n===res.by),st=(AUC_RIVALS[rid]||{}).st||'big';return Math.ceil(res.price*(AUC_FLIP[st]||1.4)/1000)*1000}
+function aucFlipLine(w){return ({fast:'Tell you what, kid. Quick flip, small profit. Want it?',big:"Ray don't sell cheap. But Ray does sell.",cheap:'I suppose I could part with it… for a little something.',bluff:"Sal says I gotta be nice to you. I'll sell it. Not cheap."})[w.st]||'Want to buy it off me?'}
+function aucBuy(i){const u=aucUnits()[i],a=aucDay(),res=a.res[i];const bp=aucBuyPrice(u,res);if(!u||!bp)return;
+  if(aucTrash().length){toast('Haul your trash away first (My stuff).');return}if(S.cash<bp){toast('Not enough cash for that one.');return}
+  aucWin(u,bp);closeModal(true);fanfare();aucReveal(u,bp)}
 function aucWin(u,price){const a=aucDay();a.res[u.i]={by:'you',price};S.cash-=price;S.aucStats=S.aucStats||{won:0,spent:0,sold:0};S.aucStats.won++;S.aucStats.spent+=price;
   const units=aucUnits();
   // what's inside
@@ -6005,7 +6016,7 @@ function aucStuff(){const its=(S.aucItems||[]).slice().sort((a,b)=>(b.kind==='tr
   const rows=its.length?its.map(it=>{if(it.kind==='trash')return `<div class="bbitem trash"><span class="bbe">${it.e}</span><div><b>${esc(it.name)}</b><br><span class="note">From ${esc(it.from)}. Nobody wants it.</span></div><button class="btn go sm" data-haul="${it.id}">Haul it (${it.hauled||0}/${aucBags(it)} bags)</button></div>`;
     const lo=it.v*.75,hi=it.v*1.3,rd=x=>x>=1000?Math.round(x/100)*100:Math.round(x);
     return `<div class="bbitem"><span class="bbe">${it.e}</span><div><b>${esc(it.name)}</b><br><span class="note">From ${esc(it.from)}. Similar ones sell for ${aucM(rd(lo))}–${aucM(rd(hi))}</span></div><div class="bbbtns"><button class="btn go sm" data-neg="${it.id}">Find a buyer</button><button class="btn sm" data-pawn="${it.id}">Pawn shop: ${aucM(rd(it.v*.5))}</button></div></div>`}).join(''):`<p class="note">Nothing here yet. Win a unit and anything that isn't cards shows up here to sell.</p>`;
-  const m=modal(aucShell(`<p class="bbnote">Find a buyer to haggle, or take the pawn shop's quick half price.</p>${rows}`,'stuff'));m.querySelector('.mbox').classList.add('wide','bbbox');aucWire(m);
+  const m=modal(aucShell(`<p class="bbnote">Find a buyer to haggle, or take the pawn shop's quick half price.</p>${its.length?`<div class="bbgrid">${rows}</div>`:rows}`,'stuff'));m.querySelector('.mbox').classList.add('wide','bbbox');aucWire(m);
   m.querySelectorAll('[data-haul]').forEach(b=>b.onclick=()=>{const it=its.find(x=>x.id===b.dataset.haul);if(it)aucHaul(it)});
   if(0)m.querySelectorAll('[data-haul]').forEach(b=>b.onclick=()=>{const it=its.find(x=>x.id===b.dataset.haul);if(!it||S.cash<it.fee)return;S.cash-=it.fee;S.aucItems=(S.aucItems||[]).filter(x=>x!==it);toast(`The junk guy hauled it away for ${aucM(it.fee)}.`);save(true);updateHeader();aucStuff()});
   m.querySelectorAll('[data-pawn]').forEach(b=>b.onclick=()=>{const it=its.find(x=>x.id===b.dataset.pawn);if(!it)return;const p=it.v>=1000?Math.round(it.v*.5/100)*100:Math.round(it.v*.5);aucSold(it,p,'the pawn shop');aucStuff()});
@@ -9831,7 +9842,7 @@ $('#resetBtn').onclick=()=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-11-29.1647';
+const APP_VERSION = '2026-11-29.1649';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
