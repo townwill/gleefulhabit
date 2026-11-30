@@ -4821,6 +4821,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:49,d:'Nov 29',t:'A gift from Grandpa',items:['🏀 Colton: check your BidBarn collection!']},
   {id:48,d:'Nov 29',t:'Keep your finds',items:["🏠 Love something from a storage unit? Tap Keep it and it goes in My collection instead of getting sold. Change your mind any time."]},
   {id:47,d:'Nov 29',t:'More 1/1s at BidBarn',items:['🌟 Epic storage units now hide a 1/1 at the bottom half the time, and good units 1 time in 10!']},
   {id:46,d:'Nov 29',t:'Faster trash runs',items:['🗑️ Each trip to the dumpster takes 5 seconds now instead of 10.']},
@@ -4932,8 +4933,16 @@ function tgGift(){if(!PROFILE||!isColton()||S.tgGift)return;S.tgGift=true;S.inst
   queueModal(()=>{const m=modal(`<div style="text-align:center;width:100%"><div style="font-size:64px;line-height:1">🦃</div><h2>Happy Thanksgiving, kiddo!</h2><div class="letter">I'm thankful for a lot of things this year, and you're right at the top of the list. So your dad and I put something extra in the shed for you: a <b>free instant sort</b>. Pick any box and it's done in a snap.<br><br>Now go eat some pie.<br><br>— Grandpa (and Dad)</div>
     <div class="row2"><button class="btn go" id="tgUse">⚡ Use it now</button><button class="btn" data-close>Save it for later</button></div></div>`,{locked:true});
     $('#tgUse',m).onclick=()=>{closeModal(true);setTimeout(()=>instaPick('free'),200)}})}
+// Nov 29 2026: Colton sold/opened the Bob Cousy game ball before "Keep it" existed. Once (S.cousyGift): keep the one he still has, or give him a new one.
+function cousyGift(){if(!PROFILE||!isColton()||S.cousyGift)return;S.cousyGift=true;S.aucItems=S.aucItems||[];
+  const have=S.aucItems.find(x=>/Bob Cousy/.test(x.name||''));
+  if(have)have.kept=true;else S.aucItems.push({id:'it'+(++S.aucSeq||(S.aucSeq=1)),e:'🏀',name:'Signed Bob Cousy game ball',v:44500,kind:'mem',from:'Unit 11D',kept:true});
+  save('now');mailLog('🏀 Your signed Bob Cousy game ball is in your collection at BidBarn.');
+  queueModal(()=>{const m=modal(`<div style="text-align:center;width:100%"><div style="font-size:64px;line-height:1">🏀</div><h2>Look what Grandpa found!</h2><div class="letter">${have?'You asked to keep that signed Bob Cousy game ball. Done. It\'s on the shelf in your collection now, and nobody is selling it.':'Remember that signed Bob Cousy game ball from Unit 11D? I tracked down another one, just for you. It\'s on the shelf in your collection, and it\'s yours to keep.'}<br><br>Cousy was the best passer of his day. Six championships with the Celtics.<br><br>— Grandpa</div>
+    <div class="row2"><button class="btn go" id="cgSee">See my collection</button><button class="btn" data-close>Cool!</button></div></div>`,{locked:true});
+    $('#cgSee',m).onclick=()=>{closeModal(true);setTimeout(aucStuff,200)}})}
 async function choose(p){
-  setTimeout(notesCheck,2500);setTimeout(tgGift,3500);
+  setTimeout(notesCheck,2500);setTimeout(tgGift,3500);setTimeout(cousyGift,4000);
   if(PROFILE&&PROFILE.id!==p.id)save('now');
   PROFILE=null;await freshCloud(p.id);
   PROFILE={id:p.id,name:p.name,color:p.color};
@@ -9852,7 +9861,7 @@ $('#resetBtn').onclick=()=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-11-29.1656';
+const APP_VERSION = '2026-11-29.1702';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
