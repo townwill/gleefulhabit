@@ -47,6 +47,15 @@ const small = (page, sel) => page.evaluate(sel => [...document.querySelectorAll(
     await p.context().close();
   }
 
+  // an iPhone with a Dynamic Island has a ~59px top safe area: a hidden toast must be fully off screen, and the page must fill the screen
+  await page.evaluate(() => document.documentElement.style.setProperty('--sat', '59px')); await page.waitForTimeout(500);
+  check('a hidden toast is completely off screen under a tall top safe area (no pill peeking out)', await page.evaluate(() => { const r = document.getElementById('toast').getBoundingClientRect(); return r.bottom <= 0 && getComputedStyle(document.getElementById('toast')).visibility === 'hidden'; }));
+  await page.evaluate(() => toast('Hello')); await page.waitForTimeout(400);
+  check('...and a shown toast sits below the safe area', await page.evaluate(() => { const r = document.getElementById('toast').getBoundingClientRect(); return r.top >= 59 && r.bottom < 200; }));
+  await page.waitForTimeout(2800);
+  await page.evaluate(() => document.documentElement.style.removeProperty('--sat'));
+  check('the tab bar sits on the bottom edge of the screen (no empty strip under it)', await page.evaluate(() => Math.abs(document.querySelector('.tabbar').getBoundingClientRect().bottom - window.innerHeight) <= 1));
+
   // ===== B. Workout session on Monday (week 2: lifts hold) =====
   await page.click('.tabbar .tab:nth-child(2)'); await page.waitForTimeout(200);
   check('Monday offers weights with six lifts and a Start button', /Weights · week 2/.test(await page.textContent('#tabMain')) && (await page.locator('.lf-pre').count()) === 6);
