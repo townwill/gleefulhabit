@@ -11,7 +11,7 @@ ok('...no Less sugar tile and no dollar sign anywhere on Today', !/sugar/i.test(
 ok('todayModel has four habits', todayModel().habits.length === 4 && todayModel().habits.map(x => x.id).join() === 'workout,protein,wind,sleep');
 ok('each tile has a week row of seven rivets', (h.match(/class="rivets"/g) || []).length === 4 && (h.match(/class="rvw"/g) || []).length === 28);
 ok('every tile is a big tap target (role=button with an onclick)', (h.match(/role="button" tabindex="0" aria-label/g) || []).length === 4);
-ok('the protein tile opens the camera input (capture=environment)', /id="tileSnap" accept="image\/\*" capture="environment"/.test(h));
+ok('Today itself carries no hidden camera input any more (the chooser has it)', !/tileSnap/.test(h));
 
 // ---- rivets ----
 S.days['2026-11-30'] = { workout: { kind: 'workout', what: 'Kettlebell', len: '40–60', hard: 'Solid', at: 1, plan: 'strength' }, windDown: null, foods: [] };
@@ -58,6 +58,7 @@ ok('Thursday: the Workout tile is sealed as rest, not a gap', /class="seal rest"
 fresh('2026-12-02T10:00:00');
 onTile('workout'); ok('the Workout tile opens the Workout tab', TAB === 'workout');
 TAB = 'today'; onTile('sleep'); ok('the Sleep tile opens the Sleep tab', TAB === 'sleep');
+TAB = 'today'; onTile('protein'); ok('the Protein tile opens the chooser: take a picture or search', SH && SH.kind === 'psearch' && PS.view === 'pick'); closeSheet();
 TAB = 'today'; onTile('wind'); ok('the Wind down tile opens the wind-down sheet', !!document.getElementById('sheet') || typeof openWindSheet === 'function');
 
 // ---- the header ----

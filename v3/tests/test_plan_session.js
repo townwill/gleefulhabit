@@ -25,6 +25,24 @@ ok('finishing a bike session ticks the Workout habit, with the minutes', r.ok &&
 ok('...clears the session, logs it, and a bike day never touches the lifts', S.training.cur === null && S.training.log.length === 1 && S.training.log[0].mins === 35 && S.training.lifts.goblet.reps === 10);
 ok('finishing with nothing in progress is a no-op', finishSession().ok === false);
 
+// ---- fixing the minutes of a finished ride ----
+fresh('2026-12-01T18:00:00'); startSession('2026-12-01'); finishSession();
+ok('a finished 25-minute ride can be edited by 1 or 5', editBikeMins('2026-12-01', 1) && S.days['2026-12-01'].workout.mins === 26 && editBikeMins('2026-12-01', 5) && S.days['2026-12-01'].workout.mins === 31);
+ok('...the length band and the training log follow', S.days['2026-12-01'].workout.len === '20–40' && S.training.log[0].mins === 31 && (editBikeMins('2026-12-01', 10), S.days['2026-12-01'].workout.len === '40–60'));
+for (let i = 0; i < 40; i++) editBikeMins('2026-12-01', -5);
+ok('...never below 5 minutes', S.days['2026-12-01'].workout.mins === 5 && S.days['2026-12-01'].workout.len === '<20m');
+for (let i = 0; i < 80; i++) editBikeMins('2026-12-01', 5);
+ok('...never above 180', S.days['2026-12-01'].workout.mins === 180);
+ok('the Done card offers the four time buttons', /Fix the time/.test(workoutTabHTML()) && (workoutTabHTML().match(/editBikeMins\('2026-12-01',/g) || []).length === 4);
+fresh('2026-12-01T18:00:00'); startSession('2026-12-01');
+ok('while riding, the stepper has −5 −1 +1 +5', (sessionHTML(S.training.cur).match(/bikeAdj\(/g) || []).length === 4);
+bikeAdj(1); bikeAdj(-1); bikeAdj(1);
+ok('±1 minute works', S.training.cur.mins === 26);
+fresh('2026-12-05T10:00:00'); S.days['2026-12-01'] = { workout: { kind: 'workout', what: 'Bike', len: '20–40', hard: 'Solid', at: 1, plan: 'bike', mins: 25 }, windDown: null, foods: [] };
+ok('a locked day (3 days ago) cannot be edited', editBikeMins('2026-12-01', 5) === false && S.days['2026-12-01'].workout.mins === 25);
+fresh('2026-12-01T18:00:00'); S.days['2026-12-01'] = { workout: { kind: 'workout', what: 'Kettlebell', len: '20–40', hard: 'Solid', at: 1, plan: 'strength', mins: 40, sets: 18 }, windDown: null, foods: [] };
+ok('a weights session has no time edit', editBikeMins('2026-12-01', 5) === false && !/Fix the time/.test(workoutTabHTML()));
+
 // ---- Sunday wild card defaults to 30 ----
 fresh('2026-12-06T10:00:00');
 startSession('2026-12-06');

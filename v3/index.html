@@ -349,6 +349,15 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--brassl)
 .setb{display:flex;align-items:center;justify-content:center;gap:9px;min-height:56px;border-radius:12px;background:linear-gradient(180deg,#3b2514,#25150a);color:#e9d6a4;border:1px solid #6e4e24;box-shadow:inset 0 1px 0 rgba(255,225,150,.2),0 2px 0 rgba(0,0,0,.4);font-family:Cinzel,serif;font-size:14px;font-weight:700}
 .setb.on{background:linear-gradient(180deg,#5b3b19,#3b240e);border-color:var(--brass);color:#fff1bb}
 .stepper{display:flex;align-items:center;justify-content:center;gap:18px;margin:8px 0}
+.st-big{font-size:44px;text-align:center;margin:4px 0 10px}
+.st4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 6px}
+.st4 button{height:56px;border-radius:14px;background:linear-gradient(180deg,#3b2514,#25150a);color:#f0d98c;border:1px solid #6e4e24;font-family:Cinzel,serif;font-weight:700;font-size:20px}
+.ps-big{width:100%;margin:0 0 10px;min-height:64px;font-size:19px}
+.ps-note{min-height:20px;margin:6px 2px;font-size:14px;color:var(--acc)}
+.ps-list{max-height:46vh;overflow-y:auto;margin-bottom:10px}
+.ps-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;padding:8px 12px;margin:0 0 6px;border-radius:12px;background:var(--paperhi);border:1px solid var(--tintline);color:var(--ink);text-align:left;font:inherit}
+.ps-row.ai{border-style:dashed}
+.ps-l{display:flex;flex-direction:column;min-width:0}.ps-l b{font-weight:700}.ps-l span{font-size:13px;color:var(--muted)}
 .stepper button{width:72px;height:56px;border-radius:14px;background:linear-gradient(180deg,#3b2514,#25150a);color:#f0d98c;border:1px solid #6e4e24;font-family:Cinzel,serif;font-weight:700;font-size:20px}
 .st-v{font-size:44px;font-weight:700;color:#3a2412}.st-v small{font-size:16px;color:#6a5236}
 /* sleep */
@@ -435,7 +444,7 @@ const V2_KEY = 'gh2';
 const V1_KEY = 'habitflow';
 const LAUNCH = '2026-11-30';       // 3.0 day one (a Monday): the training plan and the packs start here
 const LEGACY_END = '2026-11-29';   // the old spending money stops here; it stays in History, read-only
-const APP_VERSION = '2026-11-28.0330';
+const APP_VERSION = '2026-12-01.0900';
 const HABITS = ['workout','protein','wind','sleep'];                 // the four on the main page. Less sugar is switched off (its data is kept) until January 2027.
 const LEGACY_HABITS = ['workout','protein','wind','sugar'];          // what 2.0 counted, for days before LAUNCH
 const SUGAR_CUTOFF_HOUR = 22;   // (2.0) Less sugar settled at 10pm
@@ -952,6 +961,15 @@ function startSession(dk) {
   S.training.cur = { dk, kind:p.kind, at:Date.now(), warm:WARMUP.map(() => false), mins:p.kind === 'bike' ? (p.wild ? 30 : bikeTarget(p.week)) : 0, sets };
   save(); refresh(); return true;
 }
+const lenFor = mins => mins < 20 ? '<20m' : mins < 40 ? '20–40' : mins < 60 ? '40–60' : '60+';
+/* Fix the minutes of a finished bike ride (same day rules as any log: today, or yesterday before noon). */
+function editBikeMins(dk, d) {
+  const w = S.days[dk] && S.days[dk].workout;
+  if (!w || w.kind !== 'workout' || w.plan !== 'bike' || !canLog(dk)) return false;
+  w.mins = Math.max(5, Math.min(180, (w.mins || 30) + d)); w.len = lenFor(w.mins);
+  for (let i = S.training.log.length - 1; i >= 0; i--) if (S.training.log[i].dk === dk && S.training.log[i].kind === 'bike') { S.training.log[i].mins = w.mins; break; }
+  save(); render(); return true;
+}
 function cancelSession() { S.training.cur = null; save(); refresh(); }
 function sessionSetsDone(c) { return LIFTS.reduce((n, l) => n + c.sets[l.id].filter(Boolean).length, 0); }
 /* Finishing: the Workout habit ticks (a pack is earned from that), the targets progress. Returns { ok, hit:[lift ids], progressed:[ids] }. */
@@ -961,7 +979,7 @@ function finishSession() {
   const hit = strength ? LIFTS.filter(l => c.sets[l.id].every(Boolean)).map(l => l.id) : [];
   const done = strength ? sessionSetsDone(c) : 0;
   const mins = strength ? Math.max(5, Math.round((Date.now() - c.at) / 60000)) : c.mins;
-  const len = mins < 20 ? '<20m' : mins < 40 ? '20–40' : mins < 60 ? '40–60' : '60+';
+  const len = lenFor(mins);
   if (!logWorkout(c.dk, { kind:'workout', what:strength ? 'Kettlebell' : 'Bike', len, hard:'Solid', plan:c.kind, mins, sets:done })) return { ok:false };
   const progressed = [];
   if (strength && week >= 3) for (const id of hit) { S.training.lifts[id] = progressLift(id, S.training.lifts[id]); progressed.push(id); }
@@ -1920,8 +1938,7 @@ function todayModel() {
   return { habits:HABITS.map(id => { const s = habitState(id, dk); return { id, st:s.st, pct:s.pct, paused:s.st === 'paused', sub:subFor(id, s, dk), pausable:PAUSABLE.includes(id) || (id === 'protein' && s.st === 'paused') }; }) };
 }
 function todayHTML() {
-  return `<section class="today">${HABITS.map(tileHTML).join('')}</section>
-    <input type="file" id="tileSnap" accept="image/*" capture="environment" style="display:none" onchange="onTileSnap(event)">`;
+  return `<section class="today">${HABITS.map(tileHTML).join('')}</section>`;
 }
 function onTile(id) {
   const s = habitState(id, todayKey());
@@ -1929,9 +1946,54 @@ function onTile(id) {
   if (id === 'workout') return setTab('workout');
   if (id === 'sleep') return setTab('sleep');
   if (id === 'wind') return openWindSheet();
-  const f = $('tileSnap'); if (f && f.click) f.click(); else openProtein();       // Protein: one tap opens the camera
+  openProteinPick();                                  // Protein: take a picture, or search
 }
-function onTileSnap(ev) { const f = ev.target && ev.target.files && ev.target.files[0]; if (!f) return; openProtein(); onSnap(ev); }
+function onTileSnap(ev) { const f = ev.target && ev.target.files && ev.target.files[0]; if (!f) return; closeSheet(); openProtein(); onSnap(ev); }
+/* ── Protein tile: a small chooser (take a picture / search foods / type it in) ── */
+let PS = null;
+function openProteinPick() { if (!canLog(todayKey())) { toast('That day is locked'); return; } PS = { view:'pick', q:'', list:[], note:'' }; SH = { kind:'psearch' }; renderProteinPick(false); }
+function renderProteinPick(inPlace) {
+  if (!PS) return;
+  if (PS.view === 'search') {
+    openSheet(`<h2>Search foods</h2>
+      <input class="field" id="psQ" type="search" autocomplete="off" placeholder="Search your pantry and past meals" value="${esc(PS.q)}" oninput="psFilter(this.value)">
+      <div class="ps-note" id="psNote">${esc(PS.note)}</div>
+      <div class="ps-list" id="psList">${psListHTML()}</div>
+      <button class="btn primary" onclick="closeSheet()">Done</button>`, inPlace);
+    return;
+  }
+  openSheet(`<h2>Add protein</h2><p class="hint">Snap your meal or look it up.</p>
+    <label class="btn primary big ps-big">Take a picture<input type="file" id="tileSnap" accept="image/*" capture="environment" style="display:none" onchange="onTileSnap(event)"></label>
+    <button class="btn big ps-big" onclick="psOpenSearch()">Search foods</button>
+    <button class="linkbtn" onclick="closeSheet();openProtein()">Type it in instead</button>`, inPlace);
+}
+/* Pantry matches first, then foods you have logged before (most used first); with nothing typed, recent foods lead. */
+function psResults(q) {
+  q = String(q || '').trim().toLowerCase();
+  const pan = S.pantry.filter(p => !q || [p.name, p.brand, p.servingLabel].concat(p.aliases).some(x => String(x || '').toLowerCase().includes(q)))
+    .map(p => ({ label:p.name, sub:p.servingLabel, protein:p.protein, sugar:p.addedSugar, fiber:p.fiber, satFat:p.satFat, src:'pantry' }));
+  const seen = new Set(), rec = quickChips(60).filter(c => !q || c.label.toLowerCase().includes(q))
+    .map(c => ({ label:c.label, sub:'logged before', protein:c.protein, sugar:c.sugar, fiber:c.fiber, satFat:c.satFat, src:'chip' }));
+  const all = q ? pan.concat(rec) : rec.slice(0, 5).concat(pan);
+  return all.filter(r => { const k = r.label.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 14);
+}
+function psListHTML() {
+  PS.list = psResults(PS.q);
+  const rows = PS.list.map((r, i) => `<button class="ps-row" onclick="psAdd(${i})"><span class="ps-l"><b>${esc(r.label)}</b><span>${esc(r.sub)}</span></span><span class="it-n num"><b>${r.protein} g</b><small>tap to add</small></span></button>`).join('');
+  const ai = PS.q.trim() ? `<button class="ps-row ai" onclick="psAsk()"><span class="ps-l"><b>Estimate “${esc(PS.q.trim().slice(0, 30))}”</b><span>Let Claude work out the protein</span></span></button>` : '';
+  return rows + ai || '<p class="hint">Nothing yet. Log a few meals and they show up here.</p>';
+}
+function psOpenSearch() { if (!PS) return; PS.view = 'search'; renderProteinPick(true); setTimeout(() => { const t = $('psQ'); if (t && t.focus) t.focus(); }, 60); }
+function psFilter(v) { if (!PS) return; PS.q = v; const el = $('psList'); if (el) el.innerHTML = psListHTML(); }
+function psAdd(i) {
+  const r = PS && PS.list[i]; if (!r) return;
+  if (addFood(todayKey(), { label:r.label, protein:r.protein, sugar:r.sugar, fiber:r.fiber, satFat:r.satFat, src:r.src === 'pantry' ? 'pantry' : 'chip' })) {
+    PS.note = `Added ${r.label} · +${r.protein} g · ${proteinOn(todayKey())} of ${S.settings.proteinGoal} g today`;
+    const n = $('psNote'); if (n) n.textContent = PS.note;
+    toast(`+${r.protein} g protein`);
+  }
+}
+function psAsk() { const q = PS ? PS.q.trim() : ''; closeSheet(); openProtein(); onSayIt(); setTimeout(() => { const t = $('aiText'); if (t) t.value = q; }, 90); }
 
 /* ── Workout tab ── */
 let REST = null, _restIv = null, _audio = null;
@@ -2003,7 +2065,8 @@ function sessionHTML(c) {
     const tgt = p.wild ? null : bikeTarget(p.week);
     return `<div class="panel"><h2 class="ph">${p.wild ? 'Wild card ride' : 'Bike · Zone 2'}</h2>
       <p class="pt">${p.wild ? 'No fixed time today: ride what feels right.' : `Target ${tgt} minutes.`}</p>
-      <div class="stepper"><button aria-label="5 minutes less" onclick="bikeAdj(-5)">−5</button><div class="st-v num">${c.mins}<small> min</small></div><button aria-label="5 minutes more" onclick="bikeAdj(5)">+5</button></div>
+      <div class="st-v num st-big">${c.mins}<small> min</small></div>
+      <div class="st4">${[-5, -1, 1, 5].map(d => `<button aria-label="${Math.abs(d)} minute${Math.abs(d) > 1 ? 's' : ''} ${d < 0 ? 'less' : 'more'}" onclick="bikeAdj(${d})">${d < 0 ? '−' : '+'}${Math.abs(d)}</button>`).join('')}</div>
       <p class="pn">${ZONE_NOTE}</p></div>
       <button class="btn primary big" onclick="onFinishSession()">Finish ride · ${c.mins} min</button>
       <button class="linkbtn" onclick="cancelSession()">Cancel session</button>`;
@@ -2021,7 +2084,8 @@ function workoutTabHTML() {
   if (c && c.dk === dk) return sessionHTML(c);
   let body;
   if (st.st === 'paused') body = `<div class="panel"><h2 class="ph">Workout is paused</h2><p class="pt">Day ${pauseDayN(st.pause, dk)}. Your plan is waiting when you are.</p><button class="btn primary" onclick="onPauseTap('workout')">Resume</button></div>`;
-  else if (hasWorkout(dk)) { const w = S.days[dk].workout; body = `<div class="panel"><h2 class="ph">Done for today</h2><p class="pt">${esc(w.plan === 'bike' ? 'Bike' : w.plan === 'strength' ? 'Weights' : (w.what || 'Workout'))}${w.mins ? ' · ' + w.mins + ' min' : ''}. A pack is waiting in Rewards.</p></div>`; }
+  else if (hasWorkout(dk)) { const w = S.days[dk].workout; body = `<div class="panel"><h2 class="ph">Done for today</h2><p class="pt">${esc(w.plan === 'bike' ? 'Bike' : w.plan === 'strength' ? 'Weights' : (w.what || 'Workout'))}${w.mins ? ' · ' + w.mins + ' min' : ''}. A pack is waiting in Rewards.</p>
+    ${w.plan === 'bike' && canLog(dk) ? `<div class="slabel" style="margin-top:6px">Fix the time</div><div class="st-v num st-big">${w.mins || 30}<small> min</small></div><div class="st4">${[-5, -1, 1, 5].map(d => `<button aria-label="${Math.abs(d)} minute${Math.abs(d) > 1 ? 's' : ''} ${d < 0 ? 'less' : 'more'}" onclick="editBikeMins('${dk}',${d})">${d < 0 ? '−' : '+'}${Math.abs(d)}</button>`).join('')}</div>` : ''}</div>`; }
   else if (p.kind === 'rest') body = `<div class="panel"><h2 class="ph">Rest day</h2><p class="pt">${DOW_NAMES[parseDk(dk).getDay()] === 'Thu' ? 'Thursday' : 'Saturday'} is for recovering. Nothing to log.</p></div>`;
   else if (p.kind === 'strength') body = `<div class="panel"><h2 class="ph">Weights · week ${p.week}</h2><p class="pt">Warm-up, then six lifts at three sets each.</p>
     ${LIFTS.map(l => `<div class="lf-pre"><b>${l.name}</b><span>${liftTarget(l.id)}</span></div>`).join('')}

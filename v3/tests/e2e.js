@@ -83,11 +83,43 @@ const small = (page, sel) => page.evaluate(sel => [...document.querySelectorAll(
   check('Today: the Sleep tile is sealed and says 7h 30m', (await page.locator('.tile.sleep .seal').count()) === 1 && /7h 30m/.test(await page.textContent('.tile.sleep')));
   const f2 = await fits(page); check('Today still does not scroll with data on it', f2.fits && f2.doc, f2);
 
-  // ===== E. Protein tile opens the camera =====
-  check('the protein tile has a hidden camera input (capture)', await page.evaluate(() => document.getElementById('tileSnap').getAttribute('capture') === 'environment'));
+  // ===== E. Protein tile: take a picture, or search =====
+  await page.click('.tile.protein'); await page.waitForTimeout(300);
+  check('tapping Protein opens a chooser with Take a picture and Search foods', /Take a picture/.test(await page.textContent('.sheet')) && /Search foods/.test(await page.textContent('.sheet')));
+  check('the chooser buttons are 44px or bigger', (await small(page, '.sheet .btn,.sheet .linkbtn')).length === 0, await small(page, '.sheet .btn,.sheet .linkbtn'));
+  check('the picture button is a camera input', await page.evaluate(() => document.getElementById('tileSnap').getAttribute('capture') === 'environment'));
+  await page.screenshot({ path: OUT + '/v3-protein-chooser.png' });
   await page.setInputFiles('#tileSnap', { name: 'meal.png', mimeType: 'image/png', buffer: PNG }); await page.waitForTimeout(500);
   check('choosing a photo opens the Protein screen', await page.evaluate(() => OV === 'protein'));
   await page.click('.bar2 .back'); await page.waitForTimeout(200);
+  await page.click('.tile.protein'); await page.waitForTimeout(250);
+  await page.click('.sheet button:has-text("Search foods")'); await page.waitForTimeout(250);
+  await page.fill('#psQ', 'yogurt'); await page.waitForTimeout(200);
+  check('typing in the search narrows the list', (await page.locator('.ps-row').count()) >= 1 && /yogurt/i.test(await page.textContent('#psList')));
+  check('the result rows are 44px or bigger', (await small(page, '.ps-row')).length === 0, await small(page, '.ps-row'));
+  await page.screenshot({ path: OUT + '/v3-protein-search.png' });
+  const before = await page.evaluate(() => proteinOn(todayKey()));
+  await page.click('.ps-row >> nth=0'); await page.waitForTimeout(250);
+  check('one tap on a result logs it', await page.evaluate(b => proteinOn(todayKey()) > b, before) && /Added/.test(await page.textContent('#psNote')));
+  await page.click('.sheet button:has-text("Done")'); await page.waitForTimeout(200);
+  check('Done closes the sheet and the tile shows the grams', (await page.locator('.sheet').count()) === 0 && !/^0\b/.test((await page.textContent('.tile.protein .t-big')).trim()));
+
+  // ===== E2. Bike day: set the time, and fix it afterwards =====
+  const bp = await open(browser, errors, { now: '2026-12-08T18:00:00' });   // Tuesday: bike
+  await bp.click('.tabbar .tab:nth-child(2)'); await bp.waitForTimeout(200);
+  await bp.click('button:has-text("Start ride")'); await bp.waitForTimeout(250);
+  check('a ride starts at the week-2 target (30 min) with four time buttons', (await bp.locator('.st4 button').count()) === 4 && /30/.test(await bp.textContent('.st-big')));
+  check('the time buttons are 44px or bigger', (await small(bp, '.st4 button')).length === 0, await small(bp, '.st4 button'));
+  await bp.click('.st4 button:has-text("+1")'); await bp.click('.st4 button:has-text("+5")'); await bp.click('.st4 button:has-text("−5")'); await bp.click('.st4 button:has-text("−1")'); await bp.click('.st4 button:has-text("+1")'); await bp.waitForTimeout(150);
+  check('+1, +5, −5, −1, +1 makes 31 minutes', await bp.evaluate(() => S.training.cur.mins === 31));
+  await bp.screenshot({ path: OUT + '/v3-bike-session.png' });
+  bp.once('dialog', d => d.accept()); await bp.click('button:has-text("Finish ride")'); await bp.waitForTimeout(300);
+  check('finishing logs 31 minutes', await bp.evaluate(() => S.days[todayKey()].workout.mins === 31));
+  check('the Done card lets you fix the time', /Fix the time/.test(await bp.textContent('#tabMain')) && (await bp.locator('.st4 button').count()) === 4);
+  await bp.click('.st4 button:has-text("+5")'); await bp.click('.st4 button:has-text("+5")'); await bp.waitForTimeout(150);
+  check('...two +5 makes 41, and the log and band follow', await bp.evaluate(() => S.days[todayKey()].workout.mins === 41 && S.days[todayKey()].workout.len === '40–60' && S.training.log[0].mins === 41));
+  await bp.screenshot({ path: OUT + '/v3-bike-done.png' });
+  await bp.context().close();
 
   // ===== F. Study menu and overlays =====
   await page.click('.hd-btn[aria-label="Menu"]'); await page.waitForTimeout(250);
