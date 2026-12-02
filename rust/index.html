@@ -456,7 +456,7 @@ function drawBld(b){
   }else if(b.kind==='garage'){
     R(x,y,w,h,'#22262e');R(x+1,y+1,w-2,h-2,'#56606c');
     for(let xx=2;xx<w-2;xx+=2)R(x+xx,y+2,1,h-4,'#4c5560');
-    const sw=textW('GARAGE',2)+10;R(x+w/2-sw/2,y+8,sw,16,'#b8322a');R(x+w/2-sw/2,y+8,sw,1,'#e05a4a');drawText(m,'GARAGE',x+w/2-sw/2+5,y+11,'#fff',2);
+    const sw=textW('GARAGE',2)+10;R(x+w/2-sw/2,y+8,sw,16,'#b8322a');R(x+w/2-sw/2,y+8,sw,1,'#e05a4a');drawText(m,'GARAGE',x+w/2-sw/2+5,y+11,'#fff',2,'#6a1a14');
     for(const bp of bayPos){R(bp.x-10,y+h-5,20,5,'#16181c');for(let k=0;k<20;k+=4){R(bp.x-10+k,y+h,2,2,'#e0b828');R(bp.x-8+k,y+h,2,2,'#222');}}
   }
 }
@@ -850,8 +850,9 @@ let ambT=0;
 function ambientFx(dt){ambT-=dt;if(ambT>0||!window.PFX)return;ambT=1.2;
   for(const c of cars){const on=c.lake&&c.state==='free'&&Math.hypot(c.x-p.x,c.y-p.y)<260;if(on&&!c.rip)c.rip=vfx('ripples',c.x,c.y+4);else if(!on&&c.rip){c.rip.stop();c.rip=null;}}}
 function breakProp(q){q.alive=false;q.t=150;p.vx*=.9;p.vy*=.9;const C={mail:['#3a5a9a','#f0f0f0','#6a4a2a'],hyd:['#d42a2a','#bfe4ff'],can:['#3a5a3a','#c8b878','#8a7a5a','#f0f0f0'],bush:['#3f7a32','#6fa850','#2c5624']}[q.k];
-  for(let i=0;i<12;i++)parts.push({x:q.x,y:q.y,vx:(Math.random()-.5)*90,vy:(Math.random()-.5)*90,life:0,max:.4+Math.random()*.5,col:C[i%C.length]});
-  if(q.k==='hyd'){q.spray=7;sfx('spray');vfx('splash',q.x,q.y+4,{stone:false});}else{sfx(q.k==='bush'?'leaves':'thud');vfx('poof',q.x,q.y+6,{palette:q.k==='bush'?FXP.leaf:FXP.dust});}}
+  const bush=q.k==='bush',n=bush?5:12,sp=bush?36:90;
+  for(let i=0;i<n;i++)parts.push({x:q.x,y:q.y,vx:(Math.random()-.5)*sp,vy:(Math.random()-.5)*sp,life:0,max:bush?.3+Math.random()*.3:.4+Math.random()*.5,col:C[i%C.length]});
+  if(q.k==='hyd'){q.spray=7;sfx('spray');vfx('splash',q.x,q.y+4,{stone:false});}else{sfx(bush?'leaves':'thud');if(!bush)vfx('poof',q.x,q.y+6,{palette:FXP.dust});}}
 /* ---------- damage ---------- */
 const dmg={truck:0,ride:0};let repairJob=null,dmgToastT=0,crashWrecks=0;
 const dmgStage=d=>d<20?0:d<45?1:d<70?2:d<100?3:4;
@@ -1049,7 +1050,8 @@ function drawRot(img,x,y,a,al){ctx.save();if(al!==undefined)ctx.globalAlpha=al;c
 function zone(z,col,label,hot){const x=Math.round(z.x-camX),y=Math.round(z.y-camY);ctx.fillStyle=col;ctx.globalAlpha=hot?.18+.08*Math.sin(time*5):.08;ctx.fillRect(x,y,z.w,z.h);ctx.globalAlpha=1;
   const off=Math.floor(time*20)%8;ctx.fillStyle=col;for(let i=-8;i<z.w;i+=8){const a=i+off;if(a>=0&&a<z.w-3){ctx.fillRect(x+a,y,4,1);ctx.fillRect(x+z.w-a-4,y+z.h-1,4,1);}}
   for(let i=-8;i<z.h;i+=8){const a=i+off;if(a>=0&&a<z.h-3){ctx.fillRect(x+z.w-1,y+a,1,4);ctx.fillRect(x,y+z.h-a-4,1,4);}}
-  drawText(ctx,label,x+z.w/2-textW(label,1)/2,y+z.h/2-2,col,1);}
+  const tw=textW(label,1),lx=Math.round(x+z.w/2-tw/2),ly=Math.round(y-2);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(lx-3,ly-2,tw+7,10);ctx.fillStyle='#14161a';ctx.fillRect(lx-4,ly-3,tw+7,10);ctx.fillStyle=col;ctx.fillRect(lx-4,ly-3,tw+7,1);ctx.fillRect(lx-4,ly+6,tw+7,1);ctx.fillRect(lx-4,ly-3,1,10);ctx.fillRect(lx+tw+2,ly-3,1,10);
+  drawText(ctx,label,lx,ly,col,1,null);}
 function render(){
   camX=Math.round(cam.x-VW/2+(Math.random()-.5)*shake*2);camY=Math.round(cam.y-VH/2+(Math.random()-.5)*shake*2);
   ctx.fillStyle='#000';ctx.fillRect(0,0,VW,VH);
@@ -1498,7 +1500,7 @@ requestAnimationFrame(frame);
 window.__g={get dayT(){return dayT},set dayT(v){dayT=v},get gateLocked(){return gateLocked},set level(v){level=v},oceanSpots,mapC,carSprite,blds,dmg,props,get repairJob(){return repairJob},get race(){return race},get racer(){return racer},get call(){return call},get order(){return order},get offer(){return offer},makeOffer,makeCall,placeRacer,startRace,cat,markFound,get driving(){return driving},driveRide,driveTruck,setRide:(r)=>{ride=r;rebuildRide();},WX,setWx:(i)=>{wxI=i;wxT=999;},getSpr,TYPES,buildCar,look,rebuildTruck,traffic,p,input,cars,bays,jobs,get tow(){return tow},get cargo(){return cargo},get money(){return money},set money(v){money=v},up,GZC,DZC,update,getAction,initTrailer,tr};
 
 /* ---------- version + update check (GitHub Pages) ---------- */
-const APP_VERSION = '2026-12-02.1150';
+const APP_VERSION = '2026-12-02.1520';
 {let updateShown=false;const onPages=/github\.io$|townwill\.com$/.test(location.hostname);
  async function checkForUpdate(){if(updateShown||!onPages)return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -1512,6 +1514,6 @@ const APP_VERSION = '2026-12-02.1150';
  if(location.search.includes('v='))history.replaceState(null,'',location.pathname);checkForUpdate();}
 }
 </script>
-<script type="module" src="pfx/bridge.js?v=2026-12-02.1150"></script>
+<script type="module" src="pfx/bridge.js?v=2026-12-02.1520"></script>
 </body>
 </html>
