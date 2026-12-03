@@ -106,3 +106,13 @@ _setFakeNow(new Date('2026-12-01T10:05:00').getTime()); restTick();
 ok('at zero it flips to done once (chime + "Go")', REST.done === true);
 restSkip();
 ok('skip clears it', REST === null);
+
+// ---- Basketball (and the other "different workout" choices) ----
+fresh('2026-12-03T10:00:00'); // Thursday, a planned rest day
+ok('Basketball is one of the workouts you can log', WORKOUT_WHAT.includes('Basketball'));
+openWorkoutSheet('2026-12-03'); wkPick_what(WORKOUT_WHAT.indexOf('Basketball')); wkPick_len(1); wkPick_hard(0);
+ok('the log sheet offers Basketball as a chip', /Basketball/.test($('sheetRoot').innerHTML));
+wkSave();
+ok('logging basketball on a rest day ticks the Workout habit and earns a pack', S.days['2026-12-03'].workout.what === 'Basketball' && habitState('workout', '2026-12-03').st === 'done' && packsOwed() === 1);
+ok('...it does not count as one of the five planned sessions', plannedDone(weekStart('2026-12-03')) === 0);
+ok('...and the Workout tab says what it was', /Basketball/.test(workoutTabHTML()));

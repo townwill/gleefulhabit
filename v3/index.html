@@ -444,7 +444,7 @@ const V2_KEY = 'gh2';
 const V1_KEY = 'habitflow';
 const LAUNCH = '2026-11-30';       // 3.0 day one (a Monday): the training plan and the packs start here
 const LEGACY_END = '2026-11-29';   // the old spending money stops here; it stays in History, read-only
-const APP_VERSION = '2026-12-01.1040';
+const APP_VERSION = '2026-12-03.0900';
 const HABITS = ['workout','protein','wind','sleep'];                 // the four on the main page. Less sugar is switched off (its data is kept) until January 2027.
 const LEGACY_HABITS = ['workout','protein','wind','sugar'];          // what 2.0 counted, for days before LAUNCH
 const SUGAR_CUTOFF_HOUR = 22;   // (2.0) Less sugar settled at 10pm
@@ -2243,7 +2243,7 @@ function chipsHTML(opts, sel, fn, multi) {
   }).join('')}</div>`;
 }
 
-const WORKOUT_WHAT = ['Circuit','Kettlebell','Bike','Slack board','Yoga','Walk/Run'];
+const WORKOUT_WHAT = ['Circuit','Kettlebell','Bike','Basketball','Slack board','Yoga','Walk/Run'];
 const WORKOUT_LEN = ['<20m','20–40','40–60','60+'];
 const WORKOUT_HARD = ['Easy','Solid','Hard'];
 function openWorkoutSheet(dk) {
@@ -2260,7 +2260,7 @@ function renderWorkoutSheet(inPlace) {
     <div class="q">How long</div>${chipsHTML(WORKOUT_LEN, s.len, 'wkPick_len')}
     <div class="q">Strenuous?</div>${chipsHTML(WORKOUT_HARD, s.hard, 'wkPick_hard')}
     <button class="btn primary" ${ready ? '' : 'disabled'} onclick="wkSave()">Log workout</button>
-    <button class="btn quiet" onclick="wkRest()">Rest day <span class="small" style="font-weight:500">· logs, doesn't pay</span></button>
+    <button class="btn quiet" onclick="wkRest()">Rest day <span class="small" style="font-weight:500">· logs, doesn't earn a pack</span></button>
     ${s.has ? `<button class="btn danger" onclick="wkRemove()">Remove this log</button>` : ''}`, inPlace);
 }
 function wkDay(dk) { openWorkoutSheet(dk); }
