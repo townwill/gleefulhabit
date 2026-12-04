@@ -18,7 +18,7 @@ ok('yesterday is editable before noon', logWorkout('2026-10-20', { kind: 'rest' 
 ok('two days ago is locked', logWorkout('2026-10-19', { kind: 'rest' }) === false && !S.days['2026-10-19']);
 ok('future day is locked', logWorkout('2026-10-22', { kind: 'rest' }) === false);
 _setFakeNow(new Date('2026-10-21T13:00:00').getTime());
-ok('after noon yesterday locks for every write', logWorkout('2026-10-20', { kind: 'workout', what: 'Yoga', len: '<20m', hard: 'Easy' }) === false && addFood('2026-10-20', { protein: 30 }) === false && logWind('2026-10-20', { what: ['LEGO'], len: '10m', lights: '9:30' }) === false);
+ok('after noon yesterday locks workouts and food (wind-down and sleep stay open for 7 days)', logWorkout('2026-10-20', { kind: 'workout', what: 'Yoga', len: '<20m', hard: 'Easy' }) === false && addFood('2026-10-20', { protein: 30 }) === false && logWind('2026-10-20', { what: ['LEGO'], len: '10m', lights: '9:30' }) === true);
 ok('...and locked days cannot be cleared', (clearWorkout('2026-10-20'), S.days['2026-10-20'].workout.kind === 'rest'));
 
 // ---------- Wind down ----------

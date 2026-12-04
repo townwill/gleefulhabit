@@ -169,6 +169,17 @@ const small = (page, sel) => page.evaluate(sel => [...document.querySelectorAll(
   await page.click('.winsgrid .chip >> nth=0'); await page.waitForTimeout(250);
   check('a little win is one tap and pays nothing', await page.evaluate(() => S.wins.length === 1 && packsOwed() === 1));
 
+  // ===== H2. Wind down after the fact =====
+  await page.evaluate(() => { OV = null; closeSheet(); setTab('today'); });
+  await page.click('.tile.wind'); await page.waitForTimeout(250);
+  check('the wind-down sheet has seven day buttons', (await page.locator('.sheet .nights button').count()) === 7);
+  check('the day buttons are 44px or bigger', (await small(page, '.sheet .nights button')).length === 0, await small(page, '.sheet .nights button'));
+  await page.click('.sheet .nights button >> nth=3'); await page.waitForTimeout(200);
+  await page.click('.sheet .chip:has-text("Reading")'); await page.click('.sheet .chip:has-text("20m")'); await page.click('.sheet .chip:has-text("10:00")'); await page.waitForTimeout(150);
+  await page.screenshot({ path: OUT + '/v3-wind-backfill.png' });
+  await page.click('.sheet button:has-text("Log wind-down")'); await page.waitForTimeout(300);
+  check('a wind-down three days back is logged for that day', await page.evaluate(() => { const d = new Date(); d.setDate(d.getDate() - 3); const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); return !!(S.days[k] && S.days[k].windDown) && !(S.days[todayKey()] && S.days[todayKey()].windDown); }));
+
   // ===== I. Pause with the survey (Wind down) =====
   await page.evaluate(() => { OV = null; closeSheet(); setTab('today'); });
   await page.click('.tile.wind .pz'); await page.waitForTimeout(250);

@@ -452,7 +452,7 @@ const V2_KEY = 'gh2';
 const V1_KEY = 'habitflow';
 const LAUNCH = '2026-11-30';       // 3.0 day one (a Monday): the training plan and the packs start here
 const LEGACY_END = '2026-11-29';   // the old spending money stops here; it stays in History, read-only
-const APP_VERSION = '2026-12-04.1300';
+const APP_VERSION = '2026-12-04.1340';
 const HABITS = ['workout','protein','wind','sleep'];                 // the four on the main page. Less sugar is switched off (its data is kept) until January 2027.
 const LEGACY_HABITS = ['workout','protein','wind','sugar'];          // what 2.0 counted, for days before LAUNCH
 const SUGAR_CUTOFF_HOUR = 22;   // (2.0) Less sugar settled at 10pm
@@ -875,13 +875,15 @@ function logWorkout(dk, v) {
   afterLog(dk); return true;
 }
 function clearWorkout(dk) { if (!canLog(dk)) return; dayOf(dk).workout = null; save(); refresh(); }
+/* A wind-down can be added after the fact: any of the last 7 days (today included), at any hour. */
+function canLogWind(dk) { const t = todayKey(); return dk <= t && dk >= addDays(t, -6); }
 function logWind(dk, v) {
-  if (!canLog(dk)) { toast('That day is locked'); return false; }
+  if (!canLogWind(dk)) { toast('That day is too far back'); return false; }
   resumeIfPaused('wind', dk);
   dayOf(dk).windDown = { what:v.what.slice(), len:v.len, lights:v.lights, at:Date.now() };
   afterLog(dk); return true;
 }
-function clearWind(dk) { if (!canLog(dk)) return; dayOf(dk).windDown = null; save(); refresh(); }
+function clearWind(dk) { if (!canLogWind(dk)) return; dayOf(dk).windDown = null; save(); refresh(); }
 function addFood(dk, f) {
   if (!canLog(dk)) { toast('That day is locked'); return false; }
   const protein = round1(+f.protein || 0), sugar = round1(Math.max(0, +f.sugar || 0));
@@ -2297,8 +2299,13 @@ function wkRemove() { clearWorkout(SH.dk); closeSheet(); }
 const WIND_WHAT = ['Reading','Phone puzzle','Meditation','Plan tomorrow','LEGO','Puzzle with wife'];
 const WIND_LEN = ['10m','20m','30m','45m+'];
 const WIND_LIGHTS = ['9:30','10:00','10:30','Later'];
+function windDaysHTML(sel) {
+  const t = todayKey();
+  return `<div class="nights" role="group" aria-label="Which day">${[6, 5, 4, 3, 2, 1, 0].map(i => { const dk = addDays(t, -i), on = dk === sel, got = !!(S.days[dk] && S.days[dk].windDown), nm = DOW3[parseDk(dk).getDay()];
+    return `<button class="${on ? 'on' : ''}" aria-pressed="${on}" aria-label="${i === 0 ? 'Today, ' : ''}${nm} ${fmtShort(dk)}${got ? ', logged' : ''}" onclick="wdDay('${dk}')"><span>${nm}</span><b>${+dk.slice(8)}</b><i class="${got ? 'got' : ''}"></i></button>`; }).join('')}</div>`;
+}
 function openWindSheet(dk) {
-  dk = dk || todayKey();
+  dk = dk && canLogWind(dk) ? dk : todayKey();
   const w = (S.days[dk] || {}).windDown;
   SH = { kind:'wind', dk, what:w ? w.what.slice() : [], len:w ? w.len : null, lights:w ? w.lights : null, has:!!w };
   renderWindSheet(false);
@@ -2306,7 +2313,8 @@ function openWindSheet(dk) {
 function renderWindSheet(inPlace) {
   const s = SH, ready = s.what.length && s.len && s.lights;
   openSheet(`<h2>Log a wind-down</h2>
-    ${daySeg(s.dk, 'wdDay')}
+    ${windDaysHTML(s.dk)}
+    <p class="hint" style="margin:2px 0 0">${s.dk === todayKey() ? 'Today' : 'The evening of ' + DOW3[parseDk(s.dk).getDay()] + ' ' + fmtShort(s.dk)}</p>
     <div class="q">What <span style="text-transform:none;font-weight:500">· pick any</span></div>${chipsHTML(WIND_WHAT, s.what, 'wdPick_what', true)}
     <p class="hint" style="margin-top:6px">Phone puzzle = one game, no scrolling.</p>
     <div class="q">How long</div>${chipsHTML(WIND_LEN, s.len, 'wdPick_len')}
