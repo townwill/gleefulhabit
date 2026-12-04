@@ -358,6 +358,14 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--brassl)
 .ps-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;padding:8px 12px;margin:0 0 6px;border-radius:12px;background:var(--paperhi);border:1px solid var(--tintline);color:var(--ink);text-align:left;font:inherit}
 .ps-row.ai{border-style:dashed}
 .ps-l{display:flex;flex-direction:column;min-width:0}.ps-l b{font-weight:700}.ps-l span{font-size:13px;color:var(--muted)}
+.nights{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:6px 0 2px}
+.nights button{min-height:58px;border-radius:12px;border:1px solid var(--tintline);background:var(--chipbg);color:var(--ink);font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 0}
+.nights button span{font-size:12px;letter-spacing:.04em;color:var(--muted)}
+.nights button b{font-size:18px;font-weight:700;line-height:1}
+.nights button i{width:7px;height:7px;border-radius:50%;background:transparent;border:1px solid var(--tintline)}
+.nights button i.got{background:#c9a24b;border-color:#8a5b16}
+.nights button.on{background:linear-gradient(180deg,#1f6a4c,#0f3f2c);border-color:#07241a;color:#f6e6b0}
+.nights button.on span{color:#d8c690}
 .stepper button{width:72px;height:56px;border-radius:14px;background:linear-gradient(180deg,#3b2514,#25150a);color:#f0d98c;border:1px solid #6e4e24;font-family:Cinzel,serif;font-weight:700;font-size:20px}
 .st-v{font-size:44px;font-weight:700;color:#3a2412}.st-v small{font-size:16px;color:#6a5236}
 /* sleep */
@@ -444,7 +452,7 @@ const V2_KEY = 'gh2';
 const V1_KEY = 'habitflow';
 const LAUNCH = '2026-11-30';       // 3.0 day one (a Monday): the training plan and the packs start here
 const LEGACY_END = '2026-11-29';   // the old spending money stops here; it stays in History, read-only
-const APP_VERSION = '2026-12-03.0900';
+const APP_VERSION = '2026-12-04.1340';
 const HABITS = ['workout','protein','wind','sleep'];                 // the four on the main page. Less sugar is switched off (its data is kept) until January 2027.
 const LEGACY_HABITS = ['workout','protein','wind','sugar'];          // what 2.0 counted, for days before LAUNCH
 const SUGAR_CUTOFF_HOUR = 22;   // (2.0) Less sugar settled at 10pm
@@ -867,13 +875,15 @@ function logWorkout(dk, v) {
   afterLog(dk); return true;
 }
 function clearWorkout(dk) { if (!canLog(dk)) return; dayOf(dk).workout = null; save(); refresh(); }
+/* A wind-down can be added after the fact: any of the last 7 days (today included), at any hour. */
+function canLogWind(dk) { const t = todayKey(); return dk <= t && dk >= addDays(t, -6); }
 function logWind(dk, v) {
-  if (!canLog(dk)) { toast('That day is locked'); return false; }
+  if (!canLogWind(dk)) { toast('That day is too far back'); return false; }
   resumeIfPaused('wind', dk);
   dayOf(dk).windDown = { what:v.what.slice(), len:v.len, lights:v.lights, at:Date.now() };
   afterLog(dk); return true;
 }
-function clearWind(dk) { if (!canLog(dk)) return; dayOf(dk).windDown = null; save(); refresh(); }
+function clearWind(dk) { if (!canLogWind(dk)) return; dayOf(dk).windDown = null; save(); refresh(); }
 function addFood(dk, f) {
   if (!canLog(dk)) { toast('That day is locked'); return false; }
   const protein = round1(+f.protein || 0), sugar = round1(Math.max(0, +f.sugar || 0));
@@ -1846,17 +1856,20 @@ function ringSVG(pct, size, stroke, color, track) {
 /* ── Sleep: manual entry each morning for last night. Stored by the date you woke up, in minutes. ── */
 const SLEEP_GOAL_MIN = 360;                       // December goal: an average of more than 6 hours a night
 const fmtHM = m => `${Math.floor(m / 60)}h ${pad(m % 60)}m`;
+/* A night is a diary entry, not a daily check: any of the last 7 mornings can be logged or fixed, at any hour. */
+function canLogSleep(dk) { const t = todayKey(); return dk <= t && dk >= addDays(t, -6); }
 function setSleep(dk, mins) {
-  if (!canLog(dk)) { toast('That day is locked'); return false; }
+  if (!canLogSleep(dk)) { toast('That night is too far back'); return false; }
   mins = Math.round(+mins);
   if (!(mins >= 0 && mins <= 1000)) return false;
   resumeIfPaused('sleep', dk);
   S.sleep[dk] = mins; afterLog(dk); return true;
 }
-function clearSleep(dk) { if (!canLog(dk) || typeof S.sleep[dk] !== 'number') return false; delete S.sleep[dk]; save(); refresh(); return true; }
+function clearSleep(dk) { if (!canLogSleep(dk) || typeof S.sleep[dk] !== 'number') return false; delete S.sleep[dk]; save(); refresh(); return true; }
 /* One plan-style week (Mon-Sun): { days:[{dk, mins|null}], avg|null, n }. */
 function sleepWeek(wk) {
-  const days = weekDays(wk).map(dk => ({ dk, mins:typeof S.sleep[dk] === 'number' ? S.sleep[dk] : null }));
+  /* Columns are the nights you went to bed (Mon..Sun); each is stored under the morning you woke up, the next day. */
+  const days = weekDays(wk).map(dk => { const wake = addDays(dk, 1); return { dk, wake, mins:typeof S.sleep[wake] === 'number' ? S.sleep[wake] : null }; });
   const got = days.filter(d => d.mins != null);
   return { wk, days, n:got.length, avg:got.length ? Math.round(got.reduce((a, d) => a + d.mins, 0) / got.length) : null };
 }
@@ -1905,6 +1918,12 @@ function rivetState(h, dk) {
   const t = todayKey();
   if (h === 'workout' && dk >= LAUNCH && planFor(dk).kind === 'rest' && !hasWorkout(dk)) return 'rest';
   if (dk > t) return 'fut';
+  if (h === 'sleep') {                              // a sleep rivet is the night you went to bed; it is logged the next morning
+    const wake = addDays(dk, 1);
+    if (wake > t) return dk > t ? 'fut' : 'off';
+    const w = habitState('sleep', wake);
+    return ({ done:'on', paused:'pz', free:'pz' })[w.st] || 'off';
+  }
   const s = habitState(h, dk);
   return ({ done:'on', small:'half', rest:'rest', ok:'half', paused:'pz', free:'pz' })[s.st] || 'off';
 }
@@ -2099,7 +2118,13 @@ function workoutTabHTML() {
 let SLP = { h:null, wk:null };
 const SLEEP_HOURS = [4, 5, 6, 7, 8, 9, 10], SLEEP_MINS = [0, 10, 20, 30, 40, 50];
 let sleepDay = null;
-function sleepTarget() { const t = todayKey(); return sleepDay && canLog(sleepDay) ? sleepDay : t; }
+function sleepTarget() { const t = todayKey(); return sleepDay && canLogSleep(sleepDay) ? sleepDay : t; }
+const DOW3 = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function nightsHTML(sel) {
+  const t = todayKey();
+  return `<div class="nights" role="group" aria-label="Which night">${[7, 6, 5, 4, 3, 2, 1].map(i => { const night = addDays(t, -i), wake = addDays(night, 1), on = wake === sel, got = typeof S.sleep[wake] === 'number', nm = DOW3[parseDk(night).getDay()];
+    return `<button class="${on ? 'on' : ''}" aria-pressed="${on}" aria-label="${i === 1 ? 'Last night, ' : 'Night of '}${nm} ${fmtShort(night)}${got ? ', logged' : ''}" onclick="sleepDaySet('${wake}')"><span>${nm}</span><b>${+night.slice(8)}</b><i class="${got ? 'got' : ''}"></i></button>`; }).join('')}</div>`;
+}
 function sleepPickH(h) { SLP.h = SLP.h === h ? null : h; render(); }
 function sleepPickM(m) {
   if (SLP.h == null) { toast('Pick the hours first'); return; }
@@ -2107,31 +2132,31 @@ function sleepPickM(m) {
   if (setSleep(dk, mins)) { SLP.h = null; toast(`Saved ${fmtHM(mins)}`); }
 }
 function sleepDaySet(dk) { sleepDay = dk; SLP.h = null; render(); }
-function sleepNav(n) { SLP.wk = addDays(SLP.wk || weekStart(todayKey()), 7 * n); render(); }
+function sleepNav(n) { SLP.wk = addDays(SLP.wk || weekStart(addDays(todayKey(), -1)), 7 * n); render(); }
 function sleepChartHTML(w) {
   const W = 340, H = 168, pl = 30, pr = 8, pt = 10, pb = 26, max = 600, bw = 28, gap = (W - pl - pr - bw * 7) / 6;
   const y = m => pt + (H - pt - pb) * (1 - Math.min(m, max) / max);
   const bars = w.days.map((d, i) => {
-    const x = pl + i * (bw + gap), t = d.dk === todayKey();
+    const x = pl + i * (bw + gap), t = d.wake === todayKey();
     const h = d.mins == null ? 0 : (H - pt - pb) * Math.min(d.mins, max) / max;
     return `<rect x="${x.toFixed(1)}" y="${(H - pb - h).toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="4" class="sb ${d.mins == null ? 'none' : d.mins >= SLEEP_GOAL_MIN ? 'ok' : 'low'}"/>`
       + (d.mins == null ? `<rect x="${x.toFixed(1)}" y="${H - pb - 3}" width="${bw}" height="3" rx="1.5" class="sb none"/>` : `<text x="${(x + bw / 2).toFixed(1)}" y="${(H - pb - h - 4).toFixed(1)}" text-anchor="middle" class="sv">${(d.mins / 60).toFixed(1)}</text>`)
       + `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" class="sl${t ? ' today' : ''}">${'MTWTFSS'[i]}</text>`;
   }).join('');
   const ticks = [0, 2, 4, 6, 8, 10].map(h => `<text x="${pl - 6}" y="${(y(h * 60) + 3.5).toFixed(1)}" text-anchor="end" class="sl">${h}</text>`).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Hours slept each night this week, with a line at 6 hours">${ticks}${bars}
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Hours slept on each night of the week, by the day you went to bed, with a line at 6 hours">${ticks}${bars}
     <line x1="${pl}" x2="${W - pr}" y1="${y(SLEEP_GOAL_MIN).toFixed(1)}" y2="${y(SLEEP_GOAL_MIN).toFixed(1)}" class="goal"/><text x="${W - pr}" y="${(y(SLEEP_GOAL_MIN) - 4).toFixed(1)}" text-anchor="end" class="sl goalt">6 h</text></svg>`;
 }
 function sleepTabHTML() {
-  const t = todayKey(), dk = sleepTarget(), cur = S.sleep[dk], wk = SLP.wk || weekStart(t), w = sleepWeek(wk), thisWk = wk === weekStart(t);
+  const t = todayKey(), dk = sleepTarget(), cur = S.sleep[dk], base = weekStart(addDays(t, -1)), wk = SLP.wk || base, w = sleepWeek(wk), thisWk = wk === base;
   const st = habitState('sleep', dk);
   const status = w.avg == null ? 'No nights logged this week' : w.avg > SLEEP_GOAL_MIN ? 'Over 6 hours — on track' : `${fmtHM(SLEEP_GOAL_MIN - w.avg)} short of the 6-hour goal`;
   const picker = st.st === 'paused' ? `<p class="pt">Sleep is paused.</p><button class="btn primary" onclick="onPauseTap('sleep')">Resume</button>` : `
-    ${daySeg(dk, 'sleepDaySet').replace('Today</button>', 'Last night</button>').replace(/Yesterday/, 'Night before')}
+    ${nightsHTML(dk)}
     <div class="slabel">Hours</div><div class="sgrid h">${SLEEP_HOURS.map(h => `<button class="sq${SLP.h === h ? ' on' : ''}" onclick="sleepPickH(${h})">${h}</button>`).join('')}</div>
     <div class="slabel">Minutes</div><div class="sgrid m">${SLEEP_MINS.map(m => `<button class="sq${SLP.h == null ? ' dim' : ''}${cur != null && SLP.h == null && cur % 60 === m ? ' cur' : ''}" onclick="sleepPickM(${m})">${pad(m)}</button>`).join('')}</div>
-    ${cur != null ? `<p class="pn">${dk === t ? 'Last night' : 'The night before'}: <b>${fmtHM(cur)}</b>. Pick hours and minutes again to change it. <button class="inl" onclick="clearSleep('${dk}')">Clear</button></p>` : '<p class="pn">Two taps: the hours, then the minutes.</p>'}`;
-  return `<div class="panel"><h2 class="ph">${dk === t ? 'Last night' : 'The night before'}</h2>${picker}</div>
+    ${cur != null ? `<p class="pn">${dk === t ? 'Last night' : 'That night'}: <b>${fmtHM(cur)}</b>. Pick hours and minutes again to change it. <button class="inl" onclick="clearSleep('${dk}')">Clear</button></p>` : '<p class="pn">Two taps: the hours, then the minutes. The day is the night you went to bed.</p>'}`;
+  return `<div class="panel"><h2 class="ph">${dk === t ? 'Last night' : 'Night of ' + DOW3[parseDk(addDays(dk, -1)).getDay()] + ' ' + fmtShort(addDays(dk, -1))}</h2>${picker}</div>
     <div class="panel avgp"><div class="slabel" style="margin-top:0">Week average</div><div class="avg num">${w.avg == null ? '—' : fmtHM(w.avg)}</div><div class="pn" style="margin:2px 0 0">${status}${w.n ? ` · ${w.n} night${w.n === 1 ? '' : 's'}` : ''}</div><div class="pn" style="margin:2px 0 0">December goal: average over 6 hours a night.</div></div>
     <div class="panel"><div class="wknav"><button aria-label="Previous week" onclick="sleepNav(-1)">‹</button><b>${thisWk ? 'This week' : fmtShort(wk) + ' – ' + fmtShort(addDays(wk, 6))}</b><button aria-label="Next week" ${thisWk ? 'disabled' : ''} onclick="sleepNav(1)">›</button></div>${sleepChartHTML(w)}</div>`;
 }
@@ -2274,8 +2299,13 @@ function wkRemove() { clearWorkout(SH.dk); closeSheet(); }
 const WIND_WHAT = ['Reading','Phone puzzle','Meditation','Plan tomorrow','LEGO','Puzzle with wife'];
 const WIND_LEN = ['10m','20m','30m','45m+'];
 const WIND_LIGHTS = ['9:30','10:00','10:30','Later'];
+function windDaysHTML(sel) {
+  const t = todayKey();
+  return `<div class="nights" role="group" aria-label="Which day">${[6, 5, 4, 3, 2, 1, 0].map(i => { const dk = addDays(t, -i), on = dk === sel, got = !!(S.days[dk] && S.days[dk].windDown), nm = DOW3[parseDk(dk).getDay()];
+    return `<button class="${on ? 'on' : ''}" aria-pressed="${on}" aria-label="${i === 0 ? 'Today, ' : ''}${nm} ${fmtShort(dk)}${got ? ', logged' : ''}" onclick="wdDay('${dk}')"><span>${nm}</span><b>${+dk.slice(8)}</b><i class="${got ? 'got' : ''}"></i></button>`; }).join('')}</div>`;
+}
 function openWindSheet(dk) {
-  dk = dk || todayKey();
+  dk = dk && canLogWind(dk) ? dk : todayKey();
   const w = (S.days[dk] || {}).windDown;
   SH = { kind:'wind', dk, what:w ? w.what.slice() : [], len:w ? w.len : null, lights:w ? w.lights : null, has:!!w };
   renderWindSheet(false);
@@ -2283,7 +2313,8 @@ function openWindSheet(dk) {
 function renderWindSheet(inPlace) {
   const s = SH, ready = s.what.length && s.len && s.lights;
   openSheet(`<h2>Log a wind-down</h2>
-    ${daySeg(s.dk, 'wdDay')}
+    ${windDaysHTML(s.dk)}
+    <p class="hint" style="margin:2px 0 0">${s.dk === todayKey() ? 'Today' : 'The evening of ' + DOW3[parseDk(s.dk).getDay()] + ' ' + fmtShort(s.dk)}</p>
     <div class="q">What <span style="text-transform:none;font-weight:500">· pick any</span></div>${chipsHTML(WIND_WHAT, s.what, 'wdPick_what', true)}
     <p class="hint" style="margin-top:6px">Phone puzzle = one game, no scrolling.</p>
     <div class="q">How long</div>${chipsHTML(WIND_LEN, s.len, 'wdPick_len')}
