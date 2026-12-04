@@ -88,6 +88,11 @@ const small = (page, sel) => page.evaluate(sel => [...document.querySelectorAll(
   await page.click('.sgrid.h .sq:has-text("7")'); await page.click('.sgrid.m .sq:has-text("30")'); await page.waitForTimeout(250);
   check('7 then 30 saves 7h 30m for last night', await page.evaluate(() => S.sleep[todayKey()] === 450));
   check('the Sleep tap targets are 44px or bigger', (await small(page, '.sq')).length === 0, await small(page, '.sq'));
+  check('the seven day chips are 44px or bigger', (await small(page, '.nights button')).length === 0, await small(page, '.nights button'));
+  await page.click('.nights button >> nth=4'); await page.waitForTimeout(200);
+  await page.click('.sgrid.h .sq:has-text("6")'); await page.click('.sgrid.m .sq:has-text("20")'); await page.waitForTimeout(250);
+  check('tapping an earlier morning logs that night (6h 20m two days back)', await page.evaluate(() => { const d = new Date(); d.setDate(d.getDate() - 2); const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); return S.sleep[k] === 380; }));
+  await page.click('.nights button >> nth=6'); await page.waitForTimeout(200);
   await page.click('.tabbar .tab:nth-child(1)'); await page.waitForTimeout(250);
   check('Today: the Sleep tile is sealed and says 7h 30m', (await page.locator('.tile.sleep .seal').count()) === 1 && /7h 30m/.test(await page.textContent('.tile.sleep')));
   const f2 = await fits(page); check('Today still does not scroll with data on it', f2.fits && f2.doc, f2);

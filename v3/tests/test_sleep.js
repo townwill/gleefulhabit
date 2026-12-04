@@ -11,12 +11,24 @@ ok('zero minutes is allowed (never slept)', setSleep('2026-12-02', 0) === true &
 ok('impossible values are refused', setSleep('2026-12-02', -5) === false && setSleep('2026-12-02', 99999) === false && setSleep('2026-12-02', 'abc') === false && S.sleep['2026-12-02'] === 0);
 ok('minutes are rounded to whole numbers', (setSleep('2026-12-02', 400.6), S.sleep['2026-12-02'] === 401));
 ok('yesterday is still editable this morning', setSleep('2026-12-01', 380) === true);
-ok('two days ago is locked', setSleep('2025-12-02', 380) === false && !('2025-12-02' in S.sleep));
-ok('tomorrow is locked', setSleep('2026-12-03', 380) === false);
+ok('a night from over a week ago is too far back', setSleep('2025-12-02', 380) === false && !('2025-12-02' in S.sleep));
+ok('tomorrow is not allowed', setSleep('2026-12-03', 380) === false);
 ok('a night can be cleared', clearSleep('2026-12-02') === true && !('2026-12-02' in S.sleep) && habitState('sleep', '2026-12-02').st === 'none');
 ok('clearing a night that was never logged does nothing', clearSleep('2026-12-02') === false);
 _setFakeNow(new Date('2026-12-02T13:00:00').getTime());
-ok('after noon, yesterday locks', setSleep('2026-12-01', 300) === false && S.sleep['2026-12-01'] === 380 && clearSleep('2026-12-01') === false);
+ok('AFTER NOON yesterday is still open (the old noon lock is gone for sleep)', setSleep('2026-12-01', 300) === true && S.sleep['2026-12-01'] === 300);
+ok('...and so is any of the last 7 mornings', setSleep('2026-11-26', 410) === true && S.sleep['2026-11-26'] === 410 && canLogSleep('2026-11-26') && !canLogSleep('2026-11-25'));
+ok('...but the 8th morning back is closed', setSleep('2026-11-25', 410) === false && clearSleep('2026-11-25') === false);
+ok('logging an earlier night ticks that day\'s Sleep habit', habitState('sleep', '2026-12-01').st === 'done');
+_setFakeNow(new Date('2026-12-04T12:03:00').getTime());
+sleepDay = null; SLP.h = null;
+ok('Friday just after noon: the picker is on last night (today\'s wake date)', sleepTarget() === '2026-12-04');
+sleepDaySet('2026-12-03');
+ok('...tapping Thursday switches to the night ending Thursday, even after noon', sleepTarget() === '2026-12-03' && /Night ending Thu/.test(sleepTabHTML()));
+sleepPickH(6); sleepPickM(20);
+ok('...two taps log it on Thursday, not Friday', S.sleep['2026-12-03'] === 380 && !('2026-12-04' in S.sleep));
+ok('the day chips show seven mornings with a dot on the ones logged', (sleepTabHTML().match(/onclick="sleepDaySet\(/g) || []).length === 7 && /<i class="got">/.test(sleepTabHTML()));
+sleepDay = null;
 
 // ---- the weekly view ----
 fresh('2026-12-06T09:00:00'); // Sunday
