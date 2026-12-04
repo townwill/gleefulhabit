@@ -24,20 +24,36 @@ _setFakeNow(new Date('2026-12-04T12:03:00').getTime());
 sleepDay = null; SLP.h = null;
 ok('Friday just after noon: the picker is on last night (today\'s wake date)', sleepTarget() === '2026-12-04');
 sleepDaySet('2026-12-03');
-ok('...tapping Thursday switches to the night ending Thursday, even after noon', sleepTarget() === '2026-12-03' && /Night ending Thu/.test(sleepTabHTML()));
+ok('...tapping the Wed chip (night of Wed 2 Dec, woke Thu 3 Dec) works even after noon', sleepTarget() === '2026-12-03' && /Night of Wed Dec 2/.test(sleepTabHTML()));
 sleepPickH(6); sleepPickM(20);
-ok('...two taps log it on Thursday, not Friday', S.sleep['2026-12-03'] === 380 && !('2026-12-04' in S.sleep));
+ok('...two taps store it under the morning you woke (Thu), not Friday', S.sleep['2026-12-03'] === 380 && !('2026-12-04' in S.sleep));
 ok('the day chips show seven mornings with a dot on the ones logged', (sleepTabHTML().match(/onclick="sleepDaySet\(/g) || []).length === 7 && /<i class="got">/.test(sleepTabHTML()));
 sleepDay = null;
 
-// ---- the weekly view ----
-fresh('2026-12-06T09:00:00'); // Sunday
-S.sleep = { '2026-11-30': 360, '2026-12-01': 420, '2026-12-03': 300, '2026-12-05': 480 };
+// ---- the weekly view: a column is the NIGHT you went to bed ----
+fresh('2026-12-06T09:00:00'); // Sunday morning
+S.sleep = { '2026-12-01': 360, '2026-12-02': 420, '2026-12-04': 300, '2026-12-06': 480 };    // by wake-up morning
 const w = sleepWeek('2026-11-30');
-ok('a week lists seven days, Mon to Sun', w.days.length === 7 && w.days[0].dk === '2026-11-30' && w.days[6].dk === '2026-12-06');
-ok('the average is over the nights that were logged', w.n === 4 && w.avg === 390 && w.days[2].mins === null);
+ok('a week lists seven nights, Mon to Sun', w.days.length === 7 && w.days[0].dk === '2026-11-30' && w.days[6].dk === '2026-12-06');
+ok('Mon night is the one you woke from on Tuesday, Thu night is logged on Friday', w.days[0].mins === 360 && w.days[1].mins === 420 && w.days[3].mins === 300 && w.days[5].mins === 480);
+ok('...and the nights nobody logged are empty', w.days[2].mins === null && w.days[4].mins === null && w.days[6].mins === null);
+ok('the average is over the nights that were logged', w.n === 4 && w.avg === 390);
 ok('an empty week has no average, not zero', sleepWeek('2026-12-07').avg === null && sleepWeek('2026-12-07').n === 0);
 ok('goal is more than 6 hours: 360 min', SLEEP_GOAL_MIN === 360 && fmtHM(390) === '6h 30m' && fmtHM(65) === '1h 05m');
+
+// ---- Friday: last night (Thu) is filed under Thursday, tonight (Fri) is empty ----
+fresh('2026-12-04T12:43:00'); // Friday
+setSleep('2026-12-04', 420);
+const fw = sleepWeek('2026-11-30');
+ok('what you log Friday morning is Thursday NIGHT\'s sleep', fw.days[3].dk === '2026-12-03' && fw.days[3].mins === 420 && fw.days[4].dk === '2026-12-04' && fw.days[4].mins === null);
+ok('the rivets agree: Thursday lit, Friday (tonight) not yet', rivetState('sleep', '2026-12-03') === 'on' && rivetState('sleep', '2026-12-04') === 'off' && rivetState('sleep', '2026-12-05') === 'fut');
+ok('the Today tile still seals and says "7h 00m last night"', /seal/.test(tileHTML('sleep')) && /7h 00m last night/.test(tileHTML('sleep')));
+sleepDay = null;
+const chips = nightsHTML(sleepTarget());
+ok('the chips are the seven nights you went to bed, last night (Thu 3) on the right and selected', (chips.match(/sleepDaySet\(/g) || []).length === 7 && /class="on"[^>]*aria-label="Last night, Thu/.test(chips) && chips.lastIndexOf('<b>3</b>') > chips.indexOf('<b>27</b>'));
+ok('the heading says Last night while it is today\'s morning', /<h2 class="ph">Last night<\/h2>/.test(sleepTabHTML()));
+ok('the chart opens on the week that last night belongs to', (_setFakeNow(new Date('2026-12-07T08:00:00').getTime()), sleepDay = null, SLP.wk = null, sleepTabHTML().includes('This week') && sleepWeek(weekStart(addDays(todayKey(), -1))).wk === '2026-11-30'));
+_setFakeNow(new Date('2026-12-04T12:43:00').getTime());
 
 // ---- tab render ----
 const html = sleepTabHTML();

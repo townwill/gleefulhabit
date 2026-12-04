@@ -452,7 +452,7 @@ const V2_KEY = 'gh2';
 const V1_KEY = 'habitflow';
 const LAUNCH = '2026-11-30';       // 3.0 day one (a Monday): the training plan and the packs start here
 const LEGACY_END = '2026-11-29';   // the old spending money stops here; it stays in History, read-only
-const APP_VERSION = '2026-12-04.1215';
+const APP_VERSION = '2026-12-04.1300';
 const HABITS = ['workout','protein','wind','sleep'];                 // the four on the main page. Less sugar is switched off (its data is kept) until January 2027.
 const LEGACY_HABITS = ['workout','protein','wind','sugar'];          // what 2.0 counted, for days before LAUNCH
 const SUGAR_CUTOFF_HOUR = 22;   // (2.0) Less sugar settled at 10pm
@@ -1866,7 +1866,8 @@ function setSleep(dk, mins) {
 function clearSleep(dk) { if (!canLogSleep(dk) || typeof S.sleep[dk] !== 'number') return false; delete S.sleep[dk]; save(); refresh(); return true; }
 /* One plan-style week (Mon-Sun): { days:[{dk, mins|null}], avg|null, n }. */
 function sleepWeek(wk) {
-  const days = weekDays(wk).map(dk => ({ dk, mins:typeof S.sleep[dk] === 'number' ? S.sleep[dk] : null }));
+  /* Columns are the nights you went to bed (Mon..Sun); each is stored under the morning you woke up, the next day. */
+  const days = weekDays(wk).map(dk => { const wake = addDays(dk, 1); return { dk, wake, mins:typeof S.sleep[wake] === 'number' ? S.sleep[wake] : null }; });
   const got = days.filter(d => d.mins != null);
   return { wk, days, n:got.length, avg:got.length ? Math.round(got.reduce((a, d) => a + d.mins, 0) / got.length) : null };
 }
@@ -1915,6 +1916,12 @@ function rivetState(h, dk) {
   const t = todayKey();
   if (h === 'workout' && dk >= LAUNCH && planFor(dk).kind === 'rest' && !hasWorkout(dk)) return 'rest';
   if (dk > t) return 'fut';
+  if (h === 'sleep') {                              // a sleep rivet is the night you went to bed; it is logged the next morning
+    const wake = addDays(dk, 1);
+    if (wake > t) return dk > t ? 'fut' : 'off';
+    const w = habitState('sleep', wake);
+    return ({ done:'on', paused:'pz', free:'pz' })[w.st] || 'off';
+  }
   const s = habitState(h, dk);
   return ({ done:'on', small:'half', rest:'rest', ok:'half', paused:'pz', free:'pz' })[s.st] || 'off';
 }
@@ -2113,8 +2120,8 @@ function sleepTarget() { const t = todayKey(); return sleepDay && canLogSleep(sl
 const DOW3 = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 function nightsHTML(sel) {
   const t = todayKey();
-  return `<div class="nights" role="group" aria-label="Which morning">${[6, 5, 4, 3, 2, 1, 0].map(i => { const dk = addDays(t, -i), on = dk === sel, got = typeof S.sleep[dk] === 'number';
-    return `<button class="${on ? 'on' : ''}" aria-pressed="${on}" aria-label="${i === 0 ? 'Last night' : 'Night ending ' + DOW3[parseDk(dk).getDay()] + ' ' + fmtShort(dk)}${got ? ', logged' : ''}" onclick="sleepDaySet('${dk}')"><span>${DOW3[parseDk(dk).getDay()]}</span><b>${+dk.slice(8)}</b><i class="${got ? 'got' : ''}"></i></button>`; }).join('')}</div>`;
+  return `<div class="nights" role="group" aria-label="Which night">${[7, 6, 5, 4, 3, 2, 1].map(i => { const night = addDays(t, -i), wake = addDays(night, 1), on = wake === sel, got = typeof S.sleep[wake] === 'number', nm = DOW3[parseDk(night).getDay()];
+    return `<button class="${on ? 'on' : ''}" aria-pressed="${on}" aria-label="${i === 1 ? 'Last night, ' : 'Night of '}${nm} ${fmtShort(night)}${got ? ', logged' : ''}" onclick="sleepDaySet('${wake}')"><span>${nm}</span><b>${+night.slice(8)}</b><i class="${got ? 'got' : ''}"></i></button>`; }).join('')}</div>`;
 }
 function sleepPickH(h) { SLP.h = SLP.h === h ? null : h; render(); }
 function sleepPickM(m) {
@@ -2123,31 +2130,31 @@ function sleepPickM(m) {
   if (setSleep(dk, mins)) { SLP.h = null; toast(`Saved ${fmtHM(mins)}`); }
 }
 function sleepDaySet(dk) { sleepDay = dk; SLP.h = null; render(); }
-function sleepNav(n) { SLP.wk = addDays(SLP.wk || weekStart(todayKey()), 7 * n); render(); }
+function sleepNav(n) { SLP.wk = addDays(SLP.wk || weekStart(addDays(todayKey(), -1)), 7 * n); render(); }
 function sleepChartHTML(w) {
   const W = 340, H = 168, pl = 30, pr = 8, pt = 10, pb = 26, max = 600, bw = 28, gap = (W - pl - pr - bw * 7) / 6;
   const y = m => pt + (H - pt - pb) * (1 - Math.min(m, max) / max);
   const bars = w.days.map((d, i) => {
-    const x = pl + i * (bw + gap), t = d.dk === todayKey();
+    const x = pl + i * (bw + gap), t = d.wake === todayKey();
     const h = d.mins == null ? 0 : (H - pt - pb) * Math.min(d.mins, max) / max;
     return `<rect x="${x.toFixed(1)}" y="${(H - pb - h).toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="4" class="sb ${d.mins == null ? 'none' : d.mins >= SLEEP_GOAL_MIN ? 'ok' : 'low'}"/>`
       + (d.mins == null ? `<rect x="${x.toFixed(1)}" y="${H - pb - 3}" width="${bw}" height="3" rx="1.5" class="sb none"/>` : `<text x="${(x + bw / 2).toFixed(1)}" y="${(H - pb - h - 4).toFixed(1)}" text-anchor="middle" class="sv">${(d.mins / 60).toFixed(1)}</text>`)
       + `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" class="sl${t ? ' today' : ''}">${'MTWTFSS'[i]}</text>`;
   }).join('');
   const ticks = [0, 2, 4, 6, 8, 10].map(h => `<text x="${pl - 6}" y="${(y(h * 60) + 3.5).toFixed(1)}" text-anchor="end" class="sl">${h}</text>`).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Hours slept each night this week, with a line at 6 hours">${ticks}${bars}
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Hours slept on each night of the week, by the day you went to bed, with a line at 6 hours">${ticks}${bars}
     <line x1="${pl}" x2="${W - pr}" y1="${y(SLEEP_GOAL_MIN).toFixed(1)}" y2="${y(SLEEP_GOAL_MIN).toFixed(1)}" class="goal"/><text x="${W - pr}" y="${(y(SLEEP_GOAL_MIN) - 4).toFixed(1)}" text-anchor="end" class="sl goalt">6 h</text></svg>`;
 }
 function sleepTabHTML() {
-  const t = todayKey(), dk = sleepTarget(), cur = S.sleep[dk], wk = SLP.wk || weekStart(t), w = sleepWeek(wk), thisWk = wk === weekStart(t);
+  const t = todayKey(), dk = sleepTarget(), cur = S.sleep[dk], base = weekStart(addDays(t, -1)), wk = SLP.wk || base, w = sleepWeek(wk), thisWk = wk === base;
   const st = habitState('sleep', dk);
   const status = w.avg == null ? 'No nights logged this week' : w.avg > SLEEP_GOAL_MIN ? 'Over 6 hours — on track' : `${fmtHM(SLEEP_GOAL_MIN - w.avg)} short of the 6-hour goal`;
   const picker = st.st === 'paused' ? `<p class="pt">Sleep is paused.</p><button class="btn primary" onclick="onPauseTap('sleep')">Resume</button>` : `
     ${nightsHTML(dk)}
     <div class="slabel">Hours</div><div class="sgrid h">${SLEEP_HOURS.map(h => `<button class="sq${SLP.h === h ? ' on' : ''}" onclick="sleepPickH(${h})">${h}</button>`).join('')}</div>
     <div class="slabel">Minutes</div><div class="sgrid m">${SLEEP_MINS.map(m => `<button class="sq${SLP.h == null ? ' dim' : ''}${cur != null && SLP.h == null && cur % 60 === m ? ' cur' : ''}" onclick="sleepPickM(${m})">${pad(m)}</button>`).join('')}</div>
-    ${cur != null ? `<p class="pn">${dk === t ? 'Last night' : 'That night'}: <b>${fmtHM(cur)}</b>. Pick hours and minutes again to change it. <button class="inl" onclick="clearSleep('${dk}')">Clear</button></p>` : '<p class="pn">Two taps: the hours, then the minutes.</p>'}`;
-  return `<div class="panel"><h2 class="ph">${dk === t ? 'Last night' : 'Night ending ' + DOW3[parseDk(dk).getDay()] + ' ' + fmtShort(dk)}</h2>${picker}</div>
+    ${cur != null ? `<p class="pn">${dk === t ? 'Last night' : 'That night'}: <b>${fmtHM(cur)}</b>. Pick hours and minutes again to change it. <button class="inl" onclick="clearSleep('${dk}')">Clear</button></p>` : '<p class="pn">Two taps: the hours, then the minutes. The day is the night you went to bed.</p>'}`;
+  return `<div class="panel"><h2 class="ph">${dk === t ? 'Last night' : 'Night of ' + DOW3[parseDk(addDays(dk, -1)).getDay()] + ' ' + fmtShort(addDays(dk, -1))}</h2>${picker}</div>
     <div class="panel avgp"><div class="slabel" style="margin-top:0">Week average</div><div class="avg num">${w.avg == null ? '—' : fmtHM(w.avg)}</div><div class="pn" style="margin:2px 0 0">${status}${w.n ? ` · ${w.n} night${w.n === 1 ? '' : 's'}` : ''}</div><div class="pn" style="margin:2px 0 0">December goal: average over 6 hours a night.</div></div>
     <div class="panel"><div class="wknav"><button aria-label="Previous week" onclick="sleepNav(-1)">‹</button><b>${thisWk ? 'This week' : fmtShort(wk) + ' – ' + fmtShort(addDays(wk, 6))}</b><button aria-label="Next week" ${thisWk ? 'disabled' : ''} onclick="sleepNav(1)">›</button></div>${sleepChartHTML(w)}</div>`;
 }
