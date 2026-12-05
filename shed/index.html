@@ -564,7 +564,7 @@ body.bkopen{overflow:hidden}
   </header>
   <nav class="tabs" id="tabs" role="tablist"></nav>
   <main id="view"></main>
-  <div class="foot"><span id="savedNote">Saving…</span><span id="saveSize"></span><button id="saveBtn">💾 Save now</button><button id="bkBtn">Backups</button><button id="styleBtn">Card art: Arcade</button><button id="notesBtn">📜 What's new</button><button id="memBtn" style="display:none">🃏 Memory</button><button id="switchBtn">Switch player</button><span id="vtag" style="opacity:.6"></span><button id="resetBtn">New save file</button></div>
+  <div class="foot"><span id="savedNote">Saving…</span><span id="saveSize"></span><button id="saveBtn">💾 Save now</button><button id="bkBtn">Backups</button><button id="styleBtn">Card art: Arcade</button><button id="notesBtn">📜 What's new</button><button id="memBtn" style="display:none">🃏 Memory</button><button id="switchBtn">Switch player</button><span id="vtag" style="opacity:.6"></span></div>
 </div>
 <div id="toasts" aria-live="polite"></div>
 <div id="modal" hidden></div>
@@ -4852,6 +4852,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:59,d:'Dec 4',t:"Colton's ideas",items:['🏆 When a card comes back from the grader you can Keep it, Resubmit it or Sell it right there.','💲 The Binder can sort by Cheapest now.','🔨 Mash away on auction cards: no more waiting between grabs.','🗑️ The New save file button is gone from the bottom of the screen.']},
   {id:58,d:'Dec 1',t:'Auction fix',items:['🔨 The BidBarn auction window is big again.']},
   {id:57,d:'Nov 30',t:'Your row',items:['📦 In the bulk boxes, the helpers do rows 1 to 3 and row 4 is YOURS. They wait for you!','🤲 Flip your row slow and steady (about 2 minutes, meter green). The ✅ ❌ 🎯 tally shows how you are doing.']},
   {id:56,d:'Nov 30',t:'Big box fix',items:['📦 The big bulk box fits the screen now, with the Flip button underneath.']},
@@ -5807,8 +5808,8 @@ const AUC_START={dud:5000,good:20000,epic:50000},AUC_CAP=500000;
 const AUC_LOT_MIN=[15,20];let aucDig=0,aucDigT=null;
 const aucPace=b=>b?(b.pace||Math.round(17.5*60000/Math.max(2000,b.total))):0;
 function aucDigLeft(){return S.loc==='auction'?Math.max(0,aucDig-Date.now()):0}
-const AUC_DIG_MS=1000; // Will, 2026-11-29: a flat 1 second between grabs (was cards × lot pace)
-function aucDigStart(n){aucDig=Date.now()+AUC_DIG_MS;clearInterval(aucDigT);aucDigT=setInterval(()=>{if(typeof updatePrimary==='function')updatePrimary();if(aucDigLeft()<=0){clearInterval(aucDigT);aucDigT=null}},250)}
+const AUC_DIG_MS=0; // Colton's idea, 2026-12-04: mash away (was a flat 1 s between grabs, and before that cards × lot pace)
+function aucDigStart(n){if(!AUC_DIG_MS){aucDig=0;return}aucDig=Date.now()+AUC_DIG_MS;clearInterval(aucDigT);aucDigT=setInterval(()=>{if(typeof updatePrimary==='function')updatePrimary();if(aucDigLeft()<=0){clearInterval(aucDigT);aucDigT=null}},250)}
 // busy at the auction: the break waits until you're done (bidding, haggling, hauling trash)
 const aucBusy=()=>!!(document.getElementById('acStage')&&aucTimer)||!!document.getElementById('trStage')||!!document.querySelector('.bbneg #ngYes');
 const AUC_RIVALS=[{n:'Dottie the Flipper',e:'👵',st:'fast',say:['Mine!','Quick, quick!',"I'll flip it by Friday.",'Ooh, I like that one.']},
@@ -8288,9 +8289,9 @@ function revealGrade(i){
   const x=S.grading[i];if(!x||x.wait||Date.now()<x.ready)return;S.grading.splice(i,1);
   const raw=fromKey(x.k),c={...raw,g:x.g};
   const w=Math.min(250,window.innerWidth-90);
-  const m=modal(`<h2>Slab Happy results</h2><div id="slabSpot" class="slabspot"></div><div id="gradeTxt" class="gradetxt">Grading…</div><div class="row2"><button class="btn go" data-close>${x.re?'Keep it':'Nice'}</button>${up('regrade')?`<button class="btn" id="reAgain" hidden>Resubmit again · ${GTIERS[gTier(S.gradeTier)].name} · ${money(tierFee(raw,S.gradeTier))}</button>`:''}</div>`);
+  const m=modal(`<h2>Slab Happy results</h2><div id="slabSpot" class="slabspot"></div><div id="gradeTxt" class="gradetxt">Grading…</div><div class="row2"><button class="btn go" data-close>Keep it</button><button class="btn" id="reAgain" hidden>${up('regrade')?`Resubmit · ${GTIERS[gTier(S.gradeTier)].name} · ${money(tierFee(raw,S.gradeTier))}`:'Resubmit (needs Crack & Resubmit)'}</button>${isOne(c)?'':`<button class="btn" id="gSell" hidden>Sell · ${money(valueOf(c))}</button>`}</div>`);
   const cv=document.createElement('canvas');drawCard(cv,raw,w,true);cv.style.width=w+'px';$('#slabSpot',m).appendChild(cv);
-  setTimeout(()=>{drawCard(cv,c,w);cv.classList.add('slabpop');const t=$('#gradeTxt',m);if(t){t.innerHTML=`<b class="g${x.g}">${x.g} ${GRADE_WORD[x.g]}</b>${x.re?`<span style="font-weight:800;color:${x.g>x.re?'var(--good)':x.g<x.re?'#ff8a7a':'var(--muted)'}">${x.g>x.re?`Up from a ${x.re}!`:x.g<x.re?`Down from a ${x.re}. Ouch.`:`Still a ${x.re}.`}</span>`:''}<span>${esc(cardTitle(raw))} is now worth ${money(valueOf(c))} (${x.re?`was ${money(valueOf({...raw,g:x.re}))}`:`raw: ${money(valueOf(raw))}`})</span>`}if(x.g===10){fanfare();toast('GEM MINT 10!','gold')}const ra=$('#reAgain',m);if(ra){ra.hidden=false;ra.onclick=()=>{if(resubmit(key(c))===true){closeModal(true);if(tab==='binder')renderBinder()}}}},1300);
+  setTimeout(()=>{drawCard(cv,c,w);cv.classList.add('slabpop');const t=$('#gradeTxt',m);if(t){t.innerHTML=`<b class="g${x.g}">${x.g} ${GRADE_WORD[x.g]}</b>${x.re?`<span style="font-weight:800;color:${x.g>x.re?'var(--good)':x.g<x.re?'#ff8a7a':'var(--muted)'}">${x.g>x.re?`Up from a ${x.re}!`:x.g<x.re?`Down from a ${x.re}. Ouch.`:`Still a ${x.re}.`}</span>`:''}<span>${esc(cardTitle(raw))} is now worth ${money(valueOf(c))} (${x.re?`was ${money(valueOf({...raw,g:x.re}))}`:`raw: ${money(valueOf(raw))}`})</span>`}if(x.g===10){fanfare();toast('GEM MINT 10!','gold')}const ra=$('#reAgain',m);if(ra){ra.hidden=false;if(!up('regrade'))ra.disabled=true;else ra.onclick=()=>{if(resubmit(key(c))===true){closeModal(true);if(tab==='binder')renderBinder()}}}const gs=$('#gSell',m);if(gs){gs.hidden=false;gs.onclick=()=>{if(avail(key(c))<=0){toast('That slab is on the shelf or in the showcase.');return}sell(key(c),1);save(true);closeModal(true);if(tab==='binder')renderBinder()}}},1300);
   if(!x.re)S.stats.slabbed=(S.stats.slabbed||0)+1;S.stats.gradeGain=(S.stats.gradeGain||0)+valueOf(c)-valueOf(raw);
   addCard(c,'grade');if(x.pc)S.pc[key(c)]=true;challengeEvent('grade',c);save(true);renderTabs();if(tab==='binder')renderGrader();
 }
@@ -8320,8 +8321,10 @@ function revealAll(){const q=S.grading||[],now=Date.now();const ready=q.filter(x
   S.grading=q.filter(x=>!ready.includes(x));const out=[];
   ready.forEach(x=>{const raw=fromKey(x.k),c={...raw,g:x.g};if(!x.re)S.stats.slabbed=(S.stats.slabbed||0)+1;S.stats.gradeGain=(S.stats.gradeGain||0)+valueOf(c)-valueOf(raw);addCard(c,'grade');if(x.pc)S.pc[key(c)]=true;challengeEvent('grade',c);out.push({c,x})});
   out.sort((a,b)=>b.c.g-a.c.g||valueOf(b.c)-valueOf(a.c));
-  const m=modal(`<h2>Slab Happy results</h2><p>${out.length} cards back.${out.some(o=>o.c.g===10)?' <b class="g10">Gem Mint 10!</b>':''}</p><div class="gq" id="raGrid" style="justify-content:center;max-height:55vh;overflow:auto"></div><div class="row2"><button class="btn go" data-close>Nice</button></div>`);
-  const g=$('#raGrid',m);out.forEach(({c,x})=>{const d=document.createElement('div');d.className='gi';const cv=document.createElement('canvas');drawCard(cv,c,70);cv.style.cssText='width:70px;height:auto';d.appendChild(cv);d.insertAdjacentHTML('beforeend',`<div><b>${esc(P[c.pid].name)}</b><span><b class="g${c.g}">${c.g} ${GRADE_WORD[c.g]}</b>${x.re?` (was ${x.re})`:''}</span><span>${money(valueOf(c))}</span></div>`);g.appendChild(d)});
+  const m=modal(`<h2>Slab Happy results</h2><p>${out.length} cards back.${out.some(o=>o.c.g===10)?' <b class="g10">Gem Mint 10!</b>':''}</p><div class="gq" id="raGrid" style="justify-content:center;max-height:55vh;overflow:auto"></div><div class="row2"><button class="btn go" data-close>Keep the rest</button></div>`);
+  const g=$('#raGrid',m);out.forEach(({c,x})=>{const d=document.createElement('div');d.className='gi';const cv=document.createElement('canvas');drawCard(cv,c,70);cv.style.cssText='width:70px;height:auto';d.appendChild(cv);d.insertAdjacentHTML('beforeend',`<div><b>${esc(P[c.pid].name)}</b><span><b class="g${c.g}">${c.g} ${GRADE_WORD[c.g]}</b>${x.re?` (was ${x.re})`:''}</span><span>${money(valueOf(c))}</span><span class="ra-act" style="display:flex;gap:4px;margin-top:3px">${isOne(c)?'':`<button class="btn sm" data-ras="${esc(key(c))}">Sell</button>`}${up('regrade')?`<button class="btn sm" data-rar="${esc(key(c))}">Resubmit</button>`:''}</span></div>`);g.appendChild(d)});
+  g.querySelectorAll('[data-ras]').forEach(b=>b.onclick=()=>{const k=b.dataset.ras;if(avail(k)<=0){toast('That slab is on the shelf or in the showcase.');return}sell(k,1);save(true);b.parentNode.innerHTML='<span class="note">Sold</span>'});
+  g.querySelectorAll('[data-rar]').forEach(b=>b.onclick=()=>{if(resubmit(b.dataset.rar)===true){save(true);b.parentNode.innerHTML='<span class="note">Sent back</span>'}});
   if(out.some(o=>o.c.g===10))fanfare();save(true);renderTabs();if(tab==='binder'){renderGrader();renderBinder()}}
 function tradeUp(k){
   if(S.level<4||avail(k)<3||fromKey(k).g)return;const c=fromKey(k);const p=P[c.pid];
@@ -9645,7 +9648,7 @@ function binderList(sp){
     return fs.every(f=>f(c,k))});
   const st=binderF.sort,val={};const V=k=>val[k]??(val[k]=valueOf(fromKey(k)));
   ks.sort((a,b)=>{const A=fromKey(a),B=fromKey(b);
-    if(st==='value')return V(b)-V(a);if(st==='grade')return ((B.g||0)-(A.g||0))||(V(b)-V(a));if(st==='count')return S.stacks[b]-S.stacks[a];if(st==='year')return A.year-B.year;if(st==='new')return B.year-A.year;return P[A.pid].name.localeCompare(P[B.pid].name)});
+    if(st==='value')return V(b)-V(a);if(st==='cheap')return V(a)-V(b);if(st==='grade')return ((B.g||0)-(A.g||0))||(V(b)-V(a));if(st==='count')return S.stacks[b]-S.stacks[a];if(st==='year')return A.year-B.year;if(st==='new')return B.year-A.year;return P[A.pid].name.localeCompare(P[B.pid].name)});
   return ks;
 }
 function statsHTML(total,worth){
@@ -9690,7 +9693,7 @@ function renderBinder(v){
   ${on.length||minV()?`<p class="note" style="margin:-4px 0 10px">Showing ${on.length?'cards that are '+on.map(id=>BVIEWS.find(x=>x[0]===id)[1]).join(' + '):'cards'}${minV()?` worth ${vtxt(minV())} or more`:''}. ${num(base)} match.</p>`:''}
   <div class="btools">
     <input type="search" id="bq" placeholder="Search player, team or year" value="${esc(binderF.q)}" aria-label="Search binder">
-    <select id="bsort" aria-label="Sort by"><option value="value">Most valuable</option><option value="grade">Highest grade</option><option value="new">Newest</option><option value="year">Oldest</option><option value="count">Most copies</option><option value="name">Name A–Z</option></select>
+    <select id="bsort" aria-label="Sort by"><option value="value">Most valuable</option><option value="cheap">Cheapest</option><option value="grade">Highest grade</option><option value="new">Newest</option><option value="year">Oldest</option><option value="count">Most copies</option><option value="name">Name A–Z</option></select>
     <button class="btn${selMode?' go':''}" id="selBtn">${selMode?'Done selecting':'Select'}</button>
     <button class="btn" id="keepBtn">💾 Save list${(S.keep||[]).length?' · '+S.keep.length:''}</button>
     <button class="btn" id="gradePBtn">💎 Grade a player</button><button class="btn" id="bulkPBtn">🗑️ Bulk a player</button>
@@ -10076,15 +10079,10 @@ document.addEventListener('keydown',e=>{
   if(!PROFILE||modalOpen||tab!=='shed'||breakOn()||S.breakAsk)return;if(e.target.matches('input,select,textarea'))return;
   if(e.code==='Space'||e.key===' '){e.preventDefault();if(e.repeat)return;primary()}
 });
-$('#resetBtn').onclick=()=>{
-  // a brand-new save file; everyone's current games stay exactly as they are
-  showPicker();const inp=$('#newpName');if(inp){inp.placeholder='Name for the new save file';inp.focus()}
-  const b=$('#newpForm button');if(b)b.textContent='Create new save file';
-};
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-01.0623';
+const APP_VERSION = '2026-12-04.1621';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
