@@ -1,0 +1,339 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What&#39;s Going On</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800;9..144,900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a fast, loud newsstand front page with calm, neutral copy underneath.
+   IDEA: a wire-service front page: giant masthead, colour-coded desks.
+   PICTURE: the masthead band, with five stacked headline strips, one per desk.
+   COLOUR/TYPE: white ground and ink; each desk owns one flat colour. Anton for headlines, Inter for body.
+   LAYOUT: masthead, desk filter, desk bands with story cards in a grid, notable strip, sources. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121214);--ink:light-dark(#111114,#f2f2f4);--soft:light-dark(#5a5a63,#a9a9b3);--rule:light-dark(#e4e4e8,#2a2a30);--card:light-dark(#f5f5f7,#1b1b1f);
+--pol:#1f4fff;--tech:#00a36c;--world:#ff5a1f;--ent:#e0148a;--spo:#f2b705;--biz:#0a7f86;--deal:#7a3cff;--mine:#0b84c6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,"Times New Roman",serif;font-weight:800;font-optical-sizing:auto;letter-spacing:-.01em;line-height:1.08;margin:0;text-wrap:balance}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.mast{background:#111114;color:#fff}
+.mast .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.mast h1{font-size:clamp(50px,8.5vw,112px);font-weight:900;letter-spacing:-.03em;line-height:.95;padding-bottom:14px;border-bottom:6px solid #fff}
+.mast .tag{font-size:17px;color:#c9c9d1;max-width:34ch;margin:14px 0 0}
+.mast .date{display:inline-block;margin-top:18px;font-weight:600;font-size:14px;background:#fff;color:#111;padding:6px 12px;border-radius:2px;box-shadow:4px 4px 0 #ff5a1f}
+.strips{display:grid;gap:8px}
+.strip{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:stretch;text-decoration:none;color:#111;border-radius:6px;overflow:hidden;transform:translateX(0);transition:transform .2s}
+.strip:hover,.strip:focus-visible{transform:translateX(-6px);outline:none}
+.strip b{font:600 13px Inter,sans-serif;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.22)}
+.strip span{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(17px,2vw,21px);line-height:1.1;padding:12px 14px}
+@media(max-width:760px){.mast .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band mast">
+  <div class="wrap">
+    <div>
+      <h1>What's Going On</h1>
+      <p class="tag">What happened, what it means, and what each side says. No spin.</p>
+      <span class="date">Saturday, December 5, 2026</span>
+    </div>
+    <nav class="strips" aria-label="Top story from each desk">
+      <a class="strip" href="#watch" style="background:var(--mine);color:#fff"><b>Mine</b><span>Curry scrimmages; Monday return still the target</span></a>
+      <a class="strip" href="#politics" style="background:var(--pol);color:#fff"><b>Politics</b><span>FAA keeps John Wayne name on charts</span></a>
+      <a class="strip" href="#tech" style="background:var(--tech);color:#fff"><b>Tech</b><span>Nvidia misses quarterly filing deadline</span></a>
+      <a class="strip" href="#world" style="background:var(--world);color:#fff"><b>World</b><span>U.S. F-16 goes down near Hormuz; pilot rescued</span></a>
+      <a class="strip" href="#entertainment" style="background:var(--ent);color:#fff"><b>Ent.</b><span>Netflix's Pride and Prejudice splits critics</span></a>
+      <a class="strip" href="#business" style="background:var(--biz);color:#fff"><b>Business</b><span>Nasdaq falls 2.4% as Nvidia drops 8%</span></a>
+      <a class="strip" href="#sports" style="background:var(--spo)"><b>Sports</b><span>Utah rallies from 19 down to win Big 12</span></a>
+      <a class="strip" href="#deals" style="background:var(--deal);color:#fff"><b>Deals</b><span>Sony WH-1000XM5 for $158</span></a>
+    </nav>
+  </div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:10px max(5vw,16px)}
+.chips{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:600 14px Inter,sans-serif;min-height:40px;padding:0 16px;border-radius:3px;border:2px solid var(--c,var(--ink));background:transparent;color:var(--ink);cursor:pointer;transition:transform .12s,box-shadow .12s}
+.chip:hover{transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--c,var(--ink))}
+.chip[aria-pressed=true]{background:var(--c,var(--ink));color:#fff;transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--ink)}
+.chip[data-k=sports][aria-pressed=true]{color:#111}
+.chip:focus-visible{outline:3px solid var(--c,var(--ink));outline-offset:2px}
+.key{max-width:1240px;margin:8px auto 0;font-size:13px;color:var(--soft)}
+@media(max-width:600px){.key{display:none}}
+</style>
+<div class="bar">
+  <div class="chips" id="chips">
+    <button class="chip" data-k="all" aria-pressed="true">All desks</button>
+    <button class="chip" data-k="watch" style="--c:var(--mine)" aria-pressed="false">My watchlist</button>
+    <button class="chip" data-k="politics" style="--c:var(--pol)" aria-pressed="false">Politics</button>
+    <button class="chip" data-k="tech" style="--c:var(--tech)" aria-pressed="false">Tech</button>
+    <button class="chip" data-k="world" style="--c:var(--world)" aria-pressed="false">World</button>
+    <button class="chip" data-k="entertainment" style="--c:var(--ent)" aria-pressed="false">Entertainment</button>
+    <button class="chip" data-k="business" style="--c:var(--biz)" aria-pressed="false">Business</button>
+    <button class="chip" data-k="sports" style="--c:var(--spo)" aria-pressed="false">Sports</button>
+    <button class="chip" data-k="deals" style="--c:var(--deal)" aria-pressed="false">Deals</button>
+  </div>
+  <p class="key">Each story: <strong>Facts</strong> · <strong>What it means</strong> · <strong>Each side</strong> (in their own words, where there are sides). Want more? Tap “Copy ‘tell me more’ prompt” on a story and paste it in the chat.</p>
+</div>
+
+<style>
+.desk{border-top:1px solid var(--rule)}
+.desk-h{display:flex;align-items:baseline;gap:14px;margin-bottom:22px}
+.desk-h h2{font-size:clamp(34px,4.6vw,48px);color:var(--c);font-weight:900;letter-spacing:-.02em}
+.desk-h{border-bottom:3px solid var(--ink);padding-bottom:8px}
+.desk-h small{color:var(--soft);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.story{background:var(--card);border-radius:14px;padding:22px 22px 18px;display:flex;flex-direction:column;gap:12px}
+.story h3{font-size:clamp(22px,2.3vw,27px);font-weight:700;border-top:5px solid var(--c);padding-top:12px}
+.row{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;font-size:16px}
+.row dt{font:700 12px/1.9 Inter,sans-serif;color:var(--c);text-transform:none}
+.row dd{margin:0}
+dl{margin:0;display:grid;gap:10px}
+.quick{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.quick li{padding-left:18px;position:relative}
+.quick li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--c)}
+.desk[hidden]{display:none}
+.ask{align-self:flex-start;margin-top:auto;font:600 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:3px;transition:transform .12s,box-shadow .12s;border:2px solid var(--c);background:transparent;color:var(--ink);cursor:pointer}
+.ask:hover{background:var(--c);color:#fff;transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--ink)}
+.ask:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.ask.done{background:var(--c);color:#fff}
+.ask-help{max-width:1240px;margin:6px auto 0;font-size:13px;color:var(--soft)}
+.ask-fallback{position:fixed;inset:auto 12px 12px 12px;z-index:20;background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:12px;display:grid;gap:8px;max-width:640px;margin:0 auto}
+.ask-fallback textarea{width:100%;min-height:110px;font:15px/1.4 Inter,sans-serif;padding:8px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink)}
+.ask-fallback button{justify-self:end;min-height:40px;padding:0 16px;border-radius:3px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr);gap:2px}}
+</style>
+<main id="desks"></main>
+
+<style>
+.notable{background:#111114;color:#fff}
+.notable h2{font-size:clamp(30px,4vw,44px);margin-bottom:16px}
+.notable .grid .story{background:#1e1e23;color:#fff}
+.notable .row dt{color:#9fb3ff}
+.src{border-top:1px solid var(--rule);font-size:14px;color:var(--soft);padding-block:20px}
+.src summary{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:24px;color:var(--ink);cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none}
+.src summary::-webkit-details-marker{display:none}
+.src summary::after{content:"+";font-family:Inter,sans-serif;font-weight:700;font-size:22px;color:var(--soft)}
+.src details[open] summary::after{content:"–"}
+.src summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.src ul{margin-top:10px}
+.src ul{columns:2 280px;padding-left:18px;margin:0}
+.src a{color:inherit}
+</style>
+
+
+
+<style>
+.deals{border-top:1px solid var(--rule)}
+.deals .desk-h h2{color:var(--deal)}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px}
+.deal{background:var(--card);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.deal .off{align-self:flex-start;background:var(--deal);color:#fff;font:700 13px Inter,sans-serif;padding:4px 18px 4px 10px;border-radius:0;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%)}
+.deal h3{font-size:24px}
+.price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.price strong{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:clamp(34px,4vw,44px);line-height:1;white-space:nowrap}
+.price s{color:var(--soft);white-space:nowrap}
+.deal p{margin:0;font-size:15px;color:var(--soft)}
+.deals .note{margin:16px 0 0;font-size:14px;color:var(--soft)}
+.deals .note a{color:inherit}
+</style>
+<style>
+.watch{border-top:1px solid var(--rule);background:light-dark(#eef7fc,#0f1a21)}
+.watch .desk-h h2{color:var(--mine)}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+.wcard{background:var(--bg);border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:10px;border:1px solid var(--rule)}
+.wcard h3{font-size:clamp(22px,2.3vw,27px);font-weight:700;color:var(--ink);border-top:5px solid var(--mine);padding-top:12px}
+.wcard .via{font-size:13px;color:var(--soft);margin:-4px 0 0}
+.wcard ul{margin:0;padding-left:18px;display:grid;gap:8px}
+.wcard li::marker{color:var(--mine)}
+</style>
+<section class="band watch desk" id="watch" data-k="watch" style="--c:var(--mine)">
+  <div class="wrap">
+    <div class="desk-h"><h2>My watchlist</h2><small>Your topics, checked every morning</small></div>
+    <div class="wgrid">
+      <article class="wcard"><h3>Golden State Warriors</h3><p class="via">All Warriors news, always including Anthony Slater (@anthonyVslater, ESPN)</p><ul>
+        <li>Steph Curry (torn right oblique, out since Nov 11) practiced and scrimmaged Friday; Kerr: “We had a good practice, he came out of it fine.” A harder scrimmage is set for Saturday.</li>
+        <li>Slater's latest: Curry was cleared to be a “full go” Friday and Saturday, and the team's hope is that he clears for a Monday return at New Orleans. Dec 10 at home vs. Denver is the next option.</li>
+        <li>The Warriors (11–10) are 7–3 with Curry this season and 3–6 without him; Gui Santos said Friday that “Steph looked like Steph.”</li>
+        <li>Former Warrior Klay Thompson (Miami) passed Ray Allen for third on the career 3-point list, behind Curry and James Harden.</li>
+      </ul><button class="ask" type="button" data-p="Tell me more about the latest Golden State Warriors news as of Saturday, December 5, 2026: Steph Curry's Friday and Saturday scrimmages, whether he returns Monday at New Orleans or Dec 10 vs. Denver, and Klay Thompson passing Ray Allen. Include what Anthony Slater of ESPN is reporting. Search for the latest. Facts only.">Copy “tell me more” prompt</button></article>
+      <article class="wcard"><h3>San Francisco 49ers</h3><ul>
+        <li>Update: Brock Purdy did not travel with the team Friday for personal reasons and is questionable; NFL Network reports his wife is due with their second child. He had been cleared from his ankle injury earlier Friday.</li>
+        <li>If Purdy can't go, Mac Jones (ankle, questionable) would start; if neither can, rookie Kurtis Rourke would.</li>
+        <li>Deebo Samuel (shoulder) is out; Mike Evans (Achilles), DeForest Buckner and Dominick Puni are questionable.</li>
+        <li>The 49ers (10–1) play the Giants (7–3–1) Sunday at 10 a.m. PT at MetLife Stadium.</li>
+      </ul><button class="ask" type="button" data-p="Tell me more about the latest San Francisco 49ers news as of Saturday, December 5, 2026: Brock Purdy not traveling for personal reasons and his status for Sunday vs. the Giants, Mac Jones's status, and the injury report for Deebo Samuel, Mike Evans and DeForest Buckner. Search for the latest. Facts only.">Copy “tell me more” prompt</button></article>
+      <article class="wcard"><h3>Back to the Future</h3><ul>
+        <li>Back to the Future was the theme of Ireland's Late Late Toy Show, which aired Friday night on RTÉ One with host Patrick Kielty.</li>
+        <li>A DeLorean from the films was on display this week at Westquay shopping center in Southampton, England.</li>
+        <li>Reminder: all three films leave Netflix on Dec 19.</li>
+        <li>No BTTF deal on Slickdeals today.</li>
+      </ul><button class="ask" type="button" data-p="Tell me more about the latest Back to the Future franchise news as of Saturday, December 5, 2026: the Late Late Toy Show's Back to the Future theme, the DeLorean display in Southampton, and the films leaving Netflix Dec 19. Search for the latest. Facts only.">Copy “tell me more” prompt</button></article>
+      <article class="wcard"><h3>Apple</h3><ul>
+        <li>Apple released five (RED) editions, on sale now: AirPods Max 2 ($549), HomePod mini 2 ($149), Apple Watch Series 12 titanium ($699), AirPods Pro 3 with wrist strap ($269) and AirTag 2 with key ring ($59).</li>
+        <li>New U.S. online orders for HomeView now show 8–10 week shipping, pushing delivery into February.</li>
+        <li>Apple Stores and authorized providers can now repair cracked iPhone Duo inner displays instead of replacing the phone, though part shortages may still mean replacements.</li>
+        <li>Apple named the winners of its 2026 App Store Awards.</li>
+      </ul><button class="ask" type="button" data-p="Tell me more about the latest Apple news as of Saturday, December 5, 2026: the five new (RED) products, HomeView shipping delays, iPhone Duo inner-display repairs, and the 2026 App Store Awards winners. Search for the latest. Facts only.">Copy “tell me more” prompt</button></article>
+      <article class="wcard"><h3>GTA 6</h3><ul>
+        <li>Justice's Grand Theft Auto VI Original Score (30 tracks plus digital bonus tracks) arrives Dec 11 on CD, vinyl and streaming, per Rockstar's store.</li>
+        <li>Take-Two notices took down about 7,800 unofficial PC port repositories on GitHub; the notices mention a future PC “commercial release” with no date.</li>
+        <li>No new patch: 01.003.000 (Nov 30) is still the latest; Rockstar has announced nothing.</li>
+        <li>The Game Awards Players' Voice round 2 is open; the winner is named Dec 10.</li>
+      </ul><button class="ask" type="button" data-p="Tell me more about the latest GTA 6 news as of Saturday, December 5, 2026: the Justice original score releasing Dec 11, Take-Two's takedowns of PC port repositories, patch status and The Game Awards Players' Voice vote. No story spoilers. Search for the latest. Facts only.">Copy “tell me more” prompt</button></article>
+    </div>
+  </div>
+</section>
+
+<section class="band deals desk" id="deals" data-k="deals">
+  <div class="wrap">
+    <div class="desk-h"><h2>Deals of the day</h2><small>Picked from the Slickdeals front page</small></div>
+    <div class="dgrid">
+      <article class="deal"><span class="off">60% off</span><h3>Sony WH-1000XM5 noise-canceling headphones</h3><div class="price"><strong>$158</strong><s>$398</s></div><p>Woot</p></article>
+      <article class="deal"><span class="off">79% off</span><h3>Dead Space (PS5)</h3><div class="price"><strong>$15</strong><s>$70</s></div><p>Walmart</p></article>
+      <article class="deal"><span class="off">67% off</span><h3>DeWALT 20V Max XR oscillating multi-tool kit</h3><div class="price"><strong>$99</strong><s>$299</s></div><p>Amazon</p></article>
+      <article class="deal"><span class="off">54% off</span><h3>Bose SoundLink Micro Bluetooth speaker (2nd gen)</h3><div class="price"><strong>$59</strong><s>$129</s></div><p>Amazon</p></article>
+    </div>
+    <p class="note">Prices as listed on <a href="https://slickdeals.net/">slickdeals.net</a> on Dec 5 (front page as of Friday evening PT); deals can sell out or end without notice.</p>
+  </div>
+</section>
+<footer class="band src">
+  <div class="wrap">
+    <details>
+    <summary>Sources</summary>
+    <p style="margin:10px 0 12px"><strong>Signals check:</strong> All three sources were reachable; the Bluesky list was from Friday evening PT, X trends from Saturday morning. Politics (FAA keeps John Wayne name): mainstream + X + Bluesky. Tech (Nvidia filing delay): mainstream + Bluesky. World (F-16 near Hormuz): mainstream + X + Bluesky. Entertainment (Pride and Prejudice): mainstream + Bluesky. Business (Friday stock drop): mainstream + Bluesky. Sports (Utah wins Big 12): mainstream + X.</p>
+    <ul>
+      <li><a href="https://wbznewsradio.iheart.com/content/2026-12-04-faa-retains-john-wayne-name-for-orange-county-airport/">WBZ: FAA retains John Wayne name</a></li>
+      <li><a href="https://laist.com/news/politics/john-wayne-airport-name-change-orange-county-board-of-supervisors">LAist: supervisors vote to rename airport</a></li>
+      <li><a href="https://x.com/SecDuffy/status/2128886284567339337">Sec. Duffy on X</a></li>
+      <li><a href="https://www.aljazeera.com/news/2026/12/5/trump-names-un-ambassador-mike-waltz-as-white-house-press-secretary">Al Jazeera: Waltz named press secretary</a></li>
+      <li><a href="https://time.com/article/2026/12/05/trump-names-michael-waltz-as-next-white-house-press-secretary/">TIME: Waltz named press secretary</a></li>
+      <li><a href="https://www.mediaite.com/politics/trump/maga-cheers-mike-waltz-as-white-house-press-secretary-while-critics-laugh-gonna-add-them-to-the-group-chat/">Mediaite: reactions to Waltz pick</a></li>
+      <li><a href="https://www.businesstoday.in/technology/news/story/bill-gates-calls-on-congress-to-act-on-ai-flags-job-losses-child-safety-and-security-risks-571318-2026-12-04">Business Today: Gates letter to Congress</a></li>
+      <li><a href="https://www.axios.com/2026/12/04/bill-gates-ai-safety-jobs-children-legislation">Axios: Gates on AI legislation</a></li>
+      <li><a href="https://wjla.com/news/local/congress-government-shutdown-deadling-holidays-capitol-hill-extension-funding-gap-givernment-operations-defense-spending-iran-military-washington-dc-local-maryland">WJLA: Dec 11 shutdown deadline</a></li>
+      <li><a href="https://finance.yahoo.com/markets/stocks/articles/nvidia-reportedly-set-delay-key-143430230.html">Barron's via Yahoo: Nvidia filing delay</a></li>
+      <li><a href="https://particle.news/story/nvidia-misses-10q-deadline-as-stock-falls-after-reported-filing-delay">Particle: Nvidia misses 10-Q deadline</a></li>
+      <li><a href="https://investinglive.com/stocks/nvidia-shares-tumble-on-a-report-they-will-delay-10-q-filing/">investingLive: Nvidia shares tumble</a></li>
+      <li><a href="https://www.aljazeera.com/economy/2026/12/3/tech-giants-urge-shift-to-post-quantum-encryption-after-us-govt-warning">Al Jazeera: tech giants urge encryption shift</a></li>
+      <li><a href="https://www.cnbc.com/2026/12/02/nsa-post-quantum-cryptography-ai-risk.html">CNBC: NSA post-quantum warning</a></li>
+      <li><a href="https://tech.yahoo.com/gaming/articles/technology-literally-change-future-revealed-004102173.html">Yahoo Tech: Game Awards tech reveal</a></li>
+      <li><a href="https://x.com/geoffkeighley/status/2128946138162266128">Geoff Keighley on X</a></li>
+      <li><a href="https://www.aljazeera.com/news/2026/12/5/us-f-16-aircraft-downed-near-hormuz-what-happened-and-how">Al Jazeera: F-16 downed near Hormuz</a></li>
+      <li><a href="https://www.cbsnews.com/news/f-16-downed-strait-of-hormuz-pilot-rescued-iran/">CBS News: pilot rescued</a></li>
+      <li><a href="https://www.dawn.com/news/2049174/govt-says-8-including-3-foreigners-martyred-in-terrorist-attack-on-reko-diq-camp-as-rescue-operation-concludes">Dawn: Reko Diq attack toll</a></li>
+      <li><a href="https://www.aljazeera.com/news/2026/12/5/armed-fighters-take-foreign-hostages-at-pakistans-barrick-copper-gold-mine">Al Jazeera: hostages at Barrick mine</a></li>
+      <li><a href="https://www.israelnationalnews.com/news/437884">Israel National News: rabbis meet Saturday night</a></li>
+      <li><a href="https://www.local10.com/news/world/2026/12/03/eisenkots-coalition-talks-hinge-on-2-ultra-orthodox-rabbis-ahead-of-a-sunday-deadline-in-israel/">AP via Local 10: Sunday deadline</a></li>
+      <li><a href="https://www.yahoo.com/entertainment/tv/reviews/articles/pride-prejudice-divides-critics-netflix-193000059.html">Yahoo: Pride and Prejudice divides critics</a></li>
+      <li><a href="https://www.thewrap.com/creative-content/reviews/pride-and-prejudice-netflix-review/">TheWrap: Pride and Prejudice review</a></li>
+      <li><a href="https://comicbook.com/movies/news/avengers-doomsday-teaser-is-packed-with-new-footage-already-answers-a-major-magneto-question/">ComicBook.com: new Doomsday teaser</a></li>
+      <li><a href="https://geektyrant.com/news/magneto-takes-on-doctor-doom-in-wild-new-avengers-doomsday-teaser">GeekTyrant: Magneto vs. Doom teaser</a></li>
+      <li><a href="https://www.yahoo.com/entertainment/movies/box-office-results/articles/box-office-hunger-games-sunrise-163812998.html">Variety via Yahoo: Friday box office</a></li>
+      <li><a href="https://deadline.com/2026/12/box-office-violent-night-2-hunger-games-1237240635/">Deadline: weekend box office</a></li>
+      <li><a href="https://finance.yahoo.com/markets/stocks/articles/major-us-stock-indexes-fared-211829885.html">AP via Yahoo: how indexes fared Friday</a></li>
+      <li><a href="https://mlq.ai/news/nasdaq-falls-24-as-nvidia-sinks-8-erasing-the-sp-500s-weekly-gain/">MLQ: Nasdaq falls 2.4%</a></li>
+      <li><a href="https://www.coingabbar.com/en/satoshi-bitcoin-move-arkham-denies-hack-early-miner-50-btc">CoinGabbar: Arkham on 50 BTC move</a></li>
+      <li><a href="https://cryptobriefing.com/satoshi-wallet-transaction-moves-bitcoin/">Crypto Briefing: 2009 wallet moves 50 BTC</a></li>
+      <li><a href="https://daily.dev/posts/richest-0-01-of-americans-now-hold-their-largest-share-of-wealth-in-us-history-kccbl1w0w">Rattner chart: richest 0.01%</a></li>
+      <li><a href="https://www.fox13now.com/sports/utah-utes/utah-wins-big-12-stays-perfect-in-thrilling-title-game-win-over-texas-tech">AP via Fox 13: Utah wins Big 12</a></li>
+      <li><a href="https://sports.ksl.com/ncaa/utah/utah-big-12-title-dampier/579391">KSL: Utah 34, Texas Tech 33</a></li>
+      <li><a href="https://www.tsn.ca/nba/article/wembanyama-scores-40-to-lead-spurs-to-win-over-mavericks-in-nba-cup-quarterfinals/">AP via TSN: Spurs beat Mavericks</a></li>
+      <li><a href="https://bleacherreport.com/articles/25541500-wemby-spurs-eliminate-flagg-mavs-nba-cup-box-score-stats-highlights-kyrie-top-players">Bleacher Report: Spurs–Mavs box score</a></li>
+      <li><a href="https://sports.yahoo.com/college-football/articles/mexico-wins-mountain-west-conference-064313353.html">AP via Yahoo: New Mexico wins Mountain West</a></li>
+      <li><a href="https://www.cbssports.com/college-football/news/georgia-texas-where-to-watch-tv-channel-streaming-kickoff-time-sec-championship-game-2026/">CBS Sports: Georgia–Texas preview</a></li>
+      <li><a href="https://slickdeals.net/">Slickdeals front page: deals</a></li>
+      <li><a href="https://www.espn.com/nba/story/_/id/50687095/stephen-curry-back-warriors-practice-nears-return">ESPN: Curry back at practice</a></li>
+      <li><a href="https://www.nba.com/news/curry-returns-to-practice-with-warriors-scrimmages-to-test-torn-abdominal">NBA.com: Curry scrimmages</a></li>
+      <li><a href="https://x.com/anthonyVslater/status/2128004894393266437">Anthony Slater on X: Curry full go, Monday hope</a></li>
+      <li><a href="https://heavy.com/sports/nba/golden-state-warriors/steph-curry-return-warriors-pelicans-update">Heavy: Curry return dates</a></li>
+      <li><a href="https://sports.yahoo.com/nfl/articles/49ers-clear-brock-purdy-start-220038977.html">Yahoo Sports: Purdy cleared to start</a></li>
+      <li><a href="https://www.nfl.com/news/brock-purdy-not-traveling-with-49ers-questionable-to-play-sunday-vs-giants">NFL.com: Purdy not traveling, questionable</a></li>
+      <li><a href="https://www.sfchronicle.com/sports/49ers/article/49ers-clear-brock-purdy-start-vs-giants-mac-22564824.php">SF Chronicle: Purdy to start, Jones questionable</a></li>
+      <li><a href="https://www.westmeathindependent.ie/2026/12/04/back-to-the-future-to-be-this-years-late-late-toy-show-theme/">Westmeath Independent: Late Late Toy Show theme</a></li>
+      <li><a href="https://in-common.co.uk/2026/12/02/back-to-the-futures-delorean-parks-up-in-westquay">In-Common: DeLorean at Westquay</a></li>
+      <li><a href="https://exclaim.ca/film/article/here-s-what-s-leaving-netflix-in-december-2026">Exclaim: leaving Netflix in December</a></li>
+      <li><a href="https://www.macrumors.com/2026/12/05/top-stories-five-new-red-apple-products/">MacRumors: top stories, (RED) products</a></li>
+      <li><a href="https://apple.com/newsroom/2026/12/apple-reveals-the-winners-of-the-2026-app-store-awards">Apple Newsroom: App Store Awards</a></li>
+      <li><a href="https://gamerant.com/gta-6-original-score-release-december-11-2026/">Game Rant: GTA VI score Dec 11</a></li>
+      <li><a href="https://thegta6map.com/articles/gta-6-news">The GTA 6 Map: weekly GTA 6 news</a></li>
+    </ul>
+    </details>
+  </div>
+</footer>
+
+<script>
+{
+const D=[
+ {k:'politics',n:'Politics',c:'var(--pol)',note:'The White House, Congress and the courts',s:[
+  {h:'FAA keeps John Wayne name on federal charts',f:'Transportation Secretary Sean Duffy said Friday the FAA will keep the John Wayne Airport name on federal aviation charts and add three Orange County waypoints named JOHNW, WAYNN and TDUKE. On Tuesday, Orange County supervisors voted 3–2 to rename it Orange County Airport.',m:'Federal aviation records will keep Wayne\'s name even as the county moves to take it off airport signs.',e:'Duffy: the FAA is not "bowing down to the radical left and erasing history." Supervisor Doug Chaffee (D), who proposed the change: the county should promote "Orange County as Orange County." Wayne\'s son Ethan thanked Duffy and the FAA.'},
+  {h:'Mike Waltz named press secretary',f:'Trump picked U.N. Ambassador Mike Waltz as White House press secretary, starting Jan. 1. He would be the third person in the job this term; a U.N. successor has not been named.',m:'Waltz returns to the White House after being removed as national security adviser in 2025.',e:'Trump: Waltz is "Highly Respected by all" and has done "a FANTASTIC job in every capacity." Critics on social media: pointed to the 2025 Signal group chat that led to his exit as national security adviser.'},
+  {h:'Gates sends AI to-do list to Congress',f:'Bill Gates released an open letter Friday urging the incoming Congress to make AI a top priority in its first 100 days, including job-loss planning, safety reviews of the most powerful models and protections for children using AI companions.',m:'It adds a high-profile voice to calls for federal AI laws; Congress has not advanced a major AI bill.'}],
+  q:['Government funding runs out Dec 11; talks remain divided over whether spending bills should limit money for the Iran war.']},
+ {k:'tech',n:'Tech',c:'var(--tech)',note:'Chips, encryption and gaming',s:[
+  {h:'Nvidia misses quarterly filing deadline',f:'Semafor reported Nvidia would not file its quarterly 10-Q report by Friday\'s deadline; it had not filed by day\'s end. CFO Colette Kress said the company needed "additional diligence to assess disclosure risks."',m:'Shares fell about 8% Friday; Nvidia is under congressional and investor scrutiny over allegations involving CEO Jensen Huang.',e:'Nvidia: has not issued a separate statement on the timing. Shareholder law firms: several have opened investigations, and a class action says the company misled investors.'},
+  {h:'Encryption upgrade push continues',f:'Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle jointly urged a faster move to post-quantum encryption after the NSA cited undisclosed AI findings affecting older encryption.',m:'Expect security updates to websites, apps and devices in the coming months.',e:'NSA: the findings are a "significant threat" to networks holding sensitive data. NSA, CISA and the White House cyber office: there is no "immediate and widespread threat." Cloudflare\'s Matthew Prince: "Yes, it\'s a big deal."'},
+  {h:'Game Awards to debut "new technology"',f:'Host Geoff Keighley said The Game Awards will premiere a new technology live on stage on Thursday, Dec 10, that "will literally change your future." He gave no details.',m:'The show airs Dec 10; the reveal is unannounced beyond that.'}],
+  q:['Old bitcoin: dozens of 2009–2010 mining wallets moved coins this week; blockchain firm Arkham says they belong to an early miner, not Satoshi Nakamoto, and called hack claims misinformation.']},
+ {k:'world',n:'World',c:'var(--world)',note:'Iran, Pakistan and Israel',s:[
+  {h:'U.S. F-16 goes down near Hormuz',f:'A U.S. F-16 crashed into the water near the Strait of Hormuz Friday; the pilot ejected and was picked up by an autonomous drone boat in under an hour. CENTCOM said the cause is under investigation.',m:'The incident raises tension in the strait, where a U.S. blockade continues; Iran\'s IRGC Navy also said it seized an unmanned U.S. vessel Saturday.',e:'Trump: the jet "could have been hit" or had a mechanical problem; the pilot is in "great shape." Iran\'s military: its air-defense data show another U.S. F-16 shot it down. Foreign Minister Abbas Araghchi: "there is no military solution."'},
+  {h:'Deadly attack on Pakistan mine camp',f:'Gunmen attacked the camp of the Barrick-run Reko Diq copper-gold project in Balochistan and took hostages. Pakistan\'s government says eight people were killed, including three foreign workers, all seven attackers were killed, and about 1,000 employees were evacuated.',m:'Barrick had already slowed the project over security; no group has claimed responsibility.',e:'Pakistan\'s government: blames an "Indian-sponsored" group and says it will protect foreign nationals. Barrick: "The safety of our people is our utmost priority."'},
+  {h:'Eisenkot\'s deadline hits Sunday',f:'Gadi Eisenkot\'s mandate to form an Israeli government expires Sunday. United Torah Judaism\'s rabbis meet Saturday night on his military-draft framework, but a final answer is not expected right away.',m:'Eisenkot may announce a government without waiting for the rabbis\' decision.'}],
+  q:['At the Doha Forum, Britain\'s MI6 chief warned Iran\'s activity in the Strait of Hormuz could restart the war.']},
+ {k:'entertainment',n:'Entertainment',c:'var(--ent)',note:'Streaming, Marvel and the box office',s:[
+  {h:'Pride and Prejudice splits critics',f:'Netflix released Dolly Alderton\'s six-part Pride and Prejudice, with Emma Corrin as Elizabeth Bennet, Jack Lowden as Darcy and Olivia Colman as Mrs. Bennet. It holds 76% on Rotten Tomatoes and 68 on Metacritic.',m:'All six episodes are streaming now.',e:'Positive reviews (Variety, The Guardian): lighter, funnier and confidently paced, with praise for Colman. Negative reviews (RogerEbert.com, LA Times): too little romantic spark between the leads.'},
+  {h:'New Doomsday teaser features Magneto',f:'Marvel released another Avengers: Doomsday teaser with new footage, including Magneto facing Doctor Doom.',m:'The film opens in U.S. theaters Dec 18.'},
+  {h:'Hunger Games stays No. 1',f:'Sunrise on the Reaping made $6.4 million Friday and is headed for about $22 million this weekend. Violent Night 2 opened to $3 million Friday and is tracking about $8 million, below forecasts.',m:'Hunger Games is nearing $270 million domestic.'}],
+  q:['Spider-Man: Brand New Day\'s re-release made $1.8 million Friday; its domestic total is about $937 million.']},
+ {k:'business',n:'Business',c:'var(--biz)',note:'Markets, crypto and wealth',s:[
+  {h:'Nasdaq falls 2.4% as Nvidia drops 8%',f:'The S&P 500 fell 1.5% to 7,297 Friday, the Dow lost 0.8% and the Nasdaq dropped 2.4%, led by Nvidia\'s roughly 8% slide.',m:'The drop erased the S&P 500\'s gain for the week; the Fed meets Dec 9.'},
+  {h:'Early bitcoin wallets wake up',f:'About 3,400 bitcoin moved this week from wallets tied to 2009-era miners, and a 2009 wallet moved 50 BTC Saturday morning. Screenshots claiming the coins were Satoshi Nakamoto\'s spread on X.',m:'Arkham says Satoshi\'s tracked coins have not moved since 2010; reported price swings are unconfirmed.',e:'Arkham: the coins likely belong to an early miner, and claims its labels were hacked are "misinformation." Some crypto accounts: first posted the move as Satoshi\'s, then called it a mislabel.'},
+  {h:'Chart: top 0.01% hold record wealth share',f:'Investor Steven Rattner shared a chart showing the richest 0.01% of Americans, about 26,000 people, hold their largest share of U.S. household wealth on record.',m:'Some economists dispute how far back "on record" reaches.'}],
+  q:['Law firms have opened investigations into Nvidia, and a shareholder class action is pending.']},
+ {k:'sports',n:'Sports',c:'#c99500',note:'College football and the NBA Cup',s:[
+  {h:'Utah rallies from 19 down to win Big 12',f:'No. 2 Utah beat No. 9 Texas Tech 34–33 on Devon Dampier\'s 5-yard touchdown pass to Wayshawn Parker with seconds left. Dampier threw for 401 yards, and Braden Pegan set a Big 12 record with 244 receiving yards.',m:'Utah is 13–0, the only unbeaten FBS team, and should get a first-round playoff bye; Texas Tech (11–2) waits for Sunday\'s bracket.'},
+  {h:'Wembanyama scores 40 in NBA Cup win',f:'San Antonio beat Dallas 129–122 in an NBA Cup quarterfinal behind Victor Wembanyama\'s 40 points, Dylan Harper\'s 31 and a De\'Aaron Fox triple-double. Cooper Flagg scored 38 and Daniel Gafford 32 for Dallas.',m:'The Spurs play the Portland–Memphis winner in Tuesday\'s semifinal.'},
+  {h:'New Mexico wins first Mountain West title',f:'New Mexico beat North Dakota State 30–27 after NDSU missed a 48-yard field goal in the final seconds.',m:'The Lobos (11–2) wait to see if they get the Group of Six playoff spot.'}],
+  q:['Today: No. 1 Georgia vs. No. 3 Texas for the SEC title in Atlanta, 1 p.m. PT on ABC. The Heisman is awarded Dec 12.']}
+];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const day=(document.querySelector('.mast .date')||{}).textContent||'today';
+const P=s=>`Tell me more about this news story from ${day}: "${s.h}". Here's the summary I saw: ${s.f}${s.m?' '+s.m:''} Give me fuller background, what led up to it, what happens next, and what each side is saying. Facts and each side's own words only, no commentary. Search for the latest reporting.`;
+const row=(l,t)=>t?`<div class="row"><dt>${l}</dt><dd>${esc(t)}</dd></div>`:'';
+document.getElementById('desks').innerHTML=D.map(d=>`
+<section class="band desk" id="${d.k}" data-k="${d.k}" style="--c:${d.c}">
+ <div class="wrap">
+  <div class="desk-h"><h2>${d.n}</h2><small>${esc(d.note)}</small></div>
+  <div class="grid">${d.s.map(s=>`<article class="story"><h3>${esc(s.h)}</h3><dl>${row('Facts',s.f)}${row('What it means',s.m)}${row('Each side',s.e)}</dl><button class="ask" type="button" data-p="${esc(P(s))}">Copy “tell me more” prompt</button></article>`).join('')}</div>
+  ${d.q.length?`<ul class="quick">${d.q.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+ </div>
+</section>`).join('');
+{const w=document.getElementById('watch'),m=document.getElementById('desks');if(w&&m)m.before(w);}
+const fallback=t=>{let f=document.querySelector('.ask-fallback');if(!f){f=document.createElement('div');f.className='ask-fallback';f.innerHTML='<p style="margin:0;font-size:14px">Copy this prompt, then paste it in the chat:</p><textarea readonly></textarea><button type="button">Close</button>';document.body.appendChild(f);f.querySelector('button').addEventListener('click',()=>f.remove());}const ta=f.querySelector('textarea');ta.value=t;ta.focus();ta.select();};
+document.addEventListener('click',async e=>{const b=e.target.closest('.ask');if(!b)return;const t=b.dataset.p;const label=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied — paste it in the chat';b.classList.add('done');setTimeout(()=>{b.textContent=label;b.classList.remove('done')},2200);}catch(err){fallback(t);}});
+const chips=[...document.querySelectorAll('.chip')];
+const show=k=>{
+  chips.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===k)));
+  document.querySelectorAll('.desk').forEach(s=>s.hidden=!(k==='all'||s.dataset.k===k));
+  try{localStorage.setItem('jtf-desk',k)}catch(e){}
+};
+chips.forEach(b=>b.addEventListener('click',()=>show(b.dataset.k)));
+document.querySelectorAll('.strip').forEach(a=>a.addEventListener('click',()=>show('all')));
+let saved='all';try{saved=localStorage.getItem('jtf-desk')||'all'}catch(e){}
+show(chips.some(b=>b.dataset.k===saved)?saved:'all');
+}
+</script>
+</body>
+</html>
+
+</body></html>
