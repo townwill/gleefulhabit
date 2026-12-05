@@ -1778,7 +1778,7 @@ function render(){
   for(const c of traffic){if(Math.abs(c.x-cam.x)>VW/2+30||Math.abs(c.y-cam.y)>VH/2+30)continue;drawRot(c.sh,c.x+2,c.y+3,c.a,.35);drawRot(dv(c.spr,c.dead?4:dmgStage(c.dmg||0)),c.x,c.y,c.a);
     if(c.dead&&Math.floor(time*4)%2){ctx.fillStyle='#ffa020';const x=Math.round(c.x-camX),y=Math.round(c.y-camY);ctx.fillRect(x-5,y-8,2,2);ctx.fillRect(x+3,y+7,2,2);}
     if(!c.dead&&(c.brk||c.v<1)){const f=fwd(c.a),r=rgt(c.a),hh=c.spr.height/2-1.5;ctx.fillStyle='#ff3030';for(const sd of [-1,1]){const x=c.x-f.x*hh+r.x*sd*(c.spr.width/2-2),y=c.y-f.y*hh+r.y*sd*(c.spr.width/2-2);ctx.fillRect(Math.round(x-camX),Math.round(y-camY),1,1);}}}
-  if(up.trailer&&up.trOff){const X=GZ.x-14,Y=GZ.y+GZ.h/2;drawRot(trailerSh,X+2,Y+3,0,.35);drawRot(trailerSpr,X,Y,0);}
+  if(up.trailer&&up.trOff){const X=GZ.x+GZ.w+7,Y=GZ.y+GZ.h/2;/* right edge of the lot: the kept ride parks on the left (RIDE_SPOT) */drawRot(trailerSh,X+2,Y+3,0,.35);drawRot(trailerSpr,X,Y,0);}
   if(hasTr()){drawRot(trailerSh,tr.x+2,tr.y+3,tr.a,.35);drawRot(trailerSpr,tr.x,tr.y,tr.a);if(tow&&tow.state==='trailer')drawRot(tow.spr,tr.x,tr.y,tr.a);}
   if(tow&&tow.state==='bungee'){const h=hitch(),cf=fwd(tow.a),ax=tow.x+cf.x*tow.t.h/2,ay=tow.y+cf.y*tow.t.h/2,d=Math.hypot(ax-h.x,ay-h.y)||1,sag=1+Math.max(0,18-d)*.6,nx=-(ay-h.y)/d,ny=(ax-h.x)/d,mx=(h.x+ax)/2+nx*sag,my=(h.y+ay)/2+ny*sag,N=Math.max(4,Math.ceil(d));
     for(let i=0;i<=N;i++){const t=i/N,x=(1-t)*(1-t)*h.x+2*(1-t)*t*mx+t*t*ax,y=(1-t)*(1-t)*h.y+2*(1-t)*t*my+t*t*ay;ctx.fillStyle=(i%3===0)?'#222':(stretch>40?'#ff5a3a':'#f2c230');ctx.fillRect(Math.round(x-camX),Math.round(y-camY),1,1);}}
@@ -2291,7 +2291,7 @@ requestAnimationFrame(frame);
 window.__g={treesL,hasTr,trToggle,tickBays,get trl(){return tr},get GZ(){return GZ},WAREHOUSES,train,get millTip(){return millTip},get millLocked(){return millLocked},buyFind,spawnTrackCar,spawnOM,get trackCar(){return trackCar},DEPOTS,ships,shipHome,get duneLocked(){return duneLocked},YARD,DB_LAKE,DB_BURIED,spawnDB,spawnBuried,placeLakeRacer,digYard,get racer(){return racer},get mapC(){return mapC},hook,get pineLocked(){return pineLocked},get busLeft(){return busLeft},spawnPR,spawnMail,spawnBus,PR_STUCK,PRV,get ch(){return ch},spawnDrifter,startWinch,trk,get showroom(){return showroom},set showroom(v){showroom=v;rebuildShow();},get hag(){return hag},get plow(){return plow},plowIdx,startPlow,openHaggle,RAMPS,HUBS,stats,get winter(){return winter},applyWinter,set snowSet(v){snowSet=v},get dayT(){return dayT},set dayT(v){dayT=v},get gateLocked(){return gateLocked},set level(v){level=v},oceanSpots,mapC,carSprite,blds,dmg,props,get repairJob(){return repairJob},get race(){return race},get racer(){return racer},get call(){return call},get order(){return order},get offer(){return offer},makeOffer,makeCall,placeRacer,startRace,cat,markFound,get driving(){return driving},driveRide,driveTruck,setRide:(r)=>{ride=r;rebuildRide();},WX,setWx:(i)=>{wxI=i;wxT=999;},getSpr,TYPES,buildCar,look,rebuildTruck,traffic,p,input,cars,bays,jobs,get tow(){return tow},get cargo(){return cargo},get money(){return money},set money(v){money=v},up,GZC,DZC,update,getAction,initTrailer,tr};
 
 /* ---------- version + update check (GitHub Pages) ---------- */
-const APP_VERSION = '2026-12-04.2329';
+const APP_VERSION = '2026-12-05.1920';
 {let updateShown=false;const onPages=/github\.io$|townwill\.com$/.test(location.hostname);
  async function checkForUpdate(){if(updateShown||!onPages)return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -2305,6 +2305,6 @@ const APP_VERSION = '2026-12-04.2329';
  if(location.search.includes('v='))history.replaceState(null,'',location.pathname);checkForUpdate();}
 }
 </script>
-<script type="module" src="pfx/bridge.js?v=2026-12-04.2329"></script>
+<script type="module" src="pfx/bridge.js?v=2026-12-05.1920"></script>
 </body>
 </html>
