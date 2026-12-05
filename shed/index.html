@@ -4875,6 +4875,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:63,d:'Dec 5',t:'Six storage units a day!',items:['🏆 New memorabilia unit: signed jerseys and game balls, but also flat basketballs, chewed baseballs and broken bats.','👟 New sneaker unit: old retro Jordans mixed in with lame white shoes you can sell or throw away.','🧱 New LEGO unit with real set names: one big set, smaller sets and bins of loose bricks.','🔨 BidBarn now has 6 units every day.']},
   {id:62,d:'Dec 5',t:'Surprise of the day!',items:['🎁 Every morning at 6 Grandpa gives you a surprise. Try it for a day, then keep it or remove it.','🎉 There are 31 to find: little toys, new looks, fun counters and one-day treats. Tap 🎁 Surprises at the bottom any time.']},
   {id:61,d:'Dec 5',t:'Grandpa\'s jokes and a no-break day',items:['😄 New 😄 Joke button at the bottom: Grandpa tells a new joke every day, and you can ask for another one.','☕ No breaks today! Play as long as you like.']},
   {id:60,d:'Dec 5',t:"Colton's ideas, part 2",items:['🎓 College cards now say their college (like North Carolina Tar Heels) when you open them, and you can find them in the Binder by searching the college name.','🎡 On the Lucky Wheel, the free hobby pack, free blaster box and $10,000 slices are smaller, so they come up less often.']},
@@ -5852,6 +5853,37 @@ const AUC_EPIC=[['🏍️','Classic motorcycle',60000,240000],['🎸','1959 sunb
 const AUC_DECOYS=[['🎸','Guitar case… empty'],['👟','One sneaker. Just one.'],['👞','Ugly old dress shoes'],['🥾','Muddy boots with holes'],['👠','A single high heel'],['🏄','Boogie board, snapped in half'],['🧸','Teddy bear missing an eye'],['🎮','Game controller, no console'],['📻','Radio full of dead batteries'],['🏆','Participation trophy, 1997'],['🕹️','Joystick from a broken arcade game'],['🚲','Bike with no wheels'],['⛳','One golf club, bent'],['🛹','Skateboard with no wheels'],['📺','Old TV with a cracked screen'],['🧳','Suitcase full of socks'],['🪞','Cracked mirror'],['⌚','Plastic toy watch'],['🎰','Piggy bank shaped like a slot machine (empty)'],['🏀','Flat basketball'],['⚾','Dog-chewed baseball']];
 const AUC_BUYERS=[['🧔','Marco from Reno'],['👩‍💼','Collector Kim'],['🧢','Dusty the Picker'],['👩‍🎤','Gail from the guitar shop'],['🛻','A guy in a red truck'],['👨‍🦳','Big Lou'],['👩','Tina the Reseller'],['🎓','Professor Pete'],['🕵️','A quiet man in a hat'],['👨‍🍳','Chef Tony']];
 const AUC_SPS=['nba','mlb','nfl','nhl'];
+// themed units (Will + Colton, 2026-12-05): memorabilia, sneakers and LEGO every day, on top of the dud / good / epic three. They come from their own seeds ('|auc5|'), so the first three never change.
+const AUC_THEME_TAG={mem:['🏆','MEMORABILIA','#8e24aa'],shoe:['👟','SNEAKERS','#1e88e5'],lego:['🧱','LEGO','#e53935']};
+const AUC_THEME_START={mem:1000,shoe:400,lego:500};
+const MEM_GOOD=[['👕','Signed jersey',3000,60000],['🏀','Signed basketball',1500,25000],['⚾','Signed baseball',800,15000],['🏈','Signed football',1500,20000],['🏒','Signed hockey stick',600,9000],['🏏','Game-used baseball bat',500,8000],['🖼️','Framed signed photo',400,6000],['🚩','Vintage 1960s team pennant',50,400],['💺','Seat from an old arena',300,2500],['📖','Autographed game program',100,1200],['🧢','Signed team cap',200,2500],['🏆','Old league trophy',150,1800]];
+const MEM_JUNK=[['🏀','Flat basketball',1,12],['⚾','Dog-chewed baseball',1,8],['🏏','Cracked baseball bat',3,25],['🏒','Bent hockey stick',3,30],['☝️','Moldy foam finger',1,6],['🏈','Deflated football',1,10],['👕','Sweaty old jersey, no name',2,15],['🎟️','Stack of old ticket stubs',5,40],['🦵','Smelly shin guards',1,8],['🧻','Stained team towel',1,6],['🥅','Torn hockey net',2,15],['🏐','Volleyball with a hole in it',1,6]];
+const SHOE_GOOD=[['👟','Air Jordan 1 High "Chicago" (retro)',400,2500],['👟','Air Jordan 1 "Bred" (retro)',300,1800],['👟','Air Jordan 3 "White Cement" (retro)',250,1500],['👟','Air Jordan 4 "Bred" (retro)',300,2000],['👟','Air Jordan 5 "Fire Red" (retro)',200,1200],['👟','Air Jordan 11 "Concord" (retro)',300,1800],['👟','Air Jordan 12 "Taxi"',200,900],['👟','Nike Dunk Low, in the box',150,900],['👟','Yeezy Boost 350, in the box',150,700],['👟','Converse Chuck Taylor 1970s Chucks',100,600],['👟','Nike Air Max 1 OG',150,700]];
+const SHOE_PRIME=['👟','Original 1985 Air Jordan 1 "Chicago", never worn',12000,45000];
+const SHOE_JUNK=[['👟','Scuffed white sneakers',1,10],['👟','Lame white shoes, size 14',1,8],['🥿','Old white gym shoes with holes',1,6],['👟','White nurse shoes',2,12],['🥾','Muddy cleats',1,8],['🩴','One flip-flop',0,2],['👟','Orthopedic white sneakers',2,12],['👞','Mismatched dress shoes',2,20],['👟','Dirty white tennis shoes',1,8]];
+const LEGO_BIG=[['🧱','LEGO UCS Millennium Falcon 75192 (sealed)',700,1400],['🧱','LEGO Titanic 10294 (sealed)',560,900],['🧱','LEGO Eiffel Tower 10307 (sealed)',550,850],['🧱','LEGO Death Star 75159 (sealed)',600,1400],['🧱','LEGO Hogwarts Castle 71043 (sealed)',400,800],['🧱','LEGO Taj Mahal 10256 (sealed)',350,700],['🧱','LEGO Bugatti Chiron 42083 (sealed)',300,600],['🧱','LEGO Ghostbusters ECTO-1 10274 (sealed)',200,400]];
+const LEGO_SET=[['🧱','LEGO Saturn V 21309 (sealed)',90,200],['🧱','LEGO Star Wars Mos Eisley Cantina 75290 (sealed)',250,450],['🧱','LEGO Star Wars AT-AT 75288 (sealed)',150,300],['🧱','LEGO Technic Land Rover Defender 42110 (sealed)',150,300],['🧱','LEGO Harry Potter Hogwarts Express 75955 (sealed)',60,120],['🧱','LEGO City Police Station 60141',80,180],['🧱','LEGO Ninjago City 70620 (sealed)',250,500],['🧱','LEGO Creator Expert Fiat 500 10271 (sealed)',120,250],['🧱','LEGO Speed Champions Ferrari F8 Tributo 76895',15,40],['🧱','LEGO Classic Large Creative Brick Box 10698',20,60],['🧱','LEGO Star Wars X-Wing Microfighter',10,25],['🧱','Sealed LEGO minifigure blind bag',3,12]];
+const LEGO_LOOSE=[['🪣','Bin of loose LEGO, about 5 lbs',25,80],['🪣','Big tub of mixed LEGO, about 20 lbs',100,260],['🧍','Bag of LEGO minifigures',20,120],['🛍️','Zip bag of mixed LEGO bricks',8,35],['📘','Box of LEGO instruction books',10,40],['🪣','Bin of old Duplo',10,40]];
+const LEGO_JUNK=[['🧩','Knockoff brick set (not LEGO)',1,8],['🦴','Dog-chewed LEGO bricks',1,3],['🧸','Bag of random plastic toys',1,5]];
+function aucThemed(day,base0){return ['mem','shoe','lego'].map((th,k)=>{const i=base0+k,r=srand(hash(day+'|auc5|'+th)),rr=(a,b)=>a+r()*(b-a),ri=(a,b)=>Math.floor(rr(a,b+1)),pk=a=>a[Math.floor(r()*a.length)];
+  const val=(lo,hi,pw)=>{const v=lo+(hi-lo)*Math.pow(r(),pw||1.6);return v>=1000?Math.round(v/50)*50:v>=100?Math.round(v/5)*5:Math.round(v)};
+  const draw=(list,n)=>{const l=list.slice(),o=[];while(o.length<n&&l.length)o.push(l.splice(Math.floor(r()*l.length),1)[0]);return o};
+  const u={i,t:th,themed:true,name:`Unit ${ri(2,48)}${'ABCD'[ri(0,3)]}`,town:pk(AUC_TOWNS),size:pk(AUC_SIZES),start:AUC_THEME_START[th],items:[],lots:[],packs:[],show:[],trash:0,decoys:[]};
+  const q=r(),grade=q<.25?0:q<.75?1:2; // poor / ok / jackpot, hidden
+  const put=(d,kind,mul)=>{let nm=d[1];if(d[1].startsWith('Signed')){const sp=d[0]==='⚾'?'mlb':d[0]==='🏈'?'nfl':d[0]==='🏀'?'nba':d[0]==='🏒'?'nhl':pk(AUC_SPS);const pool=(BY_TIER_S[sp]&&BY_TIER_S[sp][5])||[];const p=pool.length?pool[Math.floor(r()*pool.length)]:null;if(p)nm=nm.replace('Signed','Signed '+p.name)}
+    u.items.push({e:d[0],name:nm,v:Math.max(1,Math.round(val(d[2],d[3])*(mul||1))),kind})};
+  if(th==='mem'){const ng=[ri(0,1),ri(2,3),ri(4,5)][grade];draw(MEM_GOOD,ng).forEach((d,j)=>put(d,'mem',grade===2&&j===0?2.2:1));draw(MEM_JUNK,ri(4,6)).forEach(d=>put(d,'junk'));u.trash=Math.round(rr(300,1500)/50)*50;
+    const sh=u.show;for(let n=ri(2,3);n--;)sh.push('box');for(let n=ri(1,2);n--;)sh.push('frame');for(let n=ri(1,2);n--;)sh.push('cbox');u.items.slice().sort(()=>r()-.5).slice(0,5).forEach(x=>{if(x.e!=='👕'||!sh.includes('frame'))sh.push(x.e)});sh.push('🏆','bag')}
+  else if(th==='shoe'){const ng=[ri(0,1),ri(2,3),ri(3,4)][grade];if(grade===2&&r()<.5)put(SHOE_PRIME,'good');draw(SHOE_GOOD,ng).forEach(d=>put(d,'good'));draw(SHOE_JUNK,ri(5,8)).forEach(d=>put(d,'junk'));u.trash=Math.round(rr(400,1800)/50)*50;
+    const sh=u.show;for(let n=ri(4,7);n--;)sh.push('shoebox');sh.push('👟','👟','box','bag');if(r()<.5)sh.push('🥾')}
+  else{const big=pk(LEGO_BIG),built=grade===0&&r()<.8;put(big,'good',built?.4:1);if(built)u.items[0].name=u.items[0].name.replace('(sealed)','(built, some pieces missing)');
+    draw(LEGO_SET,ri(2,4)).forEach(d=>put(d,'good',grade===0?.8:1));draw(LEGO_LOOSE,ri(2,3)).forEach(d=>put(d,'good'));draw(LEGO_JUNK,ri(1,2)).forEach(d=>put(d,'junk'));if(r()<.4)u.trash=Math.round(rr(200,600)/50)*50;
+    const sh=u.show;sh.push('legobox','legobox');for(let n=ri(2,4);n--;)sh.push('bin');sh.push('🧱','box');if(r()<.5)sh.push('bag')}
+  const tot=u.items.reduce((s,x)=>s+x.v,0),baseBid=Math.max(u.start*1.3,Math.min(350000,tot*rr(.35,.8))),loud=false;
+  const ids=draw([0,1,2,3],ri(2,4)).map(x=>x);
+  u.riv=ids.map(id=>{const st=AUC_RIVALS[id].st;let mx=st==='fast'?baseBid*rr(.5,.85):st==='big'?baseBid*rr(.8,1.15):st==='cheap'?Math.min(baseBid*.6,25000):baseBid*rr(.3,1.2);return {id,max:Math.round(Math.min(AUC_CAP,mx))}});
+  u.riv.forEach(x=>x.max=Math.max(x.max,u.start));
+  return u})}
 let AUC_MEMO=null;
 function aucUnits(){const day=puzDay();if(AUC_MEMO&&AUC_MEMO.day===day)return AUC_MEMO.units;
   const r=srand(hash(day+'|auc')),rr=(a,b)=>a+r()*(b-a),ri=(a,b)=>Math.floor(rr(a,b+1)),pk=a=>a[Math.floor(r()*a.length)];
@@ -5905,13 +5937,14 @@ function aucUnits(){const day=puzDay();if(AUC_MEMO&&AUC_MEMO.day===day)return AU
     if(t==='epic'){const top=u.riv.reduce((a,b)=>a.max>b.max?a:b);top.max=Math.round(Math.min(AUC_CAP,Math.max(top.max,rr(180000,500000))))}
     u.riv.forEach(x=>x.max=Math.max(x.max,u.start));
     return u});
+  aucThemed(day,units.length).forEach(u=>units.push(u));
   AUC_MEMO={day,units};return units}
 function aucDay(){const d=puzDay();if(!S.auc||S.auc.day!==d)S.auc={day:d,res:{}};return S.auc}
-const aucInc=v=>v<20000?1000:v<50000?2500:v<100000?5000:v<250000?10000:25000;
+const aucInc=v=>v<3000?250:v<20000?1000:v<50000?2500:v<100000?5000:v<250000?10000:25000;
 const aucNext=v=>v==null?null:Math.min(AUC_CAP,v+aucInc(v));
 const aucTrash=()=>(S.aucItems||[]).filter(x=>x.kind==='trash');
 const aucOpenN=()=>{if(!PROFILE)return 0;const a=aucDay();if(a.done)return 0;return aucUnits().filter(u=>!a.res[u.i]).length};
-const AUC_TIER={dud:['😬','DUD','#9e9e9e'],good:['👍','GOOD','#43a047'],epic:['🤩','EPIC','#ffb300']};
+const AUC_TIER={dud:['😬','DUD','#9e9e9e'],good:['👍','GOOD','#43a047'],epic:['🤩','EPIC','#ffb300'],...AUC_THEME_TAG};
 // the picture: a roll-up door half open and what you can see inside
 function drawUnitPic(cv,u,W){W=Math.max(240,Math.round(W));const H=Math.round(W*.66),dpr=Math.min(2.5,Math.max(2,window.devicePixelRatio||1));cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+'px';cv.style.maxWidth='100%';cv.style.height='auto';
   const x=cv.getContext('2d');if(!x)return;x.scale(dpr,dpr);const r=srand(hash(u.name+u.town+u.t)),rr=(a,b)=>a+r()*(b-a),U=W/100;
@@ -5986,6 +6019,11 @@ function drawUnitPic(cv,u,W){W=Math.max(240,Math.round(W));const H=Math.round(W*
       x.fillStyle='#fff';x.font=`900 ${jw*.38}px system-ui`;x.textAlign='center';x.fillText(String(1+Math.floor(r()*45)),cx,jy+jw*.72);
       x.strokeStyle='#e8e8e8';x.lineWidth=1.2;x.beginPath();x.moveTo(cx-jw*.25,jy+jw*.9);x.bezierCurveTo(cx-jw*.1,jy+jw*.78,cx,jy+jw*1,cx+jw*.25,jy+jw*.82);x.stroke();
       x.fillStyle='rgba(255,255,255,.12)';x.beginPath();x.moveTo(cx-w*.3,by-h*.93);x.lineTo(cx-w*.1,by-h*.93);x.lineTo(cx-w*.35,by-h*.1);x.lineTo(cx-w*.42,by-h*.1);x.fill()}
+    else if(t==='shoebox'||t==='legobox'){const sh=t==='shoebox',{w,h}=sh?box3(cx,by,s*.95,'#e25b1c','#a9400f','#f27a3a'):box3(cx,by,s*1.05,'#d01012','#8f0b0c','#ee3a3c');
+      x.fillStyle=sh?'#fff':'#ffd800';x.font=`900 ${s*.2}px system-ui`;x.textAlign='center';x.fillText(sh?'SHOES':'BRICKS',cx,by-h*.4);if(sh){x.fillRect(cx-w*.3,by-h*.78,w*.6,h*.05)}else{for(let q=0;q<4;q++){x.fillStyle=['#ffd800','#1e88e5','#43a047','#fff'][q];x.fillRect(cx-w*.36+q*w*.19,by-h*.88,w*.15,h*.1)}}}
+    else if(t==='bin'){const w=s*1.5,h=s*.9;x.fillStyle='rgba(150,200,240,.38)';x.beginPath();x.moveTo(cx-w*.5,by-h);x.lineTo(cx+w*.5,by-h);x.lineTo(cx+w*.42,by);x.lineTo(cx-w*.42,by);x.closePath();x.fill();x.strokeStyle='rgba(255,255,255,.5)';x.stroke();
+      for(let q=0;q<26;q++){x.fillStyle=['#e3000b','#ffd800','#1e88e5','#43a047','#fff','#ff7a00'][Math.floor(r()*6)];x.fillRect(cx-w*.4+r()*w*.8,by-h*.85+r()*h*.8,s*.16,s*.1)}
+      x.fillStyle='#2a6fdb';x.fillRect(cx-w*.54,by-h-s*.1,w*1.08,s*.14)}
     else{x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=6;x.shadowOffsetY=2;x.font=`${s*1.05}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",serif`;x.textAlign='center';x.textBaseline='alphabetic';x.fillText(t,cx,by-s*.06)}
     x.restore()};
   // place everything in three rows from the back wall to the door
@@ -6015,14 +6053,16 @@ function aucShell(body,tabSel){const n=(S.aucItems||[]).length;return `<div clas
   <div class="bbtabs"><button class="bbtab${tabSel==='units'?' on':''}" data-bb="units">Today's units</button><button class="bbtab${tabSel==='stuff'?' on':''}" data-bb="stuff">My stuff${n?` (${n})`:''}</button></div>
   <div class="bbbody">${body}</div><div class="bbfoot"><span>Cash: <b>${aucM(S.cash)}</b></span>${S.aucStats?`<span>Won ${S.aucStats.won||0} · spent ${aucM(S.aucStats.spent||0)} · sold ${aucM(S.aucStats.sold||0)}</span>`:''}<button class="btn sm" data-close>Close</button></div></div>`}
 function aucWire(m){m.querySelectorAll('[data-bb]').forEach(b=>b.onclick=()=>b.dataset.bb==='stuff'?aucStuff():aucSite())}
-function aucSite(){if(!PROFILE)return;const a=aucDay(),units=aucUnits(),trash=aucTrash();
+function aucSite(){if(!PROFILE)return;
+  if(isColton()&&!S.legoSeen){S.legoSeen=true;save('now');const m=modal(`<div style="text-align:center;width:100%"><div style="font-size:64px;line-height:1">🧱</div><h2>A surprise at BidBarn!</h2><div class="letter">Colton, I was driving past the storage place and saw a unit packed floor to ceiling with LEGO. Big sets, little sets, and bins of loose bricks. I thought of you right away. It's there every day now, so go get it, bud.<br><br>Bid smart. Some of those sets are worth real money!<br><br>— Grandpa</div><div class="row2"><button class="btn go" id="lgGo">Take me there</button></div></div>`,{locked:true});$('#lgGo',m).onclick=()=>{closeModal(true);setTimeout(aucSite,150)};return}
+  const a=aucDay(),units=aucUnits(),trash=aucTrash();
   const cards=units.map(u=>{const res=a.res[u.i];let st;
     if(res&&res.by==='you')st=`<span class="bbwon">You won it for ${aucM(res.price)} · ${AUC_TIER[u.t][0]} ${AUC_TIER[u.t][1]}</span>`;
     else if(res){const bp=aucBuyPrice(u,res);st=`<span class="bbsold">${res.price?`Sold to ${esc(res.by)} for ${aucM(res.price)}`:esc(res.by)}</span>${bp?`<button class="btn go" data-buy="${u.i}"${S.cash<bp?' disabled':''}>${res.price?`Buy it from ${esc(res.by.split(' ')[0])}`:'Buy it from the office'} for ${aucM(bp)}</button>`:''}`}
     else st=`<button class="btn go" data-ac="${u.i}">Go to auction</button>`;
     const riv=u.riv.map(x=>AUC_RIVALS[x.id].e).join(' ');
-    return `<div class="bbunit"><canvas data-pic="${u.i}"></canvas><div class="bbinfo"><b>${u.name}</b> · ${u.size} ft<br><span class="note">${esc(u.town)}</span><br><span class="note">Opening bid: a secret until you walk in</span><br><span class="note">Bidders here: ${riv}</span></div>${st}</div>`}).join('');
-  const top=trash.length?`<p class="bbnote">🗑️ Haul away your trash before the next auction. <button class="btn sm" data-bb="stuff">Go to My stuff</button></p>`:`<p class="bbnote">Three units today. One is a dud, one is good and one is <b>epic</b>, but nobody knows which. Look closely at the pictures (tap one to see it big). The opening bid is only revealed once you walk in, and once you're in, the unit sells today: win it, or a rival takes it. You can bid on all three. Card lots have to be sorted by hand, one handful at a time.</p>`;
+    return `<div class="bbunit"><canvas data-pic="${u.i}"></canvas><div class="bbinfo">${u.themed?`<span class="bbtier" style="background:${AUC_TIER[u.t][2]};font-size:11px;padding:2px 8px">${AUC_TIER[u.t][0]} ${AUC_TIER[u.t][1]} UNIT</span><br>`:''}<b>${u.name}</b> · ${u.size} ft<br><span class="note">${esc(u.town)}</span><br><span class="note">Opening bid: a secret until you walk in</span><br><span class="note">Bidders here: ${riv}</span></div>${st}</div>`}).join('');
+  const top=trash.length?`<p class="bbnote">🗑️ Haul away your trash before the next auction. <button class="btn sm" data-bb="stuff">Go to My stuff</button></p>`:`<p class="bbnote">Six units today. Three are mystery units: one is a dud, one is good and one is <b>epic</b>, but nobody knows which. The other three are themed (🏆 memorabilia, 👟 sneakers, 🧱 LEGO), with great stuff and junk mixed together. Look closely at the pictures (tap one to see it big). The opening bid is only revealed once you walk in, and once you're in, the unit sells today: win it, or a rival takes it. You can bid on all six. Card lots have to be sorted by hand, one handful at a time.</p>`;
   const m=modal(aucShell(top+`<div class="bbunits">${cards}</div>`,'units'));m.querySelector('.mbox').classList.add('wide','bbbox');aucWire(m);
   m.querySelectorAll('[data-pic]').forEach(cv=>{const u=units[+cv.dataset.pic];drawUnitPic(cv,u,Math.min(640,cv.parentElement.clientWidth-20||300));cv.onclick=()=>aucZoom(u)});
   m.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>aucBuy(+b.dataset.buy));
@@ -6085,13 +6125,13 @@ function aucWin(u,price){const a=aucDay();a.res[u.i]={by:'you',price};S.cash-=pr
   u.packs.forEach(id=>(S.giftPacks=S.giftPacks||[]).push({id,from:`${u.name} (auction)`}));
   S.aucItems=S.aucItems||[];u.items.forEach((it,k)=>S.aucItems.push({id:'it'+(++S.aucSeq),e:it.e,name:it.name,v:it.v,kind:it.kind,from:u.name}));
   if(u.trash)S.aucItems.push({id:'it'+(++S.aucSeq),e:'🗑️',name:'Trash bags and broken junk',v:0,fee:u.trash,kind:'trash',from:u.name});
-  addXP(u.t==='epic'?500:u.t==='good'?200:50);save('now');updateHeader();renderTabs()}
+  addXP(u.t==='epic'?500:u.t==='good'?200:u.themed?100:50);save('now');updateHeader();renderTabs()}
 function aucReveal(u,price){const tr=AUC_TIER[u.t],cards=u.lots.reduce((s,l)=>s+l.n,0);
   const rows=[].concat(u.lots.map(l=>`<li>🃏 <b>${num(l.n)}</b> cards: ${esc(l.label)}${l.kone?' <span class="note">(something special at the bottom…)</span>':''}</li>`),
     u.packs.length?[`<li>📦 ${u.packs.length} sealed ${u.packs.length>1?'boxes':'box'}: ${u.packs.map(id=>esc((PACKS.find(p=>p.id===id)||{}).name||id)).join(', ')} <span class="note">(Packs tab, Gift packs)</span></li>`]:[],
     u.items.map(it=>`<li>${it.e} ${esc(it.name)}</li>`),(u.decoys||[]).map(d=>`<li style="opacity:.7">${d[0]} ${esc(d[1])} <span class="note">(worth nothing)</span></li>`),u.trash?[`<li>🗑️ Trash. Haul-away costs <b>${aucM(u.trash)}</b></li>`]:[]).join('');
   const m=modal(`<h2>You won ${u.name}!</h2><div class="bbtier" style="background:${tr[2]}">${tr[0]} ${tr[1]}</div><p>You paid <b>${aucM(price)}</b>. You roll up the door and look inside…</p><ul class="bblist">${rows}</ul>
-    <p class="note">${u.t==='dud'?"Mostly junk. Sell what you can and haul the trash.":u.t==='good'?'A good haul! Sort the cards and sell the rest.':'JACKPOT. This is the one everybody wanted.'}</p>
+    <p class="note">${u.themed?'Some treasure, some junk. Sell the good stuff and haul the trash.':u.t==='dud'?"Mostly junk. Sell what you can and haul the trash.":u.t==='good'?'A good haul! Sort the cards and sell the rest.':'JACKPOT. This is the one everybody wanted.'}</p>
     <div class="row2">${cards?`<button class="btn go" id="arSort">Sort the cards</button>`:''}${u.items.length||u.trash?`<button class="btn${cards?'':' go'}" id="arSell">My stuff</button>`:''}<button class="btn" id="arBack">Back to BidBarn</button></div>`);
   const s=$('#arSort',m);if(s)s.onclick=()=>{closeModal(true);if(tab!=='shed')go('shed');setTimeout(()=>switchLoc('auction'),50)};
   const se=$('#arSell',m);if(se)se.onclick=()=>aucStuff();$('#arBack',m).onclick=()=>aucSite()}
@@ -10257,7 +10297,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-05.0958';
+const APP_VERSION = '2026-12-05.1504';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
