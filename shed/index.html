@@ -564,7 +564,7 @@ body.bkopen{overflow:hidden}
   </header>
   <nav class="tabs" id="tabs" role="tablist"></nav>
   <main id="view"></main>
-  <div class="foot"><span id="savedNote">Saving…</span><span id="saveSize"></span><button id="saveBtn">💾 Save now</button><button id="bkBtn">Backups</button><button id="styleBtn">Card art: Arcade</button><button id="notesBtn">📜 What's new</button><button id="memBtn" style="display:none">🃏 Memory</button><button id="switchBtn">Switch player</button><span id="vtag" style="opacity:.6"></span></div>
+  <div class="foot"><span id="savedNote">Saving…</span><span id="saveSize"></span><button id="saveBtn">💾 Save now</button><button id="bkBtn">Backups</button><button id="styleBtn">Card art: Arcade</button><button id="notesBtn">📜 What's new</button><button id="jokeBtn">😄 Joke</button><button id="memBtn" style="display:none">🃏 Memory</button><button id="switchBtn">Switch player</button><span id="vtag" style="opacity:.6"></span></div>
 </div>
 <div id="toasts" aria-live="polite"></div>
 <div id="modal" hidden></div>
@@ -4835,7 +4835,8 @@ function showPicker(){
 }
 // Dad's profile has a password (only its SHA-256 is in the code). 'Remember' keeps this device unlocked.
 const PW_HASH='8777d1478efb60f99370a1ae4ddca08fb126966a1837b03df838307f68fdce90',LS_UNLOCK='grandpas-shed-unlock';
-const pwLocked=p=>(p.name||'').trim().toLowerCase()==='will'&&lsGet(LS_UNLOCK)!==PW_HASH;
+const PW_OFF_UNTIL=1796493588912; // Will, 2026-12-05: Will's password is off until this time (10 minutes); after it, nothing changes
+const pwLocked=p=>(p.name||'').trim().toLowerCase()==='will'&&lsGet(LS_UNLOCK)!==PW_HASH&&Date.now()>=PW_OFF_UNTIL;
 async function pwHash(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('grandpas-shed:'+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function askPw(p){const m=modal(`<h2>🔒 ${esc(p.name)}'s game</h2><p>This one needs a password.</p><form id="pwForm"><input id="pwIn" type="password" autocomplete="current-password" aria-label="Password" placeholder="Password" style="width:100%;font:inherit;font-size:16px;padding:10px;border-radius:10px;background:var(--panel2);color:inherit;border:1px solid var(--line)">
     <label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="pwRem"> Remember on this device</label><p class="note" id="pwMsg"></p>
@@ -4852,6 +4853,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:61,d:'Dec 5',t:'Grandpa\'s jokes and a no-break day',items:['😄 New 😄 Joke button at the bottom: Grandpa tells a new joke every day, and you can ask for another one.','☕ No breaks today! Play as long as you like.']},
   {id:60,d:'Dec 5',t:"Colton's ideas, part 2",items:['🎓 College cards now say their college (like North Carolina Tar Heels) when you open them, and you can find them in the Binder by searching the college name.','🎡 On the Lucky Wheel, the free hobby pack, free blaster box and $10,000 slices are smaller, so they come up less often.']},
   {id:59,d:'Dec 4',t:"Colton's ideas",items:['🏆 When a card comes back from the grader you can Keep it, Resubmit it or Sell it right there.','💲 The Binder can sort by Cheapest now.','🔨 Mash away on auction cards: no more waiting between grabs.','🗑️ The New save file button is gone from the bottom of the screen.']},
   {id:58,d:'Dec 1',t:'Auction fix',items:['🔨 The BidBarn auction window is big again.']},
@@ -9962,6 +9964,13 @@ const PLAY_MS=20*60e3,BREAK_MS=5*60e3;
 // Will, 2026-11-30: the break clock starts fresh each morning, and the first stretch of the day is at least MORNING_PLAY_MS (30 min)
 const MORNING_PLAY_MS=30*60e3;
 function playLimit(){let b;if(!up('randbreak'))b=PLAY_MS;else{if(!(S.breakAt>=10*60e3&&S.breakAt<=30*60e3))S.breakAt=Math.round((10+Math.random()*20)*60e3);b=S.breakAt}return S.breakMorning?Math.max(MORNING_PLAY_MS,b):b}
+// Will, 2026-12-05: no breaks for Colton today (this date only)
+const noBreakDay=()=>new Date().toDateString()==='Sat Dec 05 2026';
+const JOKES=[["Why did the baseball player bring string to the game?", "He wanted to tie the score!"], ["Why is a basketball court so wet?", "Because the players dribble all over it!"], ["Why did the football coach go to the bank?", "To get his quarter back!"], ["Why are baseball stadiums so cool?", "Because every seat has a fan!"], ["What's a hockey player's favorite place to eat?", "The puck-ing lot snack bar!"], ["Why don't cards ever win at hide and seek?", "Because they always get picked!"], ["Why was the card collector so calm?", "He kept everything in mint condition!"], ["What do you call a pile of cards that sings?", "A deck of harmony!"], ["Why did the soccer player bring a ladder?", "To reach the high goals!"], ["What kind of shoes does a basketball star wear on a date?", "Sneakers, but only the best pair!"], ["Why was the shed so full of cards?", "Grandpa never met a box he didn't like!"], ["Why did the card go to school?", "To get a little more graded!"], ["What did the baseball glove say to the ball?", "Catch you later!"], ["Why is it hard to trade with a rooster?", "He always wants to crow about his deal!"], ["What's a card sorter's favorite music?", "Anything with a good rhythm section... and a good sort!"], ["Why did the cards get invited to every party?", "They always bring a great hand!"], ["What do you call a basketball player who hates mornings?", "A slam DUNK-in' donut fan!"], ["Why did the golfer bring two pairs of pants?", "In case he got a hole in one!"], ["Why did the shed need a vacation?", "It was feeling a little boxed in!"], ["What's the best day to open a pack?", "Rip-sday, of course!"], ["Why did the hockey card cross the rink?", "To get to the other slide!"], ["What do you call a rare card that tells jokes?", "A one-of-a-pun!"], ["Why did Grandpa count his cards twice?", "He wanted to be sure they were sorted out!"], ["Why can't you trust a stack of cards?", "They're always shuffling around!"], ["What did one card say to the other in the binder?", "Stick with me, we'll go places!"], ["Why did the pitcher get so many hugs?", "He was great at throwing a good time!"], ["What do you call a card with great posture?", "Well-centered!"], ["Why are cards bad at winter sports?", "They keep getting thrown out of the deck!"], ["What's a basketball's favorite snack?", "Dunkaroos!"], ["Why did the referee bring a pencil?", "To draw the line!"]];
+function jokeModal(n){const i=n==null?hash(puzDay()+'|joke')%JOKES.length:n%JOKES.length,j=JOKES[i];
+  const m=modal(`<h2>😄 Grandpa's joke</h2><div class="letter">${esc(j[0])}</div><p id="jkA" style="min-height:46px;font-weight:700;margin:6px 0"></p><div class="row2"><button class="btn go" id="jkShow">Tell me!</button><button class="btn" id="jkNext">Another one</button><button class="btn" data-close>Close</button></div>`);
+  $('#jkShow',m).onclick=()=>{$('#jkA',m).textContent=j[1];$('#jkShow',m).disabled=true};
+  $('#jkNext',m).onclick=()=>{closeModal(true);jokeModal(i+1+((Math.random()*5)|0))}}
 function breakNewDay(){const d=new Date().toDateString();if(S.playDay===d)return;S.playDay=d;
   S.playMs=0;S.breakAt=null;S.breakWarned=false;S.breakAsk=false;S.breakSnooze=0;S.breakSnoozed=false;S.breakMorning=true;if((S.breakUntil||0)>Date.now())S.breakUntil=0;save('now')}
 const breakOn=()=>!!PROFILE&&isColton()&&(S.breakUntil||0)>Date.now();
@@ -9980,11 +9989,13 @@ function brkPct(){if(S.breakAsk||breakOn())return 100;return Math.max(0,Math.min
 function brkMeter(){const b=$('#brkBtn');if(!b)return;const on=!!PROFILE&&isColton();b.style.display=on?'':'none';if(!on)return;
   const p=brkPct(),t=p+'%';if(t!==brkLastTxt){$('#brkN').textContent=t;if(brkLastTxt&&p===0){b.classList.remove('reset');void b.offsetWidth;b.classList.add('reset')}brkLastTxt=t}
   const cls=p<60?'brk-g':p<85?'brk-y':'brk-r';if(!b.classList.contains(cls)){b.classList.remove('brk-g','brk-y','brk-r');b.classList.add(cls)}
-  if(!b.onclick)b.onclick=()=>{const left=Math.max(0,playLimit()-(S.playMs||0)),m=Math.ceil(left/60000);toast(S.breakAsk||breakOn()?'It\'s break time!':`⏳ ${brkPct()}% · about ${m} minute${m===1?'':'s'} until your break.`,'',4000)}}
+  if(!b.onclick)b.onclick=()=>{if(noBreakDay()){toast('No breaks today! Play as long as you like. — Grandpa','',4000);return}const left=Math.max(0,playLimit()-(S.playMs||0)),m=Math.ceil(left/60000);toast(S.breakAsk||breakOn()?'It\'s break time!':`⏳ ${brkPct()}% · about ${m} minute${m===1?'':'s'} until your break.`,'',4000)}}
 function startBreak(){if(!S.breakSnoozed)S.breakGood=true;S.breakSnoozed=false;S.breakAsk=false;S.breakSnooze=0;S.breakUntil=Date.now()+BREAK_MS;if(phase==='up')sortHand('marks',true);save('now');breakTick(0)}
 function breakTick(dtMs){
   if(!PROFILE||!isColton()){if(breakShown){breakEl().hidden=true;breakShown=false;breakMode=''}return false}
   breakNewDay();
+  if(noBreakDay()){if(S.breakAsk||(S.breakUntil||0)>Date.now()||S.breakSnooze||S.breakEarn){S.breakAsk=false;S.breakSnooze=0;S.breakSnoozed=false;S.breakUntil=0;S.breakEarn=false;S.breakGood=false;save('now')}
+    if(breakShown){breakShown=false;breakMode='';breakEl().hidden=true}S.playMs=0;S.breakWarned=false;brkMeter();return false}
   if(breakOn()){const el=breakEl(),t=mmss(S.breakUntil-Date.now());
     if(breakMode!=='lock'){breakShown=true;breakMode='lock';el.hidden=false;
       el.innerHTML=`<div class="bkbox"><div class="bkclock" id="bkT">${t}</div><h2>Break time, Colton!</h2><div class="letter">${S.breakEarn?'Thirty minutes off, and an instant sort waiting for you when you come back. Go play outside or read a book. Good deal.':'Twenty minutes of sorting. Go get a drink of water, stretch, look out a window. The cards will be right here when you get back.'}<br><br>— Grandpa</div><p class="note">Your game is saved. The shed opens back up when the timer runs out.</p><button class="btn" id="bkSwitch">Switch player</button></div>`;
@@ -10083,7 +10094,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-05.0734';
+const APP_VERSION = '2026-12-05.0949';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -10098,7 +10109,7 @@ setInterval(checkForUpdate,5*60000);
 // quiet autosave every few seconds so a refresh or device switch loses almost nothing
 document.addEventListener('click',e=>{if(e.target&&e.target.id==='bkBtn'){showBackups();return}if(e.target&&e.target.id==='saveBtn'){save('now');const b=e.target;b.textContent='✓ Saved';setTimeout(()=>{b.textContent='💾 Save now'},1800)}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save('now')});
-$('#playerBtn').onclick=showPicker;$('#switchBtn').onclick=showPicker;$('#notesBtn').onclick=()=>notesModal();$('#memBtn').onclick=()=>memOpen();
+$('#playerBtn').onclick=showPicker;$('#switchBtn').onclick=showPicker;$('#notesBtn').onclick=()=>notesModal();$('#jokeBtn').onclick=()=>jokeModal();$('#memBtn').onclick=()=>memOpen();
 function syncArt(){CARD_CACHE.clear();cacheBytes=0;ART=S.art==='classic'?'classic':'arcade';const b=$('#styleBtn');if(b)b.textContent='Card art: '+(ART==='arcade'?'Arcade':'Classic')}
 $('#styleBtn').onclick=()=>{if(!PROFILE)return;S.art=ART==='arcade'?'classic':'arcade';syncArt();save(true);if(tab==='shed')renderHand();else render();toast(`Card art switched to ${ART==='arcade'?'Arcade':'Classic'}`)};
 function intro(){
