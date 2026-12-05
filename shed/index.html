@@ -4852,6 +4852,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:60,d:'Dec 5',t:"Colton's ideas, part 2",items:['🎓 College cards now say their college (like North Carolina Tar Heels) when you open them, and you can find them in the Binder by searching the college name.','🎡 On the Lucky Wheel, the free hobby pack, free blaster box and $10,000 slices are smaller, so they come up less often.']},
   {id:59,d:'Dec 4',t:"Colton's ideas",items:['🏆 When a card comes back from the grader you can Keep it, Resubmit it or Sell it right there.','💲 The Binder can sort by Cheapest now.','🔨 Mash away on auction cards: no more waiting between grabs.','🗑️ The New save file button is gone from the bottom of the screen.']},
   {id:58,d:'Dec 1',t:'Auction fix',items:['🔨 The BidBarn auction window is big again.']},
   {id:57,d:'Nov 30',t:'Your row',items:['📦 In the bulk boxes, the helpers do rows 1 to 3 and row 4 is YOURS. They wait for you!','🤲 Flip your row slow and steady (about 2 minutes, meter green). The ✅ ❌ 🎯 tally shows how you are doing.']},
@@ -6231,14 +6232,14 @@ function instaRoom(){if(S.bulkOpen&&(S.loc==='bulk'||!(boxedRoom(S.loc)&&roomBox
 /* ---------- the Lucky Wheel: 2 spins a day, each slice's size is its chance ---------- */
 const WHEEL=[
   {id:'insta',ico:'🎁',name:'Free instant box',w:5,col:'#ffd23f'},
-  {id:'c10k',ico:'💵',name:'$10,000',w:25,col:'#2e7d32'},
+  {id:'c10k',ico:'💵',name:'$10,000',w:12,col:'#2e7d32'},
   {id:'turbo',ico:'⚡',name:'Turbo sort',w:12,col:'#1e88e5'},
   {id:'c100k',ico:'💰',name:'$100,000',w:12,col:'#00897b'},
-  {id:'hobby',ico:'📦',name:'Free hobby pack',w:15,col:'#8e24aa'},
+  {id:'hobby',ico:'📦',name:'Free hobby pack',w:8,col:'#8e24aa'},
   {id:'again',ico:'🎲',name:'Spin again',w:7,col:'#f4511e'},
   {id:'grade',ico:'🏅',name:'Free Express grading',w:8,col:'#6d4c41'},
-  {id:'c1m',ico:'🤑',name:'$1,000,000',w:2,col:'#c62828'},
-  {id:'blaster',ico:'📦',name:'Free blaster box',w:8,col:'#3949ab'},
+  {id:'c1m',ico:'🤑',name:'$1,000,000',w:1.5,col:'#c62828'},
+  {id:'blaster',ico:'📦',name:'Free blaster box',w:4,col:'#3949ab'},
   {id:'hint',ico:'🔍',name:'1/1 hint',w:6,col:'#455a64'},
 ];
 const WHEEL_SPINS=2,TURBO_MS=10*60e3;
@@ -9643,7 +9644,7 @@ function binderList(sp){
   const q=binderF.q.trim().toLowerCase(),fs=(binderF.fs||[]).map(id=>BVF[id]).filter(Boolean);sp=sp||binderF.sp;
   const ks=Object.keys(S.stacks).filter(k=>{const c=fromKey(k),p=P[c.pid];if(!p)return false;
     if(sp!=='all'&&p.sport!==sp)return false;
-    if(q&&!(p.name.toLowerCase().includes(q)||TEAMS[p.team][1].toLowerCase().includes(q)||TEAMS[p.team][0].toLowerCase().includes(q)||String(c.year).includes(q)))return false;
+    if(q&&!(p.name.toLowerCase().includes(q)||TEAMS[p.team][1].toLowerCase().includes(q)||TEAMS[p.team][0].toLowerCase().includes(q)||(c.par===13&&COLLEGE_OF[c.pid]&&(tOf(c)[0]+' '+tOf(c)[1]).toLowerCase().includes(q))||String(c.year).includes(q)))return false;
     if(minV()&&valueOf(c)<minV())return false;
     return fs.every(f=>f(c,k))});
   const st=binderF.sort,val={};const V=k=>val[k]??(val[k]=valueOf(fromKey(k)));
@@ -9746,7 +9747,7 @@ function tileEl(k){
 // tap a card: see it big, then sell / grade / trade / shelf / showcase / star it
 function cardActions(k){
   const c=fromKey(k);if(!S.stacks[k]){closeModal(true);renderBinder();return}
-  const p=P[c.pid],t=TEAMS[p.team],n=S.stacks[k],a=avail(k),one=isOne(c);
+  const p=P[c.pid],t=tOf(c),n=S.stacks[k],a=avail(k),one=isOne(c);
   const w=Math.min(230,window.innerWidth-90);
   const btn=(id,label,ok,go)=>`<button class="btn${go?' go':''}" data-ca="${id}" ${ok?'':'disabled'}>${label}</button>`;
   const m=modal(`<div id="caSpot"></div>
@@ -9834,7 +9835,7 @@ function selAct(a,opt={}){
     toast(allPC?`Took ${n} card${n!==1?'s':''} out of your PC.`:`Starred ${n} card${n!==1?'s':''} for your PC.`);save(true);redraw();return}
 }
 function showCardModal(c,o={}){
-  const k=key(c),p=P[c.pid],t=TEAMS[p.team];
+  const k=key(c),p=P[c.pid],t=tOf(c);
   const m=modal(`${o.title?`<h2>${esc(o.title)}</h2>`:''}${o.sub?`<p>${esc(o.sub)}</p>`:''}<div id="cmSpot"></div>
     <div><div style="font-weight:700;font-size:22px">${esc(p.name)}</div><div class="note">${c.year} ${brand(c.year,P[c.pid].sport)} · ${esc(t[0]+' '+t[1])} · #${esc(p.num)} · ${p.pos}${isRC(c)?' · Rookie card':''}${p.mvp?' · MVP':''}</div>
     <div style="margin-top:6px">${c.par?`<span class="tag p${c.par}" style="font-size:13px;font-weight:700;text-transform:uppercase;padding:2px 8px;border-radius:99px;background:rgba(0,0,0,.35)">${esc(parName(c))}</span> `:''}${isNumbered(c)?`<span class="serial" style="font-size:15px">#${serialText(c)}</span> `:''}<b style="color:var(--good)">${money(valueOf(c))}</b>${c.par===6?' <span class="note">(yours forever, not for sale)</span>':''}${S.stacks[k]?` · You have ${S.stacks[k]}`:''}</div></div>
@@ -10082,7 +10083,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-04.1621';
+const APP_VERSION = '2026-12-05.0734';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
