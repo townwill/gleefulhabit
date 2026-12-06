@@ -36,6 +36,9 @@ h1,h2,h3{font-family:Fraunces,Georgia,"Times New Roman",serif;font-weight:800;fo
 .mast h1{font-size:clamp(50px,8.5vw,112px);font-weight:900;letter-spacing:-.03em;line-height:.95;padding-bottom:14px;border-bottom:6px solid #fff}
 .mast .tag{font-size:17px;color:#c9c9d1;max-width:34ch;margin:14px 0 0}
 .mast .date{display:inline-block;margin-top:18px;font-weight:600;font-size:14px;background:#fff;color:#111;padding:6px 12px;border-radius:2px;box-shadow:4px 4px 0 #ff5a1f}
+.mast .date{margin-right:12px}
+.mast .refresh{display:inline-block;margin:18px 0 0 0;font-weight:600;font-size:14px;color:#fff;background:transparent;border:2px solid #fff;padding:4px 12px;border-radius:2px;text-decoration:none;box-shadow:4px 4px 0 #1f4fff;transition:transform .15s}
+.mast .refresh:hover,.mast .refresh:focus-visible{transform:translate(-2px,-2px);outline:none}
 .strips{display:grid;gap:8px}
 .strip{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:stretch;text-decoration:none;color:#111;border-radius:6px;overflow:hidden;transform:translateX(0);transition:transform .2s}
 .strip:hover,.strip:focus-visible{transform:translateX(-6px);outline:none}
@@ -48,7 +51,7 @@ h1,h2,h3{font-family:Fraunces,Georgia,"Times New Roman",serif;font-weight:800;fo
     <div>
       <h1>What's Going On</h1>
       <p class="tag">What happened, what it means, and what each side says. No spin.</p>
-      <span class="date">Saturday, December 5, 2026</span>
+      <span class="date">Saturday, December 5, 2026</span><a class="refresh" href="https://claude.ai/new?q=Run%20my%20scheduled%20task%20%22What%27s%20Going%20On%20daily%20refresh%22%20%28trig_01UQwAsZH7y7SBVQGTkGKhKp%29%20now%2C%20so%20my%20news%20page%20refreshes." target="_blank" rel="noopener" title="Opens Claude to run the daily refresh now">&#8635; Refresh now</a>
     </div>
     <nav class="strips" aria-label="Top story from each desk">
       <a class="strip" href="#watch" style="background:var(--mine);color:#fff"><b>Mine</b><span>Curry scrimmages; Monday return still the target</span></a>
