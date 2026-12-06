@@ -4875,6 +4875,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:65,d:'Dec 6',t:'Are you sure?',items:['🛡️ BidBarn now asks "Are you sure?" before you sell something valuable or take a kept thing off your shelf.']},
   {id:64,d:'Dec 6',t:'Grandpa found it!',items:['🏀 Colton\'s signed Bob Cousy game ball is back in his collection at BidBarn.']},
   {id:63,d:'Dec 5',t:'Six storage units a day!',items:['🏆 New memorabilia unit: signed jerseys and game balls, but also flat basketballs, chewed baseballs and broken bats.','👟 New sneaker unit: old retro Jordans mixed in with lame white shoes you can sell or throw away.','🧱 New LEGO unit with real set names: one big set, smaller sets and bins of loose bricks.','🔨 BidBarn now has 6 units every day.']},
   {id:62,d:'Dec 5',t:'Surprise of the day!',items:['🎁 Every morning at 6 Grandpa gives you a surprise. Try it for a day, then keep it or remove it.','🎉 There are 31 to find: little toys, new looks, fun counters and one-day treats. Tap 🎁 Surprises at the bottom any time.']},
@@ -6152,10 +6153,10 @@ function aucStuff(){const all=(S.aucItems||[]).slice().sort((a,b)=>(b.kind==='tr
   const m=modal(aucShell(`<p class="bbnote">Find a buyer to haggle, take the pawn shop's quick half price, or keep it for your collection.</p>${its.length?`<div class="bbgrid">${rows}</div>`:rows}${keptHTML}`,'stuff'));
   const fk=id=>(S.aucItems||[]).find(x=>x.id===id);
   m.querySelectorAll('[data-keep]').forEach(b=>b.onclick=()=>{const it=fk(b.dataset.keep);if(!it)return;it.kept=true;toast(`🏠 ${it.name} is in your collection.`);save(true);aucStuff()});
-  m.querySelectorAll('[data-unkeep]').forEach(b=>b.onclick=()=>{const it=fk(b.dataset.unkeep);if(!it)return;delete it.kept;save(true);aucStuff()});m.querySelector('.mbox').classList.add('wide','bbbox');aucWire(m);
+  m.querySelectorAll('[data-unkeep]').forEach(b=>b.onclick=()=>{const it=fk(b.dataset.unkeep);if(!it)return;aucSure(it,`${esc(it.name)} is in your collection. Put it back up for sale?`,()=>{delete it.kept;save(true);aucStuff()},()=>aucStuff())});m.querySelector('.mbox').classList.add('wide','bbbox');aucWire(m);
   m.querySelectorAll('[data-haul]').forEach(b=>b.onclick=()=>{const it=its.find(x=>x.id===b.dataset.haul);if(it)aucHaul(it)});
   if(0)m.querySelectorAll('[data-haul]').forEach(b=>b.onclick=()=>{const it=its.find(x=>x.id===b.dataset.haul);if(!it||S.cash<it.fee)return;S.cash-=it.fee;S.aucItems=(S.aucItems||[]).filter(x=>x!==it);toast(`The junk guy hauled it away for ${aucM(it.fee)}.`);save(true);updateHeader();aucStuff()});
-  m.querySelectorAll('[data-pawn]').forEach(b=>b.onclick=()=>{const it=its.find(x=>x.id===b.dataset.pawn);if(!it)return;const p=it.v>=1000?Math.round(it.v*.5/100)*100:Math.round(it.v*.5);aucSold(it,p,'the pawn shop');aucStuff()});
+  m.querySelectorAll('[data-pawn]').forEach(b=>b.onclick=()=>{const it=its.find(x=>x.id===b.dataset.pawn);if(!it)return;const p=it.v>=1000?Math.round(it.v*.5/100)*100:Math.round(it.v*.5);const go=()=>{aucSold(it,p,'the pawn shop');aucStuff()};if(it.v>=AUC_SURE_MIN)aucSure(it,`The pawn shop pays only <b>${aucM(p)}</b> for ${esc(it.name)}. That's half price.`,go,()=>aucStuff());else go()});
   m.querySelectorAll('[data-neg]').forEach(b=>b.onclick=()=>aucNeg(b.dataset.neg))}
 // hauling trash takes a while: carry every bag to the dumpster yourself (one trip at a time), then pay the dump fee
 const AUC_TRIP_MS=5000,aucBags=it=>Math.max(8,Math.min(25,Math.round((it.fee||2000)/300)));
@@ -6174,6 +6175,10 @@ function aucHaul(it){const N=aucBags(it);it.hauled=it.hauled||0;let busy=false;
         if(f>=1){clearInterval(iv);busy=false;it.hauled++;save(true);draw()}},120)})};
   draw()}
 function aucSold(it,p,who){S.aucItems=(S.aucItems||[]).filter(x=>x!==it);S.cash+=p;S.aucStats=S.aucStats||{won:0,spent:0,sold:0};S.aucStats.sold+=p;S.stats.earned+=p;addXP(Math.max(5,Math.round(Math.log10(p+10)*15)));toast(`Sold ${it.name} to ${who} for ${aucM(p)}!`,'good');save(true);updateHeader()}
+// Colton's accident (Dec 2026): selling a valuable thing, or taking a kept thing back off the shelf, asks "Are you sure?" first
+const AUC_SURE_MIN=200;
+function aucSure(it,txt,yes,no){const m=modal(aucShell(`<div class="bbneg"><div class="bbe big">${it.e}</div><h3 style="margin:4px 0">Are you sure?</h3><p>${txt}</p><div class="row2"><button class="btn go" id="asNo">No, keep it</button><button class="btn" id="asYes">Yes, sell it</button></div></div>`,'stuff'),{locked:true});
+  m.querySelector('.mbox').classList.add('wide','bbbox');m.querySelectorAll('[data-bb]').forEach(b=>b.disabled=true);$('#asNo',m).onclick=no;$('#asYes',m).onclick=yes}
 function aucNeg(id){const it=(S.aucItems||[]).find(x=>x.id===id);if(!it)return;
   const [be,bn]=pick(AUC_BUYERS),rd=x=>x>=1000?Math.round(x/100)*100:Math.max(1,Math.round(x));
   const N={max:it.v*rnd(.85,1.25),offer:0,round:0,gone:false};N.offer=rd(N.max*rnd(.55,.72));
@@ -6185,7 +6190,7 @@ function aucNeg(id){const it=(S.aucItems||[]).find(x=>x.id===id);if(!it)return;
       ${N.round<3?`<p class="note" style="margin:4px 0">Or ask for more:</p><div class="row2">${asks.map(a=>`<button class="btn sm" data-ask="${a}">Ask ${aucM(a)}</button>`).join('')}</div>`:''}
       <div class="row2"><button class="btn sm" id="ngNo">No thanks</button></div>`}</div>`,'stuff'));
     m.querySelector('.mbox').classList.add('wide','bbbox');aucWire(m);
-    const y=$('#ngYes',m);if(y)y.onclick=()=>{aucSold(it,N.offer,bn);lines.push(`<div class="me">Deal!</div>`);N.sold=N.offer;draw()};
+    const y=$('#ngYes',m);if(y)y.onclick=()=>{const go=()=>{aucSold(it,N.offer,bn);lines.push(`<div class="me">Deal!</div>`);N.sold=N.offer;draw()};if(it.v>=AUC_SURE_MIN)aucSure(it,`Sell ${esc(it.name)} to ${esc(bn)} for <b>${aucM(N.offer)}</b>?`,go,draw);else go()};
     const no=$('#ngNo',m);if(no)no.onclick=()=>aucStuff();
     const nw=$('#ngNew',m);if(nw)nw.onclick=()=>aucNeg(id);const bk=$('#ngBack',m);if(bk)bk.onclick=()=>aucStuff();
     m.querySelectorAll('[data-ask]').forEach(b=>b.onclick=()=>{const ask=+b.dataset.ask;N.round++;lines.push(`<div class="me">Could you do ${aucM(ask)}?</div>`);
@@ -10304,7 +10309,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-05.1704';
+const APP_VERSION = '2026-12-05.1706';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
