@@ -39,6 +39,8 @@ h1,h2,h3{font-family:Fraunces,Georgia,"Times New Roman",serif;font-weight:800;fo
 .mast .date{margin-right:12px}
 .mast .refresh{display:inline-block;margin:18px 0 0 0;font-weight:600;font-size:14px;color:#fff;background:transparent;border:2px solid #fff;padding:4px 12px;border-radius:2px;text-decoration:none;box-shadow:4px 4px 0 #1f4fff;transition:transform .15s}
 .mast .refresh:hover,.mast .refresh:focus-visible{transform:translate(-2px,-2px);outline:none}
+.mast .refresh-msg{display:block;margin-top:10px;font-size:13px;color:#c9c9d1;max-width:40ch}
+.mast .refresh-msg:empty{display:none}
 .strips{display:grid;gap:8px}
 .strip{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:stretch;text-decoration:none;color:#111;border-radius:6px;overflow:hidden;transform:translateX(0);transition:transform .2s}
 .strip:hover,.strip:focus-visible{transform:translateX(-6px);outline:none}
@@ -51,7 +53,23 @@ h1,h2,h3{font-family:Fraunces,Georgia,"Times New Roman",serif;font-weight:800;fo
     <div>
       <h1>What's Going On</h1>
       <p class="tag">What happened, what it means, and what each side says. No spin.</p>
-      <span class="date">Saturday, December 5, 2026</span><a class="refresh" href="https://claude.ai/new?q=Run%20my%20scheduled%20task%20%22What%27s%20Going%20On%20daily%20refresh%22%20%28trig_01UQwAsZH7y7SBVQGTkGKhKp%29%20now%2C%20so%20my%20news%20page%20refreshes." target="_blank" rel="noopener" title="Opens Claude to run the daily refresh now">&#8635; Refresh now</a><script>/* Refresh button is for the Claude artifact only; hide it on GitHub Pages / townwill.com */if(/(^|\.)(github\.io|townwill\.com)$/.test(location.hostname)){var r=document.currentScript.previousElementSibling;if(r&&r.classList.contains('refresh'))r.remove()}</script>
+      <span class="date">Saturday, December 5, 2026</span><a class="refresh" href="https://claude.ai/new?q=Run%20my%20scheduled%20task%20%22What%27s%20Going%20On%20daily%20refresh%22%20%28trig_01UQwAsZH7y7SBVQGTkGKhKp%29%20now%2C%20so%20my%20news%20page%20refreshes." target="_blank" rel="noopener" title="Opens Claude to run the daily refresh now">&#8635; Refresh now</a><script>/* Refresh now: artifact only. Inside Claude it runs the scheduled task directly (Claude Code Remote fire_trigger); if that isn't available it falls back to the link, which opens a Claude chat. Removed on GitHub Pages / townwill.com. */
+(function(){var b=document.currentScript.previousElementSibling;if(!b||!b.classList.contains('refresh'))return;
+if(/(^|\.)(github\.io|townwill\.com)$/.test(location.hostname)){b.remove();return}
+var s=document.createElement('span');s.className='refresh-msg';s.setAttribute('aria-live','polite');b.after(s);
+var mcp=null,busy=false,label=b.textContent;
+try{if(window.claude&&window.claude.use){window.claude.use('mcp').then(function(m){mcp=m}).catch(function(){})}}catch(e){}
+b.addEventListener('click',function(ev){if(!mcp)return;ev.preventDefault();if(busy)return;busy=true;b.textContent='↻ Starting…';s.textContent='';
+mcp.callTool('Claude Code Remote','fire_trigger',{trigger_id:'trig_01UQwAsZH7y7SBVQGTkGKhKp'}).then(function(){b.textContent='✓ Refresh started';s.textContent='New stories in about 10–15 minutes. You’ll get a notification when it’s done.'}).catch(function(e){var c=e&&e.code;b.textContent=label;
+if(c==='server_unavailable'||c==='upstream_error'||c==='cancelled'||c==='response_too_large'){s.textContent='Couldn’t confirm it started. Wait for a notification before tapping again.';setTimeout(function(){busy=false},60000);return}
+busy=false;
+if(c==='approval_required'||c==='consent_required')s.textContent='Needs your OK: tap again and choose Allow.';
+else if(c==='not_in_manifest')s.textContent='Claude Code Remote is turned off for this page. Turn it on in the artifact’s connector settings, then try again.';
+else if(c==='needs_reauth')s.textContent='Reconnect Claude Code Remote in Settings → Connectors, then try again.';
+else if(c==='server_not_connected'||c==='selection_required')s.textContent='Claude Code Remote isn’t connected here, so this opens a Claude chat instead.';
+else if(c==='tool_error')s.textContent='The refresh task didn’t start: '+String(e.message||'').slice(0,160);
+else s.textContent='Couldn’t start the refresh ('+String(c||'error')+').';
+if(c==='server_not_connected'||c==='selection_required'||c==='not_granted'||c==='capability_disabled'){mcp=null}})});})();</script>
     </div>
     <nav class="strips" aria-label="Top story from each desk">
       <a class="strip" href="#watch" style="background:var(--mine);color:#fff"><b>Mine</b><span>Curry scrimmages; Monday return still the target</span></a>
