@@ -4875,6 +4875,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:64,d:'Dec 6',t:'Grandpa found it!',items:['🏀 Colton\'s signed Bob Cousy game ball is back in his collection at BidBarn.']},
   {id:63,d:'Dec 5',t:'Six storage units a day!',items:['🏆 New memorabilia unit: signed jerseys and game balls, but also flat basketballs, chewed baseballs and broken bats.','👟 New sneaker unit: old retro Jordans mixed in with lame white shoes you can sell or throw away.','🧱 New LEGO unit with real set names: one big set, smaller sets and bins of loose bricks.','🔨 BidBarn now has 6 units every day.']},
   {id:62,d:'Dec 5',t:'Surprise of the day!',items:['🎁 Every morning at 6 Grandpa gives you a surprise. Try it for a day, then keep it or remove it.','🎉 There are 31 to find: little toys, new looks, fun counters and one-day treats. Tap 🎁 Surprises at the bottom any time.']},
   {id:61,d:'Dec 5',t:'Grandpa\'s jokes and a no-break day',items:['😄 New 😄 Joke button at the bottom: Grandpa tells a new joke every day, and you can ask for another one.','☕ No breaks today! Play as long as you like.']},
@@ -5009,8 +5010,14 @@ function cousyGift(){if(!PROFILE||!isColton()||S.cousyGift)return;S.cousyGift=tr
   queueModal(()=>{const m=modal(`<div style="text-align:center;width:100%"><div style="font-size:64px;line-height:1">🏀</div><h2>Look what Grandpa found!</h2><div class="letter">${have?'You asked to keep that signed Bob Cousy game ball. Done. It\'s on the shelf in your collection now, and nobody is selling it.':'Remember that signed Bob Cousy game ball from Unit 11D? I tracked down another one, just for you. It\'s on the shelf in your collection, and it\'s yours to keep.'}<br><br>Cousy was the best passer of his day. Six championships with the Celtics.<br><br>— Grandpa</div>
     <div class="row2"><button class="btn go" id="cgSee">See my collection</button><button class="btn" data-close>Cool!</button></div></div>`,{locked:true});
     $('#cgSee',m).onclick=()=>{closeModal(true);setTimeout(aucStuff,200)}})}
+// Dec 6 2026: Colton sold the Cousy ball by accident, so he gets another one (once, flag cousyGift2); skipped if he still has one
+function cousyGift2(){if(!PROFILE||!isColton()||S.cousyGift2||!S.cousyGift)return;S.cousyGift2=true;S.aucItems=S.aucItems||[];
+  if(S.aucItems.some(x=>/Bob Cousy/.test(x.name||'')))return save('now');
+  S.aucItems.push({id:'it'+(++S.aucSeq||(S.aucSeq=1)),e:'🏀',name:'Signed Bob Cousy game ball',v:44500,kind:'mem',from:'Unit 11D',kept:true});
+  save('now');mailLog('🏀 Another signed Bob Cousy game ball is in your collection at BidBarn.');
+  queueModal(()=>{const m=modal(`<div style="text-align:center;width:100%"><div style="font-size:64px;line-height:1">🏀</div><h2>Grandpa got it back!</h2><div class="letter">I heard that Cousy ball slipped away from you. Don't worry, bud. I found another one and put it right back on your shelf. Keep a close eye on it this time!<br><br>— Grandpa</div><div class="row2"><button class="btn go" id="cgSee">See my collection</button><button class="btn" data-close>Thanks!</button></div></div>`,{locked:true});$('#cgSee',m).onclick=()=>{closeModal(true);setTimeout(aucStuff,200)}})}
 async function choose(p){
-  setTimeout(notesCheck,2500);setTimeout(tgGift,3500);setTimeout(cousyGift,4000);
+  setTimeout(notesCheck,2500);setTimeout(tgGift,3500);setTimeout(cousyGift,4000);setTimeout(cousyGift2,4800);
   if(PROFILE&&PROFILE.id!==p.id)save('now');
   PROFILE=null;await freshCloud(p.id);
   PROFILE={id:p.id,name:p.name,color:p.color};
@@ -10297,7 +10304,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-05.1504';
+const APP_VERSION = '2026-12-05.1704';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
