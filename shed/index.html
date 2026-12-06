@@ -1,4 +1,5 @@
-<!doctype html><html><head><meta charset=utf8><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Shed"><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><script>window.townwillCloudP=new Promise(function(r){window.__townwillCloudResolve=r});</script><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<!doctype html><html><head><meta charset=utf8><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Shed"><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><script>window.townwillCloudP=new Promise(function(r){window.__townwillCloudResolve=r});</script><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}#snowFx{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}#snowFx i{position:absolute;top:-30px;color:#fff;opacity:.75;font-style:normal;animation:snowfall linear infinite;text-shadow:0 0 4px #9cf}@keyframes snowfall{to{transform:translate(var(--dr),110vh) rotate(360deg)}}
+</style>
 <script>(function(){const no=e=>e.preventDefault();["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));document.addEventListener("touchmove",e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false})})();</script></head><body>
 <title>Grandpa&#39;s Shed</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -4882,6 +4883,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:67,d:'Dec 6',t:'God Packs, snow and Grandpa',items:['🌟 GOD PACKS are here! About 1 in 1,000 packs or boxes you open turns out to be a God Pack where every single card is a star.','🃏 Dad printed you a Colton Townsend Uncut Proof. Check your Binder!','❄️ In winter, snowflakes fall on your screen.','👴 Every few minutes Grandpa pops up to say something nice.']},
   {id:66,d:'Dec 6',t:'IRL to Digital',items:['🃏 Real cards from your own collection now show up in the game, one new card every day. They are INVALUABLE: you can never sell or trade them, but you can grade them.','🔥 First up: your Bam Adebayo Topps Chrome Red 4/5. Tomorrow: AJ Dybantsa Generation Now 7/99.']},
   {id:65,d:'Dec 6',t:'Are you sure?',items:['🛡️ BidBarn now asks "Are you sure?" before you sell something valuable or take a kept thing off your shelf.']},
   {id:64,d:'Dec 6',t:'Grandpa found it!',items:['🏀 Colton\'s signed Bob Cousy game ball is back in his collection at BidBarn.']},
@@ -5025,12 +5027,21 @@ function cousyGift2(){if(!PROFILE||!isColton()||S.cousyGift2||!S.cousyGift)retur
   S.aucItems.push({id:'it'+(++S.aucSeq||(S.aucSeq=1)),e:'🏀',name:'Signed Bob Cousy game ball',v:44500,kind:'mem',from:'Unit 11D',kept:true});
   save('now');mailLog('🏀 Another signed Bob Cousy game ball is in your collection at BidBarn.');
   queueModal(()=>{const m=modal(`<div style="text-align:center;width:100%"><div style="font-size:64px;line-height:1">🏀</div><h2>Grandpa got it back!</h2><div class="letter">I heard that Cousy ball slipped away from you. Don't worry, bud. I found another one and put it right back on your shelf. Keep a close eye on it this time!<br><br>— Grandpa</div><div class="row2"><button class="btn go" id="cgSee">See my collection</button><button class="btn" data-close>Thanks!</button></div></div>`,{locked:true});$('#cgSee',m).onclick=()=>{closeModal(true);setTimeout(aucStuff,200)}})}
+function ctGift(){if(!PROFILE||!isColton()||S.ctProof)return;const pl=P.find(x=>x&&x.name==='Colton Townsend'&&x.sport==='oly');if(!pl)return;S.ctProof=1;
+  const c={pid:pl.id,year:2026,par:5};addCard(c,'gift');save('now');mailLog('🃏 Dad printed you a Colton Townsend Uncut Proof. It is in your Binder.');
+  queueModal(()=>showCardModal(c,{title:'Colton Townsend Uncut Proof',sub:'Straight from the printing plant: an uncut proof sheet card of YOU. Grandpa says there is only one in the whole shed.',reveal:true}))}
+const GP_NICE=['You are doing a great job, kiddo.','I am proud of you, Colton.','Good sorting! Your eyes are sharp.','Remember to drink some water.','You make this old shed feel like home.','Your grandma would love watching you play.','Patience always pays off. Just like in the shed.','You are the best partner a grandpa could have.','Be kind to your dad today. He loves you a lot.','Take a deep breath. You are doing fine.','I bet you will find something amazing today.','Smart kids like you go far.','Thanks for keeping my shed alive.','Every card has a story. So do you.','You are braver than you think.','Stretch your legs a little. Good for the cards, good for you.'];
+let _gpNext=0;
+function gpTick(){if(!PROFILE||!isColton()||document.hidden||modalOpen)return;const now=Date.now();if(!_gpNext){_gpNext=now+(2+Math.random()*3)*60000;return}if(now<_gpNext)return;_gpNext=now+(4+Math.random()*4)*60000;toast('👴 Grandpa: '+GP_NICE[Math.floor(Math.random()*GP_NICE.length)],'',7000)}
+function snowTick(){const m=new Date().getMonth(),want=!!(PROFILE&&isColton()&&(m===11||m<=1)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches));let el=document.getElementById('snowFx');
+  if(!want){if(el)el.remove();return}if(el)return;el=document.createElement('div');el.id='snowFx';let h='';for(let i=0;i<34;i++){const sz=8+Math.random()*10,l=Math.random()*100,d=9+Math.random()*10,dl=-Math.random()*d,dr=(Math.random()*40-20).toFixed(0);h+=`<i style="left:${l.toFixed(1)}%;font-size:${sz.toFixed(0)}px;animation-duration:${d.toFixed(1)}s;animation-delay:${dl.toFixed(1)}s;--dr:${dr}px">❄</i>`}el.innerHTML=h;document.body.appendChild(el)}
+setInterval(()=>{try{gpTick();snowTick()}catch(e){}},5000);
 function irlGift(){if(!PROFILE||!isColton())return;S.irl=S.irl||{n:0,day:''};const today=new Date().toDateString();if(S.irl.day===today||S.irl.n>=IRL.length)return;
   const r=IRL[S.irl.n],pl=P.find(x=>x&&x.name===r.name);if(!pl)return;S.irl.n++;S.irl.day=today;
   const c={pid:pl.id,year:r.year,par:18};addCard(c,'gift');save('now');mailLog(`🃏 IRL to Digital: ${r.note} It's in your Binder.`);
   queueModal(()=>showCardModal(c,{title:'IRL to Digital',sub:`Dad scanned a real card from your collection into the game: ${r.note} It's invaluable, so it can't be sold or traded, but you can grade it. Another one tomorrow!`,reveal:true}))}
 async function choose(p){
-  setTimeout(notesCheck,2500);setTimeout(tgGift,3500);setTimeout(cousyGift,4000);setTimeout(cousyGift2,4800);setTimeout(irlGift,5600);
+  setTimeout(notesCheck,2500);setTimeout(tgGift,3500);setTimeout(cousyGift,4000);setTimeout(cousyGift2,4800);setTimeout(irlGift,5600);setTimeout(ctGift,6400);setTimeout(snowTick,3000);
   if(PROFILE&&PROFILE.id!==p.id)save('now');
   PROFILE=null;await freshCloud(p.id);
   PROFILE={id:p.id,name:p.name,color:p.color};
@@ -5277,7 +5288,8 @@ function fromKey(k){const [pid,year,par,g]=k.split('.').map(Number);const c={pid
 const GRADE_MULT={10:8,9:3,8:1.6,7:1.1,6:.9,5:.7,4:.55,3:.45,2:.35,1:.25};
 const GRADE_WORD={10:'GEM MT',9:'MINT',8:'NM-MT',7:'NM',6:'EX-MT',5:'EX',4:'VG-EX',3:'VG',2:'GOOD',1:'POOR'};
 const isRC=c=>c.year===P[c.pid].start&&!P[c.pid].alt&&P[c.pid].fig!=='film'&&P[c.pid].fig!=='dual'&&P[c.pid].fig!=='award';
-const modern=c=>c.year>=1996;
+const isUncut=c=>c.par===5&&c.year===2026&&!!P[c.pid]&&P[c.pid].name==='Colton Townsend'&&P[c.pid].sport==='oly'; // his one-of-a-kind uncut proof reads as vintage
+const modern=c=>c.year>=1996&&!isUncut(c);
 const parName=c=>c.par===6&&P[c.pid]&&P[c.pid].duo?'Dual Auto Patch 1/1':c.par===6&&P[c.pid]&&(P[c.pid].sport==='oly'||isAllOne(c))?'All-Star 1/1':c.par===8&&P[c.pid]&&P[c.pid].sport==='ns'?'Costume Relic':c.par===7&&P[c.pid]&&P[c.pid].fig==='dual'?'Dual Auto':c.par===11&&P[c.pid]&&P[c.pid].sport==='soc'?'World Cup Champs':c.par===12&&P[c.pid]&&P[c.pid].sport==='soc'?'Team USA':c.par===11&&P[c.pid]&&P[c.pid].sport==='nba'?'NBA Champs':(modern(c)?PAR_MODERN:PAR_VINTAGE)[c.par];
 function brand(y,sp){const e=eraOf(y);return (sp==='oly'?{V:'Laurel',S:'Podium',H:'Champion',C:'Medalist',X:'Chromium',B:'Gold Rush',P:'Spectra'}:sp==='ns'?{V:'Parlor',S:'Victrola',H:'Hit Parade',C:'Marquee',X:'Chromium',B:'Encore',P:'Spectra'}:sp==='soc'?{V:'Grandstand',S:'Touchline',H:'Pitchside',C:'Golazo',X:'Chromium',B:'Kickoff',P:'Spectra'}:sp==='nhl'?{V:'Grandstand',S:'Faceoff',H:'Blue Line',C:'Power Play',X:'Chromium',B:'Breakaway',P:'Spectra'}:sp==='nfl'?{V:'Grandstand',S:'Gridiron',H:'Endzone',C:'Blitz',X:'Chromium',B:'Playbook',P:'Spectra'}:sp==='mlb'?{V:'Grandstand',S:'Leadoff',H:'Diamond',C:'Dugout',X:'Chromium',B:'Bullpen',P:'Spectra'}:{V:'Grandstand',S:'Tip-Off',H:'Hardwood',C:'Courtside',X:'Chromium',B:'Baseline',P:'Spectra'})[e]}
 function eraOf(y){return y<1970?'V':y<1980?'S':y<1990?'H':y<1996?'C':y<2006?'X':y<2016?'B':'P'}
@@ -8649,16 +8661,22 @@ function packCost(pk){return Math.round(pk.cost*(up('vip')?.8:1)*(1-cuAmt('packs
 const NO_LIMIT={has:()=>true}; // Lenny never runs out of anything
 function stockOf(id){S.stock=S.stock||{};if(NO_LIMIT.has(id))return 99;return S.stock[id]??packMax(id)}
 function tickStock(n){S.stockCtr=(S.stockCtr||0)+n;let got=false;while(S.stockCtr>=RESTOCK){S.stockCtr-=RESTOCK;PACKS.forEach(pk=>{const c=stockOf(pk.id);if(c<packMax(pk.id)){S.stock[pk.id]=c+1;got=true}})}if(got&&tab==='packs')render()}
+const GOD_ODDS=1/1000; // chance any one pack (or box) opened turns out to be a God Pack (Colton's idea)
+function godCard(sp){const par=wpick([2,3,4,5,7,9,17],x=>({2:30,3:24,4:16,5:8,7:14,9:6,17:2})[x]);return rollCard({sport:sp,minTier:4,tw:[0,0,0,60,40],par,yLo:1970})}
 function openPack(id,free){
   const pk=PACKS.find(p=>p.id===id);if(!pk)return;if(!free&&(S.level<pk.lv||S.cash<packCost(pk)||stockOf(id)<=0))return;
   if(!free&&!NO_LIMIT.has(id))S.stock[id]=stockOf(id)-1;const nb=pk.boxes||1;for(let b=0;b<nb;b++)challengeEvent('pack',pk);
   if(!free)S.cash-=packCost(pk);S.stats.packs+=nb;updateHeader();
   const cards=genPack(pk);
+  let godN=0;
+  {const per0=pk.caseOf?cards.length/pk.boxes:{blaster:4,mega:10,hobbybox:12,jumbo:12}[pk.kind]||cards.length;
+   for(let a=0;a<cards.length;a+=per0){if(Math.random()<GOD_ODDS){godN++;const sp=pk.sport&&BY_TIER_S[pk.sport]?pk.sport:'nba';const len=Math.min(per0,cards.length-a);for(let j=0;j<len;j++)cards[a+j]=godCard(sp)}}}
   // split into packs; inside each pack the base cards come first and the good stuff sits at the back
   const per=pk.caseOf?cards.length/pk.boxes:{blaster:4,mega:10,hobbybox:12,jumbo:12}[pk.kind]||cards.length;const unit=pk.caseOf?'box':'pack';
   const packs=[];for(let a=0;a<cards.length;a+=per)packs.push(cards.slice(a,a+per).sort((x,y)=>valueOf(x)-valueOf(y)));
   let pi=0,i=-1;
-  const m=modal(`<h2>${esc(pk.name)}</h2><div id="pkStage" style="display:flex;flex-direction:column;align-items:center;gap:12px"></div><div class="row2" id="pkBtns"></div>`,{locked:true});
+  if(godN){setTimeout(()=>{toast('🌟 GOD PACK!!! Every card is a star! 🌟','gold',6000);try{fanfare()}catch(e){}mailLog('🌟 You opened a GOD PACK from '+pk.name+'! Every card in it was a star.')},400)}
+  const m=modal(`<h2>${godN?'🌟 GOD PACK 🌟 ':''}${esc(pk.name)}</h2><div id="pkStage" style="display:flex;flex-direction:column;align-items:center;gap:12px"></div><div class="row2" id="pkBtns"></div>`,{locked:true});
   const stage=$('#pkStage',m),btns=$('#pkBtns',m);
   function wrapper(label,sub,big){
     stage.innerHTML=`<div class="wrapper ${pk.cls}${big?'':' packlet'} shake" id="pkW" role="button" tabindex="0" aria-label="${big?'Open the box':'Rip the pack'}"><b>${pk.title}</b><span>${sub}</span><span>${label}</span></div><p>${big?(pk.caseOf?'Tap the case to open all '+packs.length+' boxes.':'Tap the box to open it.'):`Tap to rip ${unit} ${pi+1} of ${packs.length}.`}</p>`;
@@ -10324,7 +10342,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-06.1527';
+const APP_VERSION = '2026-12-06.1530';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
