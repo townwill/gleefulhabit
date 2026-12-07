@@ -4884,6 +4884,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:69,d:'Dec 6',t:'Trash can and a free God Pack',items:['🗑️ New Trash tab! Put cards in the can from the Binder (🗑️ on a card, or Select then Trash). When it holds 25 cards the dumpster comes and pays full price for every one.','🛡️ 1/1s, invaluable cards, starred, shelved and showcase cards and cards you still need for a set can never go in.','🌟 Will and Colton each get a FREE God Pack: the first pack you open is one!']},
   {id:68,d:'Dec 6',t:'Open them all',items:['⚡ Got a pile of gift packs? Tap “Open all” on the Packs tab to rip every one at once and see your best cards on one screen.']},
   {id:67,d:'Dec 6',t:'God Packs, snow and Grandpa',items:['🌟 GOD PACKS are here! Every pack or box you open has a 1 in 1,000 chance to be one (a case rolls once per box). Gold flash, GOD PACK banner, and every card is a star and a parallel, with a Superfractor at the end. “God packs found” shows in your stats.','🃏 Dad printed you a Colton Townsend Uncut Proof. Check your Binder!','❄️ In winter, snowflakes fall on your screen.','👴 Every few minutes Grandpa pops up to say something nice.']},
   {id:66,d:'Dec 6',t:'IRL to Digital',items:['🃏 Real cards from your own collection now show up in the game, one new card every day. They are INVALUABLE: you can never sell or trade them, but you can grade them.','🔥 First up: your Bam Adebayo Topps Chrome Red 4/5. Tomorrow: AJ Dybantsa Generation Now 7/99.']},
@@ -8373,7 +8374,7 @@ function gradeReady(){return (S.grading||[]).filter(x=>!x.wait&&Date.now()>=x.re
 const AG_MIN=450;let agT=0,agLast=0;
 const agOn=()=>up('autograde')&&!S.agOff;
 function agWant(k){if(!agOn()||!S.stacks[k])return false;const c=fromKey(k);return !c.g&&!isOne(c)&&!S.pc[k]&&valueOf(c)>=AG_MIN}
-function agQueue(k,src){if(src==='grade'||src==='test'||!agOn())return;S.agPend=S.agPend||[];if(S.agPend.length<200)S.agPend.push(k);if(!agT)agT=setTimeout(agFlush,1200)}
+function agQueue(k,src){if(src==='grade'||src==='test'||src==='trash'||!agOn())return;S.agPend=S.agPend||[];if(S.agPend.length<200)S.agPend.push(k);if(!agT)agT=setTimeout(agFlush,1200)}
 function agFlush(){agT=0;agLast=Date.now();const p=S.agPend||[];if(!p.length)return;const left=[],names=[];let why='';
   for(const k of p){if(!agWant(k))continue;const r=sendToGrader(k,{quiet:true});if(r===true)names.push(P[fromKey(k).pid].name);else if(r==='full'||r==='cash'){left.push(k);why=r}}
   S.agPend=left.slice(0,200);
@@ -8444,6 +8445,36 @@ function tradeUp(k){
   updateHeader();
 }
 function togglePC(k){if(isOne(fromKey(k)))return;if(S.pc[k])delete S.pc[k];else if(avail(k)>0||caseCount(k)>0)S.pc[k]=true}
+/* ---------- Trash can (Colton's idea, Dec 2026): put cards in, and when it holds TRASH_MAX the dumpster hauls it all away for full card value.
+   Cards in the can leave the binder (S.trash = keys) so nothing else can use them; Take back puts one back. Never allowed: 1/1s, IRL, anything
+   starred (PC), shelved or in the showcase, Steamrollers/save list, a card still needed for a set (last copy of a set player, rookies for rookie sets,
+   Team USA / College / Olympics / champs singles). */
+const TRASH_MAX=25;
+const trashList=()=>(S.trash=S.trash||[]);
+function trashCtx(){const need={};SETS.forEach(st=>{if(S.sets[st.id]==='claimed'||(st.g&&!S.garageOpen)||(st.lost&&!S.basementOpen))return;st.pids.forEach(id=>{need[id]=need[id]||{any:false,rc:false};if(st.rc)need[id].rc=true;else need[id].any=true})});
+  const left={};for(const k in S.stacks){const pid=+k.split('.')[0];left[pid]=(left[pid]||0)+S.stacks[k]}return {need,left}}
+function trashWhy(k,ctx){const c=fromKey(k);if(!S.stacks[k])return 'You do not have that card.';if(isOne(c))return 'This one is going nowhere.';if(S.pc[k])return 'It is starred in your PC.';if(isSteam(c))return 'Steamrollers and your save list stay.';
+  if(avail(k)<=0)return 'It is on the shelf or in the showcase.';if(c.par>=11&&c.par<=14&&S.stacks[k]<=1)return 'You still need it for a set.';
+  const nd=ctx.need[c.pid];if(nd){if(nd.rc&&isRC(c))return 'You still need that rookie for a set.';if(nd.any&&ctx.left[c.pid]<=1)return 'You still need that player for a set.'}return ''}
+function trashPut(k,ctx){S.trash.push(k);removeCards(k,1);ctx.left[+k.split('.')[0]]--}
+function trashAdd(keys){trashList();const ctx=trashCtx();let added=0,why='';
+  for(const k of keys){if(S.trash.length>=TRASH_MAX)break;const w=trashWhy(k,ctx);if(w){why=why||w;continue}trashPut(k,ctx);added++;if(S.trash.length>=TRASH_MAX)trashPickup()}
+  save(true);updateHeader();return {added,why}}
+function trashPickup(){const list=S.trash.slice();S.trash=[];const cs=list.map(fromKey),tot=cs.reduce((a,c)=>a+valueOf(c),0);
+  S.cash+=tot;S.stats.sold+=list.length;S.stats.earned+=tot;S.stats.trashed=(S.stats.trashed||0)+list.length;addXP(Math.max(1,Math.round(tot*.5)));updateHeader();save('now');
+  mailLog(`🗑️ The dumpster hauled away ${list.length} cards and paid ${money(tot)}.`);
+  const top=cs.sort((a,b)=>valueOf(b)-valueOf(a)).slice(0,5).map(c=>`<li>${esc(cardTitle(c))} <b>${money(valueOf(c))}</b></li>`).join('');
+  queueModal(()=>modal(`<h2>🚛 The dumpster came!</h2><p style="font-size:40px;margin:4px 0">🚛💨</p><p>Your trash can was full. They took ${list.length} cards and paid <b style="color:var(--good)">${money(tot)}</b>.</p><ul class="dupelist">${top}</ul><div class="row2"><button class="btn go" data-close>Nice</button></div>`));
+  if(tab==='trash')render()}
+function trashBack(i){trashList();const k=S.trash[i];if(!k)return;S.trash.splice(i,1);addCard(fromKey(k),'trash');save(true);render();updateHeader()}
+function renderTrash(v){trashList();const n=S.trash.length,val=S.trash.reduce((a,k)=>a+valueOf(fromKey(k)),0);
+  v.innerHTML=`<h3 class="sech">🗑️ Trash can</h3><p class="note" style="margin:-4px 0 10px">Put cards in from the Binder (the 🗑️ button on a card, or Select then Trash). When the can holds ${TRASH_MAX} cards the dumpster comes and pays full price for all of them. 1/1s, IRL cards, starred, shelved and showcase cards, and cards you still need for a set can't go in.</p>
+  <div class="trbar" style="height:18px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden"><div style="height:100%;width:${Math.round(n/TRASH_MAX*100)}%;background:linear-gradient(90deg,#6aa84f,#e0a030,#d9534f)"></div></div>
+  <p style="margin:6px 0 12px"><b>${n} / ${TRASH_MAX}</b> cards · worth <b style="color:var(--good)">${money(val)}</b>${S.stats.trashed?` · ${num(S.stats.trashed)} hauled so far`:''}</p>
+  ${n?`<div class="reveal" id="trGrid"></div><div class="row2" style="margin-top:12px"><button class="btn" id="trAllBack">Take everything back out</button></div>`:'<p class="note">The can is empty. Go to the Binder and pick some cards.</p>'}`;
+  const g=$('#trGrid',v);if(g)S.trash.forEach((k,i)=>{const c=fromKey(k),d=document.createElement('div');d.className='mini';d.appendChild(cardCanvas(c,70));d.insertAdjacentHTML('beforeend',`<span>${valTxt(c)}</span><button class="btn sm" data-tb="${i}">Take back</button>`);g.appendChild(d)});
+  v.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>trashBack(+b.dataset.tb));
+  const ab=$('#trAllBack',v);if(ab)ab.onclick=()=>{while(S.trash.length)trashBack(0)}}
 function toShelf(k){if(S.level<5)return;if(S.shelf.length>=shelfCap()){toast('The shelf is full. Buy an Extra Shelf or take a card down.');return}if(avail(k)<=0)return;S.shelf.push(k);toast(`Put ${cardTitle(fromKey(k))} on the shelf`)}
 function offShelf(i){S.shelf.splice(i,1)}
 function buyUp(id){
@@ -8673,9 +8704,11 @@ function godFrom(orig,last){const op=P[orig.pid]||{},sp=BY_TIER_S[op.sport]?op.s
   let par=last?(Math.random()<.85?10:15):Math.random()<.1?17:wpick([3,4,5,7,8,9],x=>GOD_PARS[x]);
   if(par===8&&yr<1997)par=7;if((par===9||par===17)&&yr<2000)par=7;
   return {pid:q.id,year:yr,par}}
+// Will and Colton each get one guaranteed God Pack on the first pack they open after it shipped (S.godFirst)
+const godFirstOk=()=>!!PROFILE&&['colton','will'].includes((PROFILE.name||'').trim().toLowerCase())&&!S.godFirst;
 function godRoll(pk,cards){let godN=0;const godSet=new Set();
   const segs=pk.caseOf?pk.boxes:1,len=cards.length/segs;
-  for(let g=0;g<segs;g++)if(Math.random()<GOD_ODDS){godN++;godSet.add(g);for(let j=0;j<len;j++){const k=g*len+j;cards[k]=godFrom(cards[k],j===len-1)}}
+  for(let g=0;g<segs;g++){const force=g===0&&godFirstOk();if(force)S.godFirst=1;if(force||Math.random()<GOD_ODDS){godN++;godSet.add(g);for(let j=0;j<len;j++){const k=g*len+j;cards[k]=godFrom(cards[k],j===len-1)}}}
   if(godN)S.stats.gods=(S.stats.gods||0)+godN;
   return {godN,godSet}}
 // open every sealed gift pack of one kind (or all of them) in one go: no flipping, one haul screen
@@ -9564,7 +9597,7 @@ function updateHeader(){
   $('#pileN').textContent=num(S.pile);renderBoxBar();setTxt($('#pileLbl'),S.loc==='grandma'?"Left at Grandma's":'Left in the '+LOCS[S.loc].name.toLowerCase());
   if(tab==='shed'){const pc=$('#pcN');if(pc)pc.textContent=num(S.pile);updatePile();updatePrimary()}
 }
-const TABS=[['shed','Shed',1],['binder','Binder',1],['upgrades','Upgrades',1],['packs','Packs',3],['counter','Counter',5],['trade','Trade',4],['show','Card Show',5],['sets','Sets',1]];
+const TABS=[['shed','Shed',1],['binder','Binder',1],['trash','🗑️ Trash',1],['upgrades','Upgrades',1],['packs','Packs',3],['counter','Counter',5],['trade','Trade',4],['show','Card Show',5],['sets','Sets',1]];
 function renderTabs(){
   const nav=$('#tabs');nav.innerHTML='';
   TABS.forEach(([id,label,lv])=>{
@@ -9609,7 +9642,7 @@ function labelHTML(c){
    ========================================================= */
 function render(){
   const v=$('#view');
-  ({shed:renderShed,binder:renderBinder,upgrades:renderUpgrades,packs:renderPacks,counter:renderCounter,trade:renderTrade,show:renderShowTab,sets:renderSets})[tab](v);
+  ({shed:renderShed,binder:renderBinder,trash:renderTrash,upgrades:renderUpgrades,packs:renderPacks,counter:renderCounter,trade:renderTrade,show:renderShowTab,sets:renderSets})[tab](v);
 }
 
 /* ---------- Grandpa's Memory (Colton's idea, Nov 2026): a hidden match game made from your own dupes.
@@ -9899,6 +9932,7 @@ function cardActions(k){
       ${S.level>=4&&!one&&!c.g?btn('trade','Trade 3 for 1',a>=3):''}
       ${S.level>=5&&!one?btn('shelf','Put on shelf',a>0&&S.shelf.length<shelfCap()):''}
       ${S.level>=5?btn('case','Showcase',n-shelfCount(k)-scCount(k)>0&&(S.showcase||[]).length<scSlots()):''}
+      ${one?'':btn('trash','🗑️ Trash can',!trashWhy(k,trashCtx()),false)}
       ${one?'':`<button class="btn pcstar" data-ca="pc" aria-pressed="${!!S.pc[k]}">${S.pc[k]?'★ In PC':'☆ Add to PC'}</button>`}
     </div>
     ${!PROFILE||S.level<4?'':(()=>{const os=allProfiles().filter(x=>x.id!==PROFILE.id),free=freeCountP(k)>0,ok=dbNS&&free;if(one&&!os.length)return '';
@@ -9908,7 +9942,7 @@ function cardActions(k){
   const cv=cardCanvas(c,w);cv.style.display='block';cv.style.width='100%';cv.style.height='auto';d.appendChild(cv);$('#caSpot',m).appendChild(d);addFlip(d,cv,c,w);
   m.querySelectorAll('[data-tobot]').forEach(b=>b.onclick=()=>{closeModal(true);pickTrader([k])});
   m.querySelectorAll('[data-send],[data-offer]').forEach(b=>b.onclick=()=>{const to=allProfiles().find(x=>x.id===(b.dataset.send||b.dataset.offer));if(!to)return;closeModal(true);if(b.dataset.send)giftBuilder(to,[k]);else playerBuilder(to,null,[k])});
-  m.querySelectorAll('[data-ca]').forEach(b=>b.onclick=()=>{let x=b.dataset.ca,gt;if(x.includes(':')){[x,gt]=x.split(':');S.gradeTier=gt}
+  m.querySelectorAll('[data-ca]').forEach(b=>b.onclick=()=>{let x=b.dataset.ca,gt;if(x==='trash'){const r=trashAdd([k]);if(r.why&&!r.added)toast(r.why);else toast(`In the trash can (${trashList().length}/${TRASH_MAX})`);if(S.stacks[k])cardActions(k);else{closeModal(true);renderBinder()}return}if(x.includes(':')){[x,gt]=x.split(':');S.gradeTier=gt}
     if(x==='sell')sell(k);else if(x==='regrade'){const V=valueOf(c);if(V>=1000){const m2=modal(`<h2>Crack this slab?</h2><p>Your ${esc(cardTitle(c))} is worth <b style="color:var(--good)">${money(V)}</b>. It's a coin flip: the grade could go up, or it could go down.</p><div class="row2"><button class="btn go" id="reYes">Crack it and resubmit</button><button class="btn" data-close>Keep the ${c.g}</button></div>`);$('#reYes',m2).onclick=()=>{resubmit(k,gt);closeModal(true);renderBinder()};return}resubmit(k,gt);renderGrader()}else if(x==='grade'){sendToGrader(k,{tier:gt});renderGrader()}else if(x==='trade'){closeModal(true);tradeUp(k);renderBinder();return}else if(x==='shelf')toShelf(k);else if(x==='case')toShowcase(k);else if(x==='pc')togglePC(k);
     save(true);if(S.stacks[k]&&x!=='sell'&&x!=='grade')cardActions(k);else{closeModal(true);renderBinder()}});
 }
@@ -9933,6 +9967,7 @@ function renderSelBar(){
     ${up('regrade')?`<button class="btn sm" data-s="regrade" ${ks.some(k=>fromKey(k).g)?'':'disabled'}>Resubmit</button>`:''}
     ${S.level>=5?`<button class="btn sm" data-s="shelf" ${dis}>Shelf</button><button class="btn sm" data-s="case" ${dis}>Showcase</button>`:''}
     ${PROFILE&&S.level>=4?`<button class="btn sm" data-s="send" ${dis}>🎁 Send</button><button class="btn sm" data-s="trade" ${dis}>🔄 Trade</button>`:''}
+    <button class="btn sm" data-s="trash" ${dis}>🗑️ Trash</button>
     <button class="btn sm" data-s="pc" ${dis}>${allPC?'Un-★ PC':'★ PC'}</button>
     <button class="btn sm" data-s="all">Select all</button><button class="btn sm" data-s="none" ${dis}>Clear</button><button class="btn sm" data-s="done">Done</button></div>`;
   b.onclick=e=>{const x=e.target.closest('[data-s]');if(!x||x.disabled)return;selAct(x.dataset.s)};
@@ -9944,6 +9979,7 @@ function selAct(a,opt={}){
   if(a==='none'){sel.clear();redraw();return}
   if(a==='all'){(binderF.sp==='all'&&binderSports().length>1?binderSports().flatMap(sp=>binderList(sp).slice(0,(binderF.lims||{})[sp]||12)):binderList().slice(0,binderF.limit)).forEach(k=>sel.add(k));redraw();return}
   if(!ks.length)return;
+  if(a==='trash'){const r=trashAdd(ks);ks.forEach(k=>sel.delete(k));if(!r.added)toast(r.why||'Nothing could go in.');else toast(`${r.added} in the trash can (${trashList().length}/${TRASH_MAX})${ks.length>r.added?'. The rest have to stay.':''}`);redraw();return}
   if(a==='send'||a==='trade'){selSendTrade(a,ks);return}
   if(a==='sell'){
     const can=ks.filter(k=>fromKey(k).par!==6&&avail(k)>0),tot=can.reduce((s2,k)=>s2+valueOf(fromKey(k)),0),skip=ks.length-can.length;
@@ -10370,7 +10406,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-06.1652';
+const APP_VERSION = '2026-12-06.1702';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
