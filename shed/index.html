@@ -4884,6 +4884,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:68,d:'Dec 6',t:'Open them all',items:['⚡ Got a pile of gift packs? Tap “Open all” on the Packs tab to rip every one at once and see your best cards on one screen.']},
   {id:67,d:'Dec 6',t:'God Packs, snow and Grandpa',items:['🌟 GOD PACKS are here! Every pack or box you open has a 1 in 1,000 chance to be one (a case rolls once per box). Gold flash, GOD PACK banner, and every card is a star and a parallel, with a Superfractor at the end. “God packs found” shows in your stats.','🃏 Dad printed you a Colton Townsend Uncut Proof. Check your Binder!','❄️ In winter, snowflakes fall on your screen.','👴 Every few minutes Grandpa pops up to say something nice.']},
   {id:66,d:'Dec 6',t:'IRL to Digital',items:['🃏 Real cards from your own collection now show up in the game, one new card every day. They are INVALUABLE: you can never sell or trade them, but you can grade them.','🔥 First up: your Bam Adebayo Topps Chrome Red 4/5. Tomorrow: AJ Dybantsa Generation Now 7/99.']},
   {id:65,d:'Dec 6',t:'Are you sure?',items:['🛡️ BidBarn now asks "Are you sure?" before you sell something valuable or take a kept thing off your shelf.']},
@@ -8672,16 +8673,31 @@ function godFrom(orig,last){const op=P[orig.pid]||{},sp=BY_TIER_S[op.sport]?op.s
   let par=last?(Math.random()<.85?10:15):Math.random()<.1?17:wpick([3,4,5,7,8,9],x=>GOD_PARS[x]);
   if(par===8&&yr<1997)par=7;if((par===9||par===17)&&yr<2000)par=7;
   return {pid:q.id,year:yr,par}}
+function godRoll(pk,cards){let godN=0;const godSet=new Set();
+  const segs=pk.caseOf?pk.boxes:1,len=cards.length/segs;
+  for(let g=0;g<segs;g++)if(Math.random()<GOD_ODDS){godN++;godSet.add(g);for(let j=0;j<len;j++){const k=g*len+j;cards[k]=godFrom(cards[k],j===len-1)}}
+  if(godN)S.stats.gods=(S.stats.gods||0)+godN;
+  return {godN,godSet}}
+// open every sealed gift pack of one kind (or all of them) in one go: no flipping, one haul screen
+function ripAllGifts(onlyId){const list=(S.giftPacks||[]).filter(x=>PACKS.find(p=>p.id===x.id)&&(!onlyId||x.id===onlyId));if(list.length<1)return;
+  S.giftPacks=S.giftPacks.filter(x=>!list.includes(x));
+  let all=[],kept=[],tossed=0,gods=0,opened=0;const toss={};
+  list.forEach(x=>{const pk=PACKS.find(p=>p.id===x.id);const nb=pk.boxes||1;for(let b=0;b<nb;b++)challengeEvent('pack',pk);S.stats.packs+=nb;opened++;
+    const cards=genPack(pk);const r=godRoll(pk,cards);gods+=r.godN;
+    cards.forEach(c=>{challengeEvent('find',c);all.push(c);if(c.par>0||valueOf(c)>=3){addCard(c,'pack');kept.push(c);S.fresh=S.fresh||{};const fk=key(c);S.fresh[fk]=(S.fresh[fk]||0)+1}else{tossed++;const loc=packLoc(pk.sport||'nba');toss[loc]=(toss[loc]||0)+1}})});
+  Object.keys(toss).forEach(l=>addToPile(l,toss[l]));
+  addXP(all.length*3);checkSets();save('now');updateHeader();renderTabs();
+  const best=[...kept].sort((a,b)=>valueOf(b)-valueOf(a)),tot=kept.reduce((a,c)=>a+valueOf(c),0);
+  const m=modal(`<h2>${gods?'🌟 GOD PACK! 🌟 ':''}Opened ${opened} gift ${opened===1?'pack':'packs'}!</h2><p>${all.length} cards: <b>${kept.length}</b> went in your binder (worth about ${money(tot)}), ${tossed} base cards went to the pile.${gods?` <b>${gods} of them ${gods===1?'was a God Pack':'were God Packs'}!</b>`:''}</p><p class="note">Your best ${Math.min(24,best.length)}:</p><div class="reveal" id="raAll"></div><div class="row2"><button class="btn go" data-close>Done</button></div>`);
+  const box=$('#raAll',m);best.slice(0,24).forEach(c=>{const d=document.createElement('div');d.className='mini';d.appendChild(cardCanvas(c,70));d.insertAdjacentHTML('beforeend',`<span>${valTxt(c)}</span>`);box.appendChild(d)});
+  if(gods){try{fanfare()}catch(e){}mailLog(`🌟 ${gods} God ${gods===1?'Pack':'Packs'} turned up while opening your gift packs!`)}}
 function openPack(id,free){
   const pk=PACKS.find(p=>p.id===id);if(!pk)return;if(!free&&(S.level<pk.lv||S.cash<packCost(pk)||stockOf(id)<=0))return;
   if(!free&&!NO_LIMIT.has(id))S.stock[id]=stockOf(id)-1;const nb=pk.boxes||1;for(let b=0;b<nb;b++)challengeEvent('pack',pk);
   if(!free)S.cash-=packCost(pk);S.stats.packs+=nb;updateHeader();
   const cards=genPack(pk);
   // God Packs: one 1-in-1,000 roll per pack or box opened (a hobby box is one roll, a case is one roll per box)
-  let godN=0;const godSet=new Set();
-  {const segs=pk.caseOf?pk.boxes:1,len=cards.length/segs;
-   for(let g=0;g<segs;g++)if(Math.random()<GOD_ODDS){godN++;godSet.add(g);for(let j=0;j<len;j++){const k=g*len+j;cards[k]=godFrom(cards[k],j===len-1)}}}
-  if(godN){S.stats.gods=(S.stats.gods||0)+godN}
+  const {godN,godSet}=godRoll(pk,cards);
   // split into packs; inside each pack the base cards come first and the good stuff sits at the back
   const per=pk.caseOf?cards.length/pk.boxes:{blaster:4,mega:10,hobbybox:12,jumbo:12}[pk.kind]||cards.length;const unit=pk.caseOf?'box':'pack';
   const packs=[];for(let a=0;a<cards.length;a+=per)packs.push(cards.slice(a,a+per).sort((x,y)=>valueOf(x)-valueOf(y)));
@@ -9259,7 +9275,7 @@ function giftUnwrap(o,look){const sent=look&&o.dir==='sent',who0=o.fromName||o.w
   $('.mbox',m).classList.add('wide');gbCardsInto($('#guCv',m),o.give||[]);
   const r=$('#guRip',m);if(r)r.onclick=()=>{closeModal(true);ripGift(0)}}
 function ripGift(i){const g=(S.giftPacks||[])[i];if(!g)return;S.giftPacks.splice(i,1);save('now');openPack(g.id,true);renderTabs()}
-function giftPacksHTML(){const g=S.giftPacks||[];if(!g.length)return '';return `<h3 class="sech">🎁 Gift packs</h3><p class="note" style="margin:-4px 0 12px">Sealed packs and boxes people sent you. Free to rip.</p><div class="packs">${g.map((x,i)=>{const pk=PACKS.find(p=>p.id===x.id);if(!pk)return '';
+function giftPacksHTML(){const g=S.giftPacks||[];if(!g.length)return '';return `<h3 class="sech">🎁 Gift packs</h3><p class="note" style="margin:-4px 0 12px">Sealed packs and boxes people sent you. Free to rip.</p>${g.length>1?`<div class="row2" style="margin:0 0 12px"><button class="btn go" data-gripall="all">⚡ Open all ${g.length} at once</button>${[...new Set(g.map(x=>x.id))].length>1?[...new Set(g.map(x=>x.id))].map(id=>{const pk=PACKS.find(p=>p.id===id),n=g.filter(x=>x.id===id).length;return pk&&n>1?`<button class="btn" data-gripall="${id}">All ${n} ${esc(pk.name)}</button>`:''}).join(''):''}</div>`:''}<div class="packs">${g.map((x,i)=>{const pk=PACKS.find(p=>p.id===x.id);if(!pk)return '';
   return `<div class="pk"><div class="wrapper ${pk.cls}"><b>${pk.title}</b><span>${pk.sub}</span></div><h4>${esc(pk.name)}</h4><p class="note">From ${esc(x.from||'family')}</p><button class="btn go" data-grip="${i}">Rip it</button></div>`}).join('')}</div>`}
 async function pAccept(o){
   if(!haveFree(o.want,true)){toast("You don't have those cards free to trade anymore. Try a counter offer.");return}
@@ -9983,7 +9999,7 @@ function renderUpgrades(v){
 }
 function renderPacks(v){
   v.innerHTML=`<p class="note" style="margin:0 0 14px">Lenny's Cards on Route 9. Good cards go in your binder. Base cards get tossed on the pile, so every pack pushes the finish line back.</p>${giftPacksHTML()}<h3 class="sech">Packs</h3><div class="packs">${PACKS.filter(pk=>!pk.box&&openSports().includes(pk.sport||'nba')&&(pk.sport!=='nhl'||S.rinkOpen)).map(pk=>{const st=stockOf(pk.id),ok=S.cash>=packCost(pk)&&st>0;return `<div class="pk"><div class="wrapper ${pk.cls}"><b>${pk.title}</b><span>${pk.sub}</span></div><h4>${esc(pk.name)}</h4><p>${esc(pk.desc)}</p><div class="stock">${NO_LIMIT.has(pk.id)?'<span>Always in stock</span>':`${Array.from({length:packMax(pk.id)},(_,i)=>`<i class="${i<st?'on':''}"></i>`).join('')}<span>${st?`${st} left`:'Sold out'}</span>`}</div><button class="btn ${ok?'go':''}" data-pk="${pk.id}" ${ok?'':'disabled'}>${st?`Buy &amp; rip · ${money(packCost(pk))}`:'Sold out'}</button></div>`}).join('')}</div><h3 class="sech">Boxes</h3><p class="note" style="margin:-4px 0 12px">Big boxes of new cards, packed like the real thing.</p><div class="packs">${PACKS.filter(pk=>pk.box&&pk.kind!=='case'&&(pk.kind==='delight'||openSports().includes(pk.sport||'nba')&&(pk.sport!=='nhl'||S.rinkOpen))).map(pk=>{const st=stockOf(pk.id),ok=S.cash>=packCost(pk)&&st>0;return `<div class="pk"><div class="wrapper ${pk.cls}"><b>${pk.title}</b><span>${pk.sub}</span></div><h4>${esc(pk.name)}</h4><p>${esc(pk.desc)}</p><div class="stock">${NO_LIMIT.has(pk.id)?'<span>Always in stock</span>':`${Array.from({length:packMax(pk.id)},(_,i)=>`<i class="${i<st?'on':''}"></i>`).join('')}<span>${st?`${st} left`:'Sold out'}</span>`}</div><button class="btn ${ok?'go':''}" data-pk="${pk.id}" ${ok?'':'disabled'}>${st?`Buy &amp; rip · ${money(packCost(pk))}`:'Sold out'}</button></div>`}).join('')}</div><h3 class="sech">Cases</h3><p class="note" style="margin:-4px 0 12px">A whole case of ${CASE_BOXES} Breaker's Delight boxes, ripped all at once. Same price as ${CASE_BOXES} boxes.</p><div class="packs">${PACKS.filter(pk=>pk.kind==='case').map(pk=>{const st=stockOf(pk.id),ok=S.cash>=packCost(pk)&&st>0;return `<div class="pk"><div class="wrapper ${pk.cls}"><b>${pk.title}</b><span>${pk.sub}</span></div><h4>${esc(pk.name)}</h4><p>${esc(pk.desc)}</p><div class="stock">${NO_LIMIT.has(pk.id)?'<span>Always in stock</span>':`${Array.from({length:packMax(pk.id)},(_,i)=>`<i class="${i<st?'on':''}"></i>`).join('')}<span>${st?`${st} left`:'Sold out'}</span>`}</div><button class="btn ${ok?'go':''}" data-pk="${pk.id}" ${ok?'':'disabled'}>${st?`Buy &amp; rip · ${money(packCost(pk))}`:'Sold out'}</button></div>`}).join('')}</div>${teamBoxHTML()}${rivalHTML()}<p class="note" style="margin-top:16px">${num(S.stats.packs)} packs ripped so far.</p>`;
-  v.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>openPack(b.dataset.pk));v.querySelectorAll('[data-grip]').forEach(b=>b.onclick=()=>ripGift(+b.dataset.grip));
+  v.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>openPack(b.dataset.pk));v.querySelectorAll('[data-grip]').forEach(b=>b.onclick=()=>ripGift(+b.dataset.grip));v.querySelectorAll('[data-gripall]').forEach(b=>b.onclick=()=>ripAllGifts(b.dataset.gripall==='all'?'':b.dataset.gripall));
   const tb=$('#tbBuy',v);if(tb){const upd=()=>{const n=+$('#tbSize',v).value;tb.textContent=`Buy · ${money(TB_PRICE[n])}`;tb.disabled=S.cash<TB_PRICE[n]};$('#tbSize',v).onchange=upd;upd();
     tb.onclick=()=>buyTeamBox($('#tbTeam',v).value,+$('#tbSize',v).value)}
   const rb=$('#rvBuy',v);if(rb){const upd=()=>{const n=+$('#rvSize',v).value;rb.textContent=`Buy · ${money(TB_PRICE[n])}`;rb.disabled=S.cash<TB_PRICE[n]};$('#rvSize',v).onchange=upd;upd();
@@ -10354,7 +10370,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-06.1635';
+const APP_VERSION = '2026-12-06.1652';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
