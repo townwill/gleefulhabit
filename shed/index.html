@@ -4884,6 +4884,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:70,d:'Dec 9',t:'Jury duty day',items:['⚖️ Dad has jury duty today, so Grandpa is in charge: no breaks, no time limits and no card show tickets. Play all you like!'],},
   {id:69,d:'Dec 6',t:'Trash can and a free God Pack',items:['🗑️ New Trash tab! Put cards in the can from the Binder (🗑️ on a card, or Select then Trash). When it holds 25 cards the dumpster comes and pays full price for every one.','🛡️ 1/1s, invaluable cards, starred, shelved and showcase cards and cards you still need for a set can never go in.','🌟 Will and Colton each get a FREE God Pack: the first pack you open is one!']},
   {id:68,d:'Dec 6',t:'Open them all',items:['⚡ Got a pile of gift packs? Tap “Open all” on the Packs tab to rip every one at once and see your best cards on one screen.']},
   {id:67,d:'Dec 6',t:'God Packs, snow and Grandpa',items:['🌟 GOD PACKS are here! Every pack or box you open has a 1 in 1,000 chance to be one (a case rolls once per box). Gold flash, GOD PACK banner, and every card is a star and a parallel, with a Superfractor at the end. “God packs found” shows in your stats.','🃏 Dad printed you a Colton Townsend Uncut Proof. Check your Binder!','❄️ In winter, snowflakes fall on your screen.','👴 Every few minutes Grandpa pops up to say something nice.']},
@@ -5044,7 +5045,7 @@ function irlGift(){if(!PROFILE||!isColton())return;S.irl=S.irl||{n:0,day:''};con
   const c={pid:pl.id,year:r.year,par:18};addCard(c,'gift');save('now');mailLog(`🃏 IRL to Digital: ${r.note} It's in your Binder.`);
   queueModal(()=>showCardModal(c,{title:'IRL to Digital',sub:`Dad scanned a real card from your collection into the game: ${r.note} It's invaluable, so it can't be sold or traded, but you can grade it. Another one tomorrow!`,reveal:true}))}
 async function choose(p){
-  setTimeout(notesCheck,2500);setTimeout(tgGift,3500);setTimeout(cousyGift,4000);setTimeout(cousyGift2,4800);setTimeout(irlGift,5600);setTimeout(ctGift,6400);setTimeout(snowTick,3000);
+  setTimeout(notesCheck,2500);setTimeout(tgGift,3500);setTimeout(cousyGift,4000);setTimeout(cousyGift2,4800);setTimeout(irlGift,5600);setTimeout(ctGift,6400);setTimeout(juryNote,7200);setTimeout(snowTick,3000);
   if(PROFILE&&PROFILE.id!==p.id)save('now');
   PROFILE=null;await freshCloud(p.id);
   PROFILE={id:p.id,name:p.name,color:p.color};
@@ -8806,7 +8807,7 @@ function tickEvents(){
   if(S.level<5)return;tickWants();const f=S.stats.flips;
   if(S.nextTradeAt==null)S.nextTradeAt=f+600;if(S.nextShowAt==null)S.nextShowAt=f+900;
   if(f>=S.nextTradeAt){S.nextTradeAt=f+800;if(!S.trade||!S.trade.offers.some(o=>!o.done))makeTradeNight()}
-  if(f>=S.nextShowAt){S.nextShowAt=f+1200;S.showTickets=Math.min(2,(S.showTickets||0)+1);toast('You got a table at the Tulsa card show! Start it from the Card Show tab whenever you\'re ready.','gold',7000);renderTabs()}
+  if(f>=S.nextShowAt){S.nextShowAt=f+1200;if(!juryDay()){S.showTickets=Math.min(2,(S.showTickets||0)+1);toast('You got a table at the Tulsa card show! Start it from the Card Show tab whenever you\'re ready.','gold',7000);renderTabs()}}
   if(S.trade&&Date.now()>S.trade.until){S.trade=null;renderTabs();if(tab==='counter')render()}
 }
 const tradeFair=(give,get)=>get>=give&&get<=give*2.5;
@@ -10277,7 +10278,11 @@ function surHub(){const cur=S.sur&&S.sur.day===surDay()&&SUR_BY[S.sur.id],kept=(
   m.querySelectorAll('[data-sr]').forEach(b=>b.onclick=()=>{const id=b.dataset.sr;S.surKept=(S.surKept||[]).filter(x=>x!==id);if(!(S.surNo||[]).includes(id))S.surNo=(S.surNo||[]).concat(id);if(S.sur&&S.sur.id===id)S.sur.decided=true;save('now');closeModal(true);surApply();surInfo();surHub()})}
 setInterval(surTick,5000);
 // Will, 2026-12-05: no breaks for Colton today, and on any day the 'No breaks today' surprise is his
-const noBreakDay=()=>new Date().toDateString()==='Sat Dec 05 2026'||surOn('nobreak');
+// Jury duty days (Will is away): Colton gets no breaks or time limits and no new Tulsa card show tickets all day. Add the next date here.
+const JURY_DAYS=['Wed Dec 09 2026'];
+const juryDay=()=>!!PROFILE&&isColton()&&JURY_DAYS.includes(new Date().toDateString());
+function juryNote(){if(!juryDay()||S.juryNote===new Date().toDateString())return;S.juryNote=new Date().toDateString();mailLog('⚖️ Dad has jury duty today, so Grandpa is in charge: no breaks, no time limits and no card show tickets.');toast('⚖️ Dad has jury duty today. No breaks and no time limits, play all you like! — Grandpa','gold',7000);save('now')}
+const noBreakDay=()=>new Date().toDateString()==='Sat Dec 05 2026'||surOn('nobreak')||juryDay();
 const JOKES=[["Why did the baseball player bring string to the game?", "He wanted to tie the score!"], ["Why is a basketball court so wet?", "Because the players dribble all over it!"], ["Why did the football coach go to the bank?", "To get his quarter back!"], ["Why are baseball stadiums so cool?", "Because every seat has a fan!"], ["What's a hockey player's favorite place to eat?", "The puck-ing lot snack bar!"], ["Why don't cards ever win at hide and seek?", "Because they always get picked!"], ["Why was the card collector so calm?", "He kept everything in mint condition!"], ["What do you call a pile of cards that sings?", "A deck of harmony!"], ["Why did the soccer player bring a ladder?", "To reach the high goals!"], ["What kind of shoes does a basketball star wear on a date?", "Sneakers, but only the best pair!"], ["Why was the shed so full of cards?", "Grandpa never met a box he didn't like!"], ["Why did the card go to school?", "To get a little more graded!"], ["What did the baseball glove say to the ball?", "Catch you later!"], ["Why is it hard to trade with a rooster?", "He always wants to crow about his deal!"], ["What's a card sorter's favorite music?", "Anything with a good rhythm section... and a good sort!"], ["Why did the cards get invited to every party?", "They always bring a great hand!"], ["What do you call a basketball player who hates mornings?", "A slam DUNK-in' donut fan!"], ["Why did the golfer bring two pairs of pants?", "In case he got a hole in one!"], ["Why did the shed need a vacation?", "It was feeling a little boxed in!"], ["What's the best day to open a pack?", "Rip-sday, of course!"], ["Why did the hockey card cross the rink?", "To get to the other slide!"], ["What do you call a rare card that tells jokes?", "A one-of-a-pun!"], ["Why did Grandpa count his cards twice?", "He wanted to be sure they were sorted out!"], ["Why can't you trust a stack of cards?", "They're always shuffling around!"], ["What did one card say to the other in the binder?", "Stick with me, we'll go places!"], ["Why did the pitcher get so many hugs?", "He was great at throwing a good time!"], ["What do you call a card with great posture?", "Well-centered!"], ["Why are cards bad at winter sports?", "They keep getting thrown out of the deck!"], ["What's a basketball's favorite snack?", "Dunkaroos!"], ["Why did the referee bring a pencil?", "To draw the line!"]];
 function jokeModal(n){const i=n==null?hash(puzDay()+'|joke')%JOKES.length:n%JOKES.length,j=JOKES[i];
   const m=modal(`<h2>😄 Grandpa's joke</h2><div class="letter">${esc(j[0])}</div><p id="jkA" style="min-height:46px;font-weight:700;margin:6px 0"></p><div class="row2"><button class="btn go" id="jkShow">Tell me!</button><button class="btn" id="jkNext">Another one</button><button class="btn" data-close>Close</button></div>`);
@@ -10406,7 +10411,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-06.1702';
+const APP_VERSION = '2026-12-09.0644';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
