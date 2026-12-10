@@ -495,7 +495,8 @@ body:has(.selbar) .wrap{padding-bottom:110px}body:has(.selbar) #toasts{bottom:12
 @keyframes celfade{from{opacity:0}to{opacity:1}}
 @keyframes spin{to{transform:rotate(360deg)}}
 [hidden]{display:none!important}
-#modal{position:fixed;inset:0;z-index:50;background:rgba(8,10,14,.78);display:grid;place-items:center;padding:16px;overflow-y:auto}
+#modal{position:fixed;inset:0;z-index:50;background:rgba(8,10,14,.78);display:grid;place-items:center;padding:16px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+html:has(#modal:not([hidden])),body:has(#modal:not([hidden])){overflow:hidden;overscroll-behavior:none}
 .mbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:560px;width:100%;padding:22px;display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center;animation:pop .25s ease-out;margin:auto}
 .mbox h2{margin:0;font-family:var(--display);font-weight:400;font-size:26px;line-height:1.1;text-wrap:balance;color:var(--bulb)}
 .mbox p{margin:0;color:var(--muted);max-width:44ch}
@@ -4340,7 +4341,7 @@ const HNAT={},HOLY={};Object.entries(NAT_LIST).forEach(([cc,ns])=>ns.forEach(n=>
     if(yrs.length){const bn=BY_NAME[ps[0].name];const main=bn&&bn.sport==='nhl'?bn:ps[0];HNAT[main.id]=cc;HOLY[main.id]=yrs}})})();
 const HOLY_PIDS=Object.keys(HOLY).map(Number);
 function hockeyOlyCard(pid){if(pid==null||!HOLY[pid])pid=wpick(HOLY_PIDS,id=>[0,1,2,4,6,9][P[id].tier]);return {pid,year:pick(HOLY[pid]),par:14}}
-const tOf=c=>P[c.pid].sport==='soc'&&(c.par===11||c.par===12)?(c.par===12?SUSA_T:SOC_NAT_T[socChampNat(c.pid,c.year)]||TEAMS[P[c.pid].team]):c.par===14&&HNAT[c.pid]?OLY_T[HNAT[c.pid]]:c.par===12?USA_T:c.par===13&&COLLEGE_OF[c.pid]?COLLEGES[COLLEGE_OF[c.pid]]:TEAMS[P[c.pid].team];
+const tOf=c=>c.par===19&&PAL_TEAM[P[c.pid].name]?TEAMS[PAL_TEAM[P[c.pid].name]]:P[c.pid].sport==='soc'&&(c.par===11||c.par===12)?(c.par===12?SUSA_T:SOC_NAT_T[socChampNat(c.pid,c.year)]||TEAMS[P[c.pid].team]):c.par===14&&HNAT[c.pid]?OLY_T[HNAT[c.pid]]:c.par===12?USA_T:c.par===13&&COLLEGE_OF[c.pid]?COLLEGES[COLLEGE_OF[c.pid]]:TEAMS[P[c.pid].team];
 function usaCard(pid){if(pid==null||!OLY_OF[pid])pid=wpick(OLY_PIDS,id=>[0,1,2,3,4,6][P[id].tier]);return {pid,year:pick(OLY_OF[pid]),par:12}}
 function collegeCard(pid){if(pid==null||!COLLEGE_OF[pid])pid=wpick(COLLEGE_PIDS,id=>[0,1,2,3,4,6][P[id].tier]);return {pid,year:P[pid].start,par:13}}
 const LOCS={shed:{name:'Shed',long:"Grandpa's Shed",sport:'nba',size:10000,label:'Basketball'},attic:{name:'Attic',long:"Grandpa's Attic",sport:'mlb',size:25000,label:'Baseball'},barn:{name:'Barn',long:"Grandpa's Barn",sport:'nfl',size:50000,label:'Football'},garage:{name:'Garage',long:"Grandpa's Garage",sport:'nba',size:75000,label:'Basketball'},basement:{name:'Basement',long:"Grandpa's Basement",sport:'mix',size:100000,label:'Lost teams'},rink:{name:'Ice Rink',long:'The Old Ice Rink',sport:'nhl',size:250000,label:'Hockey'},stadium:{name:'Stadium',long:'The Old Stadium',sport:'soc',size:500000,label:'Soccer'},grandma:{name:"Grandma's",long:"Grandma's House",sport:'ns',size:750000,label:'Non-sports'},allstar:{name:'All-Stars',long:'The All-Star Hall',sport:'oly',size:1000000,label:'All sports'},storage:{name:'Storage Unit',long:"Grandpa's Storage Unit",sport:'mix',size:1000000,label:'Lost teams in totes'},bulk:{name:'Bulk Boxes',long:"Grandpa's Bulk Boxes",sport:'mix',size:1000000,label:'1,000 boxes of bulk'},auction:{name:'Auction Units',long:'🔨 My Auction Units',sport:'mix',size:0,label:'Won at BidBarn'}};
@@ -10477,7 +10478,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-09.1819';
+const APP_VERSION = '2026-12-09.1820';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
