@@ -5090,6 +5090,7 @@ function cousyGift(){if(!PROFILE||!isColton()||S.cousyGift)return;S.cousyGift=tr
     <div class="row2"><button class="btn go" id="cgSee">See my collection</button><button class="btn" data-close>Cool!</button></div></div>`,{locked:true});
     $('#cgSee',m).onclick=()=>{closeModal(true);setTimeout(aucStuff,200)}})}
 // Dec 6 2026: Colton sold the Cousy ball by accident, so he gets another one (once, flag cousyGift2); skipped if he still has one
+function deniGift(){if(!PROFILE||!isColton()||S.deniGift)return;S.deniGift=1;const q=palPids().find(x=>x.name==='Deni Avdija');if(!q)return;const c={pid:q.id,year:PAL_YEAR,par:19};addCard(c,'gift');save('now');mailLog('🧸 Grandpa found your Deni Squish Pal and put it back in your binder.');setTimeout(()=>celebrate(c,()=>{},{kicker:'GRANDPA SAVED IT',title:'DENI IS BACK!',sub:'Your Squish Pal is safe in your binder. It can never be sold.',btn:'Yay!'}),300)}
 function cousyGift2(){if(!PROFILE||!isColton()||S.cousyGift2||!S.cousyGift)return;S.cousyGift2=true;S.aucItems=S.aucItems||[];
   if(S.aucItems.some(x=>/Bob Cousy/.test(x.name||'')))return save('now');
   S.aucItems.push({id:'it'+(++S.aucSeq||(S.aucSeq=1)),e:'🏀',name:'Signed Bob Cousy game ball',v:44500,kind:'mem',from:'Unit 11D',kept:true});
@@ -5109,7 +5110,7 @@ function irlGift(){if(!PROFILE||!isColton())return;S.irl=S.irl||{n:0,day:''};con
   const c={pid:pl.id,year:r.year,par:18};addCard(c,'gift');save('now');mailLog(`🃏 IRL to Digital: ${r.note} It's in your Binder.`);
   queueModal(()=>showCardModal(c,{title:'IRL to Digital',sub:`Dad scanned a real card from your collection into the game: ${r.note} It's invaluable, so it can't be sold or traded, but you can grade it. Another one tomorrow!`,reveal:true}))}
 async function choose(p){
-  setTimeout(notesCheck,2500);setTimeout(tgGift,3500);setTimeout(cousyGift,4000);setTimeout(cousyGift2,4800);setTimeout(irlGift,5600);setTimeout(ctGift,6400);setTimeout(juryNote,7200);setTimeout(snowTick,3000);
+  setTimeout(notesCheck,2500);setTimeout(tgGift,3500);setTimeout(cousyGift,4000);setTimeout(cousyGift2,4800);setTimeout(deniGift,5200);setTimeout(irlGift,5600);setTimeout(ctGift,6400);setTimeout(juryNote,7200);setTimeout(snowTick,3000);
   if(PROFILE&&PROFILE.id!==p.id)save('now');
   PROFILE=null;await freshCloud(p.id);
   PROFILE={id:p.id,name:p.name,color:p.color};
@@ -8522,7 +8523,7 @@ const TRASH_MAX=25;
 const trashList=()=>(S.trash=S.trash||[]);
 function trashCtx(){const need={};SETS.forEach(st=>{if(S.sets[st.id]==='claimed'||(st.g&&!S.garageOpen)||(st.lost&&!S.basementOpen))return;st.pids.forEach(id=>{need[id]=need[id]||{any:false,rc:false};if(st.rc)need[id].rc=true;else need[id].any=true})});
   const left={};for(const k in S.stacks){const pid=+k.split('.')[0];left[pid]=(left[pid]||0)+S.stacks[k]}return {need,left}}
-function trashWhy(k,ctx){const c=fromKey(k);if(!S.stacks[k])return 'You do not have that card.';if(isOne(c))return 'This one is going nowhere.';if(S.pc[k])return 'It is starred in your PC.';if(isSteam(c))return 'Steamrollers and your save list stay.';
+function trashWhy(k,ctx){const c=fromKey(k);if(!S.stacks[k])return 'You do not have that card.';if(isOne(c)||c.par===19)return 'This one is going nowhere.';if(S.pc[k])return 'It is starred in your PC.';if(isSteam(c))return 'Steamrollers and your save list stay.';
   if(avail(k)<=0)return 'It is on the shelf or in the showcase.';if(c.par>=11&&c.par<=14&&S.stacks[k]<=1)return 'You still need it for a set.';
   const nd=ctx.need[c.pid];if(nd){if(nd.rc&&isRC(c))return 'You still need that rookie for a set.';if(nd.any&&ctx.left[c.pid]<=1)return 'You still need that player for a set.'}return ''}
 function trashPut(k,ctx){S.trash.push(k);removeCards(k,1);ctx.left[+k.split('.')[0]]--}
@@ -9120,9 +9121,9 @@ function botCard(id){const sports=openSports(),sp=sports.includes(id)?id:pick(sp
   const c=cleanC(rollCard({sport:sp,tw:[0,10,30,35,25],parMul:3}));if(id==='sally'&&Math.random()<.6)c.g=wpick([8,9,10],x=>({8:40,9:40,10:20})[x]);return c}
 function botBinder(id){S.botBin=S.botBin||{};let b=S.botBin[id];
   if(!b||!b.it||!b.it.length||Date.now()>b.until)b=S.botBin[id]={it:Array.from({length:8},()=>key(botCard(id))),until:Date.now()+30*60000};return b}
-const freeCount=k=>{if(!S.stacks[k])return 0;const c=fromKey(k);if(isOne(c)||S.pc[k]||isSteam(c))return 0;return Math.max(0,avail(k)-scCount(k))};
+const freeCount=k=>{if(!S.stacks[k])return 0;const c=fromKey(k);if(isOne(c)||c.par===19||S.pc[k]||isSteam(c))return 0;return Math.max(0,avail(k)-scCount(k))};
 // between players (family), 1/1s can be traded or sent too, starred or not; traders never get them
-const freeCountP=k=>{if(!S.stacks[k])return 0;const c=fromKey(k);if(isSteam(c)||isIrl(c))return 0;if(isOne(c))return Math.max(0,S.stacks[k]-shelfCount(k)-scCount(k));return freeCount(k)};
+const freeCountP=k=>{if(!S.stacks[k])return 0;const c=fromKey(k);if(isSteam(c)||isIrl(c))return 0;if(isOne(c)||c.par===19)return Math.max(0,S.stacks[k]-shelfCount(k)-scCount(k));return freeCount(k)};
 function haveFree(keys,players){const f=players?freeCountP:freeCount,need={};keys.forEach(k=>need[k]=(need[k]||0)+1);for(const k in need)if(f(k)<need[k])return false;return true}
 // a trade is fair when the smaller side is worth at least 2/3 of the bigger side
 const FAIR=2/3;const isFair=(a,b)=>!(a>0&&b>0)||Math.min(a,b)/Math.max(a,b)>=FAIR;
@@ -10481,7 +10482,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-09.1837';
+const APP_VERSION = '2026-12-09.1911';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
