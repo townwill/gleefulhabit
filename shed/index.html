@@ -4134,7 +4134,7 @@ LeBron James|PHI|23|SF|2026|2026|5|M|dunk|||`;
 const P = (RAW+'\n'+RAW_MLB+'\n'+RAW_NFL+'\n'+RAW_EXTRA+'\n'+RAW_SOC+'\n'+RAW_GMA+'\n'+RAW_ALL).split('\n').map((l,i,arr)=>{
   const [name,team,num,pos,s,e,tier,m,pose,x,nat,wm]=l.split('|');
   const o={id:i,name,team,num,pos,start:+s,end:+e,tier:+tier,mvp:m==='M',pose,alt:x==='A',sport:team.startsWith('M_')?'mlb':team.startsWith('F_')?'nfl':team.startsWith('H_')?'nhl':team.startsWith('S_')?'soc':team.startsWith('N_')?'ns':/^[OYX]_/.test(team)?'oly':'nba'};
-  if(o.sport==='soc'){o.nat=nat;o.women=wm==='W'}if(o.sport==='ns'){o.fig=nat||'suit';o.women=o.fig==='dress'}if(o.sport==='oly'){o.fig=nat||'swim';o.women=wm==='W'}if(o.name==='LeBron James'&&o.team==='PHI'){o.hide=true;o.sp=true}if(o.name==='Stephen Curry & Klay Thompson'){o.hide=true;o.duo=['Stephen Curry','Klay Thompson']}return o;
+  if(o.sport==='soc'){o.nat=nat;o.women=wm==='W'}if(o.sport==='ns'){o.fig=nat||'suit';o.women=o.fig==='dress'}if(o.sport==='oly'){o.fig=nat||'swim';o.women=wm==='W'}if(o.name==='LeBron James'&&o.team==='PHI'){o.hide=true;o.sp=true}if((o.name==='Didi'&&o.team==='S_BOT')||(o.name==='Colton Townsend'&&o.team==='O_SWIM')||(o.name==='Colton & Dad'&&o.team==='O_SWIM'))o.sp=true;if(o.name==='Stephen Curry & Klay Thompson'){o.hide=true;o.duo=['Stephen Curry','Klay Thompson']}return o;
 });
 const BY_NAME = {};P.forEach(p=>{if(!(p.name in BY_NAME))BY_NAME[p.name]=p}); // first one wins (two Reggie Jacksons)
 const BY_TIER_S = {nba:{1:[],2:[],3:[],4:[],5:[]},mlb:{1:[],2:[],3:[],4:[],5:[]},nfl:{1:[],2:[],3:[],4:[],5:[]},nhl:{1:[],2:[],3:[],4:[],5:[]},soc:{1:[],2:[],3:[],4:[],5:[]},ns:{1:[],2:[],3:[],4:[],5:[]},oly:{1:[],2:[],3:[],4:[],5:[]}};
@@ -4368,24 +4368,25 @@ const SFG_RINGS={2010:['Buster Posey','Tim Lincecum','Matt Cain','Madison Bumgar
   2012:['Buster Posey','Matt Cain','Madison Bumgarner','Tim Lincecum','Pablo Sandoval','Hunter Pence','Brandon Crawford','Brandon Belt','Sergio Romo','Marco Scutaro','Ryan Vogelsong','Angel Pagan','Gregor Blanco','Jeremy Affeldt','Javier Lopez','Santiago Casilla'],
   2014:['Buster Posey','Madison Bumgarner','Pablo Sandoval','Hunter Pence','Brandon Crawford','Brandon Belt','Joe Panik','Sergio Romo','Santiago Casilla','Travis Ishikawa','Tim Hudson','Michael Morse','Yusmeiro Petit','Jeremy Affeldt','Javier Lopez','Gregor Blanco','Tim Lincecum','Ryan Vogelsong']};
 // Squish Pals (Will + Colton, 2026-12-09): a chunky big-headed insert, par 19, one per name below, 1 in PAL_ODDS Breaker's Delight boxes (each case box rolls) (Colton's is PAL_COLTON as likely)
-const PAL_NAMES=['Stephen Curry@GSW','Wilt Chamberlain@PHI','Deni Avdija@WSH','LeBron James@CLE','Michael Jordan@CHI','Kobe Bryant@LAL','Shaquille O\'Neal@LAL','Magic Johnson@LAL','Larry Bird@BOS','Kevin Durant@OKC','Giannis Antetokounmpo@MIL','Luka Doncic@DAL','Nikola Jokic@DEN','Victor Wembanyama@SAS','Shai Gilgeous-Alexander@OKC','Colton Townsend@GSW','LeBron James@PHI'];
+const PAL_NAMES=['Stephen Curry@GSW','Wilt Chamberlain@PHI','Deni Avdija@WSH','LeBron James@CLE','Michael Jordan@CHI','Kobe Bryant@LAL','Shaquille O\'Neal@LAL','Magic Johnson@LAL','Larry Bird@BOS','Kevin Durant@OKC','Giannis Antetokounmpo@MIL','Luka Doncic@DAL','Nikola Jokic@DEN','Victor Wembanyama@SAS','Shai Gilgeous-Alexander@OKC','Colton Townsend@GSW','LeBron James@PHI','Didi@S_BOT','Colton Townsend@O_SWIM','Colton & Dad@O_SWIM'];
+const PAL_T={'Didi@S_BOT':['Brazil','','#f7d117','#0b8f43'],'Colton Townsend@O_SWIM':['Team','Swim','#0a6ebd','#ffd23f'],'Colton & Dad@O_SWIM':['Colton','& Dad','#0a6ebd','#ffd23f']};
 const PAL_BASE=16,PAL_SP_ODDS=1/25,PAL_SP_RUN=200;
 const PAL_ODDS=1/20,PAL_COLTON=.25,PAL_YEAR=2026;
-const PAL_LOOK={'Michael Jordan':{st:'bald',skin:'#8d5a3b'},'LeBron James':{band:1,beard:1,hair:'#1a1410',skin:'#8d5a3b'},'Kevin Durant':{skin:'#99633f'},'Kobe Bryant':{skin:'#98623f'},"Shaquille O'Neal":{skin:'#8d5a3b'},'Magic Johnson':{skin:'#9a643f'},'Giannis Antetokounmpo':{skin:'#8d5a3b'},'Wilt Chamberlain':{skin:'#8d5a3b'},'Shai Gilgeous-Alexander':{skin:'#8a5738'},'Victor Wembanyama':{skin:'#8a5738'},'Stephen Curry':{skin:'#b57a50'},'Larry Bird':{hair:'#c9a15a'},'Luka Doncic':{beard:1,hair:'#4a3322'},'Nikola Jokic':{beard:1,hair:'#4a3322'},'Colton Townsend':{hair:'#6b4a2b'},'Deni Avdija':{hair:'#3a2a1c'}};
+const PAL_LOOK={'Didi':{skin:'#8d5a3b',hair:'#1a1410'},'Colton & Dad':{hair:'#6b4a2b'},'Michael Jordan':{st:'bald',skin:'#8d5a3b'},'LeBron James':{band:1,beard:1,hair:'#1a1410',skin:'#8d5a3b'},'Kevin Durant':{skin:'#99633f'},'Kobe Bryant':{skin:'#98623f'},"Shaquille O'Neal":{skin:'#8d5a3b'},'Magic Johnson':{skin:'#9a643f'},'Giannis Antetokounmpo':{skin:'#8d5a3b'},'Wilt Chamberlain':{skin:'#8d5a3b'},'Shai Gilgeous-Alexander':{skin:'#8a5738'},'Victor Wembanyama':{skin:'#8a5738'},'Stephen Curry':{skin:'#b57a50'},'Larry Bird':{hair:'#c9a15a'},'Luka Doncic':{beard:1,hair:'#4a3322'},'Nikola Jokic':{beard:1,hair:'#4a3322'},'Colton Townsend':{hair:'#6b4a2b'},'Deni Avdija':{hair:'#3a2a1c'}};
 let _palP=null;const palPids=()=>_palP||(_palP=PAL_NAMES.map(n=>{const [nm,tm]=n.split('@');return P.find(q=>q.name===nm&&q.team===tm)}).filter(Boolean));
-const palValue=c=>{const p=P[c.pid];return p.sp?1000:p.name==='Colton Townsend'?1500:p.tier>=5?90:60};
+const palValue=c=>{const p=P[c.pid];return p.name.startsWith('Colton')&&p.sp?2500:p.sp?1000:p.name==='Colton Townsend'?1500:p.tier>=5?90:60};
 // Will gets one Pal in the first pack or box he opens after 2026-12-09 so he can see it (S.palFirst)
 const palFirstOk=()=>!!PROFILE&&(PROFILE.name||'').trim().toLowerCase()==='will'&&!S.palFirst;
 function palRoll(cards,godSet,segs,len,pk){const L=palPids().filter(q=>!q.sp);if(!L.length)return;const forceOk=palFirstOk()&&!(godSet&&godSet.has(0));if(!forceOk&&(!pk||(pk.kind!=='delight'&&!pk.caseOf)))return;
   for(let g=0;g<segs;g++){const force=forceOk&&g===0;if(!force&&(godSet&&godSet.has(g)||Math.random()>=PAL_ODDS))continue;if(force)S.palFirst=1;
     let idx=-1,lo=Infinity;for(let j=0;j<len-1;j++){const c=cards[g*len+j];if(isOne(c)||c.par===19)continue;const v=valueOf(c);if(v<lo){lo=v;idx=g*len+j}}if(idx<0)continue;
     const tot=L.reduce((a,q)=>a+(q.name==='Colton Townsend'?PAL_COLTON:1),0);let r=Math.random()*tot,pick=L[0];for(const q of L){r-=q.name==='Colton Townsend'?PAL_COLTON:1;if(r<0){pick=q;break}}
-    if(Math.random()<PAL_SP_ODDS&&!force){const sp=palPids().find(q=>q.sp);if(sp)pick=sp}
+    if(Math.random()<PAL_SP_ODDS&&!force){const sps=palPids().filter(q=>q.sp);if(sps.length)pick=sps[Math.floor(Math.random()*sps.length)]}
     cards[idx]={pid:pick.id,year:PAL_YEAR,par:19};S.stats.pals=(S.stats.pals||0)+1;if(pick.sp)S.stats.palsSP=(S.stats.palsSP||0)+1;const t=pick.sp?`${pick.name} Squish Pal SP /${PAL_SP_RUN}`:`${pick.name} Squish Pal`;mailLog(`🧸 You pulled a Squish Pal: ${t}!`)}}
 const PAL_TEAM={'LeBron James':'LAL','Luka Doncic':'LAL','Kevin Durant':'HOU'};
 function palSpark(ctx,x,y,r,a){ctx.fillStyle='rgba(255,255,255,'+a+')';ctx.beginPath();ctx.moveTo(x,y-r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.quadraticCurveTo(x,y,x,y+r);ctx.quadraticCurveTo(x,y,x-r,y);ctx.quadraticCurveTo(x,y,x,y-r);ctx.fill()}
 function renderPal(ctx,card){
-  const p=P[card.pid],tk=p.sp?p.team:PAL_TEAM[p.name]||p.team,T=TEAMS[tk]||TEAMS[p.team]||['','',"#1d5fb4","#fbc531"],c1=T[2],c2=T[3]==='#FFFFFF'?'#fff2c4':T[3],look=PAL_LOOK[p.name]||{},hair=look.hair||'#2b1d14',skin=look.skin||'#f0cf9e',skinD=mix(skin,'#000000',.1),gold=p.name==='Colton Townsend'||!!p.sp,spn=p.sp?(hash(key(card))%PAL_SP_RUN)+1:0;
+  const p=P[card.pid],tk=p.sp?p.team:PAL_TEAM[p.name]||p.team,T=PAL_T[p.name+'@'+p.team]||TEAMS[tk]||TEAMS[p.team]||['','',"#1d5fb4","#fbc531"],c1=T[2],c2=T[3]==='#FFFFFF'?'#fff2c4':T[3],look=(p.name==='Colton Townsend'&&p.team==='O_SWIM'?{hair:'#6b4a2b',cap:1}:PAL_LOOK[p.name])||{},duo=p.name==='Colton & Dad',hair=look.hair||'#2b1d14',skin=look.skin||'#f0cf9e',skinD=mix(skin,'#000000',.1),gold=p.name==='Colton Townsend'||!!p.sp,spn=p.sp?(hash(key(card))%PAL_SP_RUN)+1:0;
   ctx.clearRect(0,0,250,350);ctx.textAlign='left';ctx.textBaseline='alphabetic';
   ctx.save();rr(ctx,0,0,250,350,12);ctx.clip();
   let g=ctx.createLinearGradient(0,0,250,350);g.addColorStop(0,mix(c1,'#ffffff',.18));g.addColorStop(.55,c1);g.addColorStop(1,mix(c1,'#000000',.5));ctx.fillStyle=g;ctx.fillRect(0,0,250,350);
@@ -4393,18 +4394,20 @@ function renderPal(ctx,card){
   g=ctx.createLinearGradient(0,0,250,260);['rgba(255,217,106,.30)','rgba(255,154,208,.26)','rgba(138,216,255,.28)','rgba(201,168,255,.26)'].forEach((c,i)=>g.addColorStop(i/3,c));ctx.fillStyle=g;ctx.fillRect(0,0,250,272);
   g=ctx.createRadialGradient(125,150,10,125,150,170);g.addColorStop(0,'rgba(255,255,255,.28)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(0,0,250,272);
   [[24,34,7,.9],[218,44,9,.95],[30,170,5,.7],[222,176,6,.8],[44,232,6,.8],[208,246,5,.7],[200,22,4,.7],[16,98,4,.6]].forEach(([x,y,r,a])=>palSpark(ctx,x,y,r,a));
+  const fig=(look,hair,skin,skinD,num)=>{
   ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(125,268,70,7,0,0,7);ctx.fill();
   ctx.fillStyle=c2;ctx.beginPath();ctx.ellipse(103,264,15,6,0,0,7);ctx.ellipse(147,264,15,6,0,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(103,262,13,5,0,0,7);ctx.ellipse(147,262,13,5,0,0,7);ctx.fill();
   ctx.fillStyle=c1;ctx.beginPath();ctx.moveTo(78,226);ctx.quadraticCurveTo(78,206,125,202);ctx.quadraticCurveTo(172,206,172,226);ctx.lineTo(180,258);ctx.quadraticCurveTo(125,270,70,258);ctx.closePath();ctx.fill();
   ctx.strokeStyle=c2;ctx.lineWidth=3;ctx.stroke();
   ctx.fillStyle=c2;ctx.beginPath();ctx.moveTo(105,204);ctx.lineTo(125,222);ctx.lineTo(145,204);ctx.quadraticCurveTo(125,198,105,204);ctx.fill();
   ctx.fillStyle=c2;rr(ctx,80,250,90,14,6);ctx.fill();ctx.fillStyle=mix(c2,'#000000',.25);ctx.fillRect(124,251,2,12);
-  ctx.textAlign='center';ctx.font=F_ANTON.replace('#',22);ctx.lineWidth=4;ctx.strokeStyle=mix(c1,'#000000',.45);ctx.strokeText(String(p.num),125,245);ctx.fillStyle=c2;ctx.fillText(String(p.num),125,245);ctx.textAlign='left';
+  ctx.textAlign='center';ctx.font=F_ANTON.replace('#',22);ctx.lineWidth=4;ctx.strokeStyle=mix(c1,'#000000',.45);ctx.strokeText(String(num),125,245);ctx.fillStyle=c2;ctx.fillText(String(num),125,245);ctx.textAlign='left';
   ctx.fillStyle=skin;ctx.beginPath();ctx.ellipse(66,236,15,14,0,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(184,236,15,14,0,0,7);ctx.fill();
   g=ctx.createRadialGradient(52,238,2,58,246,16);g.addColorStop(0,'#ff9c52');g.addColorStop(1,'#d9601c');ctx.fillStyle=g;ctx.beginPath();ctx.arc(58,246,14,0,7);ctx.fill();ctx.strokeStyle='#7a340c';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(44,246);ctx.lineTo(72,246);ctx.moveTo(58,232);ctx.lineTo(58,260);ctx.stroke();
   g=ctx.createRadialGradient(100,90,10,125,134,100);g.addColorStop(0,mix(skin,'#ffffff',.3));g.addColorStop(1,skin);ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(125,134,84,86,0,0,7);ctx.fill();
   ctx.fillStyle=skinD;[[41,150],[209,150]].forEach(([x,y])=>{ctx.beginPath();ctx.ellipse(x,y,8,15,0,0,7);ctx.fill()});
-  if(look.st!=='bald'){ctx.fillStyle=hair;ctx.beginPath();ctx.moveTo(40,126);ctx.quadraticCurveTo(40,44,125,40);ctx.quadraticCurveTo(210,44,210,126);ctx.quadraticCurveTo(176,92,125,96);ctx.quadraticCurveTo(74,92,40,126);ctx.closePath();ctx.fill();
+  if(look.cap){ctx.fillStyle=c2;ctx.beginPath();ctx.moveTo(40,128);ctx.quadraticCurveTo(38,40,125,38);ctx.quadraticCurveTo(212,40,210,128);ctx.quadraticCurveTo(176,100,125,102);ctx.quadraticCurveTo(74,100,40,128);ctx.closePath();ctx.fill();ctx.fillStyle='rgba(255,255,255,.25)';ctx.beginPath();ctx.ellipse(92,62,26,6,-.4,0,7);ctx.fill();ctx.fillStyle='#8fe3ff';ctx.strokeStyle='#1d1a17';ctx.lineWidth=3;[[88,116],[162,116]].forEach(([x,y])=>{ctx.beginPath();ctx.ellipse(x,y,20,11,0,0,7);ctx.fill();ctx.stroke()});ctx.beginPath();ctx.moveTo(108,116);ctx.lineTo(142,116);ctx.stroke()}
+  else if(look.st!=='bald'){ctx.fillStyle=hair;ctx.beginPath();ctx.moveTo(40,126);ctx.quadraticCurveTo(40,44,125,40);ctx.quadraticCurveTo(210,44,210,126);ctx.quadraticCurveTo(176,92,125,96);ctx.quadraticCurveTo(74,92,40,126);ctx.closePath();ctx.fill();
     if(look.st==='long'){ctx.fillRect(38,110,14,56);ctx.fillRect(198,110,14,56)}
     ctx.fillStyle='rgba(255,255,255,.18)';ctx.beginPath();ctx.ellipse(92,62,26,6,-.4,0,7);ctx.fill()}
   else{ctx.fillStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.ellipse(96,70,24,10,-.5,0,7);ctx.fill()}
@@ -4417,6 +4420,10 @@ function renderPal(ctx,card){
   if(look.beard){ctx.fillStyle=hair;ctx.beginPath();ctx.moveTo(62,168);ctx.quadraticCurveTo(125,236,188,168);ctx.quadraticCurveTo(160,178,125,178);ctx.quadraticCurveTo(90,178,62,168);ctx.closePath();ctx.fill();ctx.fillStyle=skinD;ctx.beginPath();ctx.ellipse(125,188,14,6,0,0,7);ctx.fill()}
   else{ctx.strokeStyle='#a5503a';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(108,192);ctx.quadraticCurveTo(125,204,142,192);ctx.stroke()}
   ctx.fillStyle='rgba(255,255,255,.22)';ctx.beginPath();ctx.ellipse(86,100,30,12,-.6,0,7);ctx.fill();
+  };
+  const skinD0=skinD;
+  if(duo){const dl={hair:'#4a3322'};[[dl,'#4a3322','#f0cf9e',74,.7,1],[look,hair,skin,176,.62,80]].forEach(([lk,hr,sk,cx,sc,nm])=>{ctx.save();ctx.translate(cx,268);ctx.scale(sc,sc);ctx.translate(-125,-268);fig(lk,hr,sk,mix(sk,'#000000',.1),nm);ctx.restore()})}
+  else fig(look,hair,skin,skinD0,p.num);
   palSpark(ctx,196,96,8,.95);palSpark(ctx,58,84,5,.85);
   g=ctx.createLinearGradient(0,272,0,342);g.addColorStop(0,gold?'#4a3410':'#2a1f52');g.addColorStop(1,gold?'#1d1405':'#120c2a');ctx.fillStyle=g;rr(ctx,8,272,234,70,8);ctx.fill();
   ctx.strokeStyle=gold?'#ffd96a':'rgba(255,217,106,.8)';ctx.lineWidth=1.5;rr(ctx,10,274,230,66,7);ctx.stroke();
@@ -10482,7 +10489,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-09.1911';
+const APP_VERSION = '2026-12-10.0642';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
