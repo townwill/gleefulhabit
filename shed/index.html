@@ -4129,11 +4129,12 @@ Connor McDavid|X_AWD|48|HART|2017|2023|4||trophy||award|
 Aaron Judge|X_AWD|5|MVP|2022|2024|4||trophy||award|
 Caitlin Clark|X_AWD|24|ROY|2024|2024|4||trophy||award|W
 A'ja Wilson|X_AWD|84|MVP|2020|2025|4||trophy||award|W
-Stephen Curry & Klay Thompson|GSW|30|SG|2009|2026|5||jumper|||`;
+Stephen Curry & Klay Thompson|GSW|30|SG|2009|2026|5||jumper|||
+LeBron James|LAL|6|SF|2026|2026|5|M|dunk|||`;
 const P = (RAW+'\n'+RAW_MLB+'\n'+RAW_NFL+'\n'+RAW_EXTRA+'\n'+RAW_SOC+'\n'+RAW_GMA+'\n'+RAW_ALL).split('\n').map((l,i,arr)=>{
   const [name,team,num,pos,s,e,tier,m,pose,x,nat,wm]=l.split('|');
   const o={id:i,name,team,num,pos,start:+s,end:+e,tier:+tier,mvp:m==='M',pose,alt:x==='A',sport:team.startsWith('M_')?'mlb':team.startsWith('F_')?'nfl':team.startsWith('H_')?'nhl':team.startsWith('S_')?'soc':team.startsWith('N_')?'ns':/^[OYX]_/.test(team)?'oly':'nba'};
-  if(o.sport==='soc'){o.nat=nat;o.women=wm==='W'}if(o.sport==='ns'){o.fig=nat||'suit';o.women=o.fig==='dress'}if(o.sport==='oly'){o.fig=nat||'swim';o.women=wm==='W'}if(o.name==='Stephen Curry & Klay Thompson'){o.hide=true;o.duo=['Stephen Curry','Klay Thompson']}return o;
+  if(o.sport==='soc'){o.nat=nat;o.women=wm==='W'}if(o.sport==='ns'){o.fig=nat||'suit';o.women=o.fig==='dress'}if(o.sport==='oly'){o.fig=nat||'swim';o.women=wm==='W'}if(o.name==='LeBron James'&&o.team==='LAL'){o.hide=true;o.sp=true}if(o.name==='Stephen Curry & Klay Thompson'){o.hide=true;o.duo=['Stephen Curry','Klay Thompson']}return o;
 });
 const BY_NAME = {};P.forEach(p=>{if(!(p.name in BY_NAME))BY_NAME[p.name]=p}); // first one wins (two Reggie Jacksons)
 const BY_TIER_S = {nba:{1:[],2:[],3:[],4:[],5:[]},mlb:{1:[],2:[],3:[],4:[],5:[]},nfl:{1:[],2:[],3:[],4:[],5:[]},nhl:{1:[],2:[],3:[],4:[],5:[]},soc:{1:[],2:[],3:[],4:[],5:[]},ns:{1:[],2:[],3:[],4:[],5:[]},oly:{1:[],2:[],3:[],4:[],5:[]}};
@@ -4367,22 +4368,24 @@ const SFG_RINGS={2010:['Buster Posey','Tim Lincecum','Matt Cain','Madison Bumgar
   2012:['Buster Posey','Matt Cain','Madison Bumgarner','Tim Lincecum','Pablo Sandoval','Hunter Pence','Brandon Crawford','Brandon Belt','Sergio Romo','Marco Scutaro','Ryan Vogelsong','Angel Pagan','Gregor Blanco','Jeremy Affeldt','Javier Lopez','Santiago Casilla'],
   2014:['Buster Posey','Madison Bumgarner','Pablo Sandoval','Hunter Pence','Brandon Crawford','Brandon Belt','Joe Panik','Sergio Romo','Santiago Casilla','Travis Ishikawa','Tim Hudson','Michael Morse','Yusmeiro Petit','Jeremy Affeldt','Javier Lopez','Gregor Blanco','Tim Lincecum','Ryan Vogelsong']};
 // Squish Pals (Will + Colton, 2026-12-09): a chunky big-headed insert, par 19, one per name below, 1 in PAL_ODDS Breaker's Delight boxes (each case box rolls) (Colton's is PAL_COLTON as likely)
-const PAL_NAMES=['Stephen Curry@GSW','Wilt Chamberlain@PHI','Deni Avdija@WSH','LeBron James@CLE','Michael Jordan@CHI','Kobe Bryant@LAL','Shaquille O\'Neal@LAL','Magic Johnson@LAL','Larry Bird@BOS','Kevin Durant@OKC','Giannis Antetokounmpo@MIL','Luka Doncic@DAL','Nikola Jokic@DEN','Victor Wembanyama@SAS','Shai Gilgeous-Alexander@OKC','Colton Townsend@GSW'];
+const PAL_NAMES=['Stephen Curry@GSW','Wilt Chamberlain@PHI','Deni Avdija@WSH','LeBron James@CLE','Michael Jordan@CHI','Kobe Bryant@LAL','Shaquille O\'Neal@LAL','Magic Johnson@LAL','Larry Bird@BOS','Kevin Durant@OKC','Giannis Antetokounmpo@MIL','Luka Doncic@DAL','Nikola Jokic@DEN','Victor Wembanyama@SAS','Shai Gilgeous-Alexander@OKC','Colton Townsend@GSW','LeBron James@LAL'];
+const PAL_BASE=16,PAL_SP_ODDS=1/25,PAL_SP_RUN=200;
 const PAL_ODDS=1/20,PAL_COLTON=.25,PAL_YEAR=2026;
 const PAL_LOOK={'Michael Jordan':{st:'bald'},'LeBron James':{band:1,beard:1,hair:'#1a1410'},'Larry Bird':{hair:'#c9a15a'},'Luka Doncic':{beard:1,hair:'#4a3322'},'Nikola Jokic':{st:'long',beard:1,hair:'#4a3322'},'Colton Townsend':{hair:'#6b4a2b'},'Deni Avdija':{hair:'#3a2a1c'}};
 let _palP=null;const palPids=()=>_palP||(_palP=PAL_NAMES.map(n=>{const [nm,tm]=n.split('@');return P.find(q=>q.name===nm&&q.team===tm)}).filter(Boolean));
-const palValue=c=>{const p=P[c.pid];return p.name==='Colton Townsend'?1500:p.tier>=5?90:60};
+const palValue=c=>{const p=P[c.pid];return p.sp?1000:p.name==='Colton Townsend'?1500:p.tier>=5?90:60};
 // Will gets one Pal in the first pack or box he opens after 2026-12-09 so he can see it (S.palFirst)
 const palFirstOk=()=>!!PROFILE&&(PROFILE.name||'').trim().toLowerCase()==='will'&&!S.palFirst;
-function palRoll(cards,godSet,segs,len,pk){const L=palPids();if(!L.length)return;const forceOk=palFirstOk()&&!(godSet&&godSet.has(0));if(!forceOk&&(!pk||(pk.kind!=='delight'&&!pk.caseOf)))return;
+function palRoll(cards,godSet,segs,len,pk){const L=palPids().filter(q=>!q.sp);if(!L.length)return;const forceOk=palFirstOk()&&!(godSet&&godSet.has(0));if(!forceOk&&(!pk||(pk.kind!=='delight'&&!pk.caseOf)))return;
   for(let g=0;g<segs;g++){const force=forceOk&&g===0;if(!force&&(godSet&&godSet.has(g)||Math.random()>=PAL_ODDS))continue;if(force)S.palFirst=1;
     let idx=-1,lo=Infinity;for(let j=0;j<len-1;j++){const c=cards[g*len+j];if(isOne(c)||c.par===19)continue;const v=valueOf(c);if(v<lo){lo=v;idx=g*len+j}}if(idx<0)continue;
     const tot=L.reduce((a,q)=>a+(q.name==='Colton Townsend'?PAL_COLTON:1),0);let r=Math.random()*tot,pick=L[0];for(const q of L){r-=q.name==='Colton Townsend'?PAL_COLTON:1;if(r<0){pick=q;break}}
-    cards[idx]={pid:pick.id,year:PAL_YEAR,par:19};S.stats.pals=(S.stats.pals||0)+1;const t=`${pick.name} Squish Pal`;mailLog(`🧸 You pulled a Squish Pal: ${t}!`)}}
+    if(Math.random()<PAL_SP_ODDS&&!force){const sp=palPids().find(q=>q.sp);if(sp)pick=sp}
+    cards[idx]={pid:pick.id,year:PAL_YEAR,par:19};S.stats.pals=(S.stats.pals||0)+1;if(pick.sp)S.stats.palsSP=(S.stats.palsSP||0)+1;const t=pick.sp?`${pick.name} Squish Pal SP /${PAL_SP_RUN}`:`${pick.name} Squish Pal`;mailLog(`🧸 You pulled a Squish Pal: ${t}!`)}}
 const PAL_TEAM={'LeBron James':'LAL','Luka Doncic':'LAL','Kevin Durant':'HOU'};
 function palSpark(ctx,x,y,r,a){ctx.fillStyle='rgba(255,255,255,'+a+')';ctx.beginPath();ctx.moveTo(x,y-r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.quadraticCurveTo(x,y,x,y+r);ctx.quadraticCurveTo(x,y,x-r,y);ctx.quadraticCurveTo(x,y,x,y-r);ctx.fill()}
 function renderPal(ctx,card){
-  const p=P[card.pid],tk=PAL_TEAM[p.name]||p.team,T=TEAMS[tk]||TEAMS[p.team]||['','',"#1d5fb4","#fbc531"],c1=T[2],c2=T[3]==='#FFFFFF'?'#fff2c4':T[3],look=PAL_LOOK[p.name]||{},hair=look.hair||'#2b1d14',skin='#f0cf9e',skinD='#dcb67f',gold=p.name==='Colton Townsend';
+  const p=P[card.pid],tk=PAL_TEAM[p.name]||p.team,T=TEAMS[tk]||TEAMS[p.team]||['','',"#1d5fb4","#fbc531"],c1=T[2],c2=T[3]==='#FFFFFF'?'#fff2c4':T[3],look=PAL_LOOK[p.name]||{},hair=look.hair||'#2b1d14',skin='#f0cf9e',skinD='#dcb67f',gold=p.name==='Colton Townsend'||!!p.sp,spn=p.sp?(hash(key(card))%PAL_SP_RUN)+1:0;
   ctx.clearRect(0,0,250,350);ctx.textAlign='left';ctx.textBaseline='alphabetic';
   ctx.save();rr(ctx,0,0,250,350,12);ctx.clip();
   let g=ctx.createLinearGradient(0,0,250,350);g.addColorStop(0,mix(c1,'#ffffff',.18));g.addColorStop(.55,c1);g.addColorStop(1,mix(c1,'#000000',.5));ctx.fillStyle=g;ctx.fillRect(0,0,250,350);
@@ -4417,9 +4420,9 @@ function renderPal(ctx,card){
   palSpark(ctx,196,96,8,.95);palSpark(ctx,58,84,5,.85);
   g=ctx.createLinearGradient(0,272,0,342);g.addColorStop(0,gold?'#4a3410':'#2a1f52');g.addColorStop(1,gold?'#1d1405':'#120c2a');ctx.fillStyle=g;rr(ctx,8,272,234,70,8);ctx.fill();
   ctx.strokeStyle=gold?'#ffd96a':'rgba(255,217,106,.8)';ctx.lineWidth=1.5;rr(ctx,10,274,230,66,7);ctx.stroke();
-  foilText(ctx,gold?'★ SQUISH PAL · GOLD ★':'SQUISH PALS',125,293,gold?14:16,'center',F_ANTON);
+  foilText(ctx,p.sp?`★ SHORT PRINT · ${spn}/${PAL_SP_RUN} ★`:gold?'★ SQUISH PAL · GOLD ★':'SQUISH PALS',125,293,gold?14:16,'center',F_ANTON);
   ctx.textAlign='center';ctx.fillStyle='#fff';fit(ctx,p.name.toUpperCase(),210,15,F_ANTON);ctx.fillText(p.name.toUpperCase(),125,314);
-  ctx.fillStyle='#c9c2e8';{const tx=`${(T[0]+' '+T[1]).trim().toUpperCase()} · ${PAL_YEAR} INSERT · ${palPids().indexOf(p)+1} OF ${PAL_NAMES.length}`;fit(ctx,tx,216,9,F_BODY);ctx.fillText(tx,125,332)}
+  ctx.fillStyle='#c9c2e8';{const tx=`${(T[0]+' '+T[1]).trim().toUpperCase()} · ${PAL_YEAR} INSERT · ${p.sp?'SHORT PRINT':palPids().indexOf(p)+1+' OF '+PAL_BASE}`;fit(ctx,tx,216,9,F_BODY);ctx.fillText(tx,125,332)}
   ctx.restore();
   borderGrad(ctx,['#ffd96a','#ff9ad0','#8ad8ff','#c9a8ff','#ffd96a'],8)}
 
@@ -8104,7 +8107,7 @@ function maybeDebut(c,src){const p=P[c.pid];if(!p||!DEBUT_SRC.includes(src)||isO
 let _palMute=false;
 function addCard(c,src){
   maybeDebut(c,src);
-  if(c.par===19&&src==='pack'&&!_palMute)setTimeout(()=>celebrate(c,()=>{},{kicker:'A SECRET INSERT',title:'SQUISH PAL!',sub:`${esc(cardTitle(c))} · ${valTxt(c)}`,btn:'Into my binder!'}),400);
+  if(c.par===19&&src==='pack'&&!_palMute)setTimeout(()=>celebrate(c,()=>{},{kicker:P[c.pid].sp?'A SECRET SHORT PRINT':'A SECRET INSERT',title:P[c.pid].sp?'SHORT PRINT SQUISH PAL!':'SQUISH PAL!',sub:`${esc(cardTitle(c))} · ${valTxt(c)}`,btn:'Into my binder!'}),400);
   if(src!=='grade'&&src!=='test'&&surOn('confetti')&&isHit(c))surBurst();
   // about half the 1/1s found from now on are million-dollar cards (more often for the biggest stars)
   if(isOne(c)&&src!=='grade'&&src!=='gift'&&src!=='trade'&&src!=='test'){S.bigOnes=S.bigOnes||{};const bk=c.pid+'.'+c.year+'.'+c.par;if(S.bigOnes[bk]==null&&Math.random()<(P[c.pid].tier>=5?.6:.4)){S.bigOnes[bk]=Math.round((1+Math.random()*2.5)*200)*5000;setTimeout(()=>toast(`The appraiser called. ${cardTitle(c)} is worth ${valTxt(c)}!`,'gold',10000),2500)}}
@@ -10478,7 +10481,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-09.1820';
+const APP_VERSION = '2026-12-09.1822';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
