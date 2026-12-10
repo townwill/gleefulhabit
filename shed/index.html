@@ -127,6 +127,7 @@ button:focus-visible, input:focus-visible, select:focus-visible{outline:2px soli
 .lbl .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:1px 7px;border-radius:99px;background:rgba(0,0,0,.35);margin-top:3px}
 .lbl .v{color:var(--good);font-variant-numeric:tabular-nums;font-weight:600}
 .tag.p1{color:#ffe08a}.tag.p2{color:#b7f0ff}.tag.p3{color:var(--gold)}.tag.p4{color:#ffab5e}.tag.p5{color:#e6e6e6;background:#000!important}.tag.p6{color:#000;background:var(--gold)!important}.tag.p7{color:#fff;background:#1b3fa0!important}.tag.p8{color:#1a1a1a;background:#d8d8d8!important}.tag.p9{color:#fff1c1;background:#9b1c12!important}
+.tag.p19{color:#2a1a5e;background:linear-gradient(90deg,#ffd96a,#ff9ad0,#8ad8ff)!important}
 .tag.p11{color:#fff;background:linear-gradient(90deg,#FD5A1E,#27251F)!important}
 .tag.p10,.tag.p15{color:#fff;background:linear-gradient(90deg,#ff3ca8,#ffb14d,#3cd6ff,#7a3cff)!important}
 .serial{display:inline-block;margin-left:6px;font-family:var(--display);font-size:12px;color:var(--gold);letter-spacing:.03em}
@@ -4364,6 +4365,43 @@ function rivCard(champ){const yr=pick([2015,2016,2017,2018]),F=NBA_FIN[yr],tm=ch
 const SFG_RINGS={2010:['Buster Posey','Tim Lincecum','Matt Cain','Madison Bumgarner','Pablo Sandoval','Brian Wilson','Sergio Romo','Aubrey Huff','Edgar Renteria','Juan Uribe','Cody Ross','Freddy Sanchez','Jeremy Affeldt','Javier Lopez','Santiago Casilla'],
   2012:['Buster Posey','Matt Cain','Madison Bumgarner','Tim Lincecum','Pablo Sandoval','Hunter Pence','Brandon Crawford','Brandon Belt','Sergio Romo','Marco Scutaro','Ryan Vogelsong','Angel Pagan','Gregor Blanco','Jeremy Affeldt','Javier Lopez','Santiago Casilla'],
   2014:['Buster Posey','Madison Bumgarner','Pablo Sandoval','Hunter Pence','Brandon Crawford','Brandon Belt','Joe Panik','Sergio Romo','Santiago Casilla','Travis Ishikawa','Tim Hudson','Michael Morse','Yusmeiro Petit','Jeremy Affeldt','Javier Lopez','Gregor Blanco','Tim Lincecum','Ryan Vogelsong']};
+// Squish Pals (Will + Colton, 2026-12-09): a chunky big-headed insert, par 19, one per name below, 1 in PAL_ODDS Breaker's Delight boxes (each case box rolls) (Colton's is PAL_COLTON as likely)
+const PAL_NAMES=['Stephen Curry@GSW','Wilt Chamberlain@PHI','Deni Avdija@WSH','LeBron James@CLE','Michael Jordan@CHI','Kobe Bryant@LAL','Shaquille O\'Neal@LAL','Magic Johnson@LAL','Larry Bird@BOS','Kevin Durant@OKC','Giannis Antetokounmpo@MIL','Luka Doncic@DAL','Nikola Jokic@DEN','Victor Wembanyama@SAS','Shai Gilgeous-Alexander@OKC','Colton Townsend@GSW'];
+const PAL_ODDS=1/20,PAL_COLTON=.25,PAL_YEAR=2026;
+const PAL_LOOK={'Michael Jordan':{st:'bald'},'LeBron James':{band:1,beard:1,hair:'#1a1410'},'Larry Bird':{hair:'#c9a15a'},'Luka Doncic':{beard:1,hair:'#4a3322'},'Nikola Jokic':{st:'long',beard:1,hair:'#4a3322'},'Colton Townsend':{hair:'#6b4a2b'},'Deni Avdija':{hair:'#3a2a1c'}};
+let _palP=null;const palPids=()=>_palP||(_palP=PAL_NAMES.map(n=>{const [nm,tm]=n.split('@');return P.find(q=>q.name===nm&&q.team===tm)}).filter(Boolean));
+const palValue=c=>{const p=P[c.pid];return p.name==='Colton Townsend'?1500:p.tier>=5?90:60};
+function palRoll(cards,godSet,segs,len,pk){if(!pk||(pk.kind!=='delight'&&!pk.caseOf))return;const L=palPids();if(!L.length)return;
+  for(let g=0;g<segs;g++){if(godSet&&godSet.has(g)||Math.random()>=PAL_ODDS)continue;
+    let idx=-1,lo=Infinity;for(let j=0;j<len-1;j++){const c=cards[g*len+j];if(isOne(c)||c.par===19)continue;const v=valueOf(c);if(v<lo){lo=v;idx=g*len+j}}if(idx<0)continue;
+    const tot=L.reduce((a,q)=>a+(q.name==='Colton Townsend'?PAL_COLTON:1),0);let r=Math.random()*tot,pick=L[0];for(const q of L){r-=q.name==='Colton Townsend'?PAL_COLTON:1;if(r<0){pick=q;break}}
+    cards[idx]={pid:pick.id,year:PAL_YEAR,par:19};S.stats.pals=(S.stats.pals||0)+1;const t=`${pick.name} Squish Pal`;mailLog(`🧸 You pulled a Squish Pal: ${t}!`);setTimeout(()=>toast(`🧸 Squish Pal! ${t}`,'gold',9000),1800)}}
+function renderPal(ctx,card){
+  const p=P[card.pid],T=TEAMS[p.team]||['','',"#1d5fb4","#fbc531"],c1=T[2],c2=T[3]==='#FFFFFF'?'#fff2c4':T[3],look=PAL_LOOK[p.name]||{},hair=look.hair||'#2b1d14',skin='#f0cf9e',skinD='#dcb67f';
+  ctx.clearRect(0,0,250,350);ctx.textAlign='left';ctx.textBaseline='alphabetic';
+  ctx.fillStyle=c1;rr(ctx,0,0,250,350,12);ctx.fill();ctx.fillStyle=mix(c2,'#ffffff',.72);rr(ctx,8,8,234,334,8);ctx.fill();
+  ctx.fillStyle='rgba(0,0,0,.12)';ctx.beginPath();ctx.ellipse(125,262,66,8,0,0,7);ctx.fill();
+  ctx.fillStyle=c1;ctx.beginPath();ctx.moveTo(78,226);ctx.quadraticCurveTo(78,206,125,202);ctx.quadraticCurveTo(172,206,172,226);ctx.lineTo(180,258);ctx.quadraticCurveTo(125,270,70,258);ctx.closePath();ctx.fill();
+  ctx.fillStyle=c2;rr(ctx,80,250,90,14,6);ctx.fill();
+  ctx.fillStyle=c2;ctx.font=F_ANTON.replace('#',24);ctx.textAlign='center';ctx.fillText(String(p.num),125,244);ctx.textAlign='left';
+  ctx.fillStyle=skin;ctx.beginPath();ctx.ellipse(66,236,15,14,0,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(184,236,15,14,0,0,7);ctx.fill();
+  ctx.fillStyle='#e8742a';ctx.beginPath();ctx.arc(58,246,14,0,7);ctx.fill();ctx.strokeStyle='#8a3d10';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(44,246);ctx.lineTo(72,246);ctx.stroke();
+  ctx.fillStyle=skin;ctx.beginPath();ctx.ellipse(125,134,84,86,0,0,7);ctx.fill();
+  ctx.fillStyle=skinD;[[41,150],[209,150]].forEach(([x,y])=>{ctx.beginPath();ctx.ellipse(x,y,8,15,0,0,7);ctx.fill()});
+  if(look.st!=='bald'){ctx.fillStyle=hair;ctx.beginPath();ctx.moveTo(40,126);ctx.quadraticCurveTo(40,44,125,40);ctx.quadraticCurveTo(210,44,210,126);ctx.quadraticCurveTo(176,92,125,96);ctx.quadraticCurveTo(74,92,40,126);ctx.closePath();ctx.fill();
+    if(look.st==='long'){ctx.fillRect(38,110,14,56);ctx.fillRect(198,110,14,56)}}
+  else{ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.ellipse(96,74,22,9,-.5,0,7);ctx.fill()}
+  if(look.band){ctx.fillStyle=c2;ctx.fillRect(41,100,168,12)}
+  ctx.strokeStyle='#1d1a17';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(72,126);ctx.lineTo(108,134);ctx.moveTo(178,126);ctx.lineTo(142,134);ctx.stroke();
+  ctx.fillStyle='#1d1a17';ctx.beginPath();ctx.arc(92,148,7,0,7);ctx.arc(158,148,7,0,7);ctx.fill();
+  ctx.fillStyle=skinD;ctx.beginPath();ctx.ellipse(125,166,10,8,0,0,7);ctx.fill();
+  if(look.beard){ctx.fillStyle=hair;ctx.beginPath();ctx.moveTo(62,168);ctx.quadraticCurveTo(125,236,188,168);ctx.quadraticCurveTo(160,178,125,178);ctx.quadraticCurveTo(90,178,62,168);ctx.closePath();ctx.fill();ctx.fillStyle=skinD;ctx.beginPath();ctx.ellipse(125,188,14,6,0,0,7);ctx.fill()}
+  else{ctx.strokeStyle='#a5503a';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(108,192);ctx.quadraticCurveTo(125,204,142,192);ctx.stroke()}
+  ctx.fillStyle='rgba(20,16,36,.92)';rr(ctx,8,272,234,70,8);ctx.fill();
+  foilText(ctx,'SQUISH PALS',125,294,16,'center',F_ANTON);
+  ctx.textAlign='center';ctx.fillStyle='#fff';fit(ctx,p.name.toUpperCase(),210,15,F_ANTON);ctx.fillText(p.name.toUpperCase(),125,314);
+  ctx.fillStyle='#c9c2e8';{const tx=`${(T[0]+' '+T[1]).trim().toUpperCase()} · ${PAL_YEAR} INSERT · ${palPids().indexOf(p)+1} OF ${PAL_NAMES.length}`;fit(ctx,tx,216,9,F_BODY);ctx.fillText(tx,125,332)}
+  borderGrad(ctx,['#ffd96a','#ff9ad0','#8ad8ff','#c9a8ff','#ffd96a'],8);gloss(ctx,.14)}
 const SETS = [
   {id:'dream',name:"The Dream Team '92",hint:'A summer in Barcelona.',m:['Michael Jordan','Magic Johnson','Larry Bird','Charles Barkley','Karl Malone','John Stockton','Patrick Ewing','David Robinson','Scottie Pippen','Clyde Drexler','Chris Mullin','Christian Laettner']},
   {id:'bulls96',name:"The '96 Bulls",hint:'Seventy-two and ten.',m:['Michael Jordan','Scottie Pippen','Dennis Rodman','Toni Kukoc','Ron Harper','Luc Longley','Steve Kerr','Bill Wennington']},
@@ -4565,12 +4603,13 @@ const SETS = [
   {id:'akids',alls:1,sport:'oly',name:'Before They Were Famous',hint:'Kid pictures of the biggest stars.',m:['Young Stephen Curry','Young LeBron James','Young Michael Jordan','Young Kobe Bryant','Young Tiger Woods','Young Lionel Messi','Young Simone Biles']},
   {id:'akids2',alls:1,sport:'oly',name:'Little Leaguers',hint:'Baseball, football and hockey stars as kids.',m:['Young Shohei Ohtani','Young Derek Jeter','Young Ken Griffey Jr.','Young Tom Brady','Young Patrick Mahomes','Young Wayne Gretzky']},
   {id:'amip',alls:1,sport:'oly',name:'Most Improved',hint:'Players who got a whole lot better in one year.',m:['Giannis Antetokounmpo@X_AWD','Pascal Siakam@X_AWD','Tyrese Maxey@X_AWD','Colton Townsend@X_AWD']},
+  {id:'pals',vpar:19,name:'Squish Pals',hint:'Big heads, tiny bodies, sixteen of them. Only found in Breaker\'s Delight boxes and cases.',m:PAL_NAMES},
 ].map(s=>({...s,pids:s.m.map(n=>{const [nm,tm]=n.split('@');return tm?P.find(p=>p.name===nm&&p.team===tm)?.id:BY_NAME[nm]?.id}).filter(v=>v!==undefined)}));
 const SETD=Object.fromEntries(SETS.map(s=>[s.id,s]));
 // rookie cards held, by player (rebuilt from the binder on load)
 let RCO={};
 let CHO={},CHY={},VK={};
-const vkAdd=(c,n)=>{if(c.par!==12&&c.par!==13&&c.par!==14)return;[c.pid+'.'+c.par,c.pid+'.'+c.year+'.'+c.par].forEach(k=>{VK[k]=(VK[k]||0)+n;if(VK[k]<=0)delete VK[k]})};
+const vkAdd=(c,n)=>{if(c.par!==12&&c.par!==13&&c.par!==14&&c.par!==19)return;[c.pid+'.'+c.par,c.pid+'.'+c.year+'.'+c.par].forEach(k=>{VK[k]=(VK[k]||0)+n;if(VK[k]<=0)delete VK[k]})};
 function rebuildRCO(){RCO={};CHO={};CHY={};VK={};for(const k in S.stacks){const [pid,yr,par]=k.split('.').map(Number);vkAdd({pid,year:yr,par},S.stacks[k]);if(P[pid]&&yr===P[pid].start&&!P[pid].alt)RCO[pid]=(RCO[pid]||0)+S.stacks[k];if(par===11){CHO[pid]=(CHO[pid]||0)+S.stacks[k];CHY[pid+'.'+yr]=(CHY[pid+'.'+yr]||0)+S.stacks[k]}}}
 const setHave=(s,id)=>s.vpar?!!VK[s.vyr?id+'.'+s.vyr+'.'+s.vpar:id+'.'+s.vpar]:s.champYr?!!CHY[id+'.'+s.champYr]:s.champ?!!CHO[id]:s.rc?!!RCO[id]:!!S.owned[id];
 
@@ -4589,9 +4628,9 @@ const POSES = {
 };
 const POSE_KEYS = Object.keys(POSES);
 
-const PAR_MULT = [1,4,6,15,40,100,400,25,12,80,250,20,6,2.5,5,600,700,300,1];
-const PAR_MODERN = ['Base','All-Star Insert','Refractor','Gold /99','Orange /25','Black /10',"Grandpa's 1/1",'Certified Autograph','Game-Worn Jersey','Patch Auto /25','Superfractor 1/1','World Series Champs','Team USA','College','Olympics','Superfractor Auto 1/1','Debut Patch 1/1','Patch Auto /5','IRL to Digital'];
-const PAR_VINTAGE = ['Base','Sticker Insert','Error Variant','Gem Centered','Test Issue','Uncut Proof',"Grandpa's 1/1",'Signed In Person','Game-Worn Jersey','Patch Auto /25','Superfractor 1/1','World Series Champs','Team USA','College','Olympics','Superfractor Auto 1/1','Debut Patch 1/1','Patch Auto /5','IRL to Digital'];
+const PAR_MULT = [1,4,6,15,40,100,400,25,12,80,250,20,6,2.5,5,600,700,300,1,1];
+const PAR_MODERN = ['Base','All-Star Insert','Refractor','Gold /99','Orange /25','Black /10',"Grandpa's 1/1",'Certified Autograph','Game-Worn Jersey','Patch Auto /25','Superfractor 1/1','World Series Champs','Team USA','College','Olympics','Superfractor Auto 1/1','Debut Patch 1/1','Patch Auto /5','IRL to Digital','Squish Pals'];
+const PAR_VINTAGE = ['Base','Sticker Insert','Error Variant','Gem Centered','Test Issue','Uncut Proof',"Grandpa's 1/1",'Signed In Person','Game-Worn Jersey','Patch Auto /25','Superfractor 1/1','World Series Champs','Team USA','College','Olympics','Superfractor Auto 1/1','Debut Patch 1/1','Patch Auto /5','IRL to Digital','Squish Pals'];
 const SERIAL_MAX = {3:99,4:25,5:10,9:25,10:1,15:1,16:1,17:5};
 // IRL to Digital (Will + Colton, 2026-12-06): real cards from Colton's own collection, one gift a day (par 18). Invaluable: never sold or traded, but they can be graded.
 const IRL=[{id:'bam',name:'Bam Adebayo',year:2026,brand:'Topps Chrome Flagship',line:'RED REFRACTOR',ser:'4/5',cols:['#7a0a0a','#ff5a4d','#b3121a','#ffd1c9','#7a0a0a'],note:'Bam Adebayo, 2026-27 Topps Chrome Flagship Red, numbered 4/5.'},
@@ -4884,6 +4923,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:71,d:'Dec 9',t:'Squish Pals',items:['🧸 New insert cards: Squish Pals! Chunky little figures with great big heads. Sixteen to find, from Steph, Wilt, Deni, LeBron, Jordan and more, plus a very rare Colton one.','📦 Open Breaker’s Delight boxes and cases to find them. About 1 in 20 boxes has one, and a case gets 8 tries. Collect all 16 in the Sets tab for a prize.'],},
   {id:70,d:'Dec 9',t:'Jury duty day',items:['⚖️ Dad has jury duty today, so Grandpa is in charge: no breaks, no time limits and no card show tickets. Play all you like!'],},
   {id:69,d:'Dec 6',t:'Trash can and a free God Pack',items:['🗑️ New Trash tab! Put cards in the can from the Binder (🗑️ on a card, or Select then Trash). When it holds 25 cards the dumpster comes and pays full price for every one.','🛡️ 1/1s, invaluable cards, starred, shelved and showcase cards and cards you still need for a set can never go in.','🌟 Will and Colton each get a FREE God Pack: the first pack you open is one!']},
   {id:68,d:'Dec 6',t:'Open them all',items:['⚡ Got a pile of gift packs? Tap “Open all” on the Packs tab to rip every one at once and see your best cards on one screen.']},
@@ -5316,6 +5356,7 @@ function valueOf(c){
   // a Debut Patch 1/1: the patch from a rookie's first game, signed, only one in the world
   if(c.par===16)v=Math.max(v,(SF_TOP[p.name]||[0,500,1500,5000,15000,40000][p.tier]*1.5)*2.5);
   if(c.par===18)v=25000;
+  if(c.par===19)v=palValue(c);
   if(c.par>0&&up('loupe'))v*=1.25;
   if(c.g)v*=GRADE_MULT[c.g];
   const mil=typeof S!=='undefined'&&S&&S.bigOnes&&isOne(c)&&S.bigOnes[c.pid+'.'+c.year+'.'+c.par];if(mil)v=Math.max(v,mil*(c.g?Math.max(1,GRADE_MULT[c.g]/GRADE_MULT[9]):1));
@@ -7851,6 +7892,7 @@ function autograph(ctx,card,cy,sticker){
 }
 
 function renderCard(ctx,card){
+  if(card.par===19){renderPal(ctx,card);return}
   if(P[card.pid].duo){renderDuo(ctx,card);return}
   const p=P[card.pid],t=tOf(card),era=eraOf(card.year),hs=hash(key(card)),BR=brand(card.year,p.sport);
   const [first,last]=splitName(p.name),c1=t[2],c2=t[3],c2o=onColor(c1,c2),c2d=lum(c2)<.25?'#ffffff':c2;
@@ -8030,7 +8072,7 @@ function addXP(n){
 }
 const FS=(()=>{const m=SETS.find(x=>x.id==='fathers').pids,map={};for(let i=0;i<m.length;i+=2){map[m[i]]=m[i+1];map[m[i+1]]=m[i]}return map})();
 function pairToast(pid){const o=FS[pid];if(o!==undefined&&S.owned[o]){const a=SETS.find(x=>x.id==='fathers').pids;const dad=a.indexOf(pid)%2===0?pid:o,son=dad===pid?o:pid;toast(`Father and son! ${P[dad].name} and ${P[son].name}`,'gold')}}
-function removeCards(k,n){if(n<=0)return;S.stacks[k]-=n;if(S.stacks[k]<=0)delete S.stacks[k];const pid=+k.split('.')[0];{const kc=fromKey(k);if(kc.par===12||kc.par===13||kc.par===14){vkAdd(kc,-n);if(!VK[kc.pid+'.'+kc.year+'.'+kc.par])checkSets()}}if(+k.split('.')[1]===P[pid].start&&RCO[pid]){RCO[pid]-=n;if(RCO[pid]<=0){delete RCO[pid];checkSets()}}if(+k.split('.')[2]===11&&CHO[pid]){CHO[pid]-=n;const cy=pid+'.'+k.split('.')[1];if(CHY[cy]){CHY[cy]-=n;if(CHY[cy]<=0)delete CHY[cy]}if(CHO[pid]<=0)delete CHO[pid];checkSets()}S.owned[pid]=(S.owned[pid]||0)-n;if(S.owned[pid]<=0){delete S.owned[pid];checkSets()}}
+function removeCards(k,n){if(n<=0)return;S.stacks[k]-=n;if(S.stacks[k]<=0)delete S.stacks[k];const pid=+k.split('.')[0];{const kc=fromKey(k);if(kc.par===12||kc.par===13||kc.par===14||kc.par===19){vkAdd(kc,-n);if(!VK[kc.pid+'.'+kc.year+'.'+kc.par])checkSets()}}if(+k.split('.')[1]===P[pid].start&&RCO[pid]){RCO[pid]-=n;if(RCO[pid]<=0){delete RCO[pid];checkSets()}}if(+k.split('.')[2]===11&&CHO[pid]){CHO[pid]-=n;const cy=pid+'.'+k.split('.')[1];if(CHY[cy]){CHY[cy]-=n;if(CHY[cy]<=0)delete CHY[cy]}if(CHO[pid]<=0)delete CHO[pid];checkSets()}S.owned[pid]=(S.owned[pid]||0)-n;if(S.owned[pid]<=0){delete S.owned[pid];checkSets()}}
 // Debut Patch 1/1s: last season's and this season's rookies (first-year cards from 2025 and 2026) can turn into the
 // patch from their first game, signed, one of one. Each player's Debut Patch can only be found once.
 const DEBUT_YEARS=[2025,2026],DEBUT_ODDS=1/300,DEBUT_SRC=['hand','auto','pack','vault','star'];
@@ -8044,7 +8086,7 @@ function addCard(c,src){
   // about half the 1/1s found from now on are million-dollar cards (more often for the biggest stars)
   if(isOne(c)&&src!=='grade'&&src!=='gift'&&src!=='trade'&&src!=='test'){S.bigOnes=S.bigOnes||{};const bk=c.pid+'.'+c.year+'.'+c.par;if(S.bigOnes[bk]==null&&Math.random()<(P[c.pid].tier>=5?.6:.4)){S.bigOnes[bk]=Math.round((1+Math.random()*2.5)*200)*5000;setTimeout(()=>toast(`The appraiser called. ${cardTitle(c)} is worth ${valTxt(c)}!`,'gold',10000),2500)}}
   const k=key(c);S.stacks[k]=(S.stacks[k]||0)+1;agQueue(k,src);
-  const had=S.owned[c.pid]||0;S.owned[c.pid]=had+1;let rcNew=false;if(isRC(c)){rcNew=!RCO[c.pid];RCO[c.pid]=(RCO[c.pid]||0)+1}if(c.par===12||c.par===13||c.par===14){if(!VK[c.pid+'.'+c.par]||!VK[c.pid+'.'+c.year+'.'+c.par])rcNew=true;vkAdd(c,1)}if(c.par===11){const cy=c.pid+'.'+c.year;if(!CHY[cy])rcNew=true;CHO[c.pid]=(CHO[c.pid]||0)+1;CHY[cy]=(CHY[cy]||0)+1}if(!had||rcNew){checkSets();if(!had)pairToast(c.pid)}
+  const had=S.owned[c.pid]||0;S.owned[c.pid]=had+1;let rcNew=false;if(isRC(c)){rcNew=!RCO[c.pid];RCO[c.pid]=(RCO[c.pid]||0)+1}if(c.par===12||c.par===13||c.par===14||c.par===19){if(!VK[c.pid+'.'+c.par]||!VK[c.pid+'.'+c.year+'.'+c.par])rcNew=true;vkAdd(c,1)}if(c.par===11){const cy=c.pid+'.'+c.year;if(!CHY[cy])rcNew=true;CHO[c.pid]=(CHO[c.pid]||0)+1;CHY[cy]=(CHY[cy]||0)+1}if(!had||rcNew){checkSets();if(!had)pairToast(c.pid)}
   if(c.par===10||c.par===15||c.par===16||c.par===18)S.pc[k]=true;
   if(c.par===6){S.pc[k]=true;
     if(src==='gift'||src==='trade')return;
@@ -8711,6 +8753,7 @@ function godRoll(pk,cards){let godN=0;const godSet=new Set();
   const segs=pk.caseOf?pk.boxes:1,len=cards.length/segs;
   for(let g=0;g<segs;g++){const force=g===0&&godFirstOk();if(force)S.godFirst=1;if(force||Math.random()<GOD_ODDS){godN++;godSet.add(g);for(let j=0;j<len;j++){const k=g*len+j;cards[k]=godFrom(cards[k],j===len-1)}}}
   if(godN)S.stats.gods=(S.stats.gods||0)+godN;
+  palRoll(cards,godSet,segs,len,pk);
   return {godN,godSet}}
 // open every sealed gift pack of one kind (or all of them) in one go: no flipping, one haul screen
 function ripAllGifts(onlyId){const list=(S.giftPacks||[]).filter(x=>PACKS.find(p=>p.id===x.id)&&(!onlyId||x.id===onlyId));if(list.length<1)return;
@@ -10411,7 +10454,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-09.0644';
+const APP_VERSION = '2026-12-09.1801';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
