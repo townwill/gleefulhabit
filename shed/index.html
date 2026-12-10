@@ -4130,11 +4130,11 @@ Aaron Judge|X_AWD|5|MVP|2022|2024|4||trophy||award|
 Caitlin Clark|X_AWD|24|ROY|2024|2024|4||trophy||award|W
 A'ja Wilson|X_AWD|84|MVP|2020|2025|4||trophy||award|W
 Stephen Curry & Klay Thompson|GSW|30|SG|2009|2026|5||jumper|||
-LeBron James|LAL|6|SF|2026|2026|5|M|dunk|||`;
+LeBron James|PHI|23|SF|2026|2026|5|M|dunk|||`;
 const P = (RAW+'\n'+RAW_MLB+'\n'+RAW_NFL+'\n'+RAW_EXTRA+'\n'+RAW_SOC+'\n'+RAW_GMA+'\n'+RAW_ALL).split('\n').map((l,i,arr)=>{
   const [name,team,num,pos,s,e,tier,m,pose,x,nat,wm]=l.split('|');
   const o={id:i,name,team,num,pos,start:+s,end:+e,tier:+tier,mvp:m==='M',pose,alt:x==='A',sport:team.startsWith('M_')?'mlb':team.startsWith('F_')?'nfl':team.startsWith('H_')?'nhl':team.startsWith('S_')?'soc':team.startsWith('N_')?'ns':/^[OYX]_/.test(team)?'oly':'nba'};
-  if(o.sport==='soc'){o.nat=nat;o.women=wm==='W'}if(o.sport==='ns'){o.fig=nat||'suit';o.women=o.fig==='dress'}if(o.sport==='oly'){o.fig=nat||'swim';o.women=wm==='W'}if(o.name==='LeBron James'&&o.team==='LAL'){o.hide=true;o.sp=true}if(o.name==='Stephen Curry & Klay Thompson'){o.hide=true;o.duo=['Stephen Curry','Klay Thompson']}return o;
+  if(o.sport==='soc'){o.nat=nat;o.women=wm==='W'}if(o.sport==='ns'){o.fig=nat||'suit';o.women=o.fig==='dress'}if(o.sport==='oly'){o.fig=nat||'swim';o.women=wm==='W'}if(o.name==='LeBron James'&&o.team==='PHI'){o.hide=true;o.sp=true}if(o.name==='Stephen Curry & Klay Thompson'){o.hide=true;o.duo=['Stephen Curry','Klay Thompson']}return o;
 });
 const BY_NAME = {};P.forEach(p=>{if(!(p.name in BY_NAME))BY_NAME[p.name]=p}); // first one wins (two Reggie Jacksons)
 const BY_TIER_S = {nba:{1:[],2:[],3:[],4:[],5:[]},mlb:{1:[],2:[],3:[],4:[],5:[]},nfl:{1:[],2:[],3:[],4:[],5:[]},nhl:{1:[],2:[],3:[],4:[],5:[]},soc:{1:[],2:[],3:[],4:[],5:[]},ns:{1:[],2:[],3:[],4:[],5:[]},oly:{1:[],2:[],3:[],4:[],5:[]}};
@@ -4342,7 +4342,7 @@ const HNAT={},HOLY={};Object.entries(NAT_LIST).forEach(([cc,ns])=>ns.forEach(n=>
     if(yrs.length){const bn=BY_NAME[ps[0].name];const main=bn&&bn.sport==='nhl'?bn:ps[0];HNAT[main.id]=cc;HOLY[main.id]=yrs}})})();
 const HOLY_PIDS=Object.keys(HOLY).map(Number);
 function hockeyOlyCard(pid){if(pid==null||!HOLY[pid])pid=wpick(HOLY_PIDS,id=>[0,1,2,4,6,9][P[id].tier]);return {pid,year:pick(HOLY[pid]),par:14}}
-const tOf=c=>c.par===19&&PAL_TEAM[P[c.pid].name]?TEAMS[PAL_TEAM[P[c.pid].name]]:P[c.pid].sport==='soc'&&(c.par===11||c.par===12)?(c.par===12?SUSA_T:SOC_NAT_T[socChampNat(c.pid,c.year)]||TEAMS[P[c.pid].team]):c.par===14&&HNAT[c.pid]?OLY_T[HNAT[c.pid]]:c.par===12?USA_T:c.par===13&&COLLEGE_OF[c.pid]?COLLEGES[COLLEGE_OF[c.pid]]:TEAMS[P[c.pid].team];
+const tOf=c=>c.par===19&&!P[c.pid].sp&&PAL_TEAM[P[c.pid].name]?TEAMS[PAL_TEAM[P[c.pid].name]]:P[c.pid].sport==='soc'&&(c.par===11||c.par===12)?(c.par===12?SUSA_T:SOC_NAT_T[socChampNat(c.pid,c.year)]||TEAMS[P[c.pid].team]):c.par===14&&HNAT[c.pid]?OLY_T[HNAT[c.pid]]:c.par===12?USA_T:c.par===13&&COLLEGE_OF[c.pid]?COLLEGES[COLLEGE_OF[c.pid]]:TEAMS[P[c.pid].team];
 function usaCard(pid){if(pid==null||!OLY_OF[pid])pid=wpick(OLY_PIDS,id=>[0,1,2,3,4,6][P[id].tier]);return {pid,year:pick(OLY_OF[pid]),par:12}}
 function collegeCard(pid){if(pid==null||!COLLEGE_OF[pid])pid=wpick(COLLEGE_PIDS,id=>[0,1,2,3,4,6][P[id].tier]);return {pid,year:P[pid].start,par:13}}
 const LOCS={shed:{name:'Shed',long:"Grandpa's Shed",sport:'nba',size:10000,label:'Basketball'},attic:{name:'Attic',long:"Grandpa's Attic",sport:'mlb',size:25000,label:'Baseball'},barn:{name:'Barn',long:"Grandpa's Barn",sport:'nfl',size:50000,label:'Football'},garage:{name:'Garage',long:"Grandpa's Garage",sport:'nba',size:75000,label:'Basketball'},basement:{name:'Basement',long:"Grandpa's Basement",sport:'mix',size:100000,label:'Lost teams'},rink:{name:'Ice Rink',long:'The Old Ice Rink',sport:'nhl',size:250000,label:'Hockey'},stadium:{name:'Stadium',long:'The Old Stadium',sport:'soc',size:500000,label:'Soccer'},grandma:{name:"Grandma's",long:"Grandma's House",sport:'ns',size:750000,label:'Non-sports'},allstar:{name:'All-Stars',long:'The All-Star Hall',sport:'oly',size:1000000,label:'All sports'},storage:{name:'Storage Unit',long:"Grandpa's Storage Unit",sport:'mix',size:1000000,label:'Lost teams in totes'},bulk:{name:'Bulk Boxes',long:"Grandpa's Bulk Boxes",sport:'mix',size:1000000,label:'1,000 boxes of bulk'},auction:{name:'Auction Units',long:'🔨 My Auction Units',sport:'mix',size:0,label:'Won at BidBarn'}};
@@ -4368,7 +4368,7 @@ const SFG_RINGS={2010:['Buster Posey','Tim Lincecum','Matt Cain','Madison Bumgar
   2012:['Buster Posey','Matt Cain','Madison Bumgarner','Tim Lincecum','Pablo Sandoval','Hunter Pence','Brandon Crawford','Brandon Belt','Sergio Romo','Marco Scutaro','Ryan Vogelsong','Angel Pagan','Gregor Blanco','Jeremy Affeldt','Javier Lopez','Santiago Casilla'],
   2014:['Buster Posey','Madison Bumgarner','Pablo Sandoval','Hunter Pence','Brandon Crawford','Brandon Belt','Joe Panik','Sergio Romo','Santiago Casilla','Travis Ishikawa','Tim Hudson','Michael Morse','Yusmeiro Petit','Jeremy Affeldt','Javier Lopez','Gregor Blanco','Tim Lincecum','Ryan Vogelsong']};
 // Squish Pals (Will + Colton, 2026-12-09): a chunky big-headed insert, par 19, one per name below, 1 in PAL_ODDS Breaker's Delight boxes (each case box rolls) (Colton's is PAL_COLTON as likely)
-const PAL_NAMES=['Stephen Curry@GSW','Wilt Chamberlain@PHI','Deni Avdija@WSH','LeBron James@CLE','Michael Jordan@CHI','Kobe Bryant@LAL','Shaquille O\'Neal@LAL','Magic Johnson@LAL','Larry Bird@BOS','Kevin Durant@OKC','Giannis Antetokounmpo@MIL','Luka Doncic@DAL','Nikola Jokic@DEN','Victor Wembanyama@SAS','Shai Gilgeous-Alexander@OKC','Colton Townsend@GSW','LeBron James@LAL'];
+const PAL_NAMES=['Stephen Curry@GSW','Wilt Chamberlain@PHI','Deni Avdija@WSH','LeBron James@CLE','Michael Jordan@CHI','Kobe Bryant@LAL','Shaquille O\'Neal@LAL','Magic Johnson@LAL','Larry Bird@BOS','Kevin Durant@OKC','Giannis Antetokounmpo@MIL','Luka Doncic@DAL','Nikola Jokic@DEN','Victor Wembanyama@SAS','Shai Gilgeous-Alexander@OKC','Colton Townsend@GSW','LeBron James@PHI'];
 const PAL_BASE=16,PAL_SP_ODDS=1/25,PAL_SP_RUN=200;
 const PAL_ODDS=1/20,PAL_COLTON=.25,PAL_YEAR=2026;
 const PAL_LOOK={'Michael Jordan':{st:'bald'},'LeBron James':{band:1,beard:1,hair:'#1a1410'},'Larry Bird':{hair:'#c9a15a'},'Luka Doncic':{beard:1,hair:'#4a3322'},'Nikola Jokic':{st:'long',beard:1,hair:'#4a3322'},'Colton Townsend':{hair:'#6b4a2b'},'Deni Avdija':{hair:'#3a2a1c'}};
@@ -4385,7 +4385,7 @@ function palRoll(cards,godSet,segs,len,pk){const L=palPids().filter(q=>!q.sp);if
 const PAL_TEAM={'LeBron James':'LAL','Luka Doncic':'LAL','Kevin Durant':'HOU'};
 function palSpark(ctx,x,y,r,a){ctx.fillStyle='rgba(255,255,255,'+a+')';ctx.beginPath();ctx.moveTo(x,y-r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.quadraticCurveTo(x,y,x,y+r);ctx.quadraticCurveTo(x,y,x-r,y);ctx.quadraticCurveTo(x,y,x,y-r);ctx.fill()}
 function renderPal(ctx,card){
-  const p=P[card.pid],tk=PAL_TEAM[p.name]||p.team,T=TEAMS[tk]||TEAMS[p.team]||['','',"#1d5fb4","#fbc531"],c1=T[2],c2=T[3]==='#FFFFFF'?'#fff2c4':T[3],look=PAL_LOOK[p.name]||{},hair=look.hair||'#2b1d14',skin='#f0cf9e',skinD='#dcb67f',gold=p.name==='Colton Townsend'||!!p.sp,spn=p.sp?(hash(key(card))%PAL_SP_RUN)+1:0;
+  const p=P[card.pid],tk=p.sp?p.team:PAL_TEAM[p.name]||p.team,T=TEAMS[tk]||TEAMS[p.team]||['','',"#1d5fb4","#fbc531"],c1=T[2],c2=T[3]==='#FFFFFF'?'#fff2c4':T[3],look=PAL_LOOK[p.name]||{},hair=look.hair||'#2b1d14',skin='#f0cf9e',skinD='#dcb67f',gold=p.name==='Colton Townsend'||!!p.sp,spn=p.sp?(hash(key(card))%PAL_SP_RUN)+1:0;
   ctx.clearRect(0,0,250,350);ctx.textAlign='left';ctx.textBaseline='alphabetic';
   ctx.save();rr(ctx,0,0,250,350,12);ctx.clip();
   let g=ctx.createLinearGradient(0,0,250,350);g.addColorStop(0,mix(c1,'#ffffff',.18));g.addColorStop(.55,c1);g.addColorStop(1,mix(c1,'#000000',.5));ctx.fillStyle=g;ctx.fillRect(0,0,250,350);
@@ -10481,7 +10481,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-09.1822';
+const APP_VERSION = '2026-12-09.1831';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
