@@ -202,6 +202,12 @@ button:focus-visible, input:focus-visible, select:focus-visible{outline:2px soli
 .fitems{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}.fit{margin:0;background:var(--panel2);border-radius:10px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .fit canvas{width:100px;border-radius:5px}.fit figcaption{font-size:13px;line-height:1.25}.fit.sold{opacity:.4}.fit.want{outline:2px solid var(--gold)}.fbtn{display:flex;gap:6px}
 .tarrow{font-size:20px;color:var(--bulb)}.tbtns{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end}
+.memoWall{width:100%;background:repeating-linear-gradient(90deg,#4a3320 0 38px,#42301e 38px 40px);border:3px solid #2a1c10;border-radius:12px;padding:12px 10px 4px;box-shadow:inset 0 0 30px rgba(0,0,0,.55);text-align:left}
+.memoWall h3{margin:0 0 6px;font-family:var(--display);font-weight:400;font-size:18px;color:#ffe9a8;letter-spacing:.5px}
+.memoShelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;padding:10px 6px 12px;border-bottom:10px solid #6b4a2b;margin-bottom:12px;background:linear-gradient(#0000,#0003)}
+.memoIt{background:linear-gradient(#ffffff14,#ffffff06);border:1px solid #ffd96a55;border-radius:10px;padding:8px 6px;text-align:center;color:#fff3d0;box-shadow:0 0 14px #ffd96a22}
+.memoIt .e{font-size:44px;line-height:1.1;filter:drop-shadow(0 4px 3px #0008)}.memoIt b{display:block;font-size:12px;line-height:1.2;margin-top:4px}.memoIt .v{color:#ffd96a;font-size:12px;font-weight:700}.memoIt .k{font-size:10px;color:#9fe39f}
+.memoIt canvas{max-width:100%;height:auto;border-radius:6px;filter:drop-shadow(0 4px 4px #000a)}
 #showcase{margin-top:22px}
 .case{background:linear-gradient(180deg,rgba(180,210,240,.12),rgba(180,210,240,.04));border:2px solid rgba(200,220,240,.35);border-radius:12px;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px;box-shadow:inset 0 0 30px rgba(255,240,200,.08)}
 .jar{font-size:15px;display:flex;align-items:center;gap:8px}.jar b{color:var(--good);font-variant-numeric:tabular-nums}
@@ -591,7 +597,7 @@ body.bkopen{overflow:hidden}
   </header>
   <nav class="tabs" id="tabs" role="tablist"></nav>
   <main id="view"></main>
-  <div class="foot"><span id="savedNote">Saving…</span><span id="saveSize"></span><button id="saveBtn">💾 Save now</button><button id="bkBtn">Backups</button><button id="styleBtn">Card art: Arcade</button><button id="notesBtn">📜 What's new</button><button id="jokeBtn">😄 Joke</button><button id="surBtn" style="display:none">🎁 Surprises</button><span id="surInfo" class="note"></span><button id="memBtn" style="display:none">🃏 Memory</button><button id="switchBtn">Switch player</button><span id="vtag" style="opacity:.6"></span></div>
+  <div class="foot"><span id="savedNote">Saving…</span><span id="saveSize"></span><button id="saveBtn">💾 Save now</button><button id="bkBtn">Backups</button><button id="styleBtn">Card art: Arcade</button><button id="memoBtn">🏆 Memorabilia room</button><button id="notesBtn">📜 What's new</button><button id="jokeBtn">😄 Joke</button><button id="surBtn" style="display:none">🎁 Surprises</button><span id="surInfo" class="note"></span><button id="memBtn" style="display:none">🃏 Memory</button><button id="switchBtn">Switch player</button><span id="vtag" style="opacity:.6"></span></div>
 </div>
 <div id="toasts" aria-live="polite"></div>
 <div id="modal" hidden></div>
@@ -4954,6 +4960,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:72,d:'Dec 10',t:'Memorabilia Room',items:['🏆 New Memorabilia Room (button at the bottom)! See your best signed stuff from storage auctions and your best autograph cards on one wall.']},
   {id:71,d:'Dec 9',t:'Squish Pals',items:['🧸 New insert cards: Squish Pals! Chunky little figures with great big heads. Keep your eyes open, they are a secret!','🤫 Nobody will tell you where they hide. When you find your first one, a new set shows up in the Sets tab.'],},
   {id:70,d:'Dec 9',t:'Jury duty day',items:['⚖️ Dad has jury duty today, so Grandpa is in charge: no breaks, no time limits and no card show tickets. Play all you like!'],},
   {id:69,d:'Dec 6',t:'Trash can and a free God Pack',items:['🗑️ New Trash tab! Put cards in the can from the Binder (🗑️ on a card, or Select then Trash). When it holds 25 cards the dumpster comes and pays full price for every one.','🛡️ 1/1s, invaluable cards, starred, shelved and showcase cards and cards you still need for a set can never go in.','🌟 Will and Colton each get a FREE God Pack: the first pack you open is one!']},
@@ -9731,6 +9738,17 @@ let memTaps=[];
 function memSecretTap(){const t=Date.now();memTaps=memTaps.filter(x=>t-x<2500);memTaps.push(t);if(memTaps.length>=5){memTaps=[];memOpen(true)}}
 const memDupes=()=>Object.keys(S.stacks).filter(k=>S.stacks[k]>=2);
 function memState(){const d=new Date().toDateString();S.mem=S.mem||{best:{}};S.mem.best=S.mem.best||{};if(S.mem.day!==d){S.mem.day=d;S.mem.wins=0}return S.mem}
+const MEMO_AUTO=c=>c.par===7||c.par===9||c.par===17||(c.par===6&&P[c.pid]&&!!P[c.pid].duo);
+const MEMO_RX=/signed|autograph|game-used|game-worn|framed/i;
+function memoRoom(){
+  const items=(S.aucItems||[]).filter(it=>it.kind!=='trash'&&MEMO_RX.test(it.name)).sort((a,b)=>(b.v||0)-(a.v||0));
+  const cards=Object.keys(S.stacks).filter(k=>S.stacks[k]>0).map(fromKey).filter(c=>P[c.pid]&&MEMO_AUTO(c)).map(c=>({c,v:valueOf(c)})).sort((a,b)=>b.v-a.v);
+  const ti=items.slice(0,8),tc=cards.slice(0,8),tv=items.reduce((a,x)=>a+(x.v||0),0),cv=cards.reduce((a,x)=>a+x.v,0);
+  const itHTML=ti.length?`<div class="memoShelf">${ti.map(it=>`<div class="memoIt"><div class="e">${it.e}</div><b>${esc(it.name)}</b><div class="v">${money(it.v||0)}</div>${it.kept?'<div class="k">🏠 kept</div>':'<div class="k">for sale</div>'}</div>`).join('')}</div>`:`<p class="note" style="color:#e8d6b0;padding:6px 6px 14px;margin:0">Nothing signed yet. Win storage units at BidBarn and keep the best signed stuff!</p>`;
+  const cdHTML=tc.length?`<div class="memoShelf" id="memoCards">${tc.map((x,i)=>`<div class="memoIt" data-i="${i}"><div class="cvh"></div><b>${esc(P[x.c.pid].name)}</b><div class="v">${money(x.v)}</div></div>`).join('')}</div>`:`<p class="note" style="color:#e8d6b0;padding:6px 6px 14px;margin:0">No autograph cards yet. They turn up in packs and boxes!</p>`;
+  const m=modal(`<h2>🏆 Memorabilia Room</h2><p class="note" style="margin:0">Your best signed stuff, all in one place.</p><div class="memoWall"><h3>🖊️ Signed memorabilia · ${items.length} piece${items.length===1?'':'s'} · ${money(tv)}</h3>${itHTML}<h3>✍️ Autograph cards · ${num(cards.length)} · ${money(cv)}</h3>${cdHTML}</div><button class="btn go" data-close>Close</button>`);
+  m.querySelectorAll('#memoCards .memoIt').forEach(d=>{const x=tc[+d.dataset.i];d.querySelector('.cvh').appendChild(cardCanvas(x.c,104))});
+}
 function memBtnShow(){const b=$('#memBtn');if(b)b.style.display=S.memFound?'':'none'}
 function memOpen(secret){const first=!S.memFound;if(first){S.memFound=true;save('now');memBtnShow()}
   if(modalOpen&&!$('#memHub'))return;const st=memState(),d=memDupes().length;
@@ -10489,7 +10507,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-10.0642';
+const APP_VERSION = '2026-12-10.1436';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -10504,7 +10522,7 @@ setInterval(checkForUpdate,5*60000);
 // quiet autosave every few seconds so a refresh or device switch loses almost nothing
 document.addEventListener('click',e=>{if(e.target&&e.target.id==='bkBtn'){showBackups();return}if(e.target&&e.target.id==='saveBtn'){save('now');const b=e.target;b.textContent='✓ Saved';setTimeout(()=>{b.textContent='💾 Save now'},1800)}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save('now')});
-$('#playerBtn').onclick=showPicker;$('#switchBtn').onclick=showPicker;$('#notesBtn').onclick=()=>notesModal();$('#jokeBtn').onclick=()=>jokeModal();$('#surBtn').onclick=()=>surHub();$('#memBtn').onclick=()=>memOpen();
+$('#playerBtn').onclick=showPicker;$('#switchBtn').onclick=showPicker;$('#notesBtn').onclick=()=>notesModal();$('#memoBtn').onclick=()=>memoRoom();$('#jokeBtn').onclick=()=>jokeModal();$('#surBtn').onclick=()=>surHub();$('#memBtn').onclick=()=>memOpen();
 function syncArt(){CARD_CACHE.clear();cacheBytes=0;ART=S.art==='classic'?'classic':'arcade';const b=$('#styleBtn');if(b)b.textContent='Card art: '+(ART==='arcade'?'Arcade':'Classic')}
 $('#styleBtn').onclick=()=>{if(!PROFILE)return;S.art=ART==='arcade'?'classic':'arcade';syncArt();save(true);if(tab==='shed')renderHand();else render();toast(`Card art switched to ${ART==='arcade'?'Arcade':'Classic'}`)};
 function intro(){
