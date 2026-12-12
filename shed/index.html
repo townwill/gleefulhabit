@@ -597,7 +597,7 @@ body.bkopen{overflow:hidden}
   </header>
   <nav class="tabs" id="tabs" role="tablist"></nav>
   <main id="view"></main>
-  <div class="foot"><span id="savedNote">Saving…</span><span id="saveSize"></span><button id="saveBtn">💾 Save now</button><button id="bkBtn">Backups</button><button id="styleBtn">Card art: Arcade</button><button id="memoBtn">🏆 Memorabilia room</button><button id="notesBtn">📜 What's new</button><button id="jokeBtn">😄 Joke</button><button id="surBtn" style="display:none">🎁 Surprises</button><span id="surInfo" class="note"></span><button id="memBtn" style="display:none">🃏 Memory</button><button id="switchBtn">Switch player</button><span id="vtag" style="opacity:.6"></span></div>
+  <div class="foot"><span id="savedNote">Saving…</span><span id="saveSize"></span><button id="saveBtn">💾 Save now</button><button id="bkBtn">Backups</button><button id="styleBtn">Card art: Arcade</button><button id="memoBtn">🏆 Memorabilia room</button><button id="notesBtn">📜 What's new</button><button id="jokeBtn">😄 Joke</button><button id="surBtn" style="display:none">🎁 Surprises</button><span id="surInfo" class="note"></span><button id="memBtn" style="display:none">🃏 Memory</button><button id="helpBtn" style="display:none">🧰 Help Dad sort</button><button id="switchBtn">Switch player</button><span id="vtag" style="opacity:.6"></span></div>
 </div>
 <div id="toasts" aria-live="polite"></div>
 <div id="modal" hidden></div>
@@ -4858,7 +4858,7 @@ function pushCloud(force){
   const id=PROFILE.id;if(js===lastCloudJSON[id])return;
   // snapshot now, so switching players can never mix up whose game gets written
   const stamp=S._t||Date.now();
-  cloudQ[id]={js,stamp,force:!!force,found:S.oneFound.length,doc:{sess:SESS,restoreId:S._restoreId||null,name:PROFILE.name,color:PROFILE.color,updated:stamp,summary:{level:S.level,cash:Math.round(S.cash),pile:S.pile,found:S.oneFound.length},state:JSON.parse(JSON.stringify(S))}};
+  cloudQ[id]={js,stamp,force:!!force,found:S.oneFound.length,doc:{sess:SESS,restoreId:S._restoreId||null,name:PROFILE.name,color:PROFILE.color,updated:stamp,summary:{level:S.level,cash:Math.round(S.cash),pile:S.pile,found:S.oneFound.length,loc:S.loc,room:(LOCS[S.loc]&&LOCS[S.loc].long)||''},state:JSON.parse(JSON.stringify(S))}};
   runCloud();
 }
 /* ---------- backups: every 15 minutes of saves, a copy goes into one of 6 online backup slots ---------- */
@@ -4961,6 +4961,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:77,d:'Dec 12',t:'Help Dad sort',items:["🧰 Colton can now help Dad sort! Tap 🧰 Help Dad sort at the bottom, pick how many cards to take from Dad's pile, and flip them on your iPad. You keep the cash from selling the bulk, earn $2 a card, and can ask Dad if you can keep any of the cards. The good ones go to Dad's binder."]},
   {id:76,d:'Dec 12',t:'Flip 16 in the bulk boxes',items:['🃏 New Flip 16 cards button in the bulk boxes! Grab 16 cards in one tap. If a one-of-one is hiding in there, it stops right on it.']},
   {id:75,d:'Dec 12',t:'Colton\'s picks',items:['⭐ Night shed, Confetti, Session summary and Card counter now have their own switches in 🎁 Surprises, and they start turned on. Switch any of them off or on whenever you like.']},
   {id:74,d:'Dec 12',t:'Bulk boxes: no more Steady hands',items:['🤲 The Steady hands meter is gone from the bulk boxes. Flip as fast as you like! Helpers and buddies now sort all four rows of every box.']},
@@ -9195,7 +9196,8 @@ function markDone(id){S.offerDone=S.offerDone||{};S.offerDone[id]=1;const ks=Obj
 async function settleOffers(){if(!PROFILE||!dbNS)return;const me=PROFILE.id;S.offerDone=S.offerDone||{};let changed=false;
   // any gift box still in the mailbox gets remembered, so boxes sent before 'Look inside' existed come back with their cards
   OFF_IN.forEach(o=>{if(o.box&&o.status!=='open')giftRemember(o,'got')});OFF_OUT.forEach(o=>{if(o.box)giftRemember(o,'sent')});
-  for(const o of OFF_IN){if(o.kind==='dadidea'){if(o.status==='open'&&!cuTold.has(o.id)){cuTold.add(o.id);toast(`💡 Dad has an idea for the game! Say yes or no.`,'gold',8000);queueModal(()=>dadAskModal(OFF_IN.find(x=>x.id===o.id)))}
+  helpFlush();if((S.helpAsks||[]).length&&isWill()&&!modalOpen&&!cuTold.has('ha'+S.helpAsks[0].id)){cuTold.add('ha'+S.helpAsks[0].id);queueModal(()=>helpAskModal())}
+  for(const o of OFF_IN){if(o.kind==='sortreq'||o.kind==='sortdone'){await helpWill(o);continue}if(o.kind==='sortjob'){await helpTake(o);continue}if(o.kind==='dadidea'){if(o.status==='open'&&!cuTold.has(o.id)){cuTold.add(o.id);toast(`💡 Dad has an idea for the game! Say yes or no.`,'gold',8000);queueModal(()=>dadAskModal(OFF_IN.find(x=>x.id===o.id)))}
       else if(o.status==='built'){S.dadSeen=S.dadSeen||{};if(!S.dadSeen[o.id]){S.dadSeen[o.id]=1;const m=`✅ Dad built the idea you said yes to: "${(o.text||'').slice(0,60)}"`;toast(m,'gold',9000);mailLog(m);save(true)}try{await dbNS.doc('offers/'+o.id).delete()}catch(e){}}continue}
     if(o.kind){if(o.status==='open'&&!cuTold.has(o.id)){cuTold.add(o.id);toast(o.kind==='idea'?`💡 ${o.fromName} has an idea for the game: "${(o.text||'').slice(0,60)}". See Upgrades.`:o.kind==='upshare'?`📬 ${o.fromName} sent you an upgrade: ${o.up&&o.up.name}. See Upgrades.`:`📬 ${o.fromName} made an upgrade for you to approve: ${o.up&&o.up.name}. See Upgrades.`,'gold',8000)}continue}if(o.bulkTune&&o.gift&&o.status==='open'&&!S.offerDone[o.id]&&PROFILE.id===me){markDone(o.id);changed=true;try{await dbNS.doc('offers/'+o.id).update({status:'accepted',doneAt:Date.now()})}catch(e){}continue}
     if(!(o.gift&&o.status==='open')||S.offerDone[o.id]||offerBusy.has(me+':'+o.id)||PROFILE.id!==me)continue;offerBusy.add(me+':'+o.id);
@@ -9204,7 +9206,7 @@ async function settleOffers(){if(!PROFILE||!dbNS)return;const me=PROFILE.id;S.of
     else if(o.cash>0){const c=Math.round(+o.cash*100)/100;S.cash+=c;mailLog(`💵 ${o.fromName} sent you ${money(c)}.`);toast(`💵 ${o.fromName} sent you ${money(c)}!`,'gold',8000);updateHeader()}
     else{mailLog(`🎁 ${o.fromName} sent you ${cardsTxt(o.give)}.`);toast(`🎁 ${o.fromName} sent you ${plural(o.give.length,'card')}: ${cardsTxt(o.give)}!`,'gold',8000)}
     try{await dbNS.doc('offers/'+o.id).update({status:'accepted',doneAt:Date.now()})}catch(e){}}
-  for(const o of OFF_OUT){if(o.kind==='idea'){if(o.status!=='open')await ideaSettle(o);continue}
+  for(const o of OFF_OUT){if(o.kind==='sortreq'||o.kind==='sortjob'||o.kind==='sortdone')continue;if(o.kind==='idea'){if(o.status!=='open')await ideaSettle(o);continue}
     if(o.kind==='dadidea'){S.dadSeen=S.dadSeen||{};if((o.status==='yes'||o.status==='no')&&S.dadSeen[o.id]!==o.status){S.dadSeen[o.id]=o.status;const t=(o.text||'').slice(0,60),m=o.status==='yes'?`👍 ${o.toName} said YES to your idea: "${t}". See Upgrades to build it.`:`👎 ${o.toName} said no to your idea: "${t}"`;toast(m,'gold',9000);mailLog(m);changed=true}continue}if(o.status==='open'||S.offerDone[o.id]||offerBusy.has(me+':'+o.id)||PROFILE.id!==me)continue;offerBusy.add(me+':'+o.id);markDone(o.id);changed=true;
     if(o.kind==='upshare'){const nm=o.toName||'They',n=(o.up&&o.up.name)||'your upgrade';toast(o.status==='accepted'?`${nm} added "${n}" to their Upgrades.`:`${nm} passed on "${n}".`,'good',6000);mailLog(o.status==='accepted'?`${nm} added your upgrade "${n}".`:`${nm} passed on your upgrade "${n}".`);try{await dbNS.doc('offers/'+o.id).delete()}catch(e){}continue}
     if(o.kind==='upgrade'){cuSettle(o);try{await dbNS.doc('offers/'+o.id).delete()}catch(e){}continue}const nm=o.toName||'They';
@@ -9729,7 +9731,7 @@ function memoRoom(){
   const itHTML=top.length?`<div class="memoShelf">${top.map(it=>`<div class="memoIt"><div class="memoArt">${memoArt(it)}</div><b>${esc(it.name)}</b><div class="v">${money(it.v||0)}</div>${it.kept?'<div class="k">🏠 kept</div>':'<div class="k">for sale</div>'}</div>`).join('')}</div>`:`<p class="note" style="color:#e8d6b0;padding:6px 6px 14px;margin:0">Nothing signed yet. Win storage units at BidBarn and keep the best signed stuff!</p>`;
   modal(`<h2>🏆 Memorabilia Room</h2><p class="note" style="margin:0">Your best signed stuff, all in one place.</p><div class="memoWall"><h3>🖊️ Signed memorabilia · ${items.length} piece${items.length===1?'':'s'} · ${money(tv)}</h3>${itHTML}</div><button class="btn go" data-close>Close</button>`);
 }
-function memBtnShow(){const b=$('#memBtn');if(b)b.style.display=S.memFound?'':'none'}
+function memBtnShow(){const b=$('#memBtn');if(b)b.style.display=S.memFound?'':'none';helpBtnShow()}
 function memOpen(secret){const first=!S.memFound;if(first){S.memFound=true;save('now');memBtnShow()}
   if(modalOpen&&!$('#memHub'))return;const st=memState(),d=memDupes().length;
   modal(`<div id="memHub" style="width:100%">${first&&secret?`<div style="font-size:54px;line-height:1">🤫</div><h2>You found Grandpa's secret game!</h2><div class="letter">Kiddo, when it rained we'd lay out our doubles face down on the kitchen table and play Memory. Your grandmother always won. Let's see if you can beat her.<br><br>— Grandpa</div>`:`<h2>🃏 Grandpa's Memory</h2>`}
@@ -10436,6 +10438,98 @@ async function buddyPay(id){const n=(S.buddyOwed||{})[id]||0;if(!n||!dbNS)return
   const doc={from:PROFILE.id,fromName:PROFILE.name,to:id,toName:to.name,give:[],want:[],gift:true,box:true,cash,packs:[],tboxes:[],insta:0,note:`Thanks for helping me sort! You sorted ${num(n)} cards in my ${LOCS[S.loc]?LOCS[S.loc].long:'shed'}.`,status:'open',at:Date.now(),big:{},wantBig:{}};
   try{await dbNS.doc('offers/'+oid).set(doc);outAdd({...doc,id:oid})}catch(e){S.buddyOwed[id]=(S.buddyOwed[id]||0)+n}}
 function buddyStop(id){if((S.buddyOwed||{})[id])buddyPay(id);S.buddies=(S.buddies||[]).filter(x=>x!==id)}
+/* ---------- Help Dad sort (Colton's idea, Dec 2026) ----------
+   Colton asks for N cards from Will's current room (sortreq). Will's open game draws them with drawFromPile (so box order and 1/1 spots stay right)
+   and sends a sealed job (sortjob). Colton flips the job on his own save; the result (sortdone: keepers + cash) goes back to Will, who pays $2 a card.
+   Colton never opens Will's save. If Will's game is closed the request just waits. */
+const HELP_MAX=5000,HELP_PAY=2;
+const willProfile=()=>allProfiles().find(p=>(p.name||'').trim().toLowerCase()==='will');
+function helpBtnShow(){const b=$('#helpBtn');if(b)b.style.display=(isColton()&&dbNS)?'':'none'}
+const helpDoc=(kind,to,extra)=>({kind,from:PROFILE.id,fromName:PROFILE.name,to:to.id,toName:to.name,status:'open',at:Date.now(),...extra});
+const helpId=()=>'o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+async function helpWill(o){ // runs on Will's game only
+  if(!isWill()||!dbNS||!PROFILE)return;S.offerDone=S.offerDone||{};
+  if(o.kind==='sortreq'){if(o.status!=='open'||S.offerDone[o.id]||offerBusy.has('hw:'+o.id))return;offerBusy.add('hw:'+o.id);
+    const to=allProfiles().find(p=>p.id===o.from)||{id:o.from,name:o.fromName};markDone(o.id);
+    const rate=up('bulk')?1:.5,ks=[];let kf='';
+    if(S.loc!=='auction'&&S.pile>0){const n=Math.min(HELP_MAX,Math.max(1,Math.floor(+o.n)||1),S.pile);
+      for(let i=0;i<n&&S.pile>0;i++){const c=drawFromPile(false);if(!c)break;ks.push(key(c));kf+=(isHit(c)||helpsSet(c)||isSteam(c))?'1':'0'}}
+    const room=LOCS[S.loc]?LOCS[S.loc].long:'the shed';
+    S.helpOut=(S.helpOut||[]).concat([{id:helpId(),doc:helpDoc('sortjob',to,{cards:ks.join(','),kf,rate,n:ks.length,room,reqId:o.id})}]);
+    if(ks.length){S.stats.flips+=ks.length;checkAttic();if(S.pile<=0)checkEnd();renderAside&&renderAside();updateHeader()}
+    save(true);await helpFlush();try{await dbNS.doc('offers/'+o.id).delete()}catch(e){}return}
+  if(o.kind==='sortdone'){if(S.offerDone[o.id]||offerBusy.has('hw:'+o.id))return;offerBusy.add('hw:'+o.id);markDone(o.id);
+    const ask=new Set((o.ask||'').split(',').filter(Boolean)),ks=(o.kept||'').split(',').filter(Boolean).filter(k=>!ask.has(k)),n=+o.n||0,ones=[];
+    ks.forEach(k=>{const c=fromKey(k);addCard(c,'auto');if(isOne(c)){S.finds.unshift({k,src:'auto'});ones.push(c)}});S.finds=S.finds.slice(0,8);
+    addXP(Math.ceil(n/5));
+    const m=`🧰 ${o.fromName} sorted ${num(n)} cards for you: ${num(ks.length)} to your binder${ask.size?` and ${num(ask.size)} he asked to keep`:''}.`;mailLog(m);toast(m,'gold',9000);
+    ones.forEach(c=>{const t=`🎉 ${o.fromName} found a ${parName(c)} 1/1 for you: ${cardTitle(c)}!`;mailLog(t);toast(t,'gold',12000)});
+    if(ask.size){S.helpAsks=(S.helpAsks||[]).concat([{id:o.id,from:o.from,fromName:o.fromName,keys:[...ask]}]);queueModal(()=>helpAskModal())}
+    if(n)helpPay(o.from,o.fromName,n);updateHeader();save(true);try{await dbNS.doc('offers/'+o.id).delete()}catch(e){}}
+}
+function helpAskModal(){const a=(S.helpAsks||[])[0];if(!a)return;
+  const top=a.keys.map(fromKey).sort((x,y)=>valueOf(y)-valueOf(x)).slice(0,12);
+  const m=modal(`<h2>🧰 ${esc(a.fromName)} wants to keep ${num(a.keys.length)} card${a.keys.length===1?'':'s'}</h2><p>He picked these from the pile he sorted for you. Say yes and they go to his binder.</p><div class="vgrid" id="haG" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center"></div>${a.keys.length>12?`<p>…and ${num(a.keys.length-12)} more.</p>`:''}<div class="row2"><button class="btn go" id="haY">Yes, he can keep them</button><button class="btn" id="haN">No, to my binder</button></div>`,{locked:true});
+  const g=$('#haG',m);top.forEach(c=>{const cv=document.createElement('canvas');drawCard(cv,c,80);cv.style.width='80px';g.appendChild(cv)});
+  const fin=async yes=>{S.helpAsks.shift();if(yes){const to=allProfiles().find(p=>p.id===a.from);const doc={from:PROFILE.id,fromName:PROFILE.name,to:a.from,toName:(to&&to.name)||a.fromName,give:a.keys,want:[],gift:true,cash:0,status:'open',at:Date.now(),big:{},wantBig:{}};
+      try{await dbNS.doc('offers/'+helpId()).set(doc);mailLog(`🎁 ${a.fromName} gets to keep ${num(a.keys.length)} cards.`)}catch(e){a.keys.forEach(k=>addCard(fromKey(k),'auto'));toast("Couldn't send them. They went to your binder.")}}
+    else a.keys.forEach(k=>addCard(fromKey(k),'auto'));
+    save(true);closeModal();if((S.helpAsks||[]).length)setTimeout(helpAskModal,200)};
+  $('#haY',m).onclick=()=>fin(true);$('#haN',m).onclick=()=>fin(false)}async function helpFlush(){if(!dbNS||!(S.helpOut||[]).length)return;const q=S.helpOut.slice();
+  for(const x of q){try{await dbNS.doc('offers/'+x.id).set(x.doc);S.helpOut=S.helpOut.filter(y=>y.id!==x.id)}catch(e){break}}save(true)}
+async function helpPay(id,name,n){const cash=n*HELP_PAY,oid=helpId();
+  const doc={from:PROFILE.id,fromName:PROFILE.name,to:id,toName:name,give:[],want:[],gift:true,box:true,cash,packs:[],tboxes:[],insta:0,note:`Thanks for helping me sort! You sorted ${num(n)} cards.`,status:'open',at:Date.now(),big:{},wantBig:{}};
+  try{await dbNS.doc('offers/'+oid).set(doc);outAdd({...doc,id:oid})}catch(e){}}
+async function helpTake(o){ // runs on Colton's game
+  if(!isColton()||!dbNS)return;S.offerDone=S.offerDone||{};
+  if(S.offerDone[o.id]){try{await dbNS.doc('offers/'+o.id).delete()}catch(e){}return}
+  if(S.helpJob)return;markDone(o.id);S.helpReq=null;
+  if(!o.n)toast("Dad's room has nothing to sort right now. Try again later.",'',7000);
+  else{S.helpJob={id:o.id,cards:o.cards,kf:o.kf,rate:+o.rate||.5,n:o.n,room:o.room,i:0,sold:0,money:0,kept:[]};toast(`🧰 Dad's pile is ready: ${num(o.n)} cards! Tap 🧰 Help Dad sort.`,'gold',9000)}
+  save(true);try{await dbNS.doc('offers/'+o.id).delete()}catch(e){}}
+async function helpModal(){
+  if(S.helpJob){helpSort();return}
+  const w=willProfile();if(!w||!dbNS){toast('Dad needs to be online to help him sort.');return}
+  let sm=cloudProfiles[w.id]&&cloudProfiles[w.id].summary;try{const d=await dbNS.doc('profiles/'+w.id).get();if(d.exists&&d.data().summary){sm=d.data().summary;if(cloudProfiles[w.id])cloudProfiles[w.id].summary=sm}}catch(e){}
+  const pile=sm?+sm.pile||0:0,room=sm&&sm.room?sm.room:'his current room',req=S.helpReq;
+  const opts=[500,1000,2500,5000].filter(n=>n<pile);if(pile>0)opts.push(Math.min(pile,HELP_MAX));
+  const un=[...new Set(opts)];
+  const m=modal(`<h2>🧰 Help Dad sort</h2>${req?`<p>Your request for <b>${num(req.n)}</b> cards is waiting. It gets filled when Dad's game is open.</p><div class="row2"><button class="btn" id="hpCancel">Take it back</button><button class="btn go" data-close>OK</button></div>`
+    :sm&&sm.loc==='auction'?`<p>Dad is at a storage auction right now. Those lots are hand-sort only, so check back later.</p><div class="row2"><button class="btn go" data-close>OK</button></div>`
+    :pile<=0?`<p>${sm?`Dad has no cards left to sort in ${esc(room)}.`:"Couldn't see Dad's pile right now."}</p><div class="row2"><button class="btn go" data-close>OK</button></div>`
+    :`<p>Dad's in <b>${esc(room)}</b> with <b>${num(pile)}</b> cards left. Pick how many to take. You flip them on your iPad and the good ones go to Dad's binder. You earn $${HELP_PAY} a card!</p><div class="row2" style="flex-wrap:wrap">${un.map(n=>`<button class="btn" data-hn="${n}">${n===pile&&pile<=HELP_MAX?'All ':''}${num(n)}</button>`).join('')}</div><div class="row2"><button class="btn go" data-close>Not now</button></div>`}`);
+  m.querySelectorAll('[data-hn]').forEach(b=>b.onclick=()=>helpRequest(+b.dataset.hn));
+  const c=$('#hpCancel',m);if(c)c.onclick=async()=>{const r=S.helpReq;S.helpReq=null;save(true);if(r)try{await dbNS.doc('offers/'+r.id).delete()}catch(e){}closeModal()}}
+async function helpRequest(n){const w=willProfile();if(!w||!dbNS||S.helpReq||S.helpJob)return;const id=helpId();
+  try{await dbNS.doc('offers/'+id).set(helpDoc('sortreq',w,{n}));S.helpReq={id,n,at:Date.now()};save(true);closeModal();toast(`🧰 Asked Dad for ${num(n)} cards. They show up once his game is open.`,'gold',7000)}
+  catch(e){toast("Couldn't reach Dad's game. Try again.")}}
+function helpStep(n){const j=S.helpJob,ks=j.cards.split(',');let last=null,cnt=0,one=null;
+  while(n>0&&j.i<ks.length){const k=ks[j.i],c=fromKey(k),keep=j.kf[j.i]==='1';j.i++;n--;cnt++;last=c;
+    if(keep){j.kept.push(k);if(isOne(c)){one=c;break}}else{j.money+=valueOf(c)*j.rate;j.sold++}}
+  j.money=Math.round(j.money*100)/100;if(cnt)addXP(Math.ceil(cnt/10));return{last,cnt,one}}
+function helpSort(){const j=S.helpJob;if(!j)return;
+  const m=modal(`<h2>🧰 Sorting Dad's pile</h2><p id="hsInfo"></p><div id="hsCard" style="display:flex;justify-content:center;min-height:150px"></div><p id="hsLine" style="min-height:2.4em"></p>
+    <div class="row2"><button class="btn go" id="hsF1">Flip</button><button class="btn" id="hsF16">Flip 16</button><button class="btn" id="hsF100">Flip 100</button></div>
+    <div class="row2"><button class="btn" id="hsDone">Finish and review</button><button class="btn" data-close>Later</button></div>`);
+  let sure=false;
+  const paint=(r,msg)=>{const left=j.n-j.i;$('#hsInfo',m).innerHTML=`${esc(j.room||'Dad\'s room')}: <b>${num(j.i)}</b> of ${num(j.n)} flipped · ${num(j.kept.length)} for Dad's binder · ${money(j.money)} from commons`;
+    if(r&&r.last){const cv=document.createElement('canvas');drawCard(cv,r.last,120);cv.style.width='120px';const h=$('#hsCard',m);h.innerHTML='';h.appendChild(cv)}
+    $('#hsLine',m).textContent=msg||'';if(left<=0){$('#hsF1',m).disabled=$('#hsF16',m).disabled=$('#hsF100',m).disabled=true;$('#hsDone',m).textContent='All flipped! Review and send ✓'}};
+  const go=n=>{const r=helpStep(n);let msg='';if(r.one){msg=`🎉 A 1/1! ${cardTitle(r.one)} goes to Dad!`;toast(msg,'gold',8000)}else if(r.cnt>1)msg=`${r.cnt} flipped · last: ${cardTitle(r.last)}`;else if(r.last)msg=cardTitle(r.last);paint(r,msg);save()};
+  $('#hsF1',m).onclick=()=>go(1);$('#hsF16',m).onclick=()=>go(16);$('#hsF100',m).onclick=()=>go(100);
+  $('#hsDone',m).onclick=()=>{if(j.i<j.n&&!sure){sure=true;$('#hsDone',m).textContent=`Tap again: sort the other ${num(j.n-j.i)} automatically`;return}
+    if(j.i<j.n){const r=helpStep(j.n-j.i);if(r.one){paint(r,'🎉 A 1/1! It goes to Dad!');sure=false;return}}helpSend(m)};
+  paint(null,j.i?'Welcome back! Keep flipping.':'')}
+function helpReview(m){const j=S.helpJob,ks=j.kept.slice(),ask=new Set(),top=ks.map(k=>({k,c:fromKey(k)})).sort((x,y)=>valueOf(y.c)-valueOf(x.c)).slice(0,48);
+  m.querySelector('.mbox').innerHTML=`<h2>🧰 All sorted!</h2><p>${num(j.sold)} bulk cards sold: <b>${money(j.money)}</b> is yours. Dad's binder gets ${num(ks.length)} cards. Tap any you want to ask Dad if you can keep.</p><div id="hrG" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:46vh;overflow:auto"></div>${ks.length>48?`<p>…and ${num(ks.length-48)} more (the best ${48} are shown).</p>`:''}<p id="hrN"></p><div class="row2"><button class="btn go" id="hrGo">Send to Dad</button><button class="btn" data-close>Later</button></div>`;
+  const g=m.querySelector('#hrG'),note=()=>{m.querySelector('#hrN').textContent=ask.size?`Asking to keep ${ask.size} card${ask.size===1?'':'s'}`:''};
+  top.forEach(x=>{const w=document.createElement('div');w.style.cssText='position:relative;border-radius:8px;border:3px solid transparent';const cv=document.createElement('canvas');drawCard(cv,x.c,76);cv.style.width='76px';w.appendChild(cv);
+    w.onclick=()=>{if(ask.has(x.k)){ask.delete(x.k);w.style.borderColor='transparent'}else{ask.add(x.k);w.style.borderColor='#ffc65c'}note()};g.appendChild(w)});
+  m.querySelector('#hrGo').onclick=()=>helpSend(m,[...ask])}
+async function helpSend(m,ask){if(ask===undefined){helpReview(m);return}const j=S.helpJob,w=willProfile();if(!j||!w||!dbNS)return;
+  const doc=helpDoc('sortdone',w,{n:j.n,kept:j.kept.join(','),ask:(ask||[]).join(','),sold:j.sold,cash:0,jobId:j.id});
+  try{await dbNS.doc('offers/'+helpId()).set(doc)}catch(e){toast("Couldn't send it to Dad yet. Tap Send again in a minute.");return}
+  S.cash+=j.money;S.stats.sold+=j.sold;S.stats.earned+=j.money;S.helpJob=null;const t=`🧰 You sorted ${num(j.n)} cards for Dad and kept ${money(j.money)} from the bulk! He'll pay you $${num(j.n*HELP_PAY)} when his game is open.`;mailLog(t);toast(t,'gold',9000);updateHeader();save(true);closeModal()}
 function buddyModal(){const others=allProfiles().filter(p=>p.id!==PROFILE.id);if(!others.length){toast('There is nobody else in the family to sort with yet.');return}
   const sel=new Set(buddyList());
   const draw=()=>{const m=modal(`<h2>👥 Sort together</h2><p>Pick up to ${BUDDY_MAX} family players to help sort your pile. They find cards for you, and every ${BUDDY_PAY_EVERY} cards they sort, they get ${money(BUDDY_PAY_EVERY*BUDDY_PAY_PER)} as a thank-you. Higher levels sort faster.</p>
@@ -10493,7 +10587,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-12.0855';
+const APP_VERSION = '2026-12-12.1016';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -10508,7 +10602,7 @@ setInterval(checkForUpdate,5*60000);
 // quiet autosave every few seconds so a refresh or device switch loses almost nothing
 document.addEventListener('click',e=>{if(e.target&&e.target.id==='bkBtn'){showBackups();return}if(e.target&&e.target.id==='saveBtn'){save('now');const b=e.target;b.textContent='✓ Saved';setTimeout(()=>{b.textContent='💾 Save now'},1800)}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save('now')});
-$('#playerBtn').onclick=showPicker;$('#switchBtn').onclick=showPicker;$('#notesBtn').onclick=()=>notesModal();$('#memoBtn').onclick=()=>memoRoom();$('#jokeBtn').onclick=()=>jokeModal();$('#surBtn').onclick=()=>surHub();$('#memBtn').onclick=()=>memOpen();
+$('#playerBtn').onclick=showPicker;$('#switchBtn').onclick=showPicker;$('#notesBtn').onclick=()=>notesModal();$('#memoBtn').onclick=()=>memoRoom();$('#jokeBtn').onclick=()=>jokeModal();$('#surBtn').onclick=()=>surHub();$('#memBtn').onclick=()=>memOpen();$('#helpBtn').onclick=()=>helpModal();
 function syncArt(){CARD_CACHE.clear();cacheBytes=0;ART=S.art==='classic'?'classic':'arcade';const b=$('#styleBtn');if(b)b.textContent='Card art: '+(ART==='arcade'?'Arcade':'Classic')}
 $('#styleBtn').onclick=()=>{if(!PROFILE)return;S.art=ART==='arcade'?'classic':'arcade';syncArt();save(true);if(tab==='shed')renderHand();else render();toast(`Card art switched to ${ART==='arcade'?'Arcade':'Classic'}`)};
 function intro(){
