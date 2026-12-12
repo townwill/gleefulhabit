@@ -4961,6 +4961,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:78,d:'Dec 12',t:'Grade simulator',items:['🎰 New Simulator button on your graded slabs: resubmit until it comes back a 10! It tells you about how much money and time it will take for each grading speed, then you pick Accept or No thanks.']},
   {id:77,d:'Dec 12',t:'Help Dad sort',items:["🧰 Colton can now help Dad sort! Tap 🧰 Help Dad sort at the bottom, pick how many cards to take from Dad's pile, and flip them on your iPad. You keep the cash from selling the bulk, earn $2 a card, and can ask Dad if you can keep any of the cards. The good ones go to Dad's binder."]},
   {id:76,d:'Dec 12',t:'Flip 16 in the bulk boxes',items:['🃏 New Flip 16 cards button in the bulk boxes! Grab 16 cards in one tap. If a one-of-one is hiding in there, it stops right on it.']},
   {id:75,d:'Dec 12',t:'Colton\'s picks',items:['⭐ Night shed, Confetti, Session summary and Card counter now have their own switches in 🎁 Surprises, and they start turned on. Switch any of them off or on whenever you like.']},
@@ -8431,19 +8432,43 @@ function agFlush(){agT=0;agLast=Date.now();const p=S.agPend||[];if(!p.length)ret
   if(names.length)toast(`🤖 Auto Grader sent ${names.length===1?names[0]:names.length+' cards'} to Slab Happy.`,'good',5000);
   if(left.length&&why==='cash'&&!S.agCashTold){S.agCashTold=true;toast(`🤖 Auto Grader is waiting: not enough cash for the grading fee.`,'',6000)}
   if(!left.length)S.agCashTold=false;if(names.length||left.length!==p.length)save(true)}
-function tickGrading(){if((S.agPend||[]).length&&!agT&&Date.now()-agLast>30000)agFlush();if(runGradeQueue()&&tab==='binder')renderGrader();(S.grading||[]).forEach(x=>{if(!x.told&&!x.wait&&Date.now()>=x.ready){x.told=true;toast(`${P[fromKey(x.k).pid].name} is back from the grader! Reveal it in your Binder.`,'gold',7000);renderTabs();if(tab==='binder')renderGrader()}})}
+function tickGrading(){(S.grading||[]).filter(x=>x.sim&&!x.wait&&Date.now()>=x.ready).forEach(simAdvance);if((S.agPend||[]).length&&!agT&&Date.now()-agLast>30000)agFlush();if(runGradeQueue()&&tab==='binder')renderGrader();(S.grading||[]).forEach(x=>{if(!x.told&&!x.wait&&Date.now()>=x.ready){x.told=true;toast(`${P[fromKey(x.k).pid].name} is back from the grader! Reveal it in your Binder.`,'gold',7000);renderTabs();if(tab==='binder')renderGrader()}})}
 // crack the slab and try again: 50/50 the grade goes up or down (usually by 1, sometimes 2)
-function resubmit(k,tier,quiet){tier=gTier(tier||S.gradeTier);const say=quiet?()=>{}:toast;
+function regradeRoll(g,one){const step=Math.random()<.2?2:1,upOrDown=Math.random()<.5+.05*up('doctor')?1:-1;let ng=Math.max(one?8:1,Math.min(10,g+upOrDown*step));
+  // low slabs get a real second chance: about 2 in 3 come back 7 or better
+  if(g<=6&&Math.random()<.65+.03*up('doctor')){const r=Math.random();ng=r<.42?7:r<.77?8:r<.95?9:10}return ng}
+function resubmit(k,tier,quiet,sim){tier=gTier(tier||S.gradeTier);const say=quiet?()=>{}:toast;
   const c=fromKey(k);if(!c.g||!up('regrade'))return false;S.grading=S.grading||[];
   if((S.stacks[k]||0)-shelfCount(k)-scCount(k)<=0){say('Take it off the shelf or out of the showcase first.');return false}
   if(S.grading.length>=GQ_MAX){say(`That's ${GQ_MAX} cards at Slab Happy already. Reveal some first.`);return false}
   const raw={...c};delete raw.g;const fee=tierFee(raw,tier);if(S.cash<fee){say(`Resubmitting costs ${money(fee)}.`);return 'cash'}
-  const step=Math.random()<.2?2:1,upOrDown=Math.random()<.5+.05*up('doctor')?1:-1;let ng=Math.max(isOne(c)?8:1,Math.min(10,c.g+upOrDown*step));
-  // low slabs get a real second chance: about 2 in 3 come back 7 or better
-  if(c.g<=6&&Math.random()<.65+.03*up('doctor')){const r=Math.random();ng=r<.42?7:r<.77?8:r<.95?9:10}
+  const ng=regradeRoll(c.g,isOne(c));
   const pc=!!S.pc[k]&&S.stacks[k]<=1;S.cash-=fee;S.stats.gradeFees=(S.stats.gradeFees||0)+fee;removeCards(k,1);if(pc)delete S.pc[k];
-  const it=queueGrade({k:key(raw),g:ng,pc,re:c.g},tier);
+  if(sim){sim.n++;sim.spent+=fee}
+  const it=queueGrade({k:key(raw),g:ng,pc,re:c.g,...(sim?{sim}:{})},tier);
   say(`Cracked the ${c.g} and sent it back to Slab Happy (${GTIERS[tier].name}). ${it.wait?'It\'s in line.':'Fingers crossed.'}`);save(true);updateHeader();renderTabs();return true}
+/* ---------- Grade simulator (Colton's idea, Dec 2026): "resubmit until it's a 10". Monte Carlo over regradeRoll shows tries, cost and time per
+   grading speed; Accept starts a run: each time the slab comes back (tickGrading -> simAdvance) it is put in the binder and resubmitted
+   again until a 10, the cash runs out or SIM_CAP tries. */
+const SIM_CAP=200;
+function simStats(g,one,runs=3000){const t=[];let fail=0,sum=0;for(let r=0;r<runs;r++){let cur=g,n=0;while(cur<10&&n<SIM_CAP){cur=regradeRoll(cur,one);n++}if(cur<10)fail++;t.push(n);sum+=n}
+  t.sort((a,b)=>a-b);return{avg:sum/runs,p50:t[Math.floor(runs*.5)],p90:t[Math.floor(runs*.9)],fail:fail/runs}}
+function simModal(k){const c=fromKey(k);if(!c.g||c.g>=10||!up('regrade')){toast(c.g>=10?'It is already a 10!':'Needs Crack & Resubmit.');return}
+  if((S.stacks[k]||0)-shelfCount(k)-scCount(k)<=0){toast('Take it off the shelf or out of the showcase first.');return}
+  const st=simStats(c.g,isOne(c)),raw={...c};delete raw.g;const v0=valueOf(c),v10=valueOf({...c,g:10});
+  const rows=Object.entries(GTIERS).map(([id,o])=>{const fee=tierFee(raw,id),ms=o.ms();return{id,o,fee,ms,avgC:fee*st.avg,p90C:fee*st.p90,avgT:ms*st.avg,p90T:ms*st.p90}});
+  const m=modal(`<h2>🎰 Grade simulator</h2><p>Keep resubmitting your <b>${esc(cardTitle(c))}</b> until it comes back a <b class="g10">10</b>. It's worth ${money(v0)} now and <b style="color:var(--good)">${money(v10)}</b> as a 10. About <b>${st.avg.toFixed(1)}</b> tries on average (9 times out of 10 within ${st.p90}).${st.fail>.01?` There's a ${Math.round(st.fail*100)}% chance it takes more than ${SIM_CAP} tries, and then it stops.`:''}</p>
+    <div class="caacts">${rows.map(r=>`<div style="border:1px solid var(--line);border-radius:12px;padding:8px;margin:4px 0"><b>${r.o.name}</b> · ${money(r.fee)} a try<br>Usually about <b>${money(r.avgC)}</b> and <b>${msText(r.avgT)}</b> (bad luck: ${money(r.p90C)}, ${msText(r.p90T)})<br>That leaves you about <b style="color:${v10-v0-r.avgC>0?'var(--good)':'#ff8a7a'}">${money(v10-v0-r.avgC)}</b> ${v10-v0-r.avgC>=0?'ahead':'behind'}.<div class="row2"><button class="btn go" data-simgo="${r.id}" ${S.cash<r.fee?'disabled':''}>Accept · ${r.o.name}</button></div></div>`).join('')}</div>
+    <p class="note">It runs by itself while the game is open and stops at a 10 or when you run out of cash. Every try cracks the slab, so it can go down too.</p><div class="row2"><button class="btn" data-close>No thanks</button></div>`);
+  m.querySelectorAll('[data-simgo]').forEach(b=>b.onclick=()=>{const t=b.dataset.simgo;S.gradeTier=t;const sim={n:0,spent:0,g0:c.g,start:Date.now()};const r=resubmit(k,t,true,sim);if(r===true){closeModal(true);toast(`🎰 Simulator running (${GTIERS[t].name}). It keeps going until a 10.`,'gold',6000);if(tab==='binder')renderBinder()}else{toast(r==='cash'?'Not enough cash for the first try.':'Could not start that. Check the shelf and showcase.')}})}
+function simAdvance(x){const i=(S.grading||[]).indexOf(x);if(i<0)return;S.grading.splice(i,1);
+  const raw=fromKey(x.k),c={...raw,g:x.g},sim=x.sim,nm=P[raw.pid].name;
+  addCard(c,'grade');if(x.pc)S.pc[key(c)]=true;challengeEvent('grade',c);
+  const end=(msg,good)=>{S.stats.gradeGain=(S.stats.gradeGain||0)+valueOf(c)-valueOf({...raw,g:sim.g0});mailLog(msg);toast(msg,good?'gold':'',10000);if(good)fanfare()};
+  if(x.g>=10){end(`🎰 ${nm} came back a GEM MINT 10 after ${sim.n} tries (${money(sim.spent)})!`,true)}
+  else if(sim.n>=SIM_CAP)end(`🎰 Simulator stopped after ${sim.n} tries. ${nm} is a ${x.g}.`,false);
+  else{const r=resubmit(key(c),x.tier,true,sim);if(r!==true)end(`🎰 Simulator stopped: ${r==='cash'?'out of cash':'it could not resubmit'}. ${nm} is a ${x.g} after ${sim.n} tries (${money(sim.spent)}).`,false)}
+  save(true);updateHeader();renderTabs();if(tab==='binder')renderGrader()}
 function revealGrade(i){
   const x=S.grading[i];if(!x||x.wait||Date.now()<x.ready)return;S.grading.splice(i,1);
   const raw=fromKey(x.k),c={...raw,g:x.g};
@@ -10007,6 +10032,7 @@ function cardActions(k){
     <div class="caacts">
       ${one?'':btn('sell',`Sell · ${valTxt(c)}`,a>0,true)}
       ${!c.g?Object.entries(GTIERS).map(([id,o])=>btn('grade:'+id,`Grade ${o.name} · ${id==='express'&&S.freeExp>0?'FREE (wheel)':money(tierFee(c,id))} · ${msText(o.ms())}`,n-shelfCount(k)-scCount(k)>0,false)).join(''):up('regrade')?Object.entries(GTIERS).map(([id,o])=>btn('regrade:'+id,`Resubmit ${o.name} · ${money(tierFee({...c,g:0},id))} · ${msText(o.ms())}`,n-shelfCount(k)-scCount(k)>0)).join(''):''}
+      ${c.g&&c.g<10&&up('regrade')?btn('sim','🎰 Simulator: resubmit until a 10',n-shelfCount(k)-scCount(k)>0):''}
       ${S.level>=4&&!one&&!c.g?btn('trade','Trade 3 for 1',a>=3):''}
       ${S.level>=5&&!one?btn('shelf','Put on shelf',a>0&&S.shelf.length<shelfCap()):''}
       ${S.level>=5?btn('case','Showcase',n-shelfCount(k)-scCount(k)>0&&(S.showcase||[]).length<scSlots()):''}
@@ -10021,7 +10047,7 @@ function cardActions(k){
   m.querySelectorAll('[data-tobot]').forEach(b=>b.onclick=()=>{closeModal(true);pickTrader([k])});
   m.querySelectorAll('[data-send],[data-offer]').forEach(b=>b.onclick=()=>{const to=allProfiles().find(x=>x.id===(b.dataset.send||b.dataset.offer));if(!to)return;closeModal(true);if(b.dataset.send)giftBuilder(to,[k]);else playerBuilder(to,null,[k])});
   m.querySelectorAll('[data-ca]').forEach(b=>b.onclick=()=>{let x=b.dataset.ca,gt;if(x==='trash'){const r=trashAdd([k]);if(r.why&&!r.added)toast(r.why);else toast(`In the trash can (${trashList().length}/${TRASH_MAX})`);if(S.stacks[k])cardActions(k);else{closeModal(true);renderBinder()}return}if(x.includes(':')){[x,gt]=x.split(':');S.gradeTier=gt}
-    if(x==='sell')sell(k);else if(x==='regrade'){const V=valueOf(c);if(V>=1000){const m2=modal(`<h2>Crack this slab?</h2><p>Your ${esc(cardTitle(c))} is worth <b style="color:var(--good)">${money(V)}</b>. It's a coin flip: the grade could go up, or it could go down.</p><div class="row2"><button class="btn go" id="reYes">Crack it and resubmit</button><button class="btn" data-close>Keep the ${c.g}</button></div>`);$('#reYes',m2).onclick=()=>{resubmit(k,gt);closeModal(true);renderBinder()};return}resubmit(k,gt);renderGrader()}else if(x==='grade'){sendToGrader(k,{tier:gt});renderGrader()}else if(x==='trade'){closeModal(true);tradeUp(k);renderBinder();return}else if(x==='shelf')toShelf(k);else if(x==='case')toShowcase(k);else if(x==='pc')togglePC(k);
+    if(x==='sim'){closeModal(true);simModal(k);return}if(x==='sell')sell(k);else if(x==='regrade'){const V=valueOf(c);if(V>=1000){const m2=modal(`<h2>Crack this slab?</h2><p>Your ${esc(cardTitle(c))} is worth <b style="color:var(--good)">${money(V)}</b>. It's a coin flip: the grade could go up, or it could go down.</p><div class="row2"><button class="btn go" id="reYes">Crack it and resubmit</button><button class="btn" data-close>Keep the ${c.g}</button></div>`);$('#reYes',m2).onclick=()=>{resubmit(k,gt);closeModal(true);renderBinder()};return}resubmit(k,gt);renderGrader()}else if(x==='grade'){sendToGrader(k,{tier:gt});renderGrader()}else if(x==='trade'){closeModal(true);tradeUp(k);renderBinder();return}else if(x==='shelf')toShelf(k);else if(x==='case')toShowcase(k);else if(x==='pc')togglePC(k);
     save(true);if(S.stacks[k]&&x!=='sell'&&x!=='grade')cardActions(k);else{closeModal(true);renderBinder()}});
 }
 // Select mode: send the picked cards to family, or start a trade with them (1/1s only go to family)
@@ -10587,7 +10613,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-12.1016';
+const APP_VERSION = '2026-12-12.1359';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
