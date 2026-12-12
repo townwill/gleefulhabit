@@ -4961,6 +4961,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:75,d:'Dec 12',t:'Colton\'s picks',items:['⭐ Night shed, Confetti, Session summary and Card counter now have their own switches in 🎁 Surprises, and they start turned on. Switch any of them off or on whenever you like.']},
   {id:74,d:'Dec 12',t:'Bulk boxes: no more Steady hands',items:['🤲 The Steady hands meter is gone from the bulk boxes. Flip as fast as you like! Helpers and buddies now sort all four rows of every box.']},
   {id:73,d:'Dec 12',t:'Trash Grabber',items:['🦾 New upgrade: Trash Grabber! Carry ALL the trash bags and broken junk out in one click. The whole haul takes just 5 seconds.']},
   {id:72,d:'Dec 10',t:'Memorabilia Room',items:['🏆 New Memorabilia Room (button at the bottom)! See your best signed jerseys, balls and more from storage auctions on one wall.']},
@@ -5131,7 +5132,7 @@ function irlGift(){if(!PROFILE||!isColton())return;S.irl=S.irl||{n:0,day:''};con
   const c={pid:pl.id,year:r.year,par:18};addCard(c,'gift');save('now');mailLog(`🃏 IRL to Digital: ${r.note} It's in your Binder.`);
   queueModal(()=>showCardModal(c,{title:'IRL to Digital',sub:`Dad scanned a real card from your collection into the game: ${r.note} It's invaluable, so it can't be sold or traded, but you can grade it. Another one tomorrow!`,reveal:true}))}
 async function choose(p){
-  setTimeout(notesCheck,2500);setTimeout(tgGift,3500);setTimeout(cousyGift,4000);setTimeout(cousyGift2,4800);setTimeout(deniGift,5200);setTimeout(splashGift,6000);setTimeout(irlGift,5600);setTimeout(ctGift,6400);setTimeout(juryNote,7200);setTimeout(snowTick,3000);
+  setTimeout(notesCheck,2500);setTimeout(tgGift,3500);setTimeout(cousyGift,4000);setTimeout(cousyGift2,4800);setTimeout(deniGift,5200);setTimeout(splashGift,6000);setTimeout(surPicksInit,3000);setTimeout(irlGift,5600);setTimeout(ctGift,6400);setTimeout(juryNote,7200);setTimeout(snowTick,3000);
   if(PROFILE&&PROFILE.id!==p.id)save('now');
   PROFILE=null;await freshCloud(p.id);
   PROFILE={id:p.id,name:p.name,color:p.color};
@@ -10330,12 +10331,18 @@ const SUR_TOOLS={
     const m=modal(`<h2>🏆 Hall of fame</h2>${ks.length?ks.map(([k,v],i)=>`<p style="margin:8px 0"><b>${i+1}.</b> ${esc(cardTitle(fromKey(k)))} · <b style="color:var(--good)">${money(v)}</b> <button class="btn sm" data-hk="${k}">Look</button></p>`).join(''):'<p>No cards yet.</p>'}<div class="row2"><button class="btn go" data-close>Close</button></div>`);
     m.querySelectorAll('[data-hk]').forEach(b=>b.onclick=()=>{closeModal(true);showCardModal(fromKey(b.dataset.hk))})}
 };
-function surHub(){const cur=S.sur&&S.sur.day===surDay()&&SUR_BY[S.sur.id],kept=(S.surKept||[]).map(id=>SUR_BY[id]).filter(Boolean);
+// Colton's picks (Dec 12 2026): four surprises he asked for get a permanent on/off switch in the Surprises hub, and start on (once, S.surPicks)
+const SUR_PICKS=['night','confetti','session','owned'];
+function surPicksInit(){if(!PROFILE||!isColton()||S.surPicks)return;S.surPicks=true;S.surKept=(S.surKept||[]).slice();S.surNo=(S.surNo||[]).filter(x=>!SUR_PICKS.includes(x));SUR_PICKS.forEach(id=>{if(!S.surKept.includes(id))S.surKept.push(id)});save('now');surApply();surInfo()}
+function surHub(){const cur=S.sur&&S.sur.day===surDay()&&SUR_BY[S.sur.id],kept=(S.surKept||[]).filter(id=>!SUR_PICKS.includes(id)).map(id=>SUR_BY[id]).filter(Boolean);
   const left=SUR.filter(x=>!(S.surKept||[]).includes(x.id)&&!(S.surNo||[]).includes(x.id)).length;
   const row=(x,btns)=>`<div style="padding:8px 0;border-top:1px solid var(--line)"><b>${x.ico} ${esc(x.name)}</b><div class="note">${esc(x.desc)}</div><div class="row2" style="justify-content:flex-start;gap:6px;margin-top:6px">${btns}</div></div>`;
   const open=x=>x.kind==='tool'?`<button class="btn sm go" data-so="${x.id}">Open</button>`:'';
   const curOn=cur&&!(S.surNo||[]).includes(cur.id)&&!(S.surKept||[]).includes(cur.id);
-  const m=modal(`<h2>🎁 Surprises</h2><p class="note">A new surprise shows up every morning at 6. You try it for a day, then keep it or remove it.</p>${curOn?`<h3 style="margin:10px 0 0">Today's surprise</h3>${row(cur,open(cur)+(cur.kind==='treat'?'':`<button class="btn sm" data-sk="${cur.id}">Keep it now</button><button class="btn sm" data-sr="${cur.id}">Remove it</button>`))}`:'<p>No surprise to try right now.</p>'}${kept.length?`<h3 style="margin:14px 0 0">Kept</h3>${kept.map(x=>row(x,open(x)+`<button class="btn sm" data-sr="${x.id}">Remove</button>`)).join('')}`:''}<p class="note" style="margin-top:12px">${left} surprise${left===1?'':'s'} still to discover.</p><div class="row2"><button class="btn go" data-close>Close</button></div>`);
+  const m=modal(`<h2>🎁 Surprises</h2><p class="note">A new surprise shows up every morning at 6. You try it for a day, then keep it or remove it.</p><h3 style="margin:10px 0 0">⭐ Colton's picks</h3>${SUR_PICKS.map(id=>{const x=SUR_BY[id],on=(S.surKept||[]).includes(id)&&!(S.surNo||[]).includes(id);return row(x,(on&&x.kind==='tool'?open(x):'')+`<button class="btn sm${on?' go':''}" data-sp="${id}">${on?'On ✓ (tap to turn off)':'Turn on'}</button>`)}).join('')}${curOn?`<h3 style="margin:10px 0 0">Today's surprise</h3>${row(cur,open(cur)+(cur.kind==='treat'?'':`<button class="btn sm" data-sk="${cur.id}">Keep it now</button><button class="btn sm" data-sr="${cur.id}">Remove it</button>`))}`:'<p>No surprise to try right now.</p>'}${kept.length?`<h3 style="margin:14px 0 0">Kept</h3>${kept.map(x=>row(x,open(x)+`<button class="btn sm" data-sr="${x.id}">Remove</button>`)).join('')}`:''}<p class="note" style="margin-top:12px">${left} surprise${left===1?'':'s'} still to discover.</p><div class="row2"><button class="btn go" data-close>Close</button></div>`);
+  m.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const id=b.dataset.sp,on=(S.surKept||[]).includes(id)&&!(S.surNo||[]).includes(id);
+    if(on){S.surKept=(S.surKept||[]).filter(x=>x!==id);if(!(S.surNo||[]).includes(id))S.surNo=(S.surNo||[]).concat(id)}else{S.surNo=(S.surNo||[]).filter(x=>x!==id);if(!(S.surKept||[]).includes(id))S.surKept=(S.surKept||[]).concat(id)}
+    save('now');closeModal(true);surApply();surInfo();surHub()});
   m.querySelectorAll('[data-so]').forEach(b=>b.onclick=()=>{closeModal(true);SUR_TOOLS[b.dataset.so]()});
   m.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{const id=b.dataset.sk;S.surKept=(S.surKept||[]).concat(id);if(S.sur&&S.sur.id===id)S.sur.decided=true;save('now');closeModal(true);surApply();surHub()});
   m.querySelectorAll('[data-sr]').forEach(b=>b.onclick=()=>{const id=b.dataset.sr;S.surKept=(S.surKept||[]).filter(x=>x!==id);if(!(S.surNo||[]).includes(id))S.surNo=(S.surNo||[]).concat(id);if(S.sur&&S.sur.id===id)S.sur.decided=true;save('now');closeModal(true);surApply();surInfo();surHub()})}
@@ -10474,7 +10481,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-12.0844';
+const APP_VERSION = '2026-12-12.0847';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
