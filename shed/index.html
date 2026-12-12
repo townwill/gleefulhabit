@@ -4694,6 +4694,7 @@ const UPGRADES = [
   {id:'gemhunter',name:'Gem Hunter',cost:300000,max:1,lv:5,desc:'Slab Happy never gives you a grade below 5 again.'},
   {id:'brainboost',name:'Brain Boost',cost:350000,max:1,lv:5,desc:'Every bit of XP you earn counts 25% more.'},
   {id:'spectrade',name:'Special Traders',cost:250000,max:1,lv:5,desc:'Two new traders show up in the Trade tab: High Roller Harry, who only deals in gem mints, autos and superstars, and Mystery Mo, whose cards stay face down until they\'re yours.'},
+  {id:'trashgrab',name:'Trash Grabber',cost:25000,max:1,lv:5,desc:"Colton's idea. Carries ALL the trash bags and broken junk out in one click, and the whole haul takes just 5 seconds."},
   {id:'autograde',name:'Auto Grader',cost:150000,max:1,lv:5,desc:"Colton's idea. Every raw card worth $450 or more that you get goes straight to Slab Happy at your grading speed. 1/1s and starred cards stay with you. Turn it on or off in the Binder."},
   {id:'goldpass',name:'Golden Grader Pass',cost:400000,max:1,lv:5,desc:'Grading costs half price at every speed, Express too.'},
   {id:'nopizza',name:'Pizza Remover',cost:5000,max:2,grow:4,lv:6,desc:'No more shift timer. Level 1: your helper works with no clock, and pizza breaks just happen at random. Level 2: no pizza, no timer, no shifts. Your helper sorts until the pile is empty.'},
@@ -4960,6 +4961,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:73,d:'Dec 12',t:'Trash Grabber',items:['🦾 New upgrade: Trash Grabber! Carry ALL the trash bags and broken junk out in one click. The whole haul takes just 5 seconds.']},
   {id:72,d:'Dec 10',t:'Memorabilia Room',items:['🏆 New Memorabilia Room (button at the bottom)! See your best signed jerseys, balls and more from storage auctions on one wall.']},
   {id:71,d:'Dec 9',t:'Squish Pals',items:['🧸 New insert cards: Squish Pals! Chunky little figures with great big heads. Keep your eyes open, they are a secret!','🤫 Nobody will tell you where they hide. When you find your first one, a new set shows up in the Sets tab.'],},
   {id:70,d:'Dec 9',t:'Jury duty day',items:['⚖️ Dad has jury duty today, so Grandpa is in charge: no breaks, no time limits and no card show tickets. Play all you like!'],},
@@ -6272,13 +6274,16 @@ const AUC_TRIP_MS=5000,aucBags=it=>Math.max(8,Math.min(25,Math.round((it.fee||20
 function aucHaul(it){const N=aucBags(it);it.hauled=it.hauled||0;let busy=false;
   const draw=()=>{const left=N-it.hauled;
     const m=modal(aucShell(`<div id="trStage" class="bbneg"><h3 style="margin:0">🗑️ Hauling the trash</h3><p>Carry every bag out to the dumpster, one trip at a time. Then the dump charges <b>${aucM(it.fee)}</b>.</p>
-      <div class="trbags">${Array.from({length:N},(_,k)=>`<button class="trbag${k<it.hauled?' gone':''}" data-bag="${k}"${k<it.hauled?' disabled':''}>${k<it.hauled?'✓':'🗑️'}</button>`).join('')}</div>
+      ${left&&up('trashgrab')?'<div class="row2"><button class="btn go" id="trAll">🦾 Grab all '+left+' bag'+(left>1?'s':'')+' (5 sec)</button></div>':''}<div class="trbags">${Array.from({length:N},(_,k)=>`<button class="trbag${k<it.hauled?' gone':''}" data-bag="${k}"${k<it.hauled?' disabled':''}>${k<it.hauled?'✓':'🗑️'}</button>`).join('')}</div>
       <div class="trbar"><i id="trBar" style="width:0%"></i></div><p id="trTxt" class="note">${left?`${left} bag${left>1?'s':''} to go. Tap a bag to carry it out.`:'All bags are in the dumpster!'}</p>
       ${left?'':`<div class="row2"><button class="btn go" id="trPay"${S.cash<it.fee?' disabled':''}>Pay the dump ${aucM(it.fee)}</button></div>${S.cash<it.fee?'<p class="note">Not enough cash for the dump fee yet.</p>':''}`}
       <div class="row2"><button class="btn sm" id="trLater">Finish later</button></div></div>`,'stuff'),{locked:true});
     m.querySelector('.mbox').classList.add('wide','bbbox');m.querySelectorAll('[data-bb]').forEach(b=>b.disabled=true);
     $('#trLater',m).onclick=()=>{if(busy)return;save(true);aucStuff()};
     const pay=$('#trPay',m);if(pay)pay.onclick=()=>{if(S.cash<it.fee)return;S.cash-=it.fee;S.aucItems=(S.aucItems||[]).filter(x=>x!==it);toast(`Trash gone! The dump charged ${aucM(it.fee)}.`);save(true);updateHeader();aucStuff()};
+    const all=$('#trAll',m);if(all)all.onclick=()=>{if(busy)return;busy=true;all.disabled=true;m.querySelectorAll('.trbag').forEach(x=>{x.disabled=true;if(!x.classList.contains('gone'))x.textContent='🚶'});$('#trLater',m).disabled=true;
+      const t0=Date.now(),bar=$('#trBar',m),txt=$('#trTxt',m),T=window.AUC_GRAB||5000;const iv=setInterval(()=>{if(!document.getElementById('trStage')){clearInterval(iv);busy=false;return}const f=Math.min(1,(Date.now()-t0)/T);bar.style.width=(f*100)+'%';txt.textContent=f<.5?'The grabber is scooping up every bag…':'Heave! All of it, at once.';
+        if(f>=1){clearInterval(iv);busy=false;it.hauled=N;save(true);draw()}},120)};
     m.querySelectorAll('.trbag:not(.gone)').forEach(b=>b.onclick=()=>{if(busy)return;busy=true;b.textContent='🚶';m.querySelectorAll('.trbag').forEach(x=>x.disabled=true);$('#trLater',m).disabled=true;
       const t0=Date.now(),bar=$('#trBar',m),txt=$('#trTxt',m);const iv=setInterval(()=>{if(!document.getElementById('trStage')){clearInterval(iv);busy=false;return}const f=Math.min(1,(Date.now()-t0)/(window.AUC_TRIP||AUC_TRIP_MS));bar.style.width=(f*100)+'%';txt.textContent=f<.5?'Walking it out to the dumpster…':'Heave! …and back for the next one.';
         if(f>=1){clearInterval(iv);busy=false;it.hauled++;save(true);draw()}},120)})};
@@ -10137,7 +10142,7 @@ function renderUpgrades(v){
     ['Money and trading',['loupe','bulk','vip','spectrade'],'More cash for your cards, cheaper packs, and new traders to swap with.'],
     ['Grading',['doctor','regrade','sleeves','gemhunter','goldpass','express','autograde'],'Better grades from Slab Happy, cheaper and faster.'],
     ['The shop',['shelf','megacounter','sign','signplus','counterpp','clerk','line','bigline','case'],'Your card shop: more customers, more shelf and counter space, and a bigger showcase for tips.'],
-    ['Extras',['randbreak','brainboost'],'Odds and ends: surprise break times and bonus XP.']];
+    ['Extras',['randbreak','brainboost','trashgrab'],'Odds and ends: surprise break times and bonus XP.']];
   v.innerHTML=groups.map(([g,ids,blurb])=>`<h3 class="sech">${g}</h3><p class="note" style="margin:-6px 0 10px">${blurb}</p><div class="grid">${ids.map(id=>{const u=UPGRADES.find(x=>x.id===id);const l=up(id),ru=u.req&&UPGRADES.find(x=>x.id===u.req),needs=ru&&up(u.req)<ru.max,locked=S.level<u.lv||needs,maxed=l>=u.max,cost=upCost(u);
     return `<div class="up${locked?' locked':''}${maxed?' maxed':''}"><h4>${esc(upName(u))}${u.max>1?`<small>Lv ${l}/${u.max}</small>`:maxed?'<small style="color:var(--good)">Owned</small>':''}</h4><p>${esc(u.desc)}</p>${locked?`<button class="btn" disabled>${needs?`Needs ${esc(ru.name)} level ${ru.max} first`:`Unlocks at level ${u.lv}`}</button>`:maxed?'':`<button class="btn ${S.cash>=cost?'go':''}" data-buy="${id}" ${S.cash>=cost?'':'disabled'}>Buy · ${money(cost)}</button>`}</div>`}).join('')}</div>`).join('');
   v.insertAdjacentHTML('afterbegin',dadHTML()+ideaHTML());ideaWire(v);dadWire(v);
@@ -10522,7 +10527,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-10.1455';
+const APP_VERSION = '2026-12-12.0640';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
