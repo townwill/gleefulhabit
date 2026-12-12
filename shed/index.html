@@ -4961,7 +4961,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
-  {id:78,d:'Dec 12',t:'Grade simulator',items:['🎰 New Simulator button on your graded slabs: resubmit until it comes back a 10! It tells you about how much money and time it will take for each grading speed, then you pick Accept or No thanks.']},
+  {id:78,d:'Dec 12',t:'Grade simulator',items:['🎰 New Simulator button on your graded slabs: resubmit until it comes back a 10! It tells you about how much money and time it will take for each grading speed, then you pick Accept or No thanks. When it finally comes back a 10, a big pop-up shows it off!']},
   {id:77,d:'Dec 12',t:'Help Dad sort',items:["🧰 Colton can now help Dad sort! Tap 🧰 Help Dad sort at the bottom, pick how many cards to take from Dad's pile, and flip them on your iPad. You keep the cash from selling the bulk, earn $2 a card, and can ask Dad if you can keep any of the cards. The good ones go to Dad's binder."]},
   {id:76,d:'Dec 12',t:'Flip 16 in the bulk boxes',items:['🃏 New Flip 16 cards button in the bulk boxes! Grab 16 cards in one tap. If a one-of-one is hiding in there, it stops right on it.']},
   {id:75,d:'Dec 12',t:'Colton\'s picks',items:['⭐ Night shed, Confetti, Session summary and Card counter now have their own switches in 🎁 Surprises, and they start turned on. Switch any of them off or on whenever you like.']},
@@ -8465,9 +8465,13 @@ function simAdvance(x){const i=(S.grading||[]).indexOf(x);if(i<0)return;S.gradin
   const raw=fromKey(x.k),c={...raw,g:x.g},sim=x.sim,nm=P[raw.pid].name;
   addCard(c,'grade');if(x.pc)S.pc[key(c)]=true;challengeEvent('grade',c);
   const end=(msg,good)=>{S.stats.gradeGain=(S.stats.gradeGain||0)+valueOf(c)-valueOf({...raw,g:sim.g0});mailLog(msg);toast(msg,good?'gold':'',10000);if(good)fanfare()};
-  if(x.g>=10){end(`🎰 ${nm} came back a GEM MINT 10 after ${sim.n} tries (${money(sim.spent)})!`,true)}
+  if(x.g>=10){end(`🎰 ${nm} came back a GEM MINT 10 after ${sim.n} tries (${money(sim.spent)})!`,true);
+    queueModal(()=>{const w=Math.min(250,window.innerWidth-90);
+      const m=modal(`<h2>🎰 Simulator: GEM MINT 10!</h2><div id="slabSpot" class="slabspot"></div><div class="gradetxt"><b class="g10">10 ${GRADE_WORD[10]}</b><span>${esc(cardTitle(raw))}</span><span>It took <b>${sim.n}</b> ${sim.n===1?'try':'tries'} and <b>${money(sim.spent)}</b>. Now worth <b style="color:var(--good)">${valTxt(c)}</b> (it was ${money(valueOf({...raw,g:sim.g0}))} as a ${sim.g0}).</span></div><div class="row2"><button class="btn go" data-close>Awesome</button></div>`);
+      const cv=document.createElement('canvas');drawCard(cv,{...raw,g:sim.g0},w);cv.style.width=w+'px';$('#slabSpot',m).appendChild(cv);
+      setTimeout(()=>{drawCard(cv,c,w);cv.classList.add('slabpop')},700)})}
   else if(sim.n>=SIM_CAP)end(`🎰 Simulator stopped after ${sim.n} tries. ${nm} is a ${x.g}.`,false);
-  else{const r=resubmit(key(c),x.tier,true,sim);if(r!==true)end(`🎰 Simulator stopped: ${r==='cash'?'out of cash':'it could not resubmit'}. ${nm} is a ${x.g} after ${sim.n} tries (${money(sim.spent)}).`,false)}
+  else{if(sim.n%5===0)toast(`🎰 Simulator: ${nm} is a ${x.g} after ${sim.n} tries (${money(sim.spent)} so far).`,'',4000);const r=resubmit(key(c),x.tier,true,sim);if(r!==true)end(`🎰 Simulator stopped: ${r==='cash'?'out of cash':'it could not resubmit'}. ${nm} is a ${x.g} after ${sim.n} tries (${money(sim.spent)}).`,false)}
   save(true);updateHeader();renderTabs();if(tab==='binder')renderGrader()}
 function revealGrade(i){
   const x=S.grading[i];if(!x||x.wait||Date.now()<x.ready)return;S.grading.splice(i,1);
@@ -10613,7 +10617,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-12.1359';
+const APP_VERSION = '2026-12-12.1420';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
