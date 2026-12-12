@@ -4961,6 +4961,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:79,d:'Dec 12',t:'Until 10 in select',items:['🎰 In select mode there is a new 🎰 Until 10 button! Pick a bunch of graded slabs, tap it, and it keeps resubmitting every one until it comes back a 10. It tells you the total money and time first.']},
   {id:78,d:'Dec 12',t:'Grade simulator',items:['🎰 New Simulator button on your graded slabs: resubmit until it comes back a 10! It tells you about how much money and time it will take for each grading speed, then you pick Accept or No thanks. When it finally comes back a 10, a big pop-up shows it off!']},
   {id:77,d:'Dec 12',t:'Help Dad sort',items:["🧰 Colton can now help Dad sort! Tap 🧰 Help Dad sort at the bottom, pick how many cards to take from Dad's pile, and flip them on your iPad. You keep the cash from selling the bulk, earn $2 a card, and can ask Dad if you can keep any of the cards. The good ones go to Dad's binder."]},
   {id:76,d:'Dec 12',t:'Flip 16 in the bulk boxes',items:['🃏 New Flip 16 cards button in the bulk boxes! Grab 16 cards in one tap. If a one-of-one is hiding in there, it stops right on it.']},
@@ -8461,11 +8462,26 @@ function simModal(k){const c=fromKey(k);if(!c.g||c.g>=10||!up('regrade')){toast(
     <div class="caacts">${rows.map(r=>`<div style="border:1px solid var(--line);border-radius:12px;padding:8px;margin:4px 0"><b>${r.o.name}</b> · ${money(r.fee)} a try<br>Usually about <b>${money(r.avgC)}</b> and <b>${msText(r.avgT)}</b> (bad luck: ${money(r.p90C)}, ${msText(r.p90T)})<br>That leaves you about <b style="color:${v10-v0-r.avgC>0?'var(--good)':'#ff8a7a'}">${money(v10-v0-r.avgC)}</b> ${v10-v0-r.avgC>=0?'ahead':'behind'}.<div class="row2"><button class="btn go" data-simgo="${r.id}" ${S.cash<r.fee?'disabled':''}>Accept · ${r.o.name}</button></div></div>`).join('')}</div>
     <p class="note">It runs by itself while the game is open and stops at a 10 or when you run out of cash. Every try cracks the slab, so it can go down too.</p><div class="row2"><button class="btn" data-close>No thanks</button></div>`);
   m.querySelectorAll('[data-simgo]').forEach(b=>b.onclick=()=>{const t=b.dataset.simgo;S.gradeTier=t;const sim={n:0,spent:0,g0:c.g,start:Date.now()};const r=resubmit(k,t,true,sim);if(r===true){closeModal(true);toast(`🎰 Simulator running (${GTIERS[t].name}). It keeps going until a 10.`,'gold',6000);if(tab==='binder')renderBinder()}else{toast(r==='cash'?'Not enough cash for the first try.':'Could not start that. Check the shelf and showcase.')}})}
+/* Select mode "🎰 Until 10": the simulator for every picked slab below 10 (one copy each). One summary modal with the total cost/time per
+   grading speed, then each slab gets its own `sim` run (started while Slab Happy has room; simAdvance keeps each one going). */
+const _simMemo={};function simStatsC(g,one){const k=g+'|'+(one?1:0);return _simMemo[k]||(_simMemo[k]=simStats(g,one,1500))}
+function selSim(ks){const slabs=ks.filter(k=>{const c=fromKey(k);return c.g&&c.g<10&&(S.stacks[k]||0)-shelfCount(k)-scCount(k)>0});
+  if(!slabs.length){toast('Pick some slabs below 10 to resubmit. Take them off the shelf or out of the showcase first.');return}
+  const info=slabs.map(k=>{const c=fromKey(k),raw={...c};delete raw.g;return{k,c,raw,st:simStatsC(c.g,isOne(c)),gain:valueOf({...c,g:10})-valueOf(c)}});
+  const tries=info.reduce((a,x)=>a+x.st.avg,0),gain=info.reduce((a,x)=>a+x.gain,0),room=Math.max(0,GQ_MAX-(S.grading||[]).length),big=info.filter(x=>valueOf(x.c)>=1000).length;
+  const rows=Object.entries(GTIERS).map(([id,o])=>{const fee=info.reduce((a,x)=>a+tierFee(x.raw,id)*x.st.avg,0),ms=o.ms(),t=Math.max(Math.max(...info.map(x=>x.st.avg))*ms,tries*ms/gradeMax()),first=info.reduce((a,x)=>a+tierFee(x.raw,id),0);return{id,o,fee,t,first}});
+  const m=modal(`<h2>🎰 Resubmit ${plural(slabs.length,'slab')} until 10</h2><p>Each one keeps going until it comes back a <b class="g10">10</b>. About <b>${tries.toFixed(0)}</b> tries in all.${big?` <b>${big} ${big>1?'are':'is'} worth $1,000 or more</b> and could go down along the way.`:''} As 10s they'd gain about <b style="color:var(--good)">${money(gain)}</b>.${slabs.length>room?` Slab Happy has room for ${room} right now, so only the first ${room} start.`:''}</p>
+    <div class="caacts">${rows.map(r=>`<div style="border:1px solid var(--line);border-radius:12px;padding:8px;margin:4px 0"><b>${r.o.name}</b><br>Usually about <b>${money(r.fee)}</b> and <b>${msText(r.t)}</b><br>That leaves you about <b style="color:${gain-r.fee>0?'var(--good)':'#ff8a7a'}">${money(Math.abs(gain-r.fee))}</b> ${gain-r.fee>=0?'ahead':'behind'}.<div class="row2"><button class="btn go" data-simgo="${r.id}" ${S.cash<r.first||!room?'disabled':''}>Accept · ${r.o.name} · ${money(r.first)} to start</button></div></div>`).join('')}</div>
+    <p class="note">It runs by itself while the game is open. Each slab stops at a 10, or when cash runs out.</p><div class="row2"><button class="btn" data-close>No thanks</button></div>`);
+  m.querySelectorAll('[data-simgo]').forEach(b=>b.onclick=()=>{const t=b.dataset.simgo;S.gradeTier=t;let n=0,broke=false;
+    for(const k of slabs){const c=fromKey(k),r=resubmit(k,t,true,{n:0,spent:0,g0:c.g,start:Date.now()});if(r===true){n++;sel.delete(k)}else if(r==='cash'){broke=true;break}else break}
+    closeModal(true);toast(n?`🎰 Simulator running on ${plural(n,'slab')} (${GTIERS[t].name}).${n<slabs.length?` ${slabs.length-n} didn't start (${broke?'out of cash':'Slab Happy is full'}).`:''}`:'Could not start. Check cash and Slab Happy.','gold',6000);
+    save(true);updateHeader();renderGrader();renderBinder($('#view'))})}
 function simAdvance(x){const i=(S.grading||[]).indexOf(x);if(i<0)return;S.grading.splice(i,1);
   const raw=fromKey(x.k),c={...raw,g:x.g},sim=x.sim,nm=P[raw.pid].name;
   addCard(c,'grade');if(x.pc)S.pc[key(c)]=true;challengeEvent('grade',c);
   const end=(msg,good)=>{S.stats.gradeGain=(S.stats.gradeGain||0)+valueOf(c)-valueOf({...raw,g:sim.g0});mailLog(msg);toast(msg,good?'gold':'',10000);if(good)fanfare()};
-  if(x.g>=10){end(`🎰 ${nm} came back a GEM MINT 10 after ${sim.n} tries (${money(sim.spent)})!`,true);
+  if(x.g>=10){end(`🎰 ${nm} came back a GEM MINT 10 after ${sim.n} ${sim.n===1?'try':'tries'} (${money(sim.spent)})!`,true);
     queueModal(()=>{const w=Math.min(250,window.innerWidth-90);
       const m=modal(`<h2>🎰 Simulator: GEM MINT 10!</h2><div id="slabSpot" class="slabspot"></div><div class="gradetxt"><b class="g10">10 ${GRADE_WORD[10]}</b><span>${esc(cardTitle(raw))}</span><span>It took <b>${sim.n}</b> ${sim.n===1?'try':'tries'} and <b>${money(sim.spent)}</b>. Now worth <b style="color:var(--good)">${valTxt(c)}</b> (it was ${money(valueOf({...raw,g:sim.g0}))} as a ${sim.g0}).</span></div><div class="row2"><button class="btn go" data-close>Awesome</button></div>`);
       const cv=document.createElement('canvas');drawCard(cv,{...raw,g:sim.g0},w);cv.style.width=w+'px';$('#slabSpot',m).appendChild(cv);
@@ -10072,7 +10088,7 @@ function renderSelBar(){
   b.innerHTML=`<div class="selinfo"><b>${n} selected</b><span>${money(val)}</span></div><div class="selacts">
     <button class="btn sm go" data-s="sell" ${dis}>Sell</button>
     <button class="btn sm" data-s="grade" ${dis}>Grade</button>
-    ${up('regrade')?`<button class="btn sm" data-s="regrade" ${ks.some(k=>fromKey(k).g)?'':'disabled'}>Resubmit</button>`:''}
+    ${up('regrade')?`<button class="btn sm" data-s="regrade" ${ks.some(k=>fromKey(k).g)?'':'disabled'}>Resubmit</button><button class="btn sm" data-s="sim" ${ks.some(k=>{const g=fromKey(k).g;return g&&g<10})?'':'disabled'}>🎰 Until 10</button>`:''}
     ${S.level>=5?`<button class="btn sm" data-s="shelf" ${dis}>Shelf</button><button class="btn sm" data-s="case" ${dis}>Showcase</button>`:''}
     ${PROFILE&&S.level>=4?`<button class="btn sm" data-s="send" ${dis}>🎁 Send</button><button class="btn sm" data-s="trade" ${dis}>🔄 Trade</button>`:''}
     <button class="btn sm" data-s="trash" ${dis}>🗑️ Trash</button>
@@ -10097,6 +10113,7 @@ function selAct(a,opt={}){
       closeModal(true);can.forEach(k=>sel.delete(k));toast(`Sold ${can.length} card${can.length>1?'s':''} for ${money(got)}`,'good');save(true);updateHeader();redraw()};
     return;
   }
+  if(a==='sim'){selSim(ks);return}
   if(a==='regrade'){const slabs=ks.filter(k=>fromKey(k).g&&(S.stacks[k]||0)-shelfCount(k)-scCount(k)>0);if(!slabs.length){toast('Pick some graded slabs to resubmit. Take them off the shelf or out of the showcase first.');return}
     if(!opt.tier){const big=slabs.filter(k=>valueOf(fromKey(k))>=1000).length;
       const m=modal(`<h2>Resubmit ${slabs.length} slab${slabs.length>1?'s':''}?</h2><p>Each one gets cracked and graded again. It's a coin flip: every grade could go up, or down.${big?` <b>${big} of them ${big>1?'are':'is'} worth $1,000 or more.</b>`:''}</p><div class="caacts">${Object.entries(GTIERS).map(([id,o])=>{const tot=slabs.reduce((a,k)=>a+tierFee({...fromKey(k),g:0},id),0);return `<button class="btn${id===gTier(S.gradeTier)?' go':''}" data-bt="${id}">${o.name} · ${money(tot)} · ${msText(o.ms())} each</button>`}).join('')}</div><div class="row2"><button class="btn" data-close>Keep them</button></div>`);
@@ -10617,7 +10634,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-12.1420';
+const APP_VERSION = '2026-12-12.1426';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
