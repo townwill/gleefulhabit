@@ -10342,7 +10342,7 @@ function surHub(){const cur=S.sur&&S.sur.day===surDay()&&SUR_BY[S.sur.id],kept=(
 setInterval(surTick,5000);
 // Will, 2026-12-05: no breaks for Colton today, and on any day the 'No breaks today' surprise is his
 // Jury duty days (Will is away): Colton gets no breaks or time limits and no new Tulsa card show tickets all day. Add the next date here.
-const JURY_DAYS=['Wed Dec 09 2026'];
+const JURY_DAYS=['Wed Dec 09 2026','Mon Dec 14 2026'];
 const juryDay=()=>!!PROFILE&&isColton()&&JURY_DAYS.includes(new Date().toDateString());
 function juryNote(){if(!juryDay()||S.juryNote===new Date().toDateString())return;S.juryNote=new Date().toDateString();mailLog('⚖️ Dad has jury duty today, so Grandpa is in charge: no breaks, no time limits and no card show tickets.');toast('⚖️ Dad has jury duty today. No breaks and no time limits, play all you like! — Grandpa','gold',7000);save('now')}
 const noBreakDay=()=>new Date().toDateString()==='Sat Dec 05 2026'||surOn('nobreak')||juryDay();
@@ -10474,7 +10474,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-12.0719';
+const APP_VERSION = '2026-12-12.0844';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
