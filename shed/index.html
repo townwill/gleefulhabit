@@ -5026,6 +5026,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:82,d:'Dec 12',t:'Bigger keep cards',items:['🧰 When Colton asks to keep cards he sorted, the cards in the pop-up are now much bigger so you can really see them.']},
   {id:81,d:'Dec 12',t:'Bigger cards',items:['🃏 When you grab 11 to 16 cards, they now sit 5 across and are much bigger, so you can see every card.']},
   {id:80,d:'Dec 12',t:'Team Cards',items:['🏀 New Team Cards! Every NBA team has its own card with four of its best players on it. Find them in basketball packs and boxes, and collect all 30 in the Sets tab.']},
   {id:79,d:'Dec 12',t:'Until 10 in select',items:['🎰 In select mode there is a new 🎰 Until 10 button! Pick a bunch of graded slabs, tap it, and it keeps resubmitting every one until it comes back a 10. It tells you the total money and time first.']},
@@ -10586,8 +10587,8 @@ async function helpWill(o){ // runs on Will's game only
 }
 function helpAskModal(){const a=(S.helpAsks||[])[0];if(!a)return;
   const top=a.keys.map(fromKey).sort((x,y)=>valueOf(y)-valueOf(x)).slice(0,12);
-  const m=modal(`<h2>🧰 ${esc(a.fromName)} wants to keep ${num(a.keys.length)} card${a.keys.length===1?'':'s'}</h2><p>He picked these from the pile he sorted for you. Say yes and they go to his binder.</p><div class="vgrid" id="haG" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center"></div>${a.keys.length>12?`<p>…and ${num(a.keys.length-12)} more.</p>`:''}<div class="row2"><button class="btn go" id="haY">Yes, he can keep them</button><button class="btn" id="haN">No, to my binder</button></div>`,{locked:true});
-  const g=$('#haG',m);top.forEach(c=>{const cv=document.createElement('canvas');drawCard(cv,c,80);cv.style.width='80px';g.appendChild(cv)});
+  const m=modal(`<h2>🧰 ${esc(a.fromName)} wants to keep ${num(a.keys.length)} card${a.keys.length===1?'':'s'}</h2><p>He picked these from the pile he sorted for you. Say yes and they go to his binder.</p><div id="haG" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center"></div>${a.keys.length>12?`<p>…and ${num(a.keys.length-12)} more.</p>`:''}<div class="row2"><button class="btn go" id="haY">Yes, he can keep them</button><button class="btn" id="haN">No, to my binder</button></div>`,{locked:true});
+  const g=$('#haG',m),aw=Math.max(60,window.innerWidth-90),w=Math.min(top.length===1?300:top.length<=3?210:top.length<=6?160:120,top.length===1?aw:top.length<=3?Math.floor((aw-24)/Math.min(top.length,2)):Math.floor((aw-18)/2));g.style.gap='12px';top.forEach(c=>{const cv=document.createElement('canvas');drawCard(cv,c,w);cv.style.width=w+'px';g.appendChild(cv)});
   const fin=async yes=>{S.helpAsks.shift();if(yes){const to=allProfiles().find(p=>p.id===a.from);const doc={from:PROFILE.id,fromName:PROFILE.name,to:a.from,toName:(to&&to.name)||a.fromName,give:a.keys,want:[],gift:true,cash:0,status:'open',at:Date.now(),big:{},wantBig:{}};
       try{await dbNS.doc('offers/'+helpId()).set(doc);mailLog(`🎁 ${a.fromName} gets to keep ${num(a.keys.length)} cards.`)}catch(e){a.keys.forEach(k=>addCard(fromKey(k),'auto'));toast("Couldn't send them. They went to your binder.")}}
     else a.keys.forEach(k=>addCard(fromKey(k),'auto'));
@@ -10704,7 +10705,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-12.1655';
+const APP_VERSION = '2026-12-12.1735';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
