@@ -5026,7 +5026,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
-  {id:81,d:'Dec 12',t:'Bigger cards',items:['🃏 When you grab 11 to 16 cards, they now sit in rows of 4 and are much bigger, so you can see every card.']},
+  {id:81,d:'Dec 12',t:'Bigger cards',items:['🃏 When you grab 11 to 16 cards, they now sit 5 across and are much bigger, so you can see every card.']},
   {id:80,d:'Dec 12',t:'Team Cards',items:['🏀 New Team Cards! Every NBA team has its own card with four of its best players on it. Find them in basketball packs and boxes, and collect all 30 in the Sets tab.']},
   {id:79,d:'Dec 12',t:'Until 10 in select',items:['🎰 In select mode there is a new 🎰 Until 10 button! Pick a bunch of graded slabs, tap it, and it keeps resubmitting every one until it comes back a 10. It tells you the total money and time first.']},
   {id:78,d:'Dec 12',t:'Grade simulator',items:['🎰 New Simulator button on your graded slabs: resubmit until it comes back a 10! It tells you about how much money and time it will take for each grading speed, then you pick Accept or No thanks. When it finally comes back a 10, a big pop-up shows it off!']},
@@ -9932,7 +9932,7 @@ function updatePile(){
     if(a.dataset.h!==html){a.dataset.h=html;a.innerHTML=html;const b=$('#autoBtn');if(b)b.onclick=()=>{S.autoOff=!S.autoOff;save(true);updatePile();toast(S.autoOff?'Auto-sort paused.':'Auto-sort is back on.')};const pz=$('#pizzaBtn');if(pz)pz.onclick=orderPizza}
     buddyInfo();const f=$('#shiftFill'),tt=$('#shiftT');if(f){const sec=Math.max(0,Math.ceil(S.shift||0));f.style.width=Math.min(100,sec/shiftLen()*100)+'%';tt.textContent=`Shift: ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')} left`}}
 }
-function tableW(n){const ph=window.innerWidth<640;const tw=Math.max(ph?240:280,($('#table')?.clientWidth||600)-(ph?16:32));if(ph&&((n>=4&&n<=8)||(n>=11&&n<=16)))return Math.min(110,Math.floor((tw-3*8-4)/4));if(n===1)return Math.min(240,tw-20);if(n<=3)return Math.min(160,Math.floor((tw-28)/3));if(n<=6)return Math.min(150,Math.floor((tw-42)/3));if(n<=8)return Math.min(135,Math.floor((tw-3*18-8)/4));if(n<=9)return Math.min(140,Math.floor((tw-42)/3));if(n<=10)return Math.min(96,Math.floor((tw-56)/5));if(n<=16)return Math.min(150,Math.floor((tw-3*18-8)/4));return Math.min(70,Math.floor((tw-70)/6))}
+function tableW(n){const ph=window.innerWidth<640;const tw=Math.max(ph?240:280,($('#table')?.clientWidth||600)-(ph?16:32));if(ph&&n>=11&&n<=16)return Math.min(110,Math.floor((tw-4*8-4)/5));if(ph&&n>=4&&n<=8)return Math.min(110,Math.floor((tw-3*8-4)/4));if(n===1)return Math.min(240,tw-20);if(n<=3)return Math.min(160,Math.floor((tw-28)/3));if(n<=6)return Math.min(150,Math.floor((tw-42)/3));if(n<=8)return Math.min(135,Math.floor((tw-3*18-8)/4));if(n<=9)return Math.min(140,Math.floor((tw-42)/3));if(n<=10)return Math.min(96,Math.floor((tw-56)/5));if(n<=16)return Math.min(125,Math.floor((tw-4*18-4)/5));return Math.min(70,Math.floor((tw-70)/6))}
 function renderHand(){
   const t=$('#table');if(!t)return;if(S.loc==='bulk'){bulkRender(t);return}t.innerHTML='';
   if(!hand.length){
@@ -10704,7 +10704,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-12.1652';
+const APP_VERSION = '2026-12-12.1655';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
