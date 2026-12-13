@@ -394,6 +394,8 @@ input[type=search]{min-width:0;flex:1 1 160px}
 .wrapper span{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
 .w-retail{background:linear-gradient(160deg,#1f6fd1,#0f3a7a 60%,#e23a3a)}
 .w-hobby{background:linear-gradient(160deg,#141414,#3b3b3b 45%,#b88a2b)}
+.w-n27{background:linear-gradient(160deg,#0b1d3a,#1d4d9b 45%,#f2c24b)}
+.n27grid{width:100%;box-sizing:border-box;display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px;margin:12px 0;max-height:60vh;overflow:auto}.n27c{text-align:center;font-size:.72rem;color:var(--muted,#9aa3bd);cursor:pointer}.n27c canvas{border-radius:6px;display:block;width:100%!important;height:auto}.n27c.miss canvas{filter:grayscale(1) brightness(.28);opacity:.8}.n27c.miss{cursor:default}
 .w-vintage{background:repeating-linear-gradient(135deg,#d44a2a 0 16px,#e8c24a 16px 32px)}
 .w-vintage b{color:#fff5d6}
 .pk h4{margin:0;font-size:20px}
@@ -4381,7 +4383,7 @@ function hockeyOlyCard(pid){if(pid==null||!HOLY[pid])pid=wpick(HOLY_PIDS,id=>[0,
 const tOf=c=>c.par===19&&!P[c.pid].sp&&PAL_TEAM[P[c.pid].name]?TEAMS[PAL_TEAM[P[c.pid].name]]:P[c.pid].sport==='soc'&&(c.par===11||c.par===12)?(c.par===12?SUSA_T:SOC_NAT_T[socChampNat(c.pid,c.year)]||TEAMS[P[c.pid].team]):c.par===14&&HNAT[c.pid]?OLY_T[HNAT[c.pid]]:c.par===12?USA_T:c.par===13&&COLLEGE_OF[c.pid]?COLLEGES[COLLEGE_OF[c.pid]]:TEAMS[P[c.pid].team];
 function usaCard(pid){if(pid==null||!OLY_OF[pid])pid=wpick(OLY_PIDS,id=>[0,1,2,3,4,6][P[id].tier]);return {pid,year:pick(OLY_OF[pid]),par:12}}
 function collegeCard(pid){if(pid==null||!COLLEGE_OF[pid])pid=wpick(COLLEGE_PIDS,id=>[0,1,2,3,4,6][P[id].tier]);return {pid,year:P[pid].start,par:13}}
-const LOCS={shed:{name:'Shed',long:"Grandpa's Shed",sport:'nba',size:10000,label:'Basketball'},attic:{name:'Attic',long:"Grandpa's Attic",sport:'mlb',size:25000,label:'Baseball'},barn:{name:'Barn',long:"Grandpa's Barn",sport:'nfl',size:50000,label:'Football'},garage:{name:'Garage',long:"Grandpa's Garage",sport:'nba',size:75000,label:'Basketball'},basement:{name:'Basement',long:"Grandpa's Basement",sport:'mix',size:100000,label:'Lost teams'},rink:{name:'Ice Rink',long:'The Old Ice Rink',sport:'nhl',size:250000,label:'Hockey'},stadium:{name:'Stadium',long:'The Old Stadium',sport:'soc',size:500000,label:'Soccer'},grandma:{name:"Grandma's",long:"Grandma's House",sport:'ns',size:750000,label:'Non-sports'},allstar:{name:'All-Stars',long:'The All-Star Hall',sport:'oly',size:1000000,label:'All sports'},storage:{name:'Storage Unit',long:"Grandpa's Storage Unit",sport:'mix',size:1000000,label:'Lost teams in totes'},bulk:{name:'Bulk Boxes',long:"Grandpa's Bulk Boxes",sport:'mix',size:1000000,label:'1,000 boxes of bulk'},auction:{name:'Auction Units',long:'🔨 My Auction Units',sport:'mix',size:0,label:'Won at BidBarn'}};
+const LOCS={shed:{name:'Shed',long:"Grandpa's Shed",sport:'nba',size:10000,label:'Basketball'},attic:{name:'Attic',long:"Grandpa's Attic",sport:'mlb',size:25000,label:'Baseball'},barn:{name:'Barn',long:"Grandpa's Barn",sport:'nfl',size:50000,label:'Football'},garage:{name:'Garage',long:"Grandpa's Garage",sport:'nba',size:75000,label:'Basketball'},basement:{name:'Basement',long:"Grandpa's Basement",sport:'mix',size:100000,label:'Lost teams'},rink:{name:'Ice Rink',long:'The Old Ice Rink',sport:'nhl',size:250000,label:'Hockey'},stadium:{name:'Stadium',long:'The Old Stadium',sport:'soc',size:500000,label:'Soccer'},grandma:{name:"Grandma's",long:"Grandma's House",sport:'ns',size:750000,label:'Non-sports'},allstar:{name:'All-Stars',long:'The All-Star Hall',sport:'oly',size:1000000,label:'All sports'},storage:{name:'Storage Unit',long:"Grandpa's Storage Unit",sport:'mix',size:1000000,label:'Lost teams in totes'},bulk:{name:'Bulk Boxes',long:"Grandpa's Bulk Boxes",sport:'mix',size:1000000,label:'1,000 boxes of bulk'},n27:{name:'2026-27',long:'2026-27 NBA',sport:'nba',size:10000,label:'New season · loose cards'},auction:{name:'Auction Units',long:'🔨 My Auction Units',sport:'mix',size:0,label:'Won at BidBarn'}};
 const LOOSE_ID={attic:'loose',barn:'floose',garage:'gloose',rink:'rloose',stadium:'zloose',grandma:'nloose',allstar:'aloose',storage:'uloose',auction:'kloose'},BOXW={attic:['box','boxes'],barn:['crate','crates'],garage:['bin','bins'],rink:['box','boxes'],stadium:['locker','lockers'],grandma:['hatbox','hatboxes'],allstar:['case','cases'],storage:['tote','totes'],auction:['lot','lots']};
 const packLoc=sp=>sp==='nba'&&S.garageOpen?'garage':sp==='nhl'?(S.rinkOpen?'rink':null):sp==='soc'?(S.stadiumOpen?'stadium':null):sp==='ns'?(S.gmaOpen?'grandma':null):sp==='oly'?(S.allOpen?'allstar':null):SPORT_LOC[sp]||'shed';
 const SPORT_LOC={nba:'shed',mlb:'attic',nfl:'barn',nhl:'rink',soc:'stadium',ns:'grandma',oly:'allstar'},SPORT_WORD={nba:'Basketball',mlb:'Baseball',nfl:'Football',nhl:'Hockey',soc:'Soccer',ns:'Non-sports',oly:'Olympics & more'},SPORT_ICON={nba:'🏀',mlb:'⚾',nfl:'🏈',nhl:'🏒',soc:'⚽',ns:'🎭',oly:'🏅'};
@@ -4730,9 +4732,181 @@ const POSES = {
 };
 const POSE_KEYS = Object.keys(POSES);
 
-const PAR_MULT = [1,4,6,15,40,100,400,25,12,80,250,20,6,2.5,5,600,700,300,1,1];
-const PAR_MODERN = ['Base','All-Star Insert','Refractor','Gold /99','Orange /25','Black /10',"Grandpa's 1/1",'Certified Autograph','Game-Worn Jersey','Patch Auto /25','Superfractor 1/1','World Series Champs','Team USA','College','Olympics','Superfractor Auto 1/1','Debut Patch 1/1','Patch Auto /5','IRL to Digital','Squish Pals','Team Card'];
-const PAR_VINTAGE = ['Base','Sticker Insert','Error Variant','Gem Centered','Test Issue','Uncut Proof',"Grandpa's 1/1",'Signed In Person','Game-Worn Jersey','Patch Auto /25','Superfractor 1/1','World Series Champs','Team USA','College','Olympics','Superfractor Auto 1/1','Debut Patch 1/1','Patch Auto /5','IRL to Digital','Squish Pals','Team Card'];
+const PAR_MULT = [1,4,6,15,40,100,400,25,12,80,250,20,6,2.5,5,600,700,300,1,1,1,1,1,1,1,1];
+/* ---------- 2026-27 NBA (Will + Colton, 2026-12-13) ----------
+   A new room (`n27`, 10,000 loose basketball cards, not boxes) and a new pack line, both open for everyone who has the Attic.
+   Collection: a 200-card base set (#1-200: 100ish veterans, every 2026 rookie, 30 retired legends, the 30 Team Cards) = par 21
+   (the Team Cards stay par 20) plus four insert sets of 10 (par 22 In Case of Emergency, 23 Concentration, 24 SSP Photo, 25 Team Logo Border).
+   Packs can give all 240 cards; the 10,000-card pile only gives `pileOk` ones (3 of every 4 base cards, 8 of 10 inserts), so you have to buy packs too.
+   Three 1/1s of new players hide in the pile (S.n27Ones). Base cards you already own bulk out of the hand like commons; the first copy is saved. */
+const N27_YEAR=2026,N27_SIZE=10000,N27_INS_ODDS=1/55;
+const N27_INS=[
+ {par:22,id:'n27icoe',name:'In Case of Emergency',hint:'Pull down, break glass.',names:['Stephen Curry','Shai Gilgeous-Alexander','Nikola Jokic','Victor Wembanyama','Luka Doncic','Anthony Edwards','Jayson Tatum','Giannis Antetokounmpo','LeBron James','Kevin Durant']},
+ {par:23,id:'n27conc',name:'Concentration',hint:'Focus locked.',names:['Cooper Flagg','AJ Dybantsa','Darryn Peterson','Cameron Boozer','Dylan Harper','Kon Knueppel','VJ Edgecombe','Cade Cunningham','Paolo Banchero','Tyrese Haliburton']},
+ {par:24,id:'n27ssp',name:'SSP Photo Variation',hint:'The action shot nobody was supposed to print.',names:['Victor Wembanyama','Cooper Flagg','Anthony Edwards','Ja Morant','Jalen Brunson','Tyrese Maxey','Devin Booker','Donovan Mitchell','Damian Lillard','Scottie Barnes']},
+ {par:25,id:'n27logo',name:'Team Logo Border',hint:'A whole border of team badges.',names:['Shai Gilgeous-Alexander','Stephen Curry','Nikola Jokic','Jayson Tatum','Luka Doncic','LeBron James','Kevin Durant','Giannis Antetokounmpo','Joel Embiid','Jimmy Butler']}];
+const N27_ONES=['Cooper Flagg','Victor Wembanyama','AJ Dybantsa'];
+const N27_LEG=['Michael Jordan','Kobe Bryant',"Shaquille O'Neal",'Magic Johnson','Larry Bird','Kareem Abdul-Jabbar','Wilt Chamberlain','Bill Russell','Tim Duncan','Dirk Nowitzki','Hakeem Olajuwon','Allen Iverson','Kevin Garnett','Dwyane Wade','Steve Nash','Charles Barkley','Karl Malone','John Stockton','David Robinson','Patrick Ewing','Scottie Pippen','Isiah Thomas','Oscar Robertson','Jerry West','Elgin Baylor','Julius Erving','Moses Malone','Reggie Miller','Paul Pierce','Carmelo Anthony','Dominique Wilkins','Clyde Drexler','Bob Cousy','Jason Kidd'];
+const N27_REW={base:[100000,4000],ins:[30000,1500],all:[200000,6000]};
+const N27_INS_VAL={22:60,23:50,24:80,25:45};
+let _n27=null;
+const nbaP=n=>P.find(p=>p.name===n&&p.sport==='nba'&&!p.hide&&!String(p.team).startsWith('W_'));
+function n27Defs(){if(_n27)return _n27;
+  const act=P.filter(p=>p.sport==='nba'&&!p.hide&&!p.sp&&!p.tc&&!String(p.team).startsWith('W_')&&p.name!=='Colton Townsend');
+  const rook=act.filter(p=>p.start===2026&&p.end>=2026).sort((a,b)=>b.tier-a.tier||a.name.localeCompare(b.name));
+  const nV=Math.max(0,200-60-rook.length);
+  const vets=act.filter(p=>p.start<2026&&p.end>=2026).sort((a,b)=>b.tier-a.tier||(HOT[b.name]||1)-(HOT[a.name]||1)||(b.end-b.start)-(a.end-a.start)||a.name.localeCompare(b.name)).slice(0,nV);
+  let leg=N27_LEG.map(nbaP).filter(p=>p&&p.end<2026);
+  if(leg.length<30){const have=new Set(leg.map(p=>p.id));act.filter(p=>p.end<2026&&p.tier>=5&&!have.has(p.id)).sort((a,b)=>(b.end-b.start)-(a.end-a.start)).forEach(p=>{if(leg.length<30){leg.push(p);have.add(p.id)}})}
+  leg=leg.slice(0,30);
+  const teams=P.filter(p=>p.tc);
+  const base=[];let no=0;
+  const add=(p,year,par,t)=>base.push({pid:p.id,year,par,no:++no,t});
+  vets.forEach(p=>add(p,2026,21,'vet'));rook.forEach(p=>add(p,2026,21,'rook'));leg.forEach(p=>add(p,Math.min(p.end,Math.max(p.start,Math.round((p.start+p.end)/2))),21,'leg'));teams.forEach(p=>add(p,2026,20,'team'));
+  base.forEach(x=>{x.pileOk=x.no%4!==0});
+  const ins=[];N27_INS.forEach(s=>s.names.forEach((n,i)=>{const p=nbaP(n);if(p)ins.push({pid:p.id,year:2026,par:s.par,set:s.id,idx:i,no:i+1,pileOk:i%4!==3})}));
+  const byKey={};base.concat(ins).forEach(x=>{byKey[x.pid+'.'+x.year+'.'+x.par]=x});
+  return _n27={base,ins,byKey,basePile:base.filter(x=>x.pileOk),insPile:ins.filter(x=>x.pileOk)}}
+const n27Pick=L=>L[Math.floor(Math.random()*L.length)];
+const n27C=x=>({pid:x.pid,year:x.year,par:x.par});
+function n27Card(){const D=n27Defs();return n27C(Math.random()<N27_INS_ODDS&&D.insPile.length?n27Pick(D.insPile):n27Pick(D.basePile))}
+function genN27Pack(pk){const D=n27Defs(),out=[];for(let i=0;i<pk.n;i++)out.push(n27C(Math.random()<pk.ins?n27Pick(D.ins):n27Pick(D.base)));
+  const g=pk.guar||0;for(let j=0;j<g;j++)out[out.length-1-j*Math.max(1,Math.floor(pk.n/(g+1)))]=n27C(n27Pick(D.ins));return out}
+function n27Spots(){if(!S.n27Ones)S.n27Ones=N27_ONES.map((_,i)=>({i,n:Math.floor(300+Math.random()*9400),done:false}));return S.n27Ones}
+function n27One(i){const p=nbaP(N27_ONES[i]);return {pid:p.id,year:2026,par:6}}
+function n27Draw(){const n=N27_SIZE-S.pile;S.pile--;const sp=n27Spots().find(s=>!s.done&&n>=s.n);
+  if(sp){sp.done=true;const c=n27One(sp.i);S.onePids.push(c.pid);return c}return n27Card()}
+const n27IsOne=c=>c.par===6&&c.year===2026&&N27_ONES.includes((P[c.pid]||{}).name);
+function n27Found(c){const bonus=2500;S.cash+=bonus;challengeEvent('one',c);S.n27Got=(S.n27Got||0)+1;save('now');const left=N27_ONES.length-S.n27Got;
+  celebrate(c,()=>queueModal(()=>modal(`<h2>You found one!</h2><p><b style="color:var(--ink)">${esc(cardTitle(c))}</b>, one of one. It goes straight into your PC, and a collector paid ${money(bonus)} just to see it.</p><div class="letter">I stopped printing these a while ago, kiddo. Somebody had to keep the new kids in the family. ${left>0?`There ${left===1?'is':'are'} still ${left} more in that pile.`:'That\'s every one of them.'}<br><br>— Grandpa</div><div class="row2"><button class="btn go" data-close>Back to the pile</button></div>`)),{kicker:'FROM THE NEW SEASON · ONE OF ONE'})}
+function checkN27(){if(S.n27Open||!S.atticOpen)return;S.n27Open=true;S.places.n27=S.places.n27||{pile:N27_SIZE,oneLeft:null};n27Spots();save('now');mailLog('🏀 The 2026-27 season is here: a new room of 10,000 cards and new packs at Lenny\'s.');
+  queueModal(()=>modal(`<h2>🏀 2026-27 is here!</h2><p>A new room of <b>10,000 loose cards</b> just opened, and Lenny has new <b>2026-27</b> packs.</p><p>There's a <b>200-card base set</b> and <b>4 new insert sets</b> to find. The pile won't give you every card. Some you'll only get from packs. Check the Sets tab to see what you're missing.</p><div class="row2"><button class="btn go" data-close>Let's go</button></div>`))}
+// ownership of every card in the 2026-27 collection (slabs count)
+function n27Own(){const s=new Set();Object.keys(S.stacks).forEach(k=>{if(S.stacks[k]>0)s.add(k.split('.').slice(0,3).join('.'))});return s}
+const n27No=c=>{const x=n27Defs().byKey[c.pid+'.'+c.year+'.'+c.par];return x?x.no:0};
+// ---- designs ----
+const N27_EMB={Warriors:'arch',Lakers:'ball',Celtics:'clover',Bulls:'horns',Heat:'flame',Spurs:'star',Thunder:'bolt',Suns:'sun',Hawks:'wing',Nuggets:'peak',Knicks:'crown',Nets:'net',Kings:'crown',Mavericks:'horse',Rockets:'rocket',Pistons:'gear',Pacers:'stripe',Bucks:'antler',Raptors:'claw',Magic:'star',Clippers:'sail',Jazz:'note',Grizzlies:'paw',Hornets:'hive',Pelicans:'wing',Wizards:'wand','Trail Blazers':'blaze',Timberwolves:'howl',Cavaliers:'sword','76ers':'bell'};
+function n27Emblem(ctx,x,y,r,k,col){ctx.save();ctx.translate(x,y);ctx.scale(r/10,r/10);ctx.fillStyle=col;ctx.strokeStyle=col;ctx.lineWidth=1.8;ctx.lineCap='round';ctx.lineJoin='round';const Pl=pts=>{ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fill()};
+ switch(k){
+ case 'bolt':Pl([[2,-9],[-5,1],[-1,1],[-3,9],[5,-2],[1,-2]]);break;
+ case 'star':ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?4:9;ctx.lineTo(Math.cos(a)*q,Math.sin(a)*q)}ctx.closePath();ctx.fill();break;
+ case 'horns':ctx.beginPath();ctx.moveTo(-9,-6);ctx.quadraticCurveTo(-8,3,-2,4);ctx.moveTo(9,-6);ctx.quadraticCurveTo(8,3,2,4);ctx.stroke();ctx.beginPath();ctx.moveTo(-3,3);ctx.lineTo(3,3);ctx.lineTo(0,9);ctx.closePath();ctx.fill();break;
+ case 'flame':ctx.beginPath();ctx.moveTo(0,-9);ctx.quadraticCurveTo(9,-1,5,5);ctx.quadraticCurveTo(0,10,-5,5);ctx.quadraticCurveTo(-8,0,-2,-3);ctx.quadraticCurveTo(-1,-6,0,-9);ctx.fill();break;
+ case 'sun':ctx.beginPath();ctx.arc(0,0,4.5,0,7);ctx.fill();for(let i=0;i<10;i++){const a=i*Math.PI/5;ctx.beginPath();ctx.moveTo(Math.cos(a)*6.5,Math.sin(a)*6.5);ctx.lineTo(Math.cos(a)*9.5,Math.sin(a)*9.5);ctx.stroke()}break;
+ case 'arch':ctx.beginPath();ctx.moveTo(-9,6);ctx.quadraticCurveTo(0,-14,9,6);ctx.stroke();[-5,0,5].forEach(a=>{ctx.beginPath();ctx.moveTo(a,6);ctx.lineTo(a,-2+Math.abs(a)*.5);ctx.stroke()});ctx.fillRect(-9,6,18,2);break;
+ case 'wing':ctx.beginPath();ctx.moveTo(-9,4);ctx.quadraticCurveTo(-4,-9,9,-8);ctx.quadraticCurveTo(3,-4,5,0);ctx.quadraticCurveTo(0,0,2,4);ctx.quadraticCurveTo(-3,3,-4,8);ctx.closePath();ctx.fill();break;
+ case 'peak':Pl([[-10,8],[-3,-6],[0,-1],[4,-9],[10,8]]);break;
+ case 'crown':Pl([[-9,6],[-9,-5],[-4,0],[0,-8],[4,0],[9,-5],[9,6]]);break;
+ case 'ball':ctx.beginPath();ctx.arc(0,0,9,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(-9,0);ctx.lineTo(9,0);ctx.moveTo(0,-9);ctx.lineTo(0,9);ctx.stroke();break;
+ case 'clover':[[0,-4],[4,0],[0,4],[-4,0]].forEach(([a,b])=>{ctx.beginPath();ctx.arc(a,b,4,0,7);ctx.fill()});ctx.fillRect(-1,3,2,6);break;
+ case 'net':ctx.lineWidth=1.4;for(let i=-8;i<=8;i+=4){ctx.beginPath();ctx.moveTo(i,-8);ctx.lineTo(i,8);ctx.moveTo(-8,i);ctx.lineTo(8,i);ctx.stroke()}break;
+ case 'gear':ctx.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8,q=i%2?6:9;ctx.lineTo(Math.cos(a)*q,Math.sin(a)*q)}ctx.closePath();ctx.fill();break;
+ case 'rocket':Pl([[0,-10],[4,-2],[4,6],[0,4],[-4,6],[-4,-2]]);break;
+ case 'horse':ctx.beginPath();ctx.moveTo(-6,8);ctx.quadraticCurveTo(-7,-2,-1,-8);ctx.lineTo(5,-4);ctx.lineTo(8,0);ctx.lineTo(3,2);ctx.quadraticCurveTo(4,6,6,8);ctx.closePath();ctx.fill();break;
+ case 'stripe':for(let i=-6;i<=6;i+=6)ctx.fillRect(-9,i-2,18,3.4);break;
+ case 'antler':ctx.beginPath();ctx.moveTo(0,9);ctx.lineTo(0,-1);ctx.moveTo(0,3);ctx.lineTo(-7,-6);ctx.moveTo(0,3);ctx.lineTo(7,-6);ctx.moveTo(-4,-2);ctx.lineTo(-9,-3);ctx.moveTo(4,-2);ctx.lineTo(9,-3);ctx.stroke();break;
+ case 'claw':[-5,0,5].forEach(a=>{ctx.beginPath();ctx.moveTo(a-3,-9);ctx.quadraticCurveTo(a+4,0,a,9);ctx.quadraticCurveTo(a-1,0,a-3,-9);ctx.fill()});break;
+ case 'sail':Pl([[-1,-10],[-1,6],[-9,6]]);Pl([[1,-8],[1,6],[8,6]]);break;
+ case 'note':ctx.beginPath();ctx.ellipse(-3,6,4,3,-.3,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(0,5);ctx.lineTo(0,-8);ctx.lineTo(7,-5);ctx.stroke();break;
+ case 'paw':ctx.beginPath();ctx.ellipse(0,4,6,5,0,0,7);ctx.fill();[[-7,-3],[-2.5,-7],[2.5,-7],[7,-3]].forEach(([a,b])=>{ctx.beginPath();ctx.ellipse(a,b,2.2,3,0,0,7);ctx.fill()});break;
+ case 'hive':ctx.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3;ctx.lineTo(Math.cos(a)*9,Math.sin(a)*9)}ctx.closePath();ctx.stroke();ctx.beginPath();ctx.moveTo(-5,-2);ctx.lineTo(5,-2);ctx.moveTo(-5,3);ctx.lineTo(5,3);ctx.stroke();break;
+ case 'wand':ctx.beginPath();ctx.moveTo(-8,8);ctx.lineTo(5,-5);ctx.stroke();ctx.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,q=i%2?1.5:5;ctx.lineTo(6+Math.cos(a)*q,-6+Math.sin(a)*q)}ctx.fill();break;
+ case 'blaze':ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(7,0);ctx.lineTo(0,9);ctx.lineTo(-7,0);ctx.closePath();ctx.fill();break;
+ case 'howl':ctx.beginPath();ctx.moveTo(-8,8);ctx.lineTo(-8,-2);ctx.lineTo(-3,2);ctx.lineTo(0,-8);ctx.lineTo(3,2);ctx.lineTo(8,-2);ctx.lineTo(8,8);ctx.closePath();ctx.fill();break;
+ case 'sword':ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(0,5);ctx.stroke();ctx.fillRect(-5,3,10,2);ctx.fillRect(-1,5,2,5);break;
+ case 'bell':ctx.beginPath();ctx.moveTo(-7,6);ctx.quadraticCurveTo(-7,-8,0,-8);ctx.quadraticCurveTo(7,-8,7,6);ctx.closePath();ctx.fill();ctx.beginPath();ctx.arc(0,8,2,0,7);ctx.fill();break;
+ default:ctx.beginPath();ctx.arc(0,0,6,0,7);ctx.fill()}
+ ctx.restore()}
+function n27Badge(ctx,x,y,r,T){const c1=T[2],c2=T[3]==='#FFFFFF'?'#fff2c4':T[3];ctx.fillStyle=c2;ctx.beginPath();ctx.moveTo(x-r*.9,y-r);ctx.lineTo(x+r*.9,y-r);ctx.lineTo(x+r*.9,y+r*.15);ctx.quadraticCurveTo(x+r*.9,y+r*.8,x,y+r*1.15);ctx.quadraticCurveTo(x-r*.9,y+r*.8,x-r*.9,y+r*.15);ctx.closePath();ctx.fill();
+  ctx.fillStyle=c1;ctx.beginPath();const q=.8;ctx.moveTo(x-r*.9*q,y-r*q);ctx.lineTo(x+r*.9*q,y-r*q);ctx.lineTo(x+r*.9*q,y+r*.12);ctx.quadraticCurveTo(x+r*.9*q,y+r*.7,x,y+r);ctx.quadraticCurveTo(x-r*.9*q,y+r*.7,x-r*.9*q,y+r*.12);ctx.closePath();ctx.fill();n27Emblem(ctx,x,y,r*.62,N27_EMB[T[1]],c2)}
+function n27Fig(ctx,card,x,y,w,h){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();drawFigure(ctx,{pid:card.pid,year:card.year,par:0},x+4,y+8,w-8,h-12,{});ctx.restore()}
+const n27Sur=n=>n.replace(/ Jr\.$/,'').split(' ').slice(-1)[0].toUpperCase();
+const n27Tm=c=>{const T=tOf({pid:c.pid,year:c.year,par:0});return T&&T.length>3?T:["","","#1d5fb4","#fbc531"]};
+const n27Pos=c=>{const D=n27Defs(),x=D.byKey[c.pid+'.'+c.year+'.'+c.par];return x}
+function renderBase26(ctx,card){const p=P[card.pid],T=n27Tm(card),c1=T[2],c2=T[3]==='#FFFFFF'?'#fff2c4':T[3],x0=n27Pos(card)||{no:0,t:'vet'},leg=x0.t==='leg',rook=x0.t==='rook';
+  ctx.clearRect(0,0,250,350);ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.save();rr(ctx,0,0,250,350,12);ctx.clip();
+  let g=ctx.createLinearGradient(0,0,250,350);g.addColorStop(0,mix(c1,'#ffffff',.16));g.addColorStop(.55,c1);g.addColorStop(1,mix(c1,'#000000',.55));ctx.fillStyle=g;ctx.fillRect(0,0,250,350);
+  ctx.fillStyle='rgba(255,255,255,.07)';for(let i=-4;i<12;i++){ctx.beginPath();ctx.moveTo(i*34,0);ctx.lineTo(i*34+16,0);ctx.lineTo(i*34-90,350);ctx.lineTo(i*34-106,350);ctx.closePath();ctx.fill()}
+  ctx.fillStyle=leg?'#f2c24b':'rgba(255,255,255,.9)';ctx.textAlign='left';ctx.font=F_BODY.replace('#',10);ctx.fillText(leg?'2026-27 · LEGEND':rook?'2026-27 · ROOKIE':'2026-27 NBA',40,24);
+  ctx.fillStyle=c2;ctx.beginPath();ctx.arc(24,22,15,0,7);ctx.fill();ctx.fillStyle=lum(c2)>.5?'#111':'#fff';ctx.textAlign='center';{const t=String(x0.no);fit(ctx,t,24,14,F_ANTON);ctx.fillText(t,24,27)}
+  ctx.fillStyle='rgba(0,0,0,.28)';rr(ctx,12,42,226,236,10);ctx.fill();ctx.save();rr(ctx,12,42,226,236,10);ctx.clip();
+  g=ctx.createLinearGradient(0,42,0,278);g.addColorStop(0,mix(c1,'#ffffff',.3));g.addColorStop(1,mix(c1,'#000000',.45));ctx.fillStyle=g;ctx.fillRect(12,42,226,236);
+  g=ctx.createRadialGradient(125,150,5,125,150,140);g.addColorStop(0,'rgba(255,255,255,.3)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(12,42,226,236);
+  n27Fig(ctx,card,12,42,226,236);ctx.restore();ctx.strokeStyle=leg?'#f2c24b':c2;ctx.lineWidth=leg?3:2;rr(ctx,12,42,226,236,10);ctx.stroke();
+  if(rook){ctx.fillStyle='#fff';rr(ctx,196,50,36,22,5);ctx.fill();ctx.fillStyle='#c8102e';ctx.font=F_ANTON.replace('#',13);ctx.textAlign='center';ctx.fillText('RC',214,66)}
+  g=ctx.createLinearGradient(0,284,0,342);g.addColorStop(0,'#1b1f2e');g.addColorStop(1,'#0b0d16');ctx.fillStyle=g;rr(ctx,8,284,234,58,8);ctx.fill();ctx.strokeStyle=leg?'#f2c24b':c2;ctx.lineWidth=1.5;rr(ctx,10,286,230,54,7);ctx.stroke();
+  ctx.textAlign='center';ctx.fillStyle='#fff';{const tx=p.name.toUpperCase();fit(ctx,tx,214,19,F_ANTON);ctx.fillText(tx,125,308)}
+  ctx.fillStyle='#b9c0d8';{const tx=`${T[1].toUpperCase()} · ${p.pos||''} · No. ${x0.no} OF 200`;fit(ctx,tx,216,9,F_BODY);ctx.fillText(tx,125,328)}
+  ctx.restore()}
+function renderIcoe(ctx,card){const p=P[card.pid],T=n27Tm(card),c1=T[2],x0=n27Pos(card)||{no:0};ctx.clearRect(0,0,250,350);ctx.save();rr(ctx,0,0,250,350,12);ctx.clip();
+  ctx.fillStyle='#b3121f';ctx.fillRect(0,0,250,350);let g=ctx.createLinearGradient(0,0,0,350);g.addColorStop(0,'rgba(255,255,255,.18)');g.addColorStop(1,'rgba(0,0,0,.35)');ctx.fillStyle=g;ctx.fillRect(0,0,250,350);
+  const hz=y0=>{ctx.save();ctx.beginPath();ctx.rect(0,y0,250,14);ctx.clip();ctx.fillStyle='#ffd21f';ctx.fillRect(0,y0,250,14);ctx.fillStyle='#111';for(let i=-2;i<20;i++){ctx.beginPath();ctx.moveTo(i*20,y0);ctx.lineTo(i*20+10,y0);ctx.lineTo(i*20,y0+14);ctx.lineTo(i*20-10,y0+14);ctx.fill()}ctx.restore()};hz(0);hz(336);
+  ctx.fillStyle='#fff';ctx.textAlign='center';fit(ctx,'IN CASE OF EMERGENCY',224,20,F_ANTON);ctx.fillText('IN CASE OF EMERGENCY',125,40);ctx.fillStyle='#ffd21f';ctx.font=F_BODY.replace('#',11);ctx.fillText('★  PULL DOWN · BREAK GLASS  ★',125,56);
+  ctx.fillStyle='#0c0f18';rr(ctx,16,64,218,224,8);ctx.fill();ctx.save();rr(ctx,20,68,210,216,6);ctx.clip();
+  g=ctx.createLinearGradient(0,68,0,284);g.addColorStop(0,mix(c1,'#ffffff',.25));g.addColorStop(1,mix(c1,'#000000',.55));ctx.fillStyle=g;ctx.fillRect(20,68,210,216);
+  g=ctx.createRadialGradient(125,150,5,125,150,150);g.addColorStop(0,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(20,68,210,216);n27Fig(ctx,card,20,68,210,216);
+  const ix=170,iy=110;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1.3;[[-40,-30],[-90,10],[-110,60],[-30,80],[10,120],[50,60],[60,-20],[10,-40],[-60,-50]].forEach(([dx,dy],i)=>{ctx.beginPath();ctx.moveTo(ix,iy);for(let k=1;k<=6;k++)ctx.lineTo(ix+dx*k/6*1.1+((k*37+i*11)%7-3),iy+dy*k/6*1.1+((k*23+i*5)%7-3));ctx.stroke()});
+  ctx.lineWidth=.8;for(let r=14;r<90;r+=22){ctx.beginPath();for(let a=0;a<=Math.PI*2+.1;a+=.5){const q=r+((a*13)%1)*6;ctx.lineTo(ix+Math.cos(a)*q,iy+Math.sin(a)*q)}ctx.stroke()}
+  ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(ix,iy,4,0,7);ctx.fill();g=ctx.createLinearGradient(20,68,230,284);g.addColorStop(.25,'rgba(255,255,255,0)');g.addColorStop(.4,'rgba(255,255,255,.2)');g.addColorStop(.5,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(20,68,210,216);ctx.restore();
+  ctx.strokeStyle='#cfd3da';ctx.lineWidth=2;ctx.setLineDash([3,2]);ctx.beginPath();ctx.moveTo(24,60);ctx.quadraticCurveTo(10,100,24,130);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#f4f1e6';rr(ctx,16,294,218,38,6);ctx.fill();ctx.fillStyle='#111';ctx.textAlign='center';fit(ctx,p.name.toUpperCase(),200,18,F_ANTON);ctx.fillText(p.name.toUpperCase(),125,313);
+  ctx.fillStyle='#b3121f';{const t=`CALL ${n27Sur(p.name)} · ${T[1].toUpperCase()} · No. ${x0.no} OF 10`;fit(ctx,t,200,10,F_BODY);ctx.fillText(t,125,326)}ctx.restore()}
+function renderConc(ctx,card){const p=P[card.pid],T=n27Tm(card),c1=T[2],x0=n27Pos(card)||{no:0};ctx.clearRect(0,0,250,350);ctx.save();rr(ctx,0,0,250,350,12);ctx.clip();
+  let g=ctx.createLinearGradient(0,0,0,350);g.addColorStop(0,mix(c1,'#000000',.6));g.addColorStop(1,'#07080d');ctx.fillStyle=g;ctx.fillRect(0,0,250,350);
+  for(let i=0;i<22;i++){const x=((i*71)%250),y=((i*53)%230),r=14+((i*5)%16);const gg=ctx.createRadialGradient(x,y,0,x,y,r);gg.addColorStop(0,['rgba(255,235,190,.35)','rgba(255,255,255,.28)','rgba(255,190,120,.3)'][i%3]);gg.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gg;ctx.fillRect(x-r,y-r,2*r,2*r)}
+  ctx.save();ctx.filter='blur(7px)';ctx.globalAlpha=.55;n27Fig(ctx,card,-20,30,290,280);ctx.restore();
+  const fx=55,fy=70,fw=140,fh=190;ctx.save();ctx.beginPath();ctx.rect(fx,fy,fw,fh);ctx.clip();g=ctx.createLinearGradient(0,fy,0,fy+fh);g.addColorStop(0,'rgba(255,255,255,.10)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(fx,fy,fw,fh);n27Fig(ctx,card,fx-30,fy-10,fw+60,fh+20);ctx.restore();
+  g=ctx.createRadialGradient(125,170,80,125,170,230);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.6)');ctx.fillStyle=g;ctx.fillRect(0,0,250,350);
+  ctx.fillStyle='rgba(255,255,255,.35)';for(let r=0;r<5;r++)for(let c=0;c<7;c++){const x=35+c*30,y=60+r*50;if(x>fx-6&&x<fx+fw+6&&y>fy-6&&y<fy+fh+6)continue;ctx.fillRect(x-3,y-1,6,2);ctx.fillRect(x-1,y-3,2,6)}
+  ctx.strokeStyle='#39ff6a';ctx.lineWidth=2.5;const L=22;[[fx,fy,1,1],[fx+fw,fy,-1,1],[fx,fy+fh,1,-1],[fx+fw,fy+fh,-1,-1]].forEach(([x,y,a,b])=>{ctx.beginPath();ctx.moveTo(x,y+b*L);ctx.lineTo(x,y);ctx.lineTo(x+a*L,y);ctx.stroke()});
+  ctx.lineWidth=1;ctx.strokeStyle='rgba(57,255,106,.8)';ctx.beginPath();ctx.moveTo(117,fy+fh/2);ctx.lineTo(133,fy+fh/2);ctx.moveTo(125,fy+fh/2-8);ctx.lineTo(125,fy+fh/2+8);ctx.stroke();
+  ctx.fillStyle='#fff';ctx.textAlign='left';ctx.font=F_BODY.replace('#',10);ctx.fillText('AF-S',16,26);ctx.fillStyle='#39ff6a';ctx.beginPath();ctx.arc(52,22,4,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='right';ctx.fillText('FOCUS LOCKED',234,26);foilText(ctx,'CONCENTRATION',125,50,19,'center',F_ANTON);
+  ctx.fillStyle='rgba(255,255,255,.75)';ctx.textAlign='center';ctx.font=F_BODY.replace('#',8);ctx.fillText('0.5   1   2   5   10   ∞',125,276);ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(52,280);ctx.lineTo(198,280);ctx.stroke();for(let i=0;i<=12;i++){ctx.beginPath();ctx.moveTo(52+i*12.2,280);ctx.lineTo(52+i*12.2,i%2?283:286);ctx.stroke()}ctx.fillStyle='#39ff6a';ctx.beginPath();ctx.moveTo(100,290);ctx.lineTo(95,297);ctx.lineTo(105,297);ctx.fill();
+  g=ctx.createLinearGradient(0,308,0,350);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.85)');ctx.fillStyle=g;ctx.fillRect(0,300,250,50);ctx.textAlign='center';ctx.fillStyle='#fff';fit(ctx,p.name.toUpperCase(),210,17,F_ANTON);ctx.fillText(p.name.toUpperCase(),125,326);ctx.fillStyle='#9fe8b4';{const t=`${T[1].toUpperCase()} · No. ${x0.no} OF 10`;fit(ctx,t,200,9,F_BODY);ctx.fillText(t,125,341)}ctx.restore()}
+function renderSSP(ctx,card){const p=P[card.pid],T=n27Tm(card),c1=T[2],x0=n27Pos(card)||{no:0};ctx.clearRect(0,0,250,350);ctx.save();rr(ctx,0,0,250,350,12);ctx.clip();
+  ctx.fillStyle='#050608';ctx.fillRect(0,0,250,350);let g=ctx.createLinearGradient(0,0,0,350);g.addColorStop(0,'#0a0d1a');g.addColorStop(.6,mix(c1,'#000000',.55));g.addColorStop(1,'#1a1208');ctx.fillStyle=g;ctx.fillRect(8,8,234,334);
+  for(let i=0;i<46;i++){const x=10+((i*53)%230),y=14+((i*97)%150),r=3+((i*7)%9);ctx.fillStyle=['rgba(255,240,200,','rgba(255,255,255,','rgba(255,200,120,'][i%3]+(0.05+((i*13)%10)/60)+')';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
+  g=ctx.createRadialGradient(125,200,10,125,200,170);g.addColorStop(0,'rgba(255,230,170,.45)');g.addColorStop(1,'rgba(255,230,170,0)');ctx.fillStyle=g;ctx.fillRect(8,8,234,334);
+  ctx.fillStyle='#8a5a2b';ctx.fillRect(8,262,234,80);g=ctx.createLinearGradient(0,262,0,342);g.addColorStop(0,'rgba(255,220,150,.5)');g.addColorStop(1,'rgba(0,0,0,.4)');ctx.fillStyle=g;ctx.fillRect(8,262,234,80);
+  n27Fig(ctx,card,-30,18,310,300);
+  ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1;for(let i=0;i<10;i++){ctx.beginPath();ctx.moveTo(12,120+i*16);ctx.lineTo(60+(i*17)%40,120+i*16);ctx.stroke()}
+  g=ctx.createRadialGradient(125,170,90,125,170,230);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.65)');ctx.fillStyle=g;ctx.fillRect(0,0,250,350);
+  ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=2;[[16,16,1,1],[234,16,-1,1],[16,334,1,-1],[234,334,-1,-1]].forEach(([x,y,a,b])=>{ctx.beginPath();ctx.moveTo(x,y+b*16);ctx.lineTo(x,y);ctx.lineTo(x+a*16,y);ctx.stroke()});
+  ctx.fillStyle='#ff3b30';ctx.beginPath();ctx.arc(26,30,3.5,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='left';ctx.font=F_BODY.replace('#',9);ctx.fillText('REC · RAW',34,33);ctx.textAlign='right';ctx.fillText('1/2000  f/2.8  ISO 3200',226,33);
+  ctx.save();ctx.translate(30,300);ctx.rotate(-.06);foilText(ctx,'SSP',0,0,26,'left',F_ANTON);ctx.restore();ctx.textAlign='left';ctx.fillStyle='#ffd27a';ctx.font=F_BODY.replace('#',9);ctx.fillText('PHOTO VARIATION',32,312);
+  ctx.fillStyle='#fff';ctx.textAlign='right';fit(ctx,n27Sur(p.name),130,24,F_ANTON);ctx.fillText(n27Sur(p.name),228,306);ctx.fillStyle='#ccc';{const t=`${T[1].toUpperCase()} · No. ${x0.no} OF 10`;fit(ctx,t,170,9,F_BODY);ctx.fillText(t,228,320)}ctx.restore()}
+function renderLogoB(ctx,card){const p=P[card.pid],T=n27Tm(card),c1=T[2],c2=T[3]==='#FFFFFF'?'#fff2c4':T[3],x0=n27Pos(card)||{no:0};ctx.clearRect(0,0,250,350);ctx.save();rr(ctx,0,0,250,350,12);ctx.clip();
+  ctx.fillStyle=mix(c1,'#000000',.35);ctx.fillRect(0,0,250,350);
+  {const r=7,sx=17,sy=19;for(let row=0,y=10;y<350;row++,y+=sy){for(let x=(row%2?sx/2:0)+5;x<256;x+=sx)n27Badge(ctx,x,y,r,T)}ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(0,0,250,350)}
+  ctx.fillStyle='#0b0d16';rr(ctx,31,35,188,280,8);ctx.fill();ctx.save();rr(ctx,34,38,182,274,6);ctx.clip();let g=ctx.createLinearGradient(0,38,0,312);g.addColorStop(0,mix(c1,'#ffffff',.2));g.addColorStop(1,mix(c1,'#000000',.5));ctx.fillStyle=g;ctx.fillRect(34,38,182,274);
+  g=ctx.createRadialGradient(125,160,5,125,160,130);g.addColorStop(0,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(34,38,182,274);
+  ctx.fillStyle='rgba(255,255,255,.08)';ctx.font=F_ANTON.replace('#',70);ctx.textAlign='center';ctx.fillText(T[1].toUpperCase().slice(0,6),125,150);
+  n27Fig(ctx,card,34,38,182,226);g=ctx.createLinearGradient(0,258,0,312);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.8)');ctx.fillStyle=g;ctx.fillRect(34,258,182,54);ctx.restore();
+  const lt=mix(c2,'#ffffff',.0);ctx.fillStyle=c2;rr(ctx,40,276,170,26,5);ctx.fill();ctx.fillStyle=lum(c2)>.5?'#111':'#fff';ctx.textAlign='center';fit(ctx,p.name.toUpperCase(),158,16,F_ANTON);ctx.fillText(p.name.toUpperCase(),125,294);
+  ctx.fillStyle='#fff';{const t=`${T[1].toUpperCase()} · LOGO BORDER · No. ${x0.no} OF 10`;fit(ctx,t,170,9,F_BODY);ctx.fillText(t,125,314)}ctx.restore()}
+function n27InsVal(c){const p=P[c.pid];return Math.round((N27_INS_VAL[c.par]||50)*(p.tier>=5?2:p.tier>=4?1.4:1))}
+function n27BaseVal(c){const p=P[c.pid],x=n27Pos(c);return Math.round([.1,.25,.6,1.5,3.5][p.tier-1]*(x&&x.t==='rook'?1.3:1)*100)/100}
+// ---- viewer + sets panel ----
+function viewDefs(id){const D=n27Defs();
+  if(id==='n27base')return {name:'2026-27 Base Set',per:200,cards:D.base.map(x=>({c:{pid:x.pid,year:x.year,par:x.par},no:x.no}))};
+  const s=N27_INS.find(x=>x.id===id);if(s)return {name:s.name,cards:D.ins.filter(x=>x.set===id).map(x=>({c:{pid:x.pid,year:x.year,par:x.par},no:x.no}))};
+  if(id==='pals')return {name:'Squish Pals',cards:PAL_NAMES.map((n,i)=>{const [nm,tm]=n.split('@');const p=tm?P.find(q=>q.name===nm&&q.team===tm):BY_NAME[nm];return p?{c:{pid:p.id,year:PAL_YEAR,par:19},no:i+1}:null}).filter(Boolean)};
+  if(id==='tcards')return {name:'Team Cards',cards:P.filter(q=>q.tc).map((p,i)=>({c:{pid:p.id,year:TC_YEAR,par:20},no:i+1}))};
+  return null}
+function setViewer(id){const V=viewDefs(id);if(!V)return;const own=n27Own(),k0=c=>c.pid+'.'+c.year+'.'+c.par;const found=V.cards.filter(x=>own.has(k0(x.c))).length;
+  const m=modal(`<h2>${esc(V.name)}</h2><p><b>${found}</b> of ${V.cards.length} found${found===V.cards.length?' 🏆':''}. Missing cards are dark.</p><div class="n27grid" id="vg"></div><div class="row2"><button class="btn" data-close>Close</button></div>`);
+  const mb=$('.mbox',m);if(mb)mb.classList.add('wide');const g=$('#vg',m);let i=0;
+  const batch=()=>{const end=Math.min(V.cards.length,i+24);for(;i<end;i++){const x=V.cards[i],has=own.has(k0(x.c));const d=document.createElement('div');d.className='n27c'+(has?'':' miss');const cv=document.createElement('canvas');drawCard(cv,x.c,90);cv.style.width='100%';d.appendChild(cv);
+      d.insertAdjacentHTML('beforeend',`<span>#${x.no}${has?'':' ?'}</span>`);if(has)d.onclick=()=>showCardModal(x.c);g.appendChild(d)}
+    if(i<V.cards.length)setTimeout(batch,16)};batch()}
+function n27PanelHTML(){if(!S.n27Open)return '';const D=n27Defs(),own=n27Own(),k0=x=>x.pid+'.'+x.year+'.'+x.par;S.n27Claim=S.n27Claim||{};
+  const sets=[{id:'n27base',name:'2026-27 Base Set',list:D.base,rew:N27_REW.base,hint:'200 cards: veterans, rookies, legends and the 30 Team Cards.'}].concat(N27_INS.map(s=>({id:s.id,name:s.name,list:D.ins.filter(x=>x.set===s.id),rew:N27_REW.ins,hint:s.hint})));
+  sets.forEach(s=>{s.have=s.list.filter(x=>own.has(k0(x))).length});const all=sets.every(s=>s.have===s.list.length&&s.list.length);
+  return `<h3 class="sech">🏀 2026-27 Collection</h3><p class="note" style="margin:-4px 0 10px">Every card is in Lenny's packs. The 10,000-card pile only has most of them, so you'll need both. Tap View to see what you have and what's missing.</p><div class="sets">${sets.map(s=>{const done=s.have===s.list.length&&s.list.length,cl=S.n27Claim[s.id];return `<div class="set${cl?' done':''}"><h4>${esc(s.name)}<small>${s.have}/${s.list.length}</small></h4><div class="prog"><i style="width:${s.have/Math.max(1,s.list.length)*100}%"></i></div><div class="hintline">${esc(s.hint)}</div><div class="row2" style="flex-wrap:wrap;gap:8px;margin-top:8px"><button class="btn" data-view="${s.id}">View cards</button>${done&&!cl?`<button class="btn go" data-n27claim="${s.id}">Claim ${money(s.rew[0])} + ${s.rew[1]} XP</button>`:cl?'<span class="note">Claimed</span>':`<span class="note">Reward: ${money(s.rew[0])} + ${s.rew[1]} XP</span>`}</div></div>`}).join('')}<div class="set${S.n27Claim.all?' done':''}"><h4>The Whole 2026-27 Season<small>${sets.filter(s=>s.have===s.list.length).length}/${sets.length}</small></h4><div class="hintline">Finish the base set and all four inserts.</div>${all&&!S.n27Claim.all?`<button class="btn go" data-n27claim="all">Claim ${money(N27_REW.all[0])} + ${N27_REW.all[1]} XP</button>`:S.n27Claim.all?'<span class="note">Claimed</span>':`<span class="note">Reward: ${money(N27_REW.all[0])} + ${N27_REW.all[1]} XP</span>`}</div></div>`}
+function n27Claim(id){S.n27Claim=S.n27Claim||{};if(S.n27Claim[id])return;const r=id==='all'?N27_REW.all:id==='n27base'?N27_REW.base:N27_REW.ins;S.n27Claim[id]=true;S.cash+=r[0];addXP(r[1]);mailLog(`🏆 You finished a 2026-27 set and got ${money(r[0])}!`);try{fanfare()}catch(e){}toast(`Set complete! +${money(r[0])}`,'gold',6000);save('now');updateHeader()}
+
+const PAR_MODERN = ['Base','All-Star Insert','Refractor','Gold /99','Orange /25','Black /10',"Grandpa's 1/1",'Certified Autograph','Game-Worn Jersey','Patch Auto /25','Superfractor 1/1','World Series Champs','Team USA','College','Olympics','Superfractor Auto 1/1','Debut Patch 1/1','Patch Auto /5','IRL to Digital','Squish Pals','Team Card','2026-27 Base','In Case of Emergency','Concentration','SSP Photo Variation','Team Logo Border'];
+const PAR_VINTAGE = ['Base','Sticker Insert','Error Variant','Gem Centered','Test Issue','Uncut Proof',"Grandpa's 1/1",'Signed In Person','Game-Worn Jersey','Patch Auto /25','Superfractor 1/1','World Series Champs','Team USA','College','Olympics','Superfractor Auto 1/1','Debut Patch 1/1','Patch Auto /5','IRL to Digital','Squish Pals','Team Card','2026-27 Base','In Case of Emergency','Concentration','SSP Photo Variation','Team Logo Border'];
 const SERIAL_MAX = {3:99,4:25,5:10,9:25,10:1,15:1,16:1,17:5};
 // IRL to Digital (Will + Colton, 2026-12-06): real cards from Colton's own collection, one gift a day (par 18). Invaluable: never sold or traded, but they can be graded.
 const IRL=[{id:'bam',name:'Bam Adebayo',year:2026,brand:'Topps Chrome Flagship',line:'RED REFRACTOR',ser:'4/5',cols:['#7a0a0a','#ff5a4d','#b3121a','#ffd1c9','#7a0a0a'],note:'Bam Adebayo, 2026-27 Topps Chrome Flagship Red, numbered 4/5.'},
@@ -4840,6 +5014,7 @@ const PACKS = [
 const CASE_BOXES=8;
 // Jumbo Boxes (Colton's idea, Nov 2026): pricier than a hobby box with fewer, better cards (stars only, 4 autos + 2 relics + ~15 numbered)
 PACKS.filter(pk=>pk.kind==='hobbybox').forEach(h=>{const sp=h.sub.replace(/ hobby box$/i,'');PACKS.splice(PACKS.indexOf(h)+1,0,{id:'j'+h.id,sport:h.sport,kind:'jumbo',box:true,cls:h.cls+' w-jumbo',title:h.title,sub:sp+' jumbo box',name:h.name.replace('Hobby Box','Jumbo Box'),cost:2000,n:60,lv:h.lv,desc:`5 jumbo packs, 60 ${sp.toLowerCase()} cards, stars only. 4 autographs and 2 relics guaranteed, about 12 numbered cards, and a better shot at a Superfractor or Patch Auto.`})});
+[{id:'n27retail',cost:6,n:6,ins:.05,sub:'2026-27 hanger',name:'2026-27 Basketball Hanger',desc:'6 cards from the new season. Any base card, with a small shot at an insert.'},{id:'n27hobby',cost:30,n:8,ins:.1,guar:1,sub:'2026-27 hobby',name:'2026-27 Basketball Hobby Pack',desc:'8 cards from the new season. One insert guaranteed: Emergency, Concentration, SSP or Logo Border.'},{id:'n27blaster',box:true,per:4,cost:110,n:24,ins:.1,sub:'2026-27 blaster',name:'2026-27 Basketball Blaster',desc:'6 packs, 24 cards from the new season, with a good shot at inserts.'},{id:'n27hobbybox',box:true,per:12,cost:1100,n:144,ins:.1,guar:10,sub:'2026-27 hobby box',name:'2026-27 Basketball Hobby Box',desc:'12 packs, 144 cards. At least 10 inserts guaranteed, and every card in the set can come out of it.'}].forEach(b=>PACKS.push({...b,n27:true,kind:'n27',cls:'w-n27'+(b.box?' w-box':''),title:'2026-27',lv:3}));
 PACKS.filter(pk=>pk.kind==='delight').forEach(b=>PACKS.push({id:'c'+b.id,sport:b.sport,kind:'case',caseOf:b.id,boxes:CASE_BOXES,box:true,cls:b.cls+' w-case',title:"DELIGHT CASE",sub:b.sub,name:`Breaker's Delight Case: ${b.sub}`,cost:b.cost*CASE_BOXES,n:b.n*CASE_BOXES,lv:b.lv,desc:`${CASE_BOXES} sealed Breaker's Delight boxes (${b.n*CASE_BOXES} cards), opened all at once. Same cards and odds as ${CASE_BOXES} boxes bought one by one, same price too.`}));
 
 const ATTIC_LEDGER = [
@@ -5026,6 +5201,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:84,d:'Dec 13',t:'2026-27 season!',items:['🏀 A brand new room opened: the 2026-27 NBA, 10,000 loose cards.','📦 New 2026-27 packs at Lenny\'s, including a blaster and a hobby box.','📒 A 200-card base set and 4 new insert sets: In Case of Emergency, Concentration, SSP Photo and Team Logo Border.','🔍 In the Sets tab, tap View cards to see what you found and what is missing. It works for Squish Pals and Team Cards too!','🕵️ The pile does not have every card. You will need packs to finish.','⭐ Three new one-of-ones are hiding in the pile.']},
   {id:83,d:'Dec 13',t:'Smaller big hands',items:['🃏 When you flip 11 to 16 cards at once, they are back to the smaller size so they fit better.']},
   {id:82,d:'Dec 12',t:'Bigger keep cards',items:['🧰 When Colton asks to keep cards he sorted, the cards in the pop-up are now much bigger so you can really see them.']},
   {id:81,d:'Dec 12',t:'Bigger cards',items:['🃏 When you grab 11 to 16 cards, they now sit 5 across and are much bigger, so you can see every card.']},
@@ -5478,6 +5654,8 @@ function valueOf(c){
   if(c.par===18)v=25000;
   if(c.par===19)v=palValue(c);
   if(c.par===20)v=TC_VALUE;
+  if(c.par===21)v=n27BaseVal(c);
+  if(c.par>=22&&c.par<=25)v=n27InsVal(c);
   if(c.par>0&&up('loupe'))v*=1.25;
   if(c.g)v*=GRADE_MULT[c.g];
   const mil=typeof S!=='undefined'&&S&&S.bigOnes&&isOne(c)&&S.bigOnes[c.pid+'.'+c.year+'.'+c.par];if(mil)v=Math.max(v,mil*(c.g?Math.max(1,GRADE_MULT[c.g]/GRADE_MULT[9]):1));
@@ -5487,7 +5665,7 @@ function valueOf(c){
   if(p.name==='Colton Townsend'&&(p.sport==='oly'||p.sport==='nba')&&c.par===6)v=Math.max(v,1e9*(c.g?Math.max(1,GRADE_MULT[c.g]/GRADE_MULT[9]):1));
   return Math.max(.01,Math.round(v*100)/100);
 }
-const isHit=c=>c.par>0||valueOf(c)>=5;
+const isHit=c=>c.par===21?valueOf(c)>=5:(c.par>0||valueOf(c)>=5);
 function cardTitle(c){const p=P[c.pid];return `${c.year} ${brandC(c,P[c.pid].sport)} ${p.name}${isRC(c)?' RC':''}${c.g?` · Slab Happy ${c.g}`:''}`}
 function xpNeed(l){const t=[0,0,100,300,700,1400,2500,4000,6000,8500,11500,15000];if(l<t.length)return t[l];return 15000+(l-11)*4000}
 const isWill=()=>(PROFILE?.name||'').trim().toLowerCase()==='will';
@@ -5557,11 +5735,11 @@ function oneOfOne(){
   const year=p.start+Math.floor(Math.random()*Math.min(4,p.end-p.start+1));
   return {pid:p.id,year,par:6};
 }
-function hideOne(){if(S.loc==='bulk'||S.loc==='auction'||S.loc==='basement'||S.loc==='stadium'||S.loc==='grandma'||S.loc==='allstar'||S.loc==='storage'||(S.loc==='rink'&&(S.rinkBoxes||[]).some(b=>b.one))){S.oneLeft=null;return}S.oneLeft=S.pile>1?Math.floor(S.pile*rnd(.15,.7)):0}
+function hideOne(){if(S.loc==='n27'||S.loc==='bulk'||S.loc==='auction'||S.loc==='basement'||S.loc==='stadium'||S.loc==='grandma'||S.loc==='allstar'||S.loc==='storage'||(S.loc==='rink'&&(S.rinkBoxes||[]).some(b=>b.one))){S.oneLeft=null;return}S.oneLeft=S.pile>1?Math.floor(S.pile*rnd(.15,.7)):0}
 function addToPile(loc,n){if(!n)return;const rb=boxedRoom(loc)&&roomBoxes(loc);if(rb){let lb=rb.find(b=>b.loose);if(!lb){lb={id:LOOSE_ID[loc],label:'Loose cards from packs',loose:true,total:0,left:0};rb.push(lb)}lb.total+=n;lb.left+=n}if(S.loc===loc){S.pile+=n;if(S.level>=6&&S.oneLeft===null&&S.pile>0&&!(S.oneDone||{})[loc])hideOne()}else{const pl=S.places[loc];if(pl)pl.pile+=n}}
 function switchLoc(to){
   if(to!=='bulk'){bulkFullOff=false;bulkFullClose()}
-  if(to===S.loc||(to==='attic'&&!S.atticOpen)||(to==='barn'&&!S.barnOpen)||(to==='garage'&&!S.garageOpen)||(to==='basement'&&!S.basementOpen)||(to==='rink'&&!S.rinkOpen)||(to==='stadium'&&!S.stadiumOpen)||(to==='grandma'&&!S.gmaOpen)||(to==='allstar'&&!S.allOpen)||(to==='storage'&&!S.unitOpen)||(to==='bulk'&&!S.bulkOpen)||(to==='auction'&&!(S.aucBoxes&&S.aucBoxes.length)))return;
+  if(to===S.loc||(to==='attic'&&!S.atticOpen)||(to==='barn'&&!S.barnOpen)||(to==='garage'&&!S.garageOpen)||(to==='basement'&&!S.basementOpen)||(to==='rink'&&!S.rinkOpen)||(to==='stadium'&&!S.stadiumOpen)||(to==='grandma'&&!S.gmaOpen)||(to==='allstar'&&!S.allOpen)||(to==='storage'&&!S.unitOpen)||(to==='bulk'&&!S.bulkOpen)||(to==='n27'&&!S.n27Open)||(to==='auction'&&!(S.aucBoxes&&S.aucBoxes.length)))return;
   if(phase==='up')sortHand('marks',true);
   if(to==='grandma')S.gpaLast=S.loc;
   S.places[S.loc]={pile:S.pile,oneLeft:S.oneLeft};
@@ -5608,7 +5786,7 @@ function checkRink(){
     const b=$('#goRink');if(b)b.onclick=()=>{closeModal(true);switchLoc('rink')}});
   renderTabs();
 }
-function checkAttic(){checkBarn();checkGarage();checkBasement();checkRink();checkStadium();checkGrandma();checkAllstar();checkUnit();checkBulk();
+function checkAttic(){checkN27();checkBarn();checkGarage();checkBasement();checkRink();checkStadium();checkGrandma();checkAllstar();checkUnit();checkBulk();
   if(S.atticOpen||S.loc!=='shed')return;
   if(S.pile<=2000&&S.pile>0&&!S.atticTease){S.atticTease=true;save(true);queueModal(()=>modal(`<h2>A note tucked in a box</h2><div class="letter">Almost there, kiddo. When you get to the very bottom of the last box, look close. I left something down there for you. Something that opens a door.<br><br>— Grandpa</div><p>${num(S.pile)} cards to go in the shed.</p><div class="row2"><button class="btn go" data-close>Keep sorting</button></div>`));return}
   if(S.pile>0)return;
@@ -6947,6 +7125,7 @@ const eyeMul=()=>1; // Sharp Eye was removed
 // the 1/1 only turns up when YOU pull from the pile; helpers skip past it
 function drawFromPile(auto){
   if(S.pile<=0)return null;
+  if(S.loc==='n27')return n27Draw();
   if(S.loc==='bulk'){const n=LOCS.bulk.size-S.pile,sp=bulkSpots();S.pile--;if(n===sp.y||n===sp.w){const c=bulkOneCard(n===sp.y?'y':'w');S.onePids.push(c.pid);return c}return bulkCard()}
   auto=false; // auto-sort finds 1/1s like a hand draw; the loop puts them on the set-aside pile for you to flip
   if(S.loc==='basement'){hideLostOnes();const B=S.bOnes;
@@ -7971,6 +8150,11 @@ function autograph(ctx,card,cy,sticker){
 function renderCard(ctx,card){
   if(card.par===19){renderPal(ctx,card);return}
   if(card.par===20){renderTeamCard(ctx,card);return}
+  if(card.par===21){renderBase26(ctx,card);return}
+  if(card.par===22){renderIcoe(ctx,card);return}
+  if(card.par===23){renderConc(ctx,card);return}
+  if(card.par===24){renderSSP(ctx,card);return}
+  if(card.par===25){renderLogoB(ctx,card);return}
   if(P[card.pid].duo){renderDuo(ctx,card);return}
   const p=P[card.pid],t=tOf(card),era=eraOf(card.year),hs=hash(key(card)),BR=brand(card.year,p.sport);
   const [first,last]=splitName(p.name),c1=t[2],c2=t[3],c2o=onColor(c1,c2),c2d=lum(c2)<.25?'#ffffff':c2;
@@ -8162,6 +8346,7 @@ let _palMute=false;
 function addCard(c,src){
   maybeDebut(c,src);
   if(c.par===20&&src==='pack'&&!_palMute&&!S.owned[c.pid])setTimeout(()=>celebrate(c,()=>{},{kicker:'A NEW TEAM CARD',title:'TEAM CARD!',sub:`${esc(cardTitle(c))} · ${valTxt(c)}`,btn:'Into my binder!'}),400);
+  if(c.par>=22&&c.par<=25&&!_palMute&&['pack','hand','auto'].includes(src)){const s27=N27_INS.find(x=>x.par===c.par),isNew=!n27Own().has(c.pid+'.'+c.year+'.'+c.par),T27={22:['A NEW INSERT','BREAK GLASS!'],23:['A NEW INSERT','FOCUS LOCKED!'],24:['A NEW INSERT','SSP PHOTO VARIATION!'],25:['A NEW INSERT','TEAM LOGO BORDER!']}[c.par];if(isNew){S.stats.n27ins=(S.stats.n27ins||0)+1;setTimeout(()=>celebrate(c,()=>{},{kicker:'2026-27 · '+s27.name.toUpperCase(),title:T27[1],sub:`${esc(cardTitle(c))} · ${valTxt(c)} · ${S.stats.n27ins} of 40 found`,btn:'Into my binder!'}),400)}else toast(`${s27.name}: ${P[c.pid].name} (a copy)!`,'gold',4000)}
   if(c.par===19&&src==='pack'&&!_palMute)setTimeout(()=>celebrate(c,()=>{},{kicker:P[c.pid].sp?'A SECRET SHORT PRINT':'A SECRET INSERT',title:P[c.pid].sp?'SHORT PRINT SQUISH PAL!':'SQUISH PAL!',sub:`${esc(cardTitle(c))} · ${valTxt(c)}`,btn:'Into my binder!'}),400);
   if(src!=='grade'&&src!=='test'&&surOn('confetti')&&isHit(c))surBurst();
   // about half the 1/1s found from now on are million-dollar cards (more often for the biggest stars)
@@ -8209,7 +8394,7 @@ function flip(){
 }
 const SET_OF={};SETS.forEach(st=>st.pids.forEach(id=>(SET_OF[id]=SET_OF[id]||[]).push(st.id)));
 // a card "helps a set" when it's a player you don't hold yet who's on an unclaimed set list
-function helpsSet(c,seen){if(seen&&seen.has(c.pid))return false;return (SET_OF[c.pid]||[]).some(id=>S.sets[id]!=='claimed'&&(SETD[id].vpar?(c.par===SETD[id].vpar&&(!SETD[id].vyr||c.year===SETD[id].vyr)&&!VK[SETD[id].vyr?c.pid+'.'+c.year+'.'+c.par:c.pid+'.'+c.par]):SETD[id].champYr?(c.par===11&&c.year===SETD[id].champYr&&!CHY[c.pid+'.'+c.year]):SETD[id].champ?(c.par===11&&!CHO[c.pid]):SETD[id].rc?(isRC(c)&&!RCO[c.pid]):!S.owned[c.pid]))}
+function helpsSet(c,seen){if(c.par===21){const k=key(c);if(seen&&seen.has('k'+k))return false;return !S.stacks[k]}if(seen&&seen.has(c.pid))return false;return (SET_OF[c.pid]||[]).some(id=>S.sets[id]!=='claimed'&&(SETD[id].vpar?(c.par===SETD[id].vpar&&(!SETD[id].vyr||c.year===SETD[id].vyr)&&!VK[SETD[id].vyr?c.pid+'.'+c.year+'.'+c.par:c.pid+'.'+c.par]):SETD[id].champYr?(c.par===11&&c.year===SETD[id].champYr&&!CHY[c.pid+'.'+c.year]):SETD[id].champ?(c.par===11&&!CHO[c.pid]):SETD[id].rc?(isRC(c)&&!RCO[c.pid]):!S.owned[c.pid]))}
 const isSteamTeam=c=>{const t=P[c.pid]&&P[c.pid].team;return t==='PRV'||t==='F_PRV'};
 // "Save list": players or teams you typed in. Their cards are kept like the Steamrollers (never bulked, sold or traded away by the helper)
 let KEEP_SET=null,KEEP_FOR=null;
@@ -8229,7 +8414,7 @@ const bulkable=(c,seen)=>c.par===0&&!isHit(c)&&!isSteam(c)&&!helpsSet(c,seen);
 function handPlan(){const seen=new Set(),out=[];hand.forEach(c=>{const b=bulkable(c,seen);if(!b&&helpsSet(c,seen))seen.add(c.pid);if(!b)seen.add(c.pid);out.push(b)});return out}
 function handBulk(){const rate=up('bulk')?1:.5;const plan=handPlan();const b=hand.filter((c,i)=>plan[i]);return {n:b.length,v:Math.round(b.reduce((a,c)=>a+valueOf(c)*rate,0)*100)/100,saved:hand.length-b.length}}
 let marks=[];
-const locked=c=>c.par>0||isHit(c)||isSteam(c);
+const locked=c=>(c.par>0&&c.par!==21)||isHit(c)||isSteam(c);
 // starting marks: hits and set cards are saved; with Sorting Bins your first 3 copies are saved too
 function defaultMarks(){
   const seen=new Set(),cnt={};
@@ -8238,7 +8423,7 @@ function defaultMarks(){
     else if(helpsSet(c,seen))save=true;
     else if(up('bins'))save=have>=1&&have<3;
     else save=false;
-    if(save){seen.add(c.pid);cnt[k]=(cnt[k]||0)+1}
+    if(save){seen.add(c.pid);if(c.par===21)seen.add('k'+k);cnt[k]=(cnt[k]||0)+1}
     return save?'save':'bulk'});
 }
 function marksInfo(){const rate=up('bulk')?1:.5;let b=0,v=0;hand.forEach((c,i)=>{if(marks[i]==='bulk'){b++;v+=valueOf(c)*rate}});return {b,s:hand.length-b,v:Math.round(v*100)/100}}
@@ -8717,6 +8902,7 @@ function checkSets(){
 function setReward(s){if(s.alls)return {cash:s.pids.length*1500,xp:s.pids.length*100};if(s.gma)return {cash:s.pids.length*900,xp:s.pids.length*80};if(s.stad)return {cash:s.pids.length*700,xp:s.pids.length*70};if(s.rink)return {cash:s.pids.length*500,xp:s.pids.length*60};if(s.lost)return {cash:s.pids.length*400,xp:s.pids.length*50};if(s.vpar)return {cash:1000+s.pids.length*250,xp:s.pids.length*40};if(s.id==='wgoat')return {cash:2000,xp:300};if(s.champYr)return {cash:1500+s.pids.length*200,xp:s.pids.length*40};if(s.champ)return {cash:3000,xp:400};if(s.rc)return {cash:s.pids.length*150,xp:s.pids.length*40};return {cash:s.id==='fmvp'?2500:s.id==='fsteel'||s.id==='fpats'?1200:s.id==='ffam'||s.id==='fbro'?1500:s.id==='mvp'||s.id==='bmvp'||s.id==='roy'?2500:s.id==='world'||s.id==='swat'?1200:s.id==='fathers'||s.id==='b500'?1500:s.pids.length*40,xp:s.pids.length*25}}
 function claimSet(id){const s=SETS.find(x=>x.id===id);if(S.sets[id]!=='ready')return;const r=setReward(s);S.sets[id]='claimed';S.cash+=r.cash;addXP(r.xp);toast(`${s.name} claimed: +${money(r.cash)}, +${r.xp} XP`,'gold');updateHeader();renderTabs()}
 function foundOne(c){
+  if(S.loc==='n27'&&n27IsOne(c)){n27Found(c);return}
   if(bulkKind(c)){bulkFound(c);return}
   if(S.loc==='auction'){const bonus=2500;S.cash+=bonus;challengeEvent('one',c);save('now');celebrate(c,()=>queueModal(()=>modal(`<h2>You found it.</h2><p><b style="color:var(--ink)">${esc(cardTitle(c))}</b>, one of one, at the very bottom of a storage auction lot. Somebody paid rent on this for years and never looked.</p><div class="letter">Told you. Always check the bottom of the box.<br><br>— Grandpa</div><p>It's in your PC, and a collector paid ${money(bonus)} to photograph it.</p><div class="row2"><button class="btn go" data-close>Best auction ever</button></div>`)),{kicker:'FOUND IN A STORAGE UNIT'});return}
   if(S.curry==='drawn'&&P[c.pid].name==='Stephen Curry'){S.curry='done';const bonus=2500;S.cash+=bonus;save('now');
@@ -8818,7 +9004,7 @@ function wiltBoost(pk,cards){
   return cards.map(c=>{if(Math.random()>=.055)return c;const year=Math.random()<.2?W.start:W.start+Math.floor(Math.random()*(W.end-W.start+1));
     let par=c.par;if(modern&&par===0)par=1;if(par===8||par===9)par=7;return {pid:W.id,year,par}});
 }
-function genPack(pk){if(pk.caseOf){const b=PACKS.find(x=>x.id===pk.caseOf);const out=[];for(let i=0;i<pk.boxes;i++)out.push(...genPack(b));return out}return giantsBoost(pk,wiltBoost(pk,rookieRush(pk,genPackRaw(pk))))}
+function genPack(pk){if(pk.n27)return genN27Pack(pk);if(pk.caseOf){const b=PACKS.find(x=>x.id===pk.caseOf);const out=[];for(let i=0;i<pk.boxes;i++)out.push(...genPack(b));return out}return giantsBoost(pk,wiltBoost(pk,rookieRush(pk,genPackRaw(pk))))}
 // basketball packs are loaded with the last two rookie classes
 const NBA_ROOKIES=()=>P.filter(p=>p.sport==='nba'&&p.start>=2025&&p.start<=2026);
 function rookieRush(pk,cards){
@@ -8855,7 +9041,7 @@ function genPackRaw(pk){
   }
   return cards;
 }
-const PACK_MAX={amega:2,oretail:6,ohobby:3,oblaster:3,ohobbybox:1,doly:1,nretail:6,nhobby:3,nvintage:2,nblaster:3,nmega:2,nhobbybox:1,dns:1,sretail:6,shobby:3,svintage:2,sblaster:3,smega:2,shobbybox:1,dsoc:1,dnfl:1,gscle:3,hretail:6,hhobby:3,hvintage:2,hblaster:3,hmega:2,hhobbybox:1,dnhl:1,sfg:3,dnba:1,dmlb:1,retail:6,hobby:3,vintage:2,bretail:6,bhobby:3,bvintage:2,fretail:6,fhobby:3,fvintage:2,fblaster:3,fmega:2,fhobbybox:1,blaster:3,mega:2,hobbybox:1,bblaster:3,bmega:2,bhobbybox:1},RESTOCK=150;
+const PACK_MAX={n27retail:6,n27hobby:3,n27blaster:3,n27hobbybox:1,amega:2,oretail:6,ohobby:3,oblaster:3,ohobbybox:1,doly:1,nretail:6,nhobby:3,nvintage:2,nblaster:3,nmega:2,nhobbybox:1,dns:1,sretail:6,shobby:3,svintage:2,sblaster:3,smega:2,shobbybox:1,dsoc:1,dnfl:1,gscle:3,hretail:6,hhobby:3,hvintage:2,hblaster:3,hmega:2,hhobbybox:1,dnhl:1,sfg:3,dnba:1,dmlb:1,retail:6,hobby:3,vintage:2,bretail:6,bhobby:3,bvintage:2,fretail:6,fhobby:3,fvintage:2,fblaster:3,fmega:2,fhobbybox:1,blaster:3,mega:2,hobbybox:1,bblaster:3,bmega:2,bhobbybox:1},RESTOCK=150;
 function packMax(id){return PACK_MAX[id]+2*up('vip')}
 function packCost(pk){return Math.round(pk.cost*(up('vip')?.8:1)*(1-cuAmt('packs')/100)*100)/100}
 const NO_LIMIT={has:()=>true}; // Lenny never runs out of anything
@@ -8873,7 +9059,7 @@ function godFrom(orig,last){const op=P[orig.pid]||{},sp=BY_TIER_S[op.sport]?op.s
   return {pid:q.id,year:yr,par}}
 // Will and Colton each get one guaranteed God Pack on the first pack they open after it shipped (S.godFirst)
 const godFirstOk=()=>!!PROFILE&&['colton','will'].includes((PROFILE.name||'').trim().toLowerCase())&&!S.godFirst;
-function godRoll(pk,cards){let godN=0;const godSet=new Set();
+function godRoll(pk,cards){if(pk.n27)return {godN:0,godSet:new Set()};let godN=0;const godSet=new Set();
   const segs=pk.caseOf?pk.boxes:1,len=cards.length/segs;
   for(let g=0;g<segs;g++){const force=g===0&&godFirstOk();if(force)S.godFirst=1;if(force||Math.random()<GOD_ODDS){godN++;godSet.add(g);for(let j=0;j<len;j++){const k=g*len+j;cards[k]=godFrom(cards[k],j===len-1)}}}
   if(godN)S.stats.gods=(S.stats.gods||0)+godN;
@@ -8900,7 +9086,7 @@ function openPack(id,free){
   // God Packs: one 1-in-1,000 roll per pack or box opened (a hobby box is one roll, a case is one roll per box)
   const {godN,godSet}=godRoll(pk,cards);
   // split into packs; inside each pack the base cards come first and the good stuff sits at the back
-  const per=pk.caseOf?cards.length/pk.boxes:{blaster:4,mega:10,hobbybox:12,jumbo:12}[pk.kind]||cards.length;const unit=pk.caseOf?'box':'pack';
+  const per=pk.caseOf?cards.length/pk.boxes:pk.per||{blaster:4,mega:10,hobbybox:12,jumbo:12}[pk.kind]||cards.length;const unit=pk.caseOf?'box':'pack';
   const packs=[];for(let a=0;a<cards.length;a+=per)packs.push(cards.slice(a,a+per).sort((x,y)=>valueOf(x)-valueOf(y)));
   let pi=0,i=-1;
   const godFlashed={};const isGod=n=>pk.caseOf?godSet.has(n):godN>0;
@@ -9901,7 +10087,7 @@ function renderShed(v){
       </div>
     </div>
     <div class="tablecol">
-      ${S.atticOpen?`<div class="locs" role="tablist" aria-label="Where to sort">${(S.loc==='grandma'?['grandma']:['shed','attic'].concat(S.barnOpen?['barn']:[],S.garageOpen?['garage']:[],S.basementOpen?['basement']:[],S.rinkOpen?['rink']:[],S.stadiumOpen?['stadium']:[],S.allOpen?['allstar']:[],S.unitOpen?['storage']:[],S.bulkOpen?['bulk']:[],S.aucBoxes&&S.aucBoxes.length?['auction']:[])).map(l=>{const pl=l===S.loc?S.pile:(S.places[l]?.pile??LOCS[l].size);return `<button class="loc" data-loc="${l}" aria-selected="${S.loc===l}"><b>${LOCS[l].long}</b><span>${LOCS[l].label} · ${num(pl)} left</span></button>`}).join('')}${S.gmaOpen?(S.loc==='grandma'?`<button class="loc house" data-loc="${S.gpaLast&&S.gpaLast!=='grandma'?S.gpaLast:'shed'}"><b>← Back to Grandpa's</b><span>Sports cards</span></button>`:`<button class="loc house" data-loc="grandma"><b>🏡 Grandma's House</b><span>Non-sports · ${num(S.places.grandma?.pile??LOCS.grandma.size)} left</span></button>`):''}</div>`:''}
+      ${S.atticOpen?`<div class="locs" role="tablist" aria-label="Where to sort">${(S.loc==='grandma'?['grandma']:['shed','attic'].concat(S.n27Open?['n27']:[],S.barnOpen?['barn']:[],S.garageOpen?['garage']:[],S.basementOpen?['basement']:[],S.rinkOpen?['rink']:[],S.stadiumOpen?['stadium']:[],S.allOpen?['allstar']:[],S.unitOpen?['storage']:[],S.bulkOpen?['bulk']:[],S.aucBoxes&&S.aucBoxes.length?['auction']:[])).map(l=>{const pl=l===S.loc?S.pile:(S.places[l]?.pile??LOCS[l].size);return `<button class="loc" data-loc="${l}" aria-selected="${S.loc===l}"><b>${LOCS[l].long}</b><span>${LOCS[l].label} · ${num(pl)} left</span></button>`}).join('')}${S.gmaOpen?(S.loc==='grandma'?`<button class="loc house" data-loc="${S.gpaLast&&S.gpaLast!=='grandma'?S.gpaLast:'shed'}"><b>← Back to Grandpa's</b><span>Sports cards</span></button>`:`<button class="loc house" data-loc="grandma"><b>🏡 Grandma's House</b><span>Non-sports · ${num(S.places.grandma?.pile??LOCS.grandma.size)} left</span></button>`):''}</div>`:''}
       ${boxedRoom(S.loc)&&roomBoxes()?`<div class="boxbar" id="boxbar"></div>`:''}
       <div class="table" id="table"></div>
       <div class="summary" id="summary"></div>
@@ -10314,8 +10500,10 @@ function renderCustomer(){
 }
 function updateTimer(){const t=$('#ctimer');if(!t||!cust)return;const tot=cust.dur||(cust.impulse?30000:45000);t.style.width=Math.max(0,(cust.leave-Date.now())/tot*100)+'%'}
 function renderSets(v){
-  v.innerHTML=`<p class="note" style="margin:0 0 14px">Grandpa kept a list of teams and classes he was trying to finish. Any card of a player counts, but you have to be holding one of each to claim. Star cards in your binder to keep them safe from bulk sales. Secret sets reveal themselves once you hold two of the players.</p>${openSports().map(sp=>`${S.atticOpen?`<h3 class="sech">${SPORT_WORD[sp]}</h3>`:''}${sp==='nfl'?'<p class="note" style="margin:-4px 0 10px">Rookie QB sets need each quarterback\'s rookie card, the one from his first year.</p>':''}${setGroup(SETS.filter(s=>(s.sport||'nba')===sp&&(!s.g||S.garageOpen)&&(!s.lost||S.basementOpen)&&(!s.rink||S.rinkOpen)&&s.pids.length))}`).join('')}`;
+  v.innerHTML=`${n27PanelHTML()}<p class="note" style="margin:0 0 14px">Grandpa kept a list of teams and classes he was trying to finish. Any card of a player counts, but you have to be holding one of each to claim. Star cards in your binder to keep them safe from bulk sales. Secret sets reveal themselves once you hold two of the players.</p>${openSports().map(sp=>`${S.atticOpen?`<h3 class="sech">${SPORT_WORD[sp]}</h3>`:''}${sp==='nfl'?'<p class="note" style="margin:-4px 0 10px">Rookie QB sets need each quarterback\'s rookie card, the one from his first year.</p>':''}${setGroup(SETS.filter(s=>(s.sport||'nba')===sp&&(!s.g||S.garageOpen)&&(!s.lost||S.basementOpen)&&(!s.rink||S.rinkOpen)&&s.pids.length))}`).join('')}`;
   v.querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>{claimSet(b.dataset.claim);renderSets(v)});
+  v.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setViewer(b.dataset.view));
+  v.querySelectorAll('[data-n27claim]').forEach(b=>b.onclick=()=>{n27Claim(b.dataset.n27claim);renderSets(v)});
 }
 function setGroup(list){
   const open=list.filter(s=>S.sets[s.id]!=='claimed'),done=list.filter(s=>S.sets[s.id]==='claimed');
@@ -10325,7 +10513,7 @@ function setCard(s){{
     const have=s.pids.filter(id=>setHave(s,id)).length,st=S.sets[s.id],secret=have<2&&!st&&!s.rc&&!s.champYr&&!s.champ&&!s.vpar,r=setReward(s);
     if(s.pal&&!st&&!have)return '';
     if(secret)return `<div class="set secret"><h4>Secret set<small>${have}/${s.pids.length}</small></h4><div class="hintline">“${esc(s.hint)}”</div><div class="prog"><i style="width:${have/s.pids.length*100}%"></i></div></div>`;
-    return `<div class="set${st?' done':''}"><h4>${esc(s.name)}<small>${have}/${s.pids.length}</small></h4><div class="prog"><i style="width:${have/s.pids.length*100}%"></i></div><div class="members">${s.pids.map(id=>`<span class="${setHave(s,id)?'have':''}">${s.pal&&!setHave(s,id)&&st!=='claimed'?'? ? ?':esc(P[id].name)}</span>`).join('')}</div>${st==='ready'?`<button class="btn go" data-claim="${s.id}">Claim ${money(r.cash)} + ${r.xp} XP</button>`:st==='claimed'?'<span class="note">Claimed</span>':`<span class="note">Reward: ${money(r.cash)} + ${r.xp} XP</span>`}</div>`}}
+    return `<div class="set${st?' done':''}"><h4>${esc(s.name)}<small>${have}/${s.pids.length}</small></h4><div class="prog"><i style="width:${have/s.pids.length*100}%"></i></div><div class="members">${s.pids.map(id=>`<span class="${setHave(s,id)?'have':''}">${s.pal&&!setHave(s,id)&&st!=='claimed'?'? ? ?':esc(P[id].name)}</span>`).join('')}</div>${s.vpar&&(s.id==='pals'||s.id==='tcards')&&(have||st)?`<button class="btn sm" data-view="${s.id}">View cards</button> `:''}${st==='ready'?`<button class="btn go" data-claim="${s.id}">Claim ${money(r.cash)} + ${r.xp} XP</button>`:st==='claimed'?'<span class="note">Claimed</span>':`<span class="note">Reward: ${money(r.cash)} + ${r.xp} XP</span>`}</div>`}}
 
 /* =========================================================
    LOOP + BOOT
@@ -10706,7 +10894,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-13.0645';
+const APP_VERSION = '2026-12-13.0842';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
