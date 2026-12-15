@@ -4785,6 +4785,7 @@ function closetPickQ(){
   const o=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
   S.closQ={i:pick(left),o,h:0,w:[]};save(true);
 }
+function closetSync(){if(!isColton())return;const sum=(S.closBoxes||[]).reduce((a,b)=>a+Math.max(0,b.left),0);if(S.loc==='closet'){if(S.pile!==sum){S.pile=sum;const e=$('#pileN');if(e)e.textContent=num(sum)}}else if(S.places.closet&&S.places.closet.pile!==sum)S.places.closet.pile=sum}
 function closetDoor(){
   if(!isColton()||S.loc!=='closet')return;
   const open=(roomBoxes('closet')||[]).find(b=>b.left>0);
@@ -6572,6 +6573,7 @@ function makeBoxes(total,TPL=BOX_TEMPLATES,pre='b'){
   return boxes;
 }
 function renderBoxBar(){
+  if(S.loc==='closet')closetSync();
   const el=$('#boxbar');if(!el)return;const b=curBox(),list=roomBoxes()||[];const done=list.filter(x=>x.left<=0).length,word=BOXW[S.loc][1];
   const sig=b?b.id+':'+b.left:'none'+done;if(el.dataset.s===sig)return;el.dataset.s=sig;
   el.innerHTML=b&&b.left>0?`<div class="bxlabel">${esc(b.label)}</div><div class="bxinfo"><i class="bp"><b style="width:${(1-b.left/b.total)*100}%"></b></i><span>${num(b.left)} of ${num(b.total)} left · ${done}/${list.length} ${word} done</span></div><button class="btn sm" id="boxSwitch">Switch</button>`
@@ -6591,6 +6593,7 @@ function reconcileBoxes(l){const rb=roomBoxes(l);if(!rb)return;const sum=rb.redu
 function curBox(){const bx=roomBoxes(),c=getCur();return boxedRoom(S.loc)&&bx&&c!=null?bx.find(b=>b.id===c):null}
 function boxOk(){if(!boxedRoom(S.loc)||!roomBoxes())return true;const b=curBox();return !!(b&&b.left>0)}
 function ensureBoxes(){
+  closetSync();
   if(S.rinkBoxes&&!S.rinkBoxes.some(b=>b.holy)){const n=6000;S.rinkBoxes.splice(S.rinkBoxes.length-1,0,{id:'rholy',label:'Olympics, every country',holy:true,total:n,left:n});if(S.loc==='rink')S.pile+=n;else if(S.places.rink)S.places.rink.pile+=n}
   if(S.rinkOpen&&!S.rinkBoxes){const pile=S.loc==='rink'?S.pile:(S.places.rink?S.places.rink.pile:LOCS.rink.size);S.rinkBoxes=makeBoxes(Math.max(1,pile),RINK_TEMPLATES,'r');S.rinkBoxes.forEach(b=>{if(b.loose0){b.loose=true;b.id='rloose'}});S.rinkCur=null;
     const tot=S.rinkBoxes.reduce((a,b)=>a+b.left,0);if(S.loc==='rink')S.pile=tot;else if(S.places.rink)S.places.rink.pile=tot}
@@ -11341,7 +11344,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-14.1933';
+const APP_VERSION = '2026-12-15.0702';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
