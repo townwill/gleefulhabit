@@ -223,6 +223,7 @@ button:focus-visible, input:focus-visible, select:focus-visible{outline:2px soli
 .bxinfo{display:flex;flex-direction:column;gap:3px;flex:1 1 180px;font-size:13px}
 .bp{display:block;height:6px;background:rgba(0,0,0,.2);border-radius:6px;overflow:hidden}.bp b{display:block;height:100%;background:#2e7d4f}
 .boxbar .btn{background:#f3e7cf;color:#2e1d0c;border-color:#8a6a3c}
+.clchoices{display:grid;gap:8px;grid-template-columns:1fr 1fr;margin:10px 0}.clopt{min-height:48px;white-space:normal}.clopt.wrong{opacity:.35;text-decoration:line-through}.clhint{text-align:left;margin:4px 0}
 .mbox.wide{max-width:920px}
 .boxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;width:100%;max-height:58vh;overflow-y:auto;padding:4px}
 .boxtile{background:linear-gradient(180deg,#c9985c,#a57840);border:0;border-radius:6px;padding:12px 10px;display:flex;flex-direction:column;gap:6px;text-align:left;color:#2e1d0c;box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),0 3px 8px rgba(0,0,0,.35);min-height:84px}
@@ -4635,8 +4636,8 @@ function hockeyOlyCard(pid){if(pid==null||!HOLY[pid])pid=wpick(HOLY_PIDS,id=>[0,
 const tOf=c=>c.par===19&&!P[c.pid].sp&&PAL_TEAM[P[c.pid].name]?TEAMS[PAL_TEAM[P[c.pid].name]]:P[c.pid].sport==='soc'&&(c.par===11||c.par===12)?(c.par===12?SUSA_T:SOC_NAT_T[socChampNat(c.pid,c.year)]||TEAMS[P[c.pid].team]):c.par===14&&HNAT[c.pid]?OLY_T[HNAT[c.pid]]:c.par===12?USA_T:c.par===13&&COLLEGE_OF[c.pid]?COLLEGES[COLLEGE_OF[c.pid]]:TEAMS[P[c.pid].team];
 function usaCard(pid){if(pid==null||!OLY_OF[pid])pid=wpick(OLY_PIDS,id=>[0,1,2,3,4,6][P[id].tier]);return {pid,year:pick(OLY_OF[pid]),par:12}}
 function collegeCard(pid){if(pid==null||!COLLEGE_OF[pid])pid=wpick(COLLEGE_PIDS,id=>[0,1,2,3,4,6][P[id].tier]);return {pid,year:P[pid].start,par:13}}
-const LOCS={shed:{name:'Shed',long:"Grandpa's Shed",sport:'nba',size:10000,label:'Basketball'},attic:{name:'Attic',long:"Grandpa's Attic",sport:'mlb',size:25000,label:'Baseball'},barn:{name:'Barn',long:"Grandpa's Barn",sport:'nfl',size:50000,label:'Football'},garage:{name:'Garage',long:"Grandpa's Garage",sport:'nba',size:75000,label:'Basketball'},basement:{name:'Basement',long:"Grandpa's Basement",sport:'mix',size:100000,label:'Lost teams'},rink:{name:'Ice Rink',long:'The Old Ice Rink',sport:'nhl',size:250000,label:'Hockey'},stadium:{name:'Stadium',long:'The Old Stadium',sport:'soc',size:500000,label:'Soccer'},grandma:{name:"Grandma's",long:"Grandma's House",sport:'ns',size:750000,label:'Non-sports'},allstar:{name:'All-Stars',long:'The All-Star Hall',sport:'oly',size:1000000,label:'All sports'},storage:{name:'Storage Unit',long:"Grandpa's Storage Unit",sport:'mix',size:1000000,label:'Lost teams in totes'},bulk:{name:'Bulk Boxes',long:"Grandpa's Bulk Boxes",sport:'mix',size:1000000,label:'1,000 boxes of bulk'},dugout:{name:'Dugout',long:"Grandpa's Dugout",sport:'mlb',size:25000,label:'Baseball · every team'},n27:{name:'All Time',long:'NBA All Time',sport:'nba',size:10000,label:'All-time NBA · loose cards'},auction:{name:'Auction Units',long:'🔨 My Auction Units',sport:'mix',size:0,label:'Won at BidBarn'}};
-const LOOSE_ID={attic:'loose',barn:'floose',garage:'gloose',rink:'rloose',stadium:'zloose',grandma:'nloose',allstar:'aloose',storage:'uloose',dugout:'dloose',auction:'kloose'},BOXW={attic:['box','boxes'],barn:['crate','crates'],garage:['bin','bins'],rink:['box','boxes'],stadium:['locker','lockers'],grandma:['hatbox','hatboxes'],allstar:['case','cases'],storage:['tote','totes'],auction:['lot','lots'],dugout:['box','boxes']};
+const LOCS={shed:{name:'Shed',long:"Grandpa's Shed",sport:'nba',size:10000,label:'Basketball'},attic:{name:'Attic',long:"Grandpa's Attic",sport:'mlb',size:25000,label:'Baseball'},barn:{name:'Barn',long:"Grandpa's Barn",sport:'nfl',size:50000,label:'Football'},garage:{name:'Garage',long:"Grandpa's Garage",sport:'nba',size:75000,label:'Basketball'},basement:{name:'Basement',long:"Grandpa's Basement",sport:'mix',size:100000,label:'Lost teams'},rink:{name:'Ice Rink',long:'The Old Ice Rink',sport:'nhl',size:250000,label:'Hockey'},stadium:{name:'Stadium',long:'The Old Stadium',sport:'soc',size:500000,label:'Soccer'},grandma:{name:"Grandma's",long:"Grandma's House",sport:'ns',size:750000,label:'Non-sports'},allstar:{name:'All-Stars',long:'The All-Star Hall',sport:'oly',size:1000000,label:'All sports'},storage:{name:'Storage Unit',long:"Grandpa's Storage Unit",sport:'mix',size:1000000,label:'Lost teams in totes'},bulk:{name:'Bulk Boxes',long:"Grandpa's Bulk Boxes",sport:'mix',size:1000000,label:'1,000 boxes of bulk'},dugout:{name:'Dugout',long:"Grandpa's Dugout",sport:'mlb',size:25000,label:'Baseball · every team'},n27:{name:'All Time',long:'NBA All Time',sport:'nba',size:10000,label:'All-time NBA · loose cards'},auction:{name:'Auction Units',long:'🔨 My Auction Units',sport:'mix',size:0,label:'Won at BidBarn'},closet:{name:'Closet',long:'🚪 Mystical Closet',sport:'nba',size:0,label:'Riddle door'}};
+const LOOSE_ID={attic:'loose',barn:'floose',garage:'gloose',rink:'rloose',stadium:'zloose',grandma:'nloose',allstar:'aloose',storage:'uloose',dugout:'dloose',auction:'kloose'},BOXW={attic:['box','boxes'],barn:['crate','crates'],garage:['bin','bins'],rink:['box','boxes'],stadium:['locker','lockers'],grandma:['hatbox','hatboxes'],allstar:['case','cases'],storage:['tote','totes'],auction:['lot','lots'],dugout:['box','boxes'],closet:['box','boxes']};
 const packLoc=sp=>sp==='nba'&&S.garageOpen?'garage':sp==='nhl'?(S.rinkOpen?'rink':null):sp==='soc'?(S.stadiumOpen?'stadium':null):sp==='ns'?(S.gmaOpen?'grandma':null):sp==='oly'?(S.allOpen?'allstar':null):SPORT_LOC[sp]||'shed';
 const SPORT_LOC={nba:'shed',mlb:'attic',nfl:'barn',nhl:'rink',soc:'stadium',ns:'grandma',oly:'allstar'},SPORT_WORD={nba:'Basketball',mlb:'Baseball',nfl:'Football',nhl:'Hockey',soc:'Soccer',ns:'Non-sports',oly:'Olympics & more'},SPORT_ICON={nba:'🏀',mlb:'⚾',nfl:'🏈',nhl:'🏒',soc:'⚽',ns:'🎭',oly:'🏅'};
 
@@ -4660,6 +4661,152 @@ const DUG_NOTES=["That box sat in the dugout through a whole rainy summer. The c
 function checkDug(){if(S.dugOpen||!S.barnOpen)return;S.dugOpen=true;S.places.dugout=S.places.dugout||{pile:LOCS.dugout.size,oneLeft:null};ensureBoxes();save('now');mailLog('⚾ Grandpa\'s Dugout is open: 25,000 baseball cards, a box for every team.');
   queueModal(()=>{modal(`<h2>⚾ Grandpa's Dugout</h2><div class="letter">One more place, kiddo. Out behind the ballpark there's a dugout I never told your grandmother about. Twenty-five thousand baseball cards in boxes: one for every team that plays today, one for a team that played a long time ago, and a box of loose cards from packs.<br><br>— Grandpa</div><p>The Dugout is open: <b>25,000 baseball cards</b> in 32 boxes. Use the tabs at the top to walk over.</p><div class="row2"><button class="btn go" id="goDug">Walk over to the dugout</button><button class="btn" data-close>Later</button></div>`);
     const b=$('#goDug');if(b)b.onclick=()=>{closeModal(true);switchLoc('dugout')}});renderTabs()}
+
+/* ---------- Mystical Closet (Will + Colton, 2026-12-14; Colton only): endless boxes of 5,000 cards, each unlocked by a riddle or trivia question ---------- */
+const CLOS_BOX=5000,CLOS_SPORTS=['mlb','nba','nfl','nhl','soc'];
+// [kind, question, correct, [w1,w2,w3], [hint1,hint2,hint3]]   kind: r = riddle, t = trivia
+const CLOS_Q=[
+['r',"I have hands but I can't clap. What am I?",'A clock',['A statue','A baby','A bear'],["You can find me on a wall or a table.","You look at me to find out what time it is.","Tick tock! I have an hour hand and a minute hand."]],
+['r',"What has to be broken before you can use it?",'An egg',['A window','A spoon','A ball'],["You might eat me for breakfast.","I have a shell.","A chicken lays me."]],
+['r',"I'm tall when I'm young and short when I'm old. What am I?",'A candle',['A tree','A snowman','A giraffe'],["You put me on a birthday cake.","I have a little flame on top.","I melt as I burn."]],
+['r',"What goes up when the rain comes down?",'An umbrella',['A cloud','A puddle','A rainbow'],["You hold me over your head.","I keep you dry.","Open me up when it rains."]],
+['r',"The more of me you take, the more you leave behind. What am I?",'Footsteps',['Cookies','Books','Cards'],["You make me when you walk.","You can see me in sand or snow.","Each one is a step."]],
+['r',"What has a neck but no head?",'A bottle',['A pencil','A ball','A spoon'],["Soda comes in me.","I have a cap.","You drink out of my top."]],
+['r',"What has lots of keys but can't open a single door?",'A piano',['A guitar','A drum','A clock'],["I make music.","I have black keys and white keys.","You press my keys with your fingers."]],
+['r',"What can you catch but never throw?",'A cold',['A baseball','A frisbee','A football'],["You might get me in the winter.","I make you sneeze.","Achoo!"]],
+['r',"What gets wetter the more it dries?",'A towel',['A sponge','A sock','A raincoat'],["You use me after a bath.","I hang in the bathroom.","I'm fluffy and I dry you off."]],
+['r',"What has a thumb and four fingers but is not alive?",'A glove',['A sock','A hat','A shoe'],["You wear me when your hands are cold.","I come in a pair.","A baseball player wears a big one to catch the ball."]],
+['r',"What is full of holes but can still hold water?",'A sponge',['A bucket','A boat','A bottle'],["You use me to wash dishes.","I'm soft and squishy.","A famous cartoon character who lives under the sea is shaped like me."]],
+['r',"I can fly without wings and cry without eyes. What am I?",'A cloud',['A bird','An airplane','A bee'],["I'm white and fluffy.","I float up in the sky.","When I cry, it rains."]],
+['r',"What has four legs but never walks?",'A table',['A snake','A fish','A worm'],["You eat dinner on me.","Chairs have legs too.","I have a flat top."]],
+['r',"What runs but never walks, and has a bed but never sleeps?",'A river',['A dog','A snail','A tree'],["Fish live in me.","I flow downhill.","I have banks, and I flow to the sea."]],
+['r',"What can travel around the world while staying in one corner?",'A stamp',['A postcard','A plane','A ship'],["You stick me on an envelope.","I go in the top right corner.","I pay for the mail."]],
+['r',"What goes through towns and fields but never moves?",'A road',['A train','A bird','A car'],["Cars drive on me.","I'm made of asphalt.","I have yellow lines down the middle."]],
+['r',"What has teeth but cannot bite?",'A comb',['A shark','A dog','A tiger'],["You use me on your hair.","I'm often made of plastic.","I have a lot of tiny teeth in a row."]],
+['r',"What can fill a room but takes up no space?",'Light',['A couch','A balloon','A table'],["Flip a switch and I appear.","The sun gives me to the whole world.","Darkness is my opposite."]],
+['r',"What is very easy to lift but hard to throw far?",'A feather',['A rock','A bowling ball','A brick'],["A bird has me.","I'm super light.","Some pillows are stuffed with me."]],
+['r',"What do you break the moment you say its name?",'Silence',['A window','A plate','A bone'],["The library wants a lot of me.","I'm the opposite of noise.","Shhh!"]],
+['r',"I'm round and orange, I bounce, and you shoot me through a hoop. What am I?",'A basketball',['A baseball','A football','A hockey puck'],["I'm used in a game with two teams of five.","Stephen Curry shoots me from far away.","Swish! Through the net."]],
+['r',"I'm black, flat and round, and I slide across the ice. What am I?",'A hockey puck',['A basketball','A soccer ball','A tennis ball'],["Players hit me with sticks.","A goalie tries to block me.","I'm made of hard rubber."]],
+['r',"I have red stitches, a pitcher throws me and a batter hits me. What am I?",'A baseball',['A bat','A glove','A base'],["I'm small and white.","You play with me at a ballpark.","I fly over the fence on a home run."]],
+['r',"I'm shaped like an oval, I have laces, and a quarterback throws me. What am I?",'A football',['A basketball','A baseball','A golf ball'],["I'm brown and I'm not round.","A touchdown is when you carry me into the end zone.","The Super Bowl is all about me."]],
+['r',"I'm covered in black and white patches and you kick me into a goal. What am I?",'A soccer ball',['A volleyball','A tennis ball','A bowling ball'],["Most of the world calls my game football.","Goalies catch me with gloves.","You can't use your hands on me, except the goalie."]],
+['r',"I'm hot and bright, I'm not alive, but I grow when you feed me wood. What am I?",'Fire',['A balloon','A cloud','A rock'],["Marshmallows get toasted over me.","Firefighters put me out.","Careful! I'm hot."]],
+['r',"What has a face and a tail, but no body?",'A coin',['A cat','A clock','A snake'],["You flip me to decide who goes first.","Heads or tails?","I'm made of metal and I'm worth money."]],
+['r',"I'm yellow and long, monkeys love me, and you peel me. What am I?",'A banana',['A lemon','A pear','A carrot'],["Monkeys eat me.","You have to peel me first.","Slipping on my peel is a cartoon joke."]],
+['r',"I'm a fruit, but my seeds are on the outside. What am I?",'A strawberry',['An apple','A grape','An orange'],["I'm red and sweet.","I grow on a little plant near the ground.","You can have me on shortcake."]],
+['r',"I have a trunk but I'm not a car, and I have big floppy ears. What am I?",'An elephant',['A giraffe','A hippo','A bear'],["I'm the biggest animal that walks on land.","I squirt water with my nose.","My nose is called a trunk."]],
+['r',"I have a very long neck and I eat leaves from the tallest trees. What am I?",'A giraffe',['A zebra','An elephant','A kangaroo'],["I live in Africa.","I have spots.","I'm the tallest animal in the world."]],
+['r',"I hop, I have a pouch, and my baby is called a joey. What am I?",'A kangaroo',['A rabbit','A frog','A penguin'],["I live in Australia.","I have a big strong tail.","My baby rides in my pouch."]],
+['r',"I'm black and white, I waddle on the ice and I can't fly. What am I?",'A penguin',['A zebra','A panda','An owl'],["I live where it's very cold.","I'm a bird, but I swim instead of fly.","I slide on my belly on the snow."]],
+['r',"I live in the ocean and I have eight arms. What am I?",'An octopus',['A shark','A whale','A dolphin'],["I can squirt ink.","I have no bones.","'Octo' means eight."]],
+['r',"I'm the biggest bird in the world. I can't fly, but I run really fast. What am I?",'An ostrich',['An eagle','A parrot','An owl'],["I live in Africa.","I have a very long neck and long legs.","I only have two toes on each foot."]],
+['r',"I'm made of snow, I have a carrot nose and coal for eyes. What am I?",'A snowman',['A scarecrow','A robot','A ghost'],["You build me in the winter.","I wear a scarf and a hat.","I'm made of three big snowballs."]],
+['t',"How many points is a basket worth when you shoot from behind the three-point line?",'3',['1','2','4'],["It's more than a regular basket.","A regular basket is 2.","The name of the shot tells you."]],
+['t',"How many players from one team are on the court in basketball at the same time?",'5',['4','6','7'],["It's called the starting lineup.","Count the fingers on one hand.","Not 4, not 6."]],
+['t',"Which NBA team plays in San Francisco and has Stephen Curry?",'The Golden State Warriors',['The Los Angeles Lakers','The Boston Celtics','The Chicago Bulls'],["Their colors are blue and gold.","They play at the Chase Center.","Their name has a state nickname in it."]],
+['t',"How many strikes make a strikeout in baseball?",'3',['2','4','5'],["It's the same number as a basketball three-pointer.","There's a saying about it and the old ball game.","Three strikes and you're out!"]],
+['t',"How many bases are there on a baseball field, counting home plate?",'4',['3','5','6'],["There's first base, second base and third base.","Then you have to get home.","It's the same number as the sides of a square."]],
+['t',"Which city do the San Francisco Giants play in?",'San Francisco',['Los Angeles','Seattle','San Diego'],["The Golden Gate Bridge is nearby.","Cable cars roll through its hills.","It's in the name of the team."]],
+['t',"How many points is a touchdown worth in football, before the extra point?",'6',['3','5','10'],["It's worth more than a field goal.","A field goal is 3 points.","It's double a field goal."]],
+['t',"How many points is a field goal worth in football?",'3',['1','2','6'],["It's less than a touchdown.","The kicker kicks it through the uprights.","It's the same as a basketball three-pointer."]],
+['t',"What is it called when a hockey player scores three goals in one game?",'A hat trick',['A triple play','A slam dunk','A grand slam'],["Fans sometimes throw something onto the ice.","Players wear them on their heads.","It has something to do with a hat."]],
+['t',"Which trophy do hockey teams win?",'The Stanley Cup',['The Lombardi Trophy','The Larry O\'Brien Trophy','The Commissioner\'s Trophy'],["It's named after a man called Stanley.","Players take turns lifting it over their heads.","It's the biggest prize in the NHL."]],
+['t',"What is the NFL championship game called?",'The Super Bowl',['The World Series','The Finals','The Stanley Cup'],["It's usually played in February.","It's football's biggest game of the year.","It has the word 'super' in it."]],
+['t',"What is baseball's championship series called?",'The World Series',['The Super Bowl','The Final Four','The Grand Slam'],["It happens in the fall.","The Giants have won it a few times.","It has the word 'world' in it."]],
+['t',"How many colored rings are on the Olympic flag?",'5',['4','6','7'],["They're blue, yellow, black, green and red.","They link together.","Count the fingers on one hand."]],
+['t',"How often are the Summer Olympics held?",'Every 4 years',['Every year','Every 2 years','Every 10 years'],["It's not every year.","It's not every other year, either.","Leap years happen on the same schedule."]],
+['t',"What do you call it when a player jumps and slams the basketball straight down through the hoop?",'A slam dunk',['A free throw','A hat trick','A home run'],["It takes a big jump.","Players sometimes hang on the rim.","Slam!"]],
+['t',"Which two colors do the San Francisco 49ers wear?",'Red and gold',['Blue and yellow','Green and white','Purple and orange'],["Their name comes from the Gold Rush of 1849.","One of the colors is a shiny metal.","One color is the same as a fire truck. The other is a shiny metal."]],
+['t',"Which basketball star wore number 23 for the Chicago Bulls?",'Michael Jordan',['Stephen Curry','Shaquille O\'Neal','Magic Johnson'],["He starred in a movie called Space Jam.","His nickname is 'Air' something.","His first name is Michael."]],
+['t',"Which Warriors star is famous for shooting amazing three-pointers?",'Stephen Curry',['LeBron James','Kevin Durant','Shaquille O\'Neal'],["He wears number 30.","His first name is Stephen.","His last name sounds like a spicy food."]],
+['t',"How many players are on the field for one baseball team at a time?",'9',['7','10','11'],["There are three outfielders and four infielders.","Add a pitcher and a catcher.","3 + 4 + 1 + 1."]],
+['t',"How many minutes long is a regulation NBA game?",'48',['40','60','90'],["There are 4 quarters.","Each quarter is 12 minutes.","4 times 12."]],
+['t',"What is the name of the San Francisco Giants' ballpark?",'Oracle Park',['Dodger Stadium','Wrigley Field','Fenway Park'],["Home runs can splash into McCovey Cove.","It sits right next to the bay.","It's named after a big tech company."]],
+['t',"What do the letters NBA stand for?",'National Basketball Association',['National Baseball Association','National Ball Association','New Basketball Alliance'],["It has to do with basketball.","The first word is 'National'.","The last word is 'Association'."]],
+['t',"Which sport is played at Wimbledon?",'Tennis',['Golf','Soccer','Baseball'],["Players use rackets.","There's a net in the middle.","Players serve and volley."]],
+['t',"In tennis, what is the word for a score of zero?",'Love',['Nil','Zip','Nothing'],["It sounds like a feeling.","It's the opposite of hate.","L-O-V-E."]],
+['t',"What color card does a soccer referee show to send a player off the field?",'Red',['Yellow','Blue','Green'],["It's the color of a stop sign.","A yellow card is just a warning.","It's the same color as a fire truck."]],
+['t',"Which country won the men's World Cup in Qatar in 2022?",'Argentina',['France','Brazil','Germany'],["Lionel Messi played for the winners.","Their shirts have light blue and white stripes.","It's a country in South America."]],
+['t',"Which city hosted the 2024 Summer Olympics?",'Paris',['Tokyo','London','Los Angeles'],["The Eiffel Tower is there.","It's the capital of France.","It starts with a P."]],
+['t',"Which swimming stroke is swum on your back?",'Backstroke',['Butterfly','Breaststroke','Freestyle'],["You look up at the sky.","The name tells you.","Your back goes in the water first."]],
+['t',"Which swimming stroke uses a dolphin kick and both arms at the same time?",'Butterfly',['Backstroke','Breaststroke','Freestyle'],["It's named after an insect.","Both arms circle together over the water.","It has wings."]],
+['t',"Which planet is closest to the Sun?",'Mercury',['Venus','Mars','Earth'],["It's the smallest planet.","It starts with an M.","Its name is also a silvery liquid metal in old thermometers."]],
+['t',"Which planet has big, bright rings around it?",'Saturn',['Mars','Earth','Venus'],["It's the sixth planet from the Sun.","It's a gas giant.","It starts with an S."]],
+['t',"What is the biggest planet in our solar system?",'Jupiter',['Saturn','Earth','Neptune'],["It has a giant red storm.","It's a gas giant.","It starts with a J."]],
+['t',"Which planet is the hottest?",'Venus',['Mercury','Mars','Jupiter'],["It's even hotter than the planet closest to the Sun.","Thick clouds trap its heat.","It starts with a V."]],
+['t',"What is a baby frog called?",'A tadpole',['A cub','A pup','A kit'],["It lives in water.","It has a tail.","It starts with a T."]],
+['t',"How many legs does a spider have?",'8',['6','10','4'],["It has two more than an insect.","An insect has 6 legs.","An octopus has this many arms."]],
+['t',"Which animal is the fastest on land?",'The cheetah',['The lion','The horse','The tiger'],["It has spots.","It's a big cat.","It can run faster than a car on a city street."]],
+['t',"What is the largest animal in the world?",'The blue whale',['The elephant','The giraffe','The great white shark'],["It lives in the ocean.","It's a mammal, not a fish.","It has a color in its name."]],
+['t',"Which gas do plants take in from the air?",'Carbon dioxide',['Oxygen','Helium','Nitrogen'],["We breathe it out.","It's part of what makes bubbles in soda.","Plants use it to make their food."]],
+['t',"How many continents are there on Earth?",'7',['5','6','8'],["Asia and Africa are two of them.","Antarctica is one too.","It's the same as the days in a week."]],
+['t',"What is the largest ocean on Earth?",'The Pacific Ocean',['The Atlantic Ocean','The Indian Ocean','The Arctic Ocean'],["California is on its coast.","Its name means 'peaceful'.","It starts with a P."]],
+['t',"What is the tallest mountain on Earth?",'Mount Everest',['Mount Rainier','Mount Fuji','Mount Whitney'],["It's in the Himalayas.","It's over 29,000 feet tall.","People climb it for the world record."]],
+['t',"The Golden Gate Bridge is in which state?",'California',['Oregon','Nevada','Washington'],["It's on the west coast.","Sacramento is its capital.","It starts with a C."]],
+['t',"What is the capital of California?",'Sacramento',['Los Angeles','San Francisco','San Diego'],["Its basketball team is the Kings.","It starts with an S.","It's inland, not on the coast."]],
+['t',"What is the capital of the United States?",'Washington, D.C.',['New York City','Los Angeles','Chicago'],["The President lives there.","It's named after the first president.","The White House is there."]],
+['t',"What is the largest state in the United States?",'Alaska',['Texas','California','Montana'],["It's very cold and far north.","It's not part of the main group of states.","It starts with an A."]],
+['t',"What is the smallest state in the United States?",'Rhode Island',['Delaware','Vermont','Hawaii'],["It's on the east coast.","Its nickname is the Ocean State.","It starts with an R."]],
+['t',"Which president is on the one dollar bill?",'George Washington',['Abraham Lincoln','Thomas Jefferson','Benjamin Franklin'],["He was the first president.","He has his name on the capital city.","His first name is George."]],
+['t',"How many stripes are on the American flag?",'13',['10','12','50'],["There's one for each of the first colonies.","They're red and white.","It's the number of colonies."]],
+['t',"How many stars are on the American flag?",'50',['13','45','52'],["There's one star for each state.","It's the number of states.","Half of 100."]],
+['t',"What do you call a group of lions?",'A pride',['A pack','A herd','A flock'],["It's a feeling when you do something great.","You can be proud of it.","It sounds like proud."]],
+['t',"What is the only mammal that can really fly?",'A bat',['A flying squirrel','A penguin','An ostrich'],["It hangs upside down to sleep.","It lives in caves.","A famous superhero is named after it."]],
+['t',"What does a caterpillar turn into?",'A butterfly',['A beetle','A bee','A worm'],["It makes a chrysalis.","It grows colorful wings.","It flutters from flower to flower."]],
+['t',"What is the hardest natural material on Earth?",'Diamond',['Gold','Iron','Glass'],["It's used on fancy rings.","It's clear and sparkly.","It can cut glass."]],
+['t',"What is the name of the Danish toy bricks with little studs that snap together?",'LEGO',['Lincoln Logs','Play-Doh','Tinker Toys'],["You can build a castle or a spaceship with them.","Little minifigures come in the sets.","It starts with L-E-G."]],
+['t',"Which fairy-tale girl found three bears' house in the woods?",'Goldilocks',['Cinderella','Snow White','Rapunzel'],["She tried three bowls of porridge.","She sat in a chair and broke it.","Her name has a metal in it."]],
+['t',"In the story of the three little pigs, who huffed and puffed and blew the house down?",'The big bad wolf',['The fox','The bear','The troll'],["He howls at the moon.","He's a wild animal.","He has the word 'wolf' in his name."]],
+['t',"What is 7 times 8?",'56',['54','48','64'],["It's between 50 and 60.","The digits are 5 and 6.","5, 6, 7, 8: 56 = 7 x 8."]],
+['t',"What is 12 times 12?",'144',['124','132','154'],["It's a 'gross', which is a dozen dozens.","It's more than 100.","It starts with a 1 and ends with a 4."]],
+['t',"How many sides does a hexagon have?",'6',['5','7','8'],["A honeycomb cell is this shape.","It's more than a pentagon.","'Hex' means six."]],
+['t',"Which artist painted the Mona Lisa?",'Leonardo da Vinci',['Pablo Picasso','Vincent van Gogh','Michelangelo'],["He lived in Italy a long time ago.","He was also an inventor.","His first name is Leonardo."]],
+['t',"The Great Pyramid of Giza is in which country?",'Egypt',['Italy','China','India'],["The Sphinx is nearby.","The Nile river runs through it.","It's in Africa."]],
+['t',"How many months of the year have at least 28 days?",'All 12',['1','2','6'],["Think of the shortest month.","Every month has at least that many.","Even the 30 and 31-day months have 28 days in them."]],
+['t',"Which is heavier: a pound of feathers or a pound of bricks?",'They weigh the same',['The bricks','The feathers','It depends'],["Look at the word 'pound'.","A pound is a pound.","Both are exactly one pound."]],
+['t',"What can you add to a bucket of water to make it lighter?",'A hole',['Sand','Sugar','A rock'],["Think about what happens to the water.","The water would leak out.","Something to let the water drain."]]
+];
+const CLOS_LABELS=["Behind the coats","Smells like cedar","Glittery lid","The humming box","Purple string","Back shelf","The warm box","Tiny door","Labeled maybe","Sparkly shoebox","Wasn't here before","Moonlit box"];
+const CLOS_NOTES=["The closet was quiet when that box ran out. Then something rustled in the back.","That's a box! The closet door is already creaking open for the next one.","Done. Your grandmother swears she has never seen that closet. She has.","Another box sorted. The coat hangers are jingling like they're clapping.","Good. Somewhere a riddle is clearing its throat.","That box is empty. The closet is not. It never is.","You're faster than the moths in there. Nobody beats the moths.","That's the end of that box. The closet is thinking up a new question."];
+const CLOS_LEDGER="The closet in the back hall. Every time you answer its riddle, it hands you a whole new box of 5,000 cards. I've never found the bottom of it.";
+function closetCard(b){
+  const sp=pick(b.sps||CLOS_SPORTS),r=Math.random(),hit=[50,30,15,4,1],base=[55,28,11,4,2],mk=(par,yLo,f)=>rollCard({shed:true,sport:sp,par,tw:hit,yLo,filter:f}),new0=p=>p.end>=2000;
+  if(r<.0004)return mk(17,2000,new0);        // Patch Auto /5
+  if(r<.0018)return mk(5,2000,new0);         // numbered /10
+  if(r<.0028)return mk(9,2000,new0);         // Patch Auto /25
+  if(r<.0073)return mk(7,0,p=>p.end>=1980);  // autographs
+  if(r<.0123)return mk(8,2000,new0);         // jersey relics
+  return rollCard({shed:true,sport:sp,tw:base,parMul:.8*EYE});
+}
+function closetPickQ(){
+  let seen=S.closSeen||[];let left=CLOS_Q.map((_,i)=>i).filter(i=>!seen.includes(i));
+  if(!left.length){seen=S.closSeen=[];left=CLOS_Q.map((_,i)=>i)}
+  const o=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
+  S.closQ={i:pick(left),o,h:0,w:[]};save(true);
+}
+function closetDoor(){
+  if(!isColton()||S.loc!=='closet')return;
+  const open=(roomBoxes('closet')||[]).find(b=>b.left>0);
+  if(open){setCur(open.id,'closet');render();return}
+  if(!S.closQ||!CLOS_Q[S.closQ.i])closetPickQ();
+  const Q=S.closQ,q=CLOS_Q[Q.i],ch=[q[2]].concat(q[3]);
+  const opts=Q.o.map(k=>`<button class="btn clopt${Q.w.includes(k)?' wrong':''}" data-k="${k}" ${Q.w.includes(k)?'disabled':''}>${esc(ch[k])}</button>`).join('');
+  const hintHTML=()=>q[4].slice(0,Q.h).map(h=>`<p class="note clhint">💡 ${esc(h)}</p>`).join('');
+  const m=modal(`<h2>🚪 The Mystical Closet</h2><div class="letter">${q[0]==='r'?'A riddle':'A question'} is scratched on the door. Answer it and the door swings open to a box of ${num(CLOS_BOX)} cards.</div><p><b>${esc(q[1])}</b></p><div class="caacts clchoices">${opts}</div><div id="clHints">${hintHTML()}</div><div class="row2"><button class="btn" id="clHint" ${Q.h>=3?'disabled':''}>💡 Hint (${Q.h} of 3)</button><button class="btn" data-close>Not now</button></div><p class="note">Box ${(S.closOpened||0)+1}. Tap an answer. If it's wrong, just try another.</p>`);
+  m.querySelectorAll('.clopt').forEach(bt=>bt.onclick=()=>{const k=+bt.dataset.k;
+    if(k===0){closeModal(true);closetOpenBox();return}
+    if(!Q.w.includes(k))Q.w.push(k);bt.disabled=true;bt.classList.add('wrong');save(true);toast('Not quite. Try another one!')});
+  const hb=$('#clHint',m);if(hb)hb.onclick=()=>{if(Q.h>=3)return;Q.h++;$('#clHints',m).innerHTML=hintHTML();hb.textContent=`💡 Hint (${Q.h} of 3)`;if(Q.h>=3)hb.disabled=true;save(true)};
+}
+function closetOpenBox(){
+  if(!isColton()||S.loc!=='closet'||S.pile>0)return;
+  S.closSeen=(S.closSeen||[]);if(S.closQ&&S.closSeen.indexOf(S.closQ.i)<0)S.closSeen.push(S.closQ.i);S.closQ=null;
+  S.closSeq=(S.closSeq||0)+1;S.closOpened=(S.closOpened||0)+1;
+  const b={id:'m'+S.closSeq,label:`Closet box ${S.closOpened}: ${CLOS_LABELS[(S.closOpened*7+3)%CLOS_LABELS.length]}`,sps:CLOS_SPORTS,closet:true,total:CLOS_BOX,left:CLOS_BOX};
+  S.closBoxes=[b];S.closCur=b.id;S.pile=CLOS_BOX;
+  save('now');fanfare();toast(`🚪 The closet creaks open: ${num(CLOS_BOX)} cards!`,'good');render();updateHeader();renderTabs();
+}
 const locOf=pid=>{const p=P[pid];if(p.sport==='nhl'&&typeof DEF!=='undefined'&&DEF[p.team])return 'basement';return SPORT_LOC[p.sport]||'shed'};
 function openSports(){return ['nba'].concat(S.atticOpen?['mlb']:[],S.barnOpen?['nfl']:[],S.basementOpen?['nhl']:[],S.stadiumOpen?['soc']:[],S.gmaOpen?['ns']:[],S.allOpen?['oly']:[])}
 
@@ -5474,6 +5621,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:86,d:'Dec 14',t:'The Mystical Closet',items:['🚪 A new place for Colton: the Mystical Closet. Answer a riddle or a trivia question and the door opens to a box of 5,000 cards.','💡 Every question has 3 hints, each one stronger than the last.','♾️ It never runs out. Finish a box and the door asks a new question.','🎴 Each box has numbered cards, autographs and jersey cards in it, plus all five sports.','⚡ Instant sorts and helpers work on closet boxes too.','🚫 Card Show tickets are gone from Colton\'s game.']},
   {id:85,d:'Dec 13',t:'Grandpa\'s Dugout',items:['⚾ A new baseball room: Grandpa\'s Dugout, with 25,000 cards. It opens once you finish the Barn.','📦 A box for every team that plays today (the old cities are in with their teams), plus the South Bend Blue Sox and a box of loose cards from packs.','🏆 Sort all 30 team boxes for a big bonus.','👀 Something special is hiding at the very bottom of one box.']},
   {id:84,d:'Dec 13',t:'NBA All Time is here!',items:['🏀 A brand new room opened: the NBA All Time, 10,000 loose cards.','📦 New NBA All Time packs at Lenny\'s, including a blaster and a hobby box.','📒 A 200-card base set and 4 new insert sets: In Case of Emergency, Concentration, SSP Photo and Team Logo Border.','🔍 In the Sets tab, tap View cards to see what you found and what is missing. It works for Squish Pals and Team Cards too!','🕵️ The pile does not have every card. You will need packs to finish.','⭐ Three new one-of-ones are hiding in the pile.']},
   {id:83,d:'Dec 13',t:'Smaller big hands',items:['🃏 When you flip 11 to 16 cards at once, they are back to the smaller size so they fit better.']},
@@ -6010,11 +6158,11 @@ function oneOfOne(){
   const year=p.start+Math.floor(Math.random()*Math.min(4,p.end-p.start+1));
   return {pid:p.id,year,par:6};
 }
-function hideOne(){if(S.loc==='n27'||S.loc==='dugout'||S.loc==='bulk'||S.loc==='auction'||S.loc==='basement'||S.loc==='stadium'||S.loc==='grandma'||S.loc==='allstar'||S.loc==='storage'||(S.loc==='rink'&&(S.rinkBoxes||[]).some(b=>b.one))){S.oneLeft=null;return}S.oneLeft=S.pile>1?Math.floor(S.pile*rnd(.15,.7)):0}
+function hideOne(){if(S.loc==='closet'||S.loc==='n27'||S.loc==='dugout'||S.loc==='bulk'||S.loc==='auction'||S.loc==='basement'||S.loc==='stadium'||S.loc==='grandma'||S.loc==='allstar'||S.loc==='storage'||(S.loc==='rink'&&(S.rinkBoxes||[]).some(b=>b.one))){S.oneLeft=null;return}S.oneLeft=S.pile>1?Math.floor(S.pile*rnd(.15,.7)):0}
 function addToPile(loc,n){if(!n)return;const rb=boxedRoom(loc)&&roomBoxes(loc);if(rb){let lb=rb.find(b=>b.loose);if(!lb){lb={id:LOOSE_ID[loc],label:'Loose cards from packs',loose:true,total:0,left:0};rb.push(lb)}lb.total+=n;lb.left+=n}if(S.loc===loc){S.pile+=n;if(S.level>=6&&S.oneLeft===null&&S.pile>0&&!(S.oneDone||{})[loc])hideOne()}else{const pl=S.places[loc];if(pl)pl.pile+=n}}
 function switchLoc(to){
   if(to!=='bulk'){bulkFullOff=false;bulkFullClose()}
-  if(to===S.loc||(to==='attic'&&!S.atticOpen)||(to==='barn'&&!S.barnOpen)||(to==='garage'&&!S.garageOpen)||(to==='basement'&&!S.basementOpen)||(to==='rink'&&!S.rinkOpen)||(to==='stadium'&&!S.stadiumOpen)||(to==='grandma'&&!S.gmaOpen)||(to==='allstar'&&!S.allOpen)||(to==='storage'&&!S.unitOpen)||(to==='bulk'&&!S.bulkOpen)||(to==='n27'&&!S.n27Open)||(to==='dugout'&&!S.dugOpen)||(to==='auction'&&!(S.aucBoxes&&S.aucBoxes.length)))return;
+  if(to===S.loc||(to==='attic'&&!S.atticOpen)||(to==='barn'&&!S.barnOpen)||(to==='garage'&&!S.garageOpen)||(to==='basement'&&!S.basementOpen)||(to==='rink'&&!S.rinkOpen)||(to==='stadium'&&!S.stadiumOpen)||(to==='grandma'&&!S.gmaOpen)||(to==='allstar'&&!S.allOpen)||(to==='storage'&&!S.unitOpen)||(to==='bulk'&&!S.bulkOpen)||(to==='n27'&&!S.n27Open)||(to==='dugout'&&!S.dugOpen)||(to==='closet'&&!isColton())||(to==='auction'&&!(S.aucBoxes&&S.aucBoxes.length)))return;
   if(phase==='up')sortHand('marks',true);
   if(to==='grandma')S.gpaLast=S.loc;
   S.places[S.loc]={pile:S.pile,oneLeft:S.oneLeft};
@@ -6430,11 +6578,11 @@ function renderBoxBar(){
     :`<div class="bxlabel">Nothing open</div><div class="bxinfo"><span>${done}/${list.length} ${word} done. Pick one to keep sorting.</span></div><button class="btn go sm" id="boxSwitch">Pick one</button>`;
   $('#boxSwitch').onclick=showBoxPicker;
 }
-const boxedRoom=l=>l==='attic'||l==='barn'||l==='garage'||l==='rink'||l==='stadium'||l==='grandma'||l==='allstar'||l==='storage'||l==='dugout'||l==='auction';
-function roomBoxes(l=S.loc){return l==='attic'?S.boxes:l==='barn'?S.barnBoxes:l==='garage'?S.garageBoxes:l==='rink'?S.rinkBoxes:l==='stadium'?S.stadiumBoxes:l==='grandma'?S.gmaBoxes:l==='allstar'?S.allBoxes:l==='storage'?S.unitBoxes:l==='dugout'?S.dugBoxes:l==='auction'?S.aucBoxes:null}
-function getCur(l=S.loc){return l==='barn'?S.barnCur:l==='garage'?S.garageCur:l==='rink'?S.rinkCur:l==='stadium'?S.stadiumCur:l==='grandma'?S.gmaCur:l==='allstar'?S.allCur:l==='storage'?S.unitCur:l==='dugout'?S.dugCur:l==='auction'?S.aucCur:S.boxCur}
-function setCur(v,l=S.loc){if(l==='barn')S.barnCur=v;else if(l==='garage')S.garageCur=v;else if(l==='rink')S.rinkCur=v;else if(l==='stadium')S.stadiumCur=v;else if(l==='grandma')S.gmaCur=v;else if(l==='allstar')S.allCur=v;else if(l==='storage')S.unitCur=v;else if(l==='dugout')S.dugCur=v;else if(l==='auction')S.aucCur=v;else S.boxCur=v}
-const boxRoom=b=>{const c=b&&String(b.id)[0];return c==='f'?'barn':c==='g'?'garage':c==='r'?'rink':c==='z'?'stadium':c==='n'?'grandma':c==='a'?'allstar':c==='u'?'storage':c==='d'?'dugout':c==='k'?'auction':'attic'};
+const boxedRoom=l=>l==='attic'||l==='barn'||l==='garage'||l==='rink'||l==='stadium'||l==='grandma'||l==='allstar'||l==='storage'||l==='dugout'||l==='auction'||l==='closet';
+function roomBoxes(l=S.loc){return l==='attic'?S.boxes:l==='barn'?S.barnBoxes:l==='garage'?S.garageBoxes:l==='rink'?S.rinkBoxes:l==='stadium'?S.stadiumBoxes:l==='grandma'?S.gmaBoxes:l==='allstar'?S.allBoxes:l==='storage'?S.unitBoxes:l==='dugout'?S.dugBoxes:l==='auction'?S.aucBoxes:l==='closet'?(S.closBoxes=S.closBoxes||[]):null}
+function getCur(l=S.loc){return l==='barn'?S.barnCur:l==='garage'?S.garageCur:l==='rink'?S.rinkCur:l==='stadium'?S.stadiumCur:l==='grandma'?S.gmaCur:l==='allstar'?S.allCur:l==='storage'?S.unitCur:l==='dugout'?S.dugCur:l==='auction'?S.aucCur:l==='closet'?S.closCur:S.boxCur}
+function setCur(v,l=S.loc){if(l==='barn')S.barnCur=v;else if(l==='garage')S.garageCur=v;else if(l==='rink')S.rinkCur=v;else if(l==='stadium')S.stadiumCur=v;else if(l==='grandma')S.gmaCur=v;else if(l==='allstar')S.allCur=v;else if(l==='storage')S.unitCur=v;else if(l==='dugout')S.dugCur=v;else if(l==='auction')S.aucCur=v;else if(l==='closet')S.closCur=v;else S.boxCur=v}
+const boxRoom=b=>{const c=b&&String(b.id)[0];return c==='f'?'barn':c==='g'?'garage':c==='r'?'rink':c==='z'?'stadium':c==='n'?'grandma':c==='a'?'allstar':c==='u'?'storage':c==='d'?'dugout':c==='k'?'auction':c==='m'?'closet':'attic'};
 // the room's card count and its boxes must agree; if they drift, the extra cards go in the loose box
 function reconcileBoxes(l){const rb=roomBoxes(l);if(!rb)return;const sum=rb.reduce((a,b)=>a+Math.max(0,b.left),0);
   const pile=l===S.loc?S.pile:(S.places[l]?S.places[l].pile:null);if(pile==null||pile===sum)return;
@@ -6857,6 +7005,7 @@ function rollBoxCard(b){
   const room=boxRoom(b),bsp=b.sps?pick(b.sps):(b.sp||LOCS[room].sport),AM=room==='allstar'?4:1;
   if(room==='auction'&&!BY_TIER_S[bsp])return rollCard({shed:true,sport:'nba',parMul:.8*EYE});
   if(room==='storage')return unitCard(b);
+  if(room==='closet')return closetCard(b);
   if(b.riv&&Math.random()<.1)return b.riv==='gscle'?rivCard(Math.random()<.3):giantsCard(Math.random()<.3);
   if(b.usa)return usaCard();if(b.college)return collegeCard();if(b.holy)return hockeyOlyCard();
   if(bsp==='soc'&&b.wc&&Math.random()<.2)return socChampCard();
@@ -6884,12 +7033,12 @@ function boxDone(b){
     queueModal(()=>modal(`<h2>Every club locker!</h2><div class="letter">Every club in the stadium, sorted. Manchester to Madrid to Buenos Aires to Los Angeles. You've been around the whole world without leaving the fairgrounds.<br><br>— Grandpa</div><p>+$50,000 and 2,500 XP.</p><div class="row2"><button class="btn go" data-close>Golazo</button></div>`))}
   if(room==='dugout'&&b.crate&&!S.allMLB&&list.filter(x=>x.crate).every(x=>x.left<=0)){S.allMLB=true;S.cash+=25000;addXP(1500);
     queueModal(()=>modal(`<h2>All 30 teams!</h2><div class="letter">Every team box in the dugout, sorted. Thirty teams and every one of them has lost a game on a Tuesday. You did it anyway.<br><br>— Grandpa</div><p>+$25,000 and 1,500 XP.</p><div class="row2"><button class="btn go" data-close>Play ball</button></div>`))}
-  const notes=room==='dugout'?DUG_NOTES:room==='auction'?AUC_NOTES:room==='storage'?UNIT_NOTES:room==='allstar'?ALL_NOTES:room==='grandma'?GMA_NOTES:room==='stadium'?STADIUM_NOTES:room==='rink'?RINK_NOTES:barn?BARN_NOTES:gar?GARAGE_NOTES:BOX_NOTES;const note=notes[hash(b.id)%notes.length];const doneN=list.filter(x=>x.left<=0).length;
+  const notes=room==='closet'?CLOS_NOTES:room==='dugout'?DUG_NOTES:room==='auction'?AUC_NOTES:room==='storage'?UNIT_NOTES:room==='allstar'?ALL_NOTES:room==='grandma'?GMA_NOTES:room==='stadium'?STADIUM_NOTES:room==='rink'?RINK_NOTES:barn?BARN_NOTES:gar?GARAGE_NOTES:BOX_NOTES;const note=notes[hash(b.id)%notes.length];const doneN=list.filter(x=>x.left<=0).length;
   if(room==='storage'&&b.lt&&!S.allLost&&list.filter(x=>x.lt).every(x=>x.left<=0)){S.allLost=true;S.cash+=500000;addXP(5000);
     queueModal(()=>modal(`<h2>Every lost team!</h2><div class="letter">Every team tote in the storage unit, sorted. ${list.filter(x=>x.lt).length} teams that don't play anymore, and you know every one of them now. Nobody remembers them like we do.<br><br>— Grandpa</div><p>+$500,000 and 5,000 XP.</p><div class="row2"><button class="btn go" data-close>Wow</button></div>`))}
   if(barn&&b.crate&&!S.allTeams&&list.filter(x=>x.crate).every(x=>x.left<=0)){S.allTeams=true;S.cash+=5000;addXP(500);
     queueModal(()=>modal(`<h2>All 32 teams!</h2><div class="letter">Every team crate in the barn, sorted. I started that project in 1971 and never finished it. You did.<br><br>Here's something I saved for whoever got this far.<br><br>— Grandpa</div><p>+$5,000 and 500 XP.</p><div class="row2"><button class="btn go" data-close>Wow</button></div>`))}
-  queueModal(()=>{modal(`<h2>${W[0][0].toUpperCase()+W[0].slice(1)} finished: ${esc(b.label)}</h2><div class="letter">${esc(note)}<br><br>— Grandpa</div><p>+${money(cash)} and 50 XP. ${doneN} of ${list.length} ${W[1]} done.</p><div class="row2"><button class="btn go" id="pickNext">Pick the next ${W[0]}</button><button class="btn" data-close>Later</button></div>`);const pn=$('#pickNext');if(pn)pn.onclick=()=>{closeModal(true);showBoxPicker()}});
+  queueModal(()=>{modal(`<h2>${W[0][0].toUpperCase()+W[0].slice(1)} finished: ${esc(b.label)}</h2><div class="letter">${esc(note)}<br><br>— Grandpa</div><p>+${money(cash)} and 50 XP. ${room==='closet'?`Box ${S.closOpened||1} done. The door has a new question for you.`:`${doneN} of ${list.length} ${W[1]} done.`}</p><div class="row2"><button class="btn go" id="pickNext">${room==='closet'?'Back to the door':'Pick the next '+W[0]}</button><button class="btn" data-close>Later</button></div>`);const pn=$('#pickNext');if(pn)pn.onclick=()=>{closeModal(true);showBoxPicker()}});
   save(true);
 }
 /* ---------- the Vault Box: one hidden box in the rink, 20 crazy cards ---------- */
@@ -6938,6 +7087,7 @@ async function instaSort(b){if(instaBusy)return;const rate=up('bulk')?1:.5;let n
     const g=$('#ibGrid',m);if(g)hits.slice(0,6).forEach(c=>{const cv=document.createElement('canvas');drawCard(cv,c,80);cv.style.width='80px';cv.onclick=()=>showCardModal(c);g.appendChild(cv)})});
   fanfare();save('now');render();updateHeader();renderTabs()}
 function showBoxPicker(){
+  if(S.loc==='closet'){closetDoor();return}
   ensureBoxes();reconcileBoxes(S.loc);const list=roomBoxes();if(!list)return;const barn=S.loc==='barn',gar=S.loc==='garage';
   const tiles=list.map(b=>{const done=b.left<=0,cur=b.id===getCur(),started=b.left<b.total;
     return `<button class="boxtile${done?' done':''}${cur?' cur':''}" data-box="${b.id}" ${done?'disabled':''}${b.tm&&TEAMS[b.tm]?` style="box-shadow:inset 6px 0 0 ${TEAMS[b.tm][2]}"`:''}><span class="bl">${esc(b.label)}</span><span class="bn">${done?'Done ✓':`${num(b.left)} ${started?'left':'cards'}`}</span>${started&&!done?`<i class="bp"><b style="width:${(1-b.left/b.total)*100}%"></b></i>`:''}</button>`}).join('');
@@ -9227,6 +9377,7 @@ function celebrate(c,done,o={}){
   $('#celBtn',ov).onclick=close;setTimeout(()=>$('#celBtn',ov)?.focus(),400);
 }
 function checkEnd(){
+  if(S.loc==='closet')return;
   if(S.loc==='bulk'){bulkEndCheck();return}
   if(S.loc==='dugout'){if(S.pile<=0&&!hand.length&&!S.aside.length&&!S.dugEnd){S.dugEnd=true;queueModal(()=>modal(`<h2>The Dugout is empty.</h2><div class="letter">Twenty-five thousand baseball cards, every team that plays and one that played long ago. Nobody finished this dugout before you. Not even me.<br><br>— Grandpa</div><div class="row2"><button class="btn go" data-close>Keep playing</button></div>`))}return}
   if(S.loc==='storage'){if(S.pile<=0&&!hand.length&&!S.aside.length&&!S.unitEnd){S.unitEnd=true;queueModal(()=>modal(`<h2>The Storage Unit is empty.</h2><div class="letter">Every tote. A million cards and every lost team I ever loved. I think I'll finally stop paying the rent on that place.<br><br>Proud of you, kiddo.<br><br>— Grandpa</div><div class="row2"><button class="btn go" data-close>Keep playing</button></div>`))}return}
@@ -10230,7 +10381,7 @@ function updateHeader(){
   $('#cash').textContent=money(S.cash);$('#lvl').textContent=S.level;
   const a=xpNeed(S.level),b=xpNeed(S.level+1);$('#xpfill').style.width=Math.min(100,(S.xp-a)/(b-a)*100)+'%';
   $('#xptext').textContent=`${num(S.xp-a)} / ${num(b-a)} XP`;
-  setTxt($('#logoSub'),S.loc==='auction'?'Won at the storage auctions.':`${num(LOCS[S.loc]?.size||10000)} cards. ${S.loc==='grandma'?'Twenty of them are the ones.':S.loc==='bulk'?'Grandma lost two of the ones in here.':S.loc==='dugout'?'One of them is in the Blue Sox box.':S.loc==='storage'?`${UNIT_ONES.length} of them are the ones.`:S.loc==='allstar'?'Twenty-two of them are the ones.':S.loc==='basement'?'Three of them are the ones.':'One of them is the one.'}`);setTxt($('#logoName'),S.loc==='grandma'?"Grandma's House":S.loc==='allstar'?'The All-Star Hall':S.loc==='storage'?"Grandpa's Storage Unit":S.loc==='dugout'?"Grandpa's Dugout":S.loc==='bulk'?"Grandpa's Bulk Boxes":"Grandpa's Shed");document.body.classList.toggle('gma',S.loc==='grandma');document.body.classList.toggle('alls',S.loc==='allstar');
+  setTxt($('#logoSub'),S.loc==='closet'?'A new box of 5,000 cards for every answer.':S.loc==='auction'?'Won at the storage auctions.':`${num(LOCS[S.loc]?.size||10000)} cards. ${S.loc==='grandma'?'Twenty of them are the ones.':S.loc==='bulk'?'Grandma lost two of the ones in here.':S.loc==='dugout'?'One of them is in the Blue Sox box.':S.loc==='storage'?`${UNIT_ONES.length} of them are the ones.`:S.loc==='allstar'?'Twenty-two of them are the ones.':S.loc==='basement'?'Three of them are the ones.':'One of them is the one.'}`);setTxt($('#logoName'),S.loc==='closet'?'The Mystical Closet':S.loc==='grandma'?"Grandma's House":S.loc==='allstar'?'The All-Star Hall':S.loc==='storage'?"Grandpa's Storage Unit":S.loc==='dugout'?"Grandpa's Dugout":S.loc==='bulk'?"Grandpa's Bulk Boxes":"Grandpa's Shed");document.body.classList.toggle('gma',S.loc==='grandma');document.body.classList.toggle('alls',S.loc==='allstar');
   $('#pileN').textContent=num(S.pile);renderBoxBar();setTxt($('#pileLbl'),S.loc==='grandma'?"Left at Grandma's":'Left in the '+LOCS[S.loc].name.toLowerCase());
   if(tab==='shed'){const pc=$('#pcN');if(pc)pc.textContent=num(S.pile);updatePile();updatePrimary()}
 }
@@ -10362,7 +10513,7 @@ function renderShed(v){
         <div class="cb cardback c2" style="--w:74px;transform:translate(-70%,-2px) rotate(-5deg)"></div>
         <div class="cb cardback c1" style="--w:74px;transform:translate(-30%,-6px) rotate(7deg)"></div>
         <div class="cb cardback c0" style="--w:74px;transform:translate(-50%,-10px) rotate(0deg)"></div>
-        <div class="box"><span>${S.loc==='dugout'?'BASEBALL<br>every team':S.loc==='bulk'?'BULK<br>1,000 boxes':S.loc==='auction'?'AUCTION<br>finds':S.loc==='storage'?'LOST TEAMS<br>in the totes':S.loc==='allstar'?'ALL-STARS<br>in the cases':S.loc==='grandma'?'GRANDMA\'S<br>hatboxes':S.loc==='stadium'?'SOCCER<br>in the lockers':S.loc==='rink'?'HOCKEY<br>on the ice':S.loc==='basement'?'LOST<br>TEAMS':S.loc==='garage'?'HOOPS<br>bins &amp; bins':S.loc==='barn'?'FOOTBALL<br>by team':S.loc==='attic'?'BASEBALL<br>1952–?':'CARDS<br>don\'t toss!'}</span></div>
+        <div class="box"><span>${S.loc==='closet'?'CLOSET<br>riddle door':S.loc==='dugout'?'BASEBALL<br>every team':S.loc==='bulk'?'BULK<br>1,000 boxes':S.loc==='auction'?'AUCTION<br>finds':S.loc==='storage'?'LOST TEAMS<br>in the totes':S.loc==='allstar'?'ALL-STARS<br>in the cases':S.loc==='grandma'?'GRANDMA\'S<br>hatboxes':S.loc==='stadium'?'SOCCER<br>in the lockers':S.loc==='rink'?'HOCKEY<br>on the ice':S.loc==='basement'?'LOST<br>TEAMS':S.loc==='garage'?'HOOPS<br>bins &amp; bins':S.loc==='barn'?'FOOTBALL<br>by team':S.loc==='attic'?'BASEBALL<br>1952–?':'CARDS<br>don\'t toss!'}</span></div>
       </button>
       <div>
         <div class="pilecount"><b id="pcN">${num(S.pile)}</b>cards to go</div>
@@ -10372,7 +10523,7 @@ function renderShed(v){
       </div>
     </div>
     <div class="tablecol">
-      ${S.atticOpen?`<div class="locs" role="tablist" aria-label="Where to sort">${(S.loc==='grandma'?['grandma']:['shed','attic'].concat(S.dugOpen?['dugout']:[],S.n27Open?['n27']:[],S.barnOpen?['barn']:[],S.garageOpen?['garage']:[],S.basementOpen?['basement']:[],S.rinkOpen?['rink']:[],S.stadiumOpen?['stadium']:[],S.allOpen?['allstar']:[],S.unitOpen?['storage']:[],S.bulkOpen?['bulk']:[],S.aucBoxes&&S.aucBoxes.length?['auction']:[])).map(l=>{const pl=l===S.loc?S.pile:(S.places[l]?.pile??LOCS[l].size);return `<button class="loc" data-loc="${l}" aria-selected="${S.loc===l}"><b>${LOCS[l].long}</b><span>${LOCS[l].label} · ${num(pl)} left</span></button>`}).join('')}${S.gmaOpen?(S.loc==='grandma'?`<button class="loc house" data-loc="${S.gpaLast&&S.gpaLast!=='grandma'?S.gpaLast:'shed'}"><b>← Back to Grandpa's</b><span>Sports cards</span></button>`:`<button class="loc house" data-loc="grandma"><b>🏡 Grandma's House</b><span>Non-sports · ${num(S.places.grandma?.pile??LOCS.grandma.size)} left</span></button>`):''}</div>`:''}
+      ${S.atticOpen?`<div class="locs" role="tablist" aria-label="Where to sort">${(S.loc==='grandma'?['grandma']:['shed','attic'].concat(S.dugOpen?['dugout']:[],S.n27Open?['n27']:[],S.barnOpen?['barn']:[],S.garageOpen?['garage']:[],S.basementOpen?['basement']:[],S.rinkOpen?['rink']:[],S.stadiumOpen?['stadium']:[],S.allOpen?['allstar']:[],S.unitOpen?['storage']:[],S.bulkOpen?['bulk']:[],S.aucBoxes&&S.aucBoxes.length?['auction']:[],isColton()?['closet']:[])).map(l=>{const pl=l===S.loc?S.pile:(S.places[l]?.pile??LOCS[l].size);return `<button class="loc" data-loc="${l}" aria-selected="${S.loc===l}"><b>${LOCS[l].long}</b><span>${LOCS[l].label} · ${num(pl)} left</span></button>`}).join('')}${S.gmaOpen?(S.loc==='grandma'?`<button class="loc house" data-loc="${S.gpaLast&&S.gpaLast!=='grandma'?S.gpaLast:'shed'}"><b>← Back to Grandpa's</b><span>Sports cards</span></button>`:`<button class="loc house" data-loc="grandma"><b>🏡 Grandma's House</b><span>Non-sports · ${num(S.places.grandma?.pile??LOCS.grandma.size)} left</span></button>`):''}</div>`:''}
       ${boxedRoom(S.loc)&&roomBoxes()?`<div class="boxbar" id="boxbar"></div>`:''}
       <div class="table" id="table"></div>
       <div class="summary" id="summary"></div>
@@ -10418,7 +10569,8 @@ function renderHand(){
   const t=$('#table');if(!t)return;if(S.loc==='bulk'){bulkRender(t);return}t.innerHTML='';
   if(!hand.length){
     const n=batchSize();
-    t.innerHTML=`<div class="empty">${S.pile>0?(S.loc==='grandma'&&S.pile===LOCS.grandma.size?'Grandma\'s hatboxes are stacked in every closet. Pick one, grab a handful of cards and flip them.':S.stats.flips===0?'Grandpa\'s boxes are stacked to the rafters. Grab a card, flip it, then decide: keep it for your binder or toss it in the bulk box for quick cash.':`The table's clear. Grab ${n===1?'another card':n+' more'}.`):'The shed is empty. Rip a pack if you want more to sort.'}</div>`;
+    t.innerHTML=`<div class="empty">${S.pile>0?(S.loc==='grandma'&&S.pile===LOCS.grandma.size?'Grandma\'s hatboxes are stacked in every closet. Pick one, grab a handful of cards and flip them.':S.stats.flips===0?'Grandpa\'s boxes are stacked to the rafters. Grab a card, flip it, then decide: keep it for your binder or toss it in the bulk box for quick cash.':`The table's clear. Grab ${n===1?'another card':n+' more'}.`):(S.loc==='closet'?'The closet door is shut. Answer its riddle to get a box of 5,000 cards.<br><br><button class="btn go" id="clOpen">🚪 Open the door</button>':'The shed is empty. Rip a pack if you want more to sort.')}</div>`;
+    const clb=$('#clOpen',t);if(clb)clb.onclick=closetDoor;
     renderSummary();updatePrimary();return;
   }
   const w=tableW(hand.length);
@@ -10444,7 +10596,7 @@ function setTxt(el,t){if(el&&el.textContent!==t)el.textContent=t}
 function updatePrimary(){
   const b=$('#primary'),s2=$('#secondary'),kh=$('#keyhint');if(!b)return;if(S.loc==='bulk'){bulkPrimary(b,s2,kh);return}const n=Math.min(batchSize(),Math.max(1,S.pile));
   const grabTxt=n===1?'Grab a card':`Grab ${n} cards`,many=hand.length>1;let show2=false;
-  if(phase==='empty'&&!boxOk()){setTxt(b,'Pick a '+BOXW[S.loc][0]);b.disabled=false;setTxt(kh,S.loc==='grandma'?`Open one of Grandma's hatboxes to start sorting.`:`Open one of Grandpa's ${BOXW[S.loc][1]} to start sorting the ${LOCS[S.loc].name.toLowerCase()}.`)}
+  if(phase==='empty'&&!boxOk()){setTxt(b,S.loc==='closet'?'🚪 Open the door':'Pick a '+BOXW[S.loc][0]);b.disabled=false;setTxt(kh,S.loc==='closet'?'Answer the riddle to open the closet door.':S.loc==='grandma'?`Open one of Grandma's hatboxes to start sorting.`:`Open one of Grandpa's ${BOXW[S.loc][1]} to start sorting the ${LOCS[S.loc].name.toLowerCase()}.`)}
   else if(phase==='empty'&&aucDigLeft()>0){setTxt(b,`Digging through the lot… ${Math.ceil(aucDigLeft()/1000)}s`);b.disabled=true;setTxt(kh,'Auction lots are sorted by hand, one handful at a time.')}
   else if(phase==='empty'){setTxt(b,S.pile>0?grabTxt:LOCS[S.loc].name+' is empty');b.disabled=S.pile<=0;setTxt(kh,S.pile>0?'Space bar grabs from the pile':'')}
   else if(phase==='down'){setTxt(b,many?'Flip them':'Flip it');b.disabled=false;setTxt(kh,'Space bar flips')}
@@ -10464,9 +10616,10 @@ function updatePrimary(){
 function refreshSide(){
   const lg=$('#ledger');if(!lg)return;
   setTxt($('#ledgerH'),S.loc==='grandma'?"Grandma's notebook":"Grandpa's ledger");setTxt($('#lettersBtn'),S.loc==='grandma'?'Read her notes':'Read his letters');
-  let note=LEDGER[0][1];if(S.loc==='dugout'){const done=LOCS.dugout.size-S.pile;note=DUG_LEDGER[0][1];DUG_LEDGER.forEach(([n,t])=>{if(done>=n)note=t})}else if(S.loc==='bulk'){const done=LOCS.bulk.size-S.pile;note=BULK_LEDGER[0][1];BULK_LEDGER.forEach(([n,t])=>{if(done>=n)note=t})}else if(S.loc==='storage'){const done=LOCS.storage.size-S.pile;note=UNIT_LEDGER[0][1];UNIT_LEDGER.forEach(([n,t])=>{if(done>=n)note=t})}else if(S.loc==='allstar'){const done=LOCS.allstar.size-S.pile;note=ALL_LEDGER[0][1];ALL_LEDGER.forEach(([n,t])=>{if(done>=n)note=t})}else if(S.loc==='grandma'){const done=LOCS.grandma.size-S.pile;note=GMA_LEDGER[0][1];GMA_LEDGER.forEach(([n,t])=>{if(done>=n)note=t})}else if(S.loc==='stadium'){const done=LOCS.stadium.size-S.pile;note=STADIUM_LEDGER[0][1];STADIUM_LEDGER.forEach(([n,t])=>{if(done>=n)note=t})}else if(S.loc==='rink'){const done=LOCS.rink.size-S.pile;note=RINK_LEDGER[0][1];RINK_LEDGER.forEach(([n,t])=>{if(done>=n)note=t})}else if(S.loc==='basement'){const done=LOCS.basement.size-S.pile;note=BASEMENT_LEDGER[0][1];BASEMENT_LEDGER.forEach(([n,t])=>{if(done>=n)note=t})}else if(S.loc==='garage'){const done=LOCS.garage.size-S.pile;note=GARAGE_LEDGER[0][1];GARAGE_LEDGER.forEach(([n,t])=>{if(done>=n)note=t})}else if(S.loc==='barn'){const done=LOCS.barn.size-S.pile;note=BARN_LEDGER[0][1];BARN_LEDGER.forEach(([n,t])=>{if(done>=n)note=t})}else if(S.loc==='attic'){const done=LOCS.attic.size-S.pile;note=ATTIC_LEDGER[0][1];ATTIC_LEDGER.forEach(([n,t])=>{if(done>=n)note=t})}else LEDGER.forEach(([n,t])=>{if(S.stats.flips>=n)note=t});lg.textContent=note;
+  let note=LEDGER[0][1];if(S.loc==='closet'){note=CLOS_LEDGER}else if(S.loc==='dugout'){const done=LOCS.dugout.size-S.pile;note=DUG_LEDGER[0][1];DUG_LEDGER.forEach(([n,t])=>{if(done>=n)note=t})}else if(S.loc==='bulk'){const done=LOCS.bulk.size-S.pile;note=BULK_LEDGER[0][1];BULK_LEDGER.forEach(([n,t])=>{if(done>=n)note=t})}else if(S.loc==='storage'){const done=LOCS.storage.size-S.pile;note=UNIT_LEDGER[0][1];UNIT_LEDGER.forEach(([n,t])=>{if(done>=n)note=t})}else if(S.loc==='allstar'){const done=LOCS.allstar.size-S.pile;note=ALL_LEDGER[0][1];ALL_LEDGER.forEach(([n,t])=>{if(done>=n)note=t})}else if(S.loc==='grandma'){const done=LOCS.grandma.size-S.pile;note=GMA_LEDGER[0][1];GMA_LEDGER.forEach(([n,t])=>{if(done>=n)note=t})}else if(S.loc==='stadium'){const done=LOCS.stadium.size-S.pile;note=STADIUM_LEDGER[0][1];STADIUM_LEDGER.forEach(([n,t])=>{if(done>=n)note=t})}else if(S.loc==='rink'){const done=LOCS.rink.size-S.pile;note=RINK_LEDGER[0][1];RINK_LEDGER.forEach(([n,t])=>{if(done>=n)note=t})}else if(S.loc==='basement'){const done=LOCS.basement.size-S.pile;note=BASEMENT_LEDGER[0][1];BASEMENT_LEDGER.forEach(([n,t])=>{if(done>=n)note=t})}else if(S.loc==='garage'){const done=LOCS.garage.size-S.pile;note=GARAGE_LEDGER[0][1];GARAGE_LEDGER.forEach(([n,t])=>{if(done>=n)note=t})}else if(S.loc==='barn'){const done=LOCS.barn.size-S.pile;note=BARN_LEDGER[0][1];BARN_LEDGER.forEach(([n,t])=>{if(done>=n)note=t})}else if(S.loc==='attic'){const done=LOCS.attic.size-S.pile;note=ATTIC_LEDGER[0][1];ATTIC_LEDGER.forEach(([n,t])=>{if(done>=n)note=t})}else LEDGER.forEach(([n,t])=>{if(S.stats.flips>=n)note=t});lg.textContent=note;
   const g=$('#goose');
   if(S.level<6)g.innerHTML=`<div class="goose locked"><div class="g">?</div><p><b>Not in reach yet</b>Grandpa hid his best card. Reach level 6 and it goes into the pile.</p></div>`;
+  else if(S.loc==='closet'){g.innerHTML=`<div class="goose"><div class="g">🚪</div><p><b>${num(S.closOpened||0)} ${(S.closOpened||0)===1?'box':'boxes'} opened</b>Answer a riddle or a trivia question and the closet gives you another box of ${num(CLOS_BOX)}. It never runs out.</p></div>`}
   else if(S.loc==='auction'){g.innerHTML=`<div class="goose"><div class="g">🔨</div><p><b>Auction finds</b>Some epic lots hide a one-of-one at the very bottom.</p></div>`}
   else if(S.loc==='dugout'){const got=S.dugStefGot?1:0;g.innerHTML=`<div class="goose"><div class="g">1/1</div><p><b>${got} of 1 found</b>${got?'It is safe in your PC.':'One special card is hiding at the very bottom of one box. The Blue Sox, maybe?'}</p></div>`}
   else if(S.loc==='bulk'){const g2=S.bulkGot||{},got=(g2.y?1:0)+(g2.w?1:0);g.innerHTML=`<div class="goose"><div class="g">1/1</div><p><b>${got} of 2 found</b>${got<2?`Grandma set two of Grandpa's one-of-ones down somewhere in the bulk. ${2-got===1?'One is':'Both are'} still in here.`:'Both are safe in your PC. Grandpa never has to know.'}${S.bulkTip?(g2.s?'<br>And the secret one, too.':'<br>And one more, a secret, for steady hands.'):''}</p></div>`}
@@ -11188,7 +11341,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-14.1920';
+const APP_VERSION = '2026-12-14.1933';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
