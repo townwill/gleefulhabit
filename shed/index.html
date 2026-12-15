@@ -9442,7 +9442,7 @@ function tickEvents(){
   if(S.level<5)return;tickWants();const f=S.stats.flips;
   if(S.nextTradeAt==null)S.nextTradeAt=f+600;if(S.nextShowAt==null)S.nextShowAt=f+900;
   if(f>=S.nextTradeAt){S.nextTradeAt=f+800;if(!S.trade||!S.trade.offers.some(o=>!o.done))makeTradeNight()}
-  if(f>=S.nextShowAt){S.nextShowAt=f+1200;if(!juryDay()){S.showTickets=Math.min(2,(S.showTickets||0)+1);toast('You got a table at the Tulsa card show! Start it from the Card Show tab whenever you\'re ready.','gold',7000);renderTabs()}}
+  if(f>=S.nextShowAt){S.nextShowAt=f+1200;if(!juryDay()&&!isColton()){S.showTickets=Math.min(2,(S.showTickets||0)+1);toast('You got a table at the Tulsa card show! Start it from the Card Show tab whenever you\'re ready.','gold',7000);renderTabs()}}
   if(S.trade&&Date.now()>S.trade.until){S.trade=null;renderTabs();if(tab==='counter')render()}
 }
 const tradeFair=(give,get)=>get>=give&&get<=give*2.5;
@@ -10237,7 +10237,9 @@ function updateHeader(){
 const TABS=[['shed','Shed',1],['binder','Binder',1],['trash','🗑️ Trash',1],['upgrades','Upgrades',1],['packs','Packs',3],['counter','Counter',5],['trade','Trade',4],['show','Card Show',5],['sets','Sets',1]];
 function renderTabs(){
   const nav=$('#tabs');nav.innerHTML='';
+  if(tab==='show'&&PROFILE&&isColton())tab='shed';
   TABS.forEach(([id,label,lv])=>{
+    if(id==='show'&&PROFILE&&isColton())return;
     const b=document.createElement('button');b.className='tab';b.setAttribute('role','tab');b.setAttribute('aria-selected',tab===id);
     const locked=S.level<lv;b.disabled=locked;b.innerHTML=esc(label)+(locked?`<span class="lock">Lv ${lv}</span>`:'');
     if(id==='counter'&&tab!=='counter'&&!(cust&&cust.state==='offer')&&((S.trade&&S.trade.offers.some(o=>!o.done))||(S.wants||[]).some(w=>w.offer)||(S.line||[]).length>=5))b.insertAdjacentHTML('beforeend','<span class="dot" aria-label="Event waiting"></span>');
@@ -10279,6 +10281,7 @@ function labelHTML(c){
    ========================================================= */
 function render(){
   const v=$('#view');
+  if(tab==='show'&&PROFILE&&isColton())tab='shed';
   ({shed:renderShed,binder:renderBinder,trash:renderTrash,upgrades:renderUpgrades,packs:renderPacks,counter:renderCounter,trade:renderTrade,show:renderShowTab,sets:renderSets})[tab](v);
 }
 
@@ -11185,7 +11188,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-13.1427';
+const APP_VERSION = '2026-12-14.1920';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
