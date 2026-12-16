@@ -73,6 +73,7 @@ if(c==='server_not_connected'||c==='selection_required'||c==='not_granted'||c===
     </div>
     <nav class="strips" aria-label="Top story from each desk">
       <a class="strip" href="#watch" style="background:var(--mine);color:#fff"><b>Mine</b><span>Curry on Memphis loss: “Losing just sucks”; Warriors at Indiana Wednesday</span></a>
+      <a class="strip" href="#aapl" style="background:var(--mine);color:#fff"><b>AAPL</b><span>Apple stock falls a fifth straight day, to $327.70</span></a>
       <a class="strip" href="#politics" style="background:var(--pol);color:#fff"><b>Politics</b><span>House holds redo votes on defense and spy-powers bills</span></a>
       <a class="strip" href="#tech" style="background:var(--tech);color:#fff"><b>Tech</b><span>Cloudflare signs $8.6 billion AI computing deal</span></a>
       <a class="strip" href="#world" style="background:var(--world);color:#fff"><b>World</b><span>Trump and Xi meet as the G20 wraps up in Miami</span></a>
@@ -99,6 +100,7 @@ if(c==='server_not_connected'||c==='selection_required'||c==='not_granted'||c===
   <div class="chips" id="chips">
     <button class="chip" data-k="all" aria-pressed="true">All desks</button>
     <button class="chip" data-k="watch" style="--c:var(--mine)" aria-pressed="false">My watchlist</button>
+    <button class="chip" data-k="aapl" style="--c:var(--mine)" aria-pressed="false">Apple stock</button>
     <button class="chip" data-k="politics" style="--c:var(--pol)" aria-pressed="false">Politics</button>
     <button class="chip" data-k="tech" style="--c:var(--tech)" aria-pressed="false">Tech</button>
     <button class="chip" data-k="world" style="--c:var(--world)" aria-pressed="false">World</button>
@@ -212,6 +214,96 @@ dl{margin:0;display:grid;gap:10px}
   </div>
 </section>
 
+<style>
+.aapl{border-top:1px solid var(--rule);background:light-dark(#eef7fc,#0f1a21)}
+.aapl .desk-h h2{color:var(--mine)}
+.agrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px;align-items:start}
+@media(max-width:820px){.agrid{grid-template-columns:minmax(0,1fr)}}
+.acard{background:var(--bg);border:1px solid var(--rule);border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.acard h3{font-size:clamp(20px,2.1vw,24px);font-weight:700;border-top:5px solid var(--mine);padding-top:12px}
+.aq{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.aq strong{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:clamp(40px,5vw,56px);line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.apill{font:700 15px Inter,sans-serif;padding:4px 10px;border-radius:3px;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
+.apill.up{background:#0d8a4f}.apill.down{background:#c62828}.apill.flat{background:#5a5a63}
+.asof{margin:-4px 0 0;font-size:13px;color:var(--soft)}
+.astats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.astats div{background:var(--card);border-radius:10px;padding:8px 10px}
+.astats dt{font:600 12px Inter,sans-serif;color:var(--soft)}
+.astats dd{margin:2px 0 0;font:700 17px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.astats .up{color:light-dark(#0b7a45,#4cd08a)}.astats .down{color:light-dark(#b71c1c,#ff7b7b)}
+.achart svg{width:100%;height:auto;display:block;overflow:visible}
+.achart .ln{fill:none;stroke:var(--mine);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.achart .ar{fill:var(--mine);opacity:.12}
+.achart .gd{stroke:var(--rule);stroke-width:1}
+.achart text{font:600 11px Inter,sans-serif;fill:var(--soft)}
+.achart .lb{fill:var(--ink);font-size:12px}
+.acard ul{margin:0;padding-left:18px;display:grid;gap:8px}
+.acard li::marker{color:var(--mine)}
+.anote{margin:0;font-size:13px;color:var(--soft)}
+</style>
+<section class="band aapl desk" id="aapl" data-k="aapl" style="--c:var(--mine)">
+  <div class="wrap">
+    <div class="desk-h"><h2>Apple stock</h2><small>AAPL on the Nasdaq: the last close, why it moved, and the trend</small></div>
+    <div class="agrid">
+      <article class="acard" id="aaplQuote"></article>
+      <article class="acard">
+        <h3>Why it moved</h3>
+        <ul id="aaplWhy"></ul>
+        <h3>This week</h3>
+        <ul id="aaplWeek"></ul>
+        <button class="ask" type="button" id="aaplAsk">Copy “tell me more” prompt</button>
+        <p class="anote">Reasons are what market reports cited; a single day’s move often has no one cause. Closing prices, not live. Not investment advice.</p>
+      </article>
+    </div>
+  </div>
+</section>
+<script>
+{
+/* AAPL: the daily refresh edits only this object. closes = last 10 trading days, oldest first, [label, close]. */
+const AAPL={
+ asOf:'Tuesday, Dec 15 close',
+ closes:[['Dec 2',350.95],['Dec 3',346.85],['Dec 4',345.87],['Dec 7',349.46],['Dec 8',354.05],['Dec 9',352.27],['Dec 10',341.43],['Dec 11',338.65],['Dec 14',332.67],['Dec 15',327.70]],
+ why:[
+  'Apple fell 1.5% Tuesday, its fifth straight down day, closing below its Nov. 3 close of $331.90.',
+  'Bloomberg reported Monday that Apple has indefinitely delayed two AI features, Siri Recap and Live Rewind, that summarize conversations; Apple said it wanted to address feedback.',
+  'On Monday the Supreme Court declined to hear Apple’s appeal of the Apple Watch import ban tied to Masimo’s blood-oxygen patents; redesigned watches are still on sale.',
+  'The wider market was weak after core wholesale prices rose twice as much as forecast. On the plus side, Apple began shipping its first U.S.-assembled Mac minis from Houston.'
+ ],
+ week:[
+  'Down five sessions in a row, about 7% below last Tuesday’s close; the biggest drop was 3.1% on Dec. 10, when tech stocks slid as Treasury yields rose.',
+  'Reports that Apple trimmed component orders for its iPhone 18 Pro models weighed on the shares; Apple hasn’t commented.',
+  'Analysts split: Citi raised its price target to $400 on its iPhone outlook, while KeyBanc kept an Underweight rating with a $250 target.'
+ ]
+};
+const c=AAPL.closes,last=c[c.length-1][1],prev=c[c.length-2][1],wk=c[Math.max(0,c.length-6)][1];
+const pct=(a,b)=>(a/b-1)*100,cls=v=>v>0.005?'up':v<-0.005?'down':'flat',sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2);
+const d=last-prev,dp=pct(last,prev),wp=pct(last,wk),tp=pct(last,c[0][1]);
+const esc=t=>String(t).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const draw=()=>{const box=document.querySelector('#aaplQuote .achart');const W=Math.max(280,Math.round((box&&box.clientWidth)||560)),H=Math.round(Math.min(220,Math.max(160,W*.42))),P={l:44,r:14,t:22,b:26};
+const vs=c.map(x=>x[1]),lo=Math.min(...vs),hi=Math.max(...vs),pad=(hi-lo)*.12||1,y0=lo-pad,y1=hi+pad;
+const X=i=>P.l+i*(W-P.l-P.r)/(c.length-1),Y=v=>P.t+(y1-v)*(H-P.t-P.b)/(y1-y0);
+const pts=c.map((x,i)=>X(i).toFixed(1)+','+Y(x[1]).toFixed(1)).join(' ');
+const ticks=[hi,(hi+lo)/2,lo];
+const svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="AAPL closing prices, ${esc(c[0][0])} to ${esc(c[c.length-1][0])}: from $${c[0][1].toFixed(2)} to $${last.toFixed(2)}">
+${ticks.map(v=>`<line class="gd" x1="${P.l}" x2="${W-P.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text x="${P.l-6}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end">$${Math.round(v)}</text>`).join('')}
+<polygon class="ar" points="${X(0)},${H-P.b} ${pts} ${X(c.length-1)},${H-P.b}"/>
+<polyline class="ln" points="${pts}"/>
+${c.map((x,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(x[1]).toFixed(1)}" r="${i===c.length-1?5:3}" fill="var(--mine)"><title>${esc(x[0])}: $${x[1].toFixed(2)}</title></circle>`).join('')}
+${c.map((x,i)=>i%2===(c.length-1)%2?`<text x="${X(i).toFixed(1)}" y="${H-6}" text-anchor="middle">${esc(x[0])}</text>`:'').join('')}
+<text class="lb" x="${X(c.length-1)-8}" y="${(Y(last)-10).toFixed(1)}" text-anchor="end">$${last.toFixed(2)}</text>
+</svg>`;
+if(box)box.innerHTML=svg;};
+document.getElementById('aaplQuote').innerHTML=`<h3>AAPL</h3>
+<div class="aq"><strong>$${last.toFixed(2)}</strong><span class="apill ${cls(dp)}">${sg(d)} (${sg(dp)}%)</span></div>
+<p class="asof">${esc(AAPL.asOf)}</p>
+<dl class="astats"><div><dt>Day</dt><dd class="${cls(dp)}">${sg(dp)}%</dd></div><div><dt>5 days</dt><dd class="${cls(wp)}">${sg(wp)}%</dd></div><div><dt>10 days</dt><dd class="${cls(tp)}">${sg(tp)}%</dd></div></dl>
+<div class="achart"></div>`;
+draw();let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(draw,150)});
+document.getElementById('aaplWhy').innerHTML=AAPL.why.map(t=>`<li>${esc(t)}</li>`).join('');
+document.getElementById('aaplWeek').innerHTML=AAPL.week.map(t=>`<li>${esc(t)}</li>`).join('');
+document.getElementById('aaplAsk').dataset.p=`Tell me more about Apple (AAPL) stock as of the ${AAPL.asOf}: it closed at $${last.toFixed(2)} (${sg(dp)}% on the day, ${sg(wp)}% over 5 trading days). What moved it today and this week, what analysts and each side are saying, and what's coming up (earnings, product news, court cases). Search for the latest. Facts only, no investment advice.`;
+}
+</script>
 <section class="band deals desk" id="deals" data-k="deals">
   <div class="wrap">
     <div class="desk-h"><h2>Deals of the day</h2><small>Picked from the Slickdeals front page</small></div>
@@ -271,6 +363,13 @@ dl{margin:0;display:grid;gap:10px}
       <li><a href="https://www.macrumors.com/2026/12/14/apple-releases-ios-27-3/">MacRumors: iOS 27.3 is out</a></li>
       <li><a href="https://thegta6map.com/articles/gta-6-news">thegta6map: GTA 6 news this week</a></li>
       <li><a href="https://tbreak.com/gta-6-update/">tbreak: GTA 6 patch history</a></li>
+      <li><a href="https://www.indmoney.com/us-stocks/apple-inc-share-price-aapl">INDmoney: AAPL Dec 15 close</a></li>
+      <li><a href="https://stockanalysis.com/stocks/aapl/history">Stock Analysis: AAPL price history</a></li>
+      <li><a href="https://247wallst.com/investing/2026/12/15/apple-loses-at-the-supreme-court-and-delays-siri-features/">24/7 Wall St.: Supreme Court and delayed Siri features</a></li>
+      <li><a href="https://www.marketbeat.com/instant-alerts/price-apple-nasdaq-aapl-stock-falls-15-heres-what-happened-2026-12-15/">MarketBeat: Apple falls 1.5%</a></li>
+      <li><a href="https://www.tradingkey.com/news/market-movers/262344649-market-movers-aapl-20261210">TradingKey: AAPL down 3.08% on Dec 10</a></li>
+      <li><a href="https://tickeron.com/blogs/why-is-apple-inc-aapl-stock-down-2-07-today-64419/">Tickeron: Monday’s drop, analyst calls</a></li>
+      <li><a href="https://www.marketbeat.com/stocks/NASDAQ/AAPL/news/">MarketBeat: AAPL headlines</a></li>
       <li><a href="https://slickdeals.net/">Slickdeals front page</a></li>
     </ul>
     </details>
@@ -323,7 +422,7 @@ document.getElementById('desks').innerHTML=D.map(d=>`
   ${d.q.length?`<ul class="quick">${d.q.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
  </div>
 </section>`).join('');
-{const w=document.getElementById('watch'),m=document.getElementById('desks');if(w&&m)m.before(w);}
+{const w=document.getElementById('watch'),m=document.getElementById('desks');if(w&&m)m.before(w);const a=document.getElementById('aapl');if(a&&m)m.before(a);}
 const fallback=t=>{let f=document.querySelector('.ask-fallback');if(!f){f=document.createElement('div');f.className='ask-fallback';f.innerHTML='<p style="margin:0;font-size:14px">Copy this prompt, then paste it in the chat:</p><textarea readonly></textarea><button type="button">Close</button>';document.body.appendChild(f);f.querySelector('button').addEventListener('click',()=>f.remove());}const ta=f.querySelector('textarea');ta.value=t;ta.focus();ta.select();};
 document.addEventListener('click',async e=>{const b=e.target.closest('.ask');if(!b)return;const t=b.dataset.p;const label=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied — paste it in the chat';b.classList.add('done');setTimeout(()=>{b.textContent=label;b.classList.remove('done')},2200);}catch(err){fallback(t);}});
 const chips=[...document.querySelectorAll('.chip')];
