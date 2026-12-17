@@ -5941,9 +5941,11 @@ function dadModal(){const k=kidProfile();if(!k||!dbNS){toast(k?'Sending ideas ne
   const m=modal(`<h2>💡 Suggest a feature to ${esc(k.name)}</h2><p>${esc(k.name)} gets to say yes or no. If he says yes, it comes back here for you to build.</p>
     <textarea id="dadTxt" maxlength="500" rows="5" placeholder="What if the game had..." style="width:100%;font:inherit;font-size:16px;padding:10px;border-radius:10px;background:var(--panel2);color:inherit;border:1px solid var(--line)"></textarea>
     <div class="row2"><button class="btn go" id="dadSend">Send to ${esc(k.name)}</button><button class="btn" data-close>Close</button></div>`);
-  $('#dadSend',m).onclick=async()=>{const sb=$('#dadSend',m);if(sb.disabled)return;const text=$('#dadTxt',m).value.trim();if(text.length<3){toast('Write the idea first.');return}sb.disabled=true;
+  $('#dadSend',m).onclick=async()=>{const sb=$('#dadSend',m);if(sb.disabled)return;const text=$('#dadTxt',m).value.trim();if(text.length<3){toast('Write the idea first.');return}
+    const nowT=Date.now();S.dadTimes=(S.dadTimes||[]).filter(x=>nowT-x<IDEA_WIN);if(S.dadTimes.length>=IDEA_MAX){toast(`That's ${IDEA_MAX} ideas to ${k.name} this hour. You can send more in ${Math.max(1,Math.ceil((IDEA_WIN-(nowT-S.dadTimes[0]))/60e3))} minutes.`,'',8000);return}
+    sb.disabled=true;S.dadTimes.push(nowT);save('now');
     const id='o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),doc={kind:'dadidea',text,from:PROFILE.id,fromName:PROFILE.name,to:k.id,toName:k.name,give:[],want:[],gift:false,status:'open',at:Date.now()};
-    try{await dbNS.doc('offers/'+id).set(doc)}catch(e){sb.disabled=false;toast("Couldn't send it. Try again.");return}
+    try{await dbNS.doc('offers/'+id).set(doc)}catch(e){S.dadTimes=S.dadTimes.filter(x=>x!==nowT);save('now');sb.disabled=false;toast("Couldn't send it. Try again.");return}
     outAdd({...doc,id});closeModal(true);toast(`💡 Sent to ${k.name}. He'll say yes or no.`,'good',6000);render()}}
 // Colton answers
 async function dadAnswer(o,yes){try{const ref=dbNS.doc('offers/'+o.id);const d=await ref.get();if(!d.exists||d.data().status!=='open'){toast('That idea is gone.');OFF_IN=OFF_IN.filter(x=>x.id!==o.id);render();return}
@@ -11347,7 +11349,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-16.0846';
+const APP_VERSION = '2026-12-17.0654';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
