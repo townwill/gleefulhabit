@@ -602,7 +602,7 @@ body.bkopen{overflow:hidden}
   </header>
   <nav class="tabs" id="tabs" role="tablist"></nav>
   <main id="view"></main>
-  <div class="foot"><span id="savedNote">Saving…</span><span id="saveSize"></span><button id="saveBtn">💾 Save now</button><button id="bkBtn">Backups</button><button id="styleBtn">Card art: Arcade</button><button id="memoBtn">🏆 Memorabilia room</button><button id="notesBtn">📜 What's new</button><button id="jokeBtn">😄 Joke</button><button id="surBtn" style="display:none">🎁 Surprises</button><span id="surInfo" class="note"></span><button id="memBtn" style="display:none">🃏 Memory</button><button id="helpBtn" style="display:none">🧰 Help Dad sort</button><button id="switchBtn">Switch player</button><span id="vtag" style="opacity:.6"></span></div>
+  <div class="foot"><span id="savedNote">Saving…</span><span id="saveSize"></span><span id="gdInfo"></span><button id="saveBtn">💾 Save now</button><button id="bkBtn">Backups</button><button id="styleBtn">Card art: Arcade</button><button id="memoBtn">🏆 Memorabilia room</button><button id="notesBtn">📜 What's new</button><button id="jokeBtn">😄 Joke</button><button id="surBtn" style="display:none">🎁 Surprises</button><span id="surInfo" class="note"></span><button id="memBtn" style="display:none">🃏 Memory</button><button id="helpBtn" style="display:none">🧰 Help Dad sort</button><button id="switchBtn">Switch player</button><span id="vtag" style="opacity:.6"></span></div>
 </div>
 <div id="toasts" aria-live="polite"></div>
 <div id="modal" hidden></div>
@@ -5622,6 +5622,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:89,d:'Dec 17',t:'Warriors game days',items:['🏀 On days the Warriors play, Grandpa reminds you to wear your Warriors shirt, and a note shows at the bottom of the screen all day.']},
   {id:88,d:'Dec 17',t:'Breaks pay now!',items:['☕ Every break pays you: a 5 minute break gives $5,000.','🍀 Sometimes you get lucky! About 1 break in 20 is 15 minutes and pays $100,000, and 1 in 50 is 30 minutes and pays $500,000.','💰 You get the money when the break timer runs out.']},
   {id:87,d:'Dec 16',t:'New stuff at the storage auctions',items:['🗑️ New junk: old pizza boxes, bags of aluminum cans, a moldy copy of Dog Man and a dirty towel.','🌟 New good stuff: signed posters from real movies, signed microphones, a brand new Nintendo Switch 2 and a signed copy of Dog Man that is not moldy.']},
   {id:86,d:'Dec 14',t:'The Mystical Closet',items:['🚪 A new place for Colton: the Mystical Closet. Answer a riddle or a trivia question and the door opens to a box of 5,000 cards.','💡 Every question has 3 hints, each one stronger than the last.','♾️ It never runs out. Finish a box and the door asks a new question.','🎴 Each box has numbered cards, autographs and jersey cards in it, plus all five sports.','⚡ Instant sorts and helpers work on closet boxes too.','🚫 Card Show tickets are gone from Colton\'s game.']},
@@ -5806,7 +5807,7 @@ function irlGift(){if(!PROFILE||!isColton())return;S.irl=S.irl||{n:0,day:''};con
   const c={pid:pl.id,year:r.year,par:18};addCard(c,'gift');save('now');mailLog(`🃏 IRL to Digital: ${r.note} It's in your Binder.`);
   queueModal(()=>showCardModal(c,{title:'IRL to Digital',sub:`Dad scanned a real card from your collection into the game: ${r.note} It's invaluable, so it can't be sold or traded, but you can grade it. Another one tomorrow!`,reveal:true}))}
 async function choose(p){
-  setTimeout(notesCheck,2500);setTimeout(tgGift,3500);setTimeout(cousyGift,4000);setTimeout(cousyGift2,4800);setTimeout(deniGift,5200);setTimeout(splashGift,6000);setTimeout(surPicksInit,3000);setTimeout(irlGift,5600);setTimeout(ctGift,6400);setTimeout(juryNote,7200);setTimeout(snowTick,3000);
+  setTimeout(notesCheck,2500);setTimeout(tgGift,3500);setTimeout(cousyGift,4000);setTimeout(cousyGift2,4800);setTimeout(deniGift,5200);setTimeout(splashGift,6000);setTimeout(surPicksInit,3000);setTimeout(irlGift,5600);setTimeout(ctGift,6400);setTimeout(juryNote,7200);setTimeout(gameDayNote,8000);setTimeout(snowTick,3000);
   if(PROFILE&&PROFILE.id!==p.id)save('now');
   PROFILE=null;await freshCloud(p.id);
   PROFILE={id:p.id,name:p.name,color:p.color};
@@ -10382,7 +10383,7 @@ function declineOffer(){if(!cust)return;cust={...cust,state:'bye',leave:Date.now
 /* =========================================================
    UI: header, tabs, toasts, modal
    ========================================================= */
-function updateHeader(){
+function updateHeader(){gameDayInfo();
   {const wb=$('#wheelBtn');if(wb){wb.style.display=PROFILE?'':'none';if(PROFILE){const l=wheelLeft();$('#wheelN').textContent=l;wb.style.opacity=l>0?1:.55;wb.style.borderColor=l>0?'#ffd23f':''}if(!wb.onclick)wb.onclick=wheelModal}}
   brkMeter();
   {const pb=$('#puzBtn');if(pb){pb.style.display=PROFILE?'':'none';if(PROFILE){const n=puzDoneN();$('#puzN').textContent=n+'/4';pb.style.borderColor=n<4?'#ffd23f':'';pb.style.opacity=n<4?1:.6}if(!pb.onclick)pb.onclick=puzHub}}
@@ -11128,6 +11129,15 @@ setInterval(surTick,5000);
 // Jury duty days (Will is away): Colton gets no breaks or time limits and no new Tulsa card show tickets all day. Add the next date here.
 const JURY_DAYS=['Wed Dec 09 2026','Mon Dec 14 2026'];
 const juryDay=()=>!!PROFILE&&isColton()&&JURY_DAYS.includes(new Date().toDateString());
+/* ---------- Warriors game days (Colton's idea, 2026-12-17): a reminder to wear our Warriors shirts. Dates are the Warriors' 2026-27 regular season
+   from nba.com, as 'YYYY-MM-DD': 'vs'/'@ opponent' (Pacific dates; every game tips off the same calendar day on the west coast).
+   Playoffs and a possible NBA Cup final are not listed: add them here when they are set. Shows for every player: a footer line all day
+   plus one toast and mail line per player per day (S.gdNote). */
+const WARRIORS_GAMES={'2026-12-18':'@ Toronto','2026-12-20':'@ Milwaukee','2026-12-22':'vs Dallas','2026-12-23':'@ the Clippers','2026-12-25':'vs Denver','2026-12-27':'vs Minnesota','2026-12-28':'@ Phoenix','2026-12-30':'vs Houston','2027-01-02':'vs Brooklyn','2027-01-06':'vs New York','2027-01-07':'vs Detroit','2027-01-09':'vs Chicago','2027-01-12':'vs Sacramento','2027-01-13':'vs Charlotte','2027-01-15':'@ Atlanta','2027-01-17':'@ Miami','2027-01-19':'@ Orlando','2027-01-21':'vs the Lakers','2027-01-22':'vs Milwaukee','2027-01-24':'vs Oklahoma City','2027-01-27':'@ Portland','2027-01-28':'@ Utah','2027-01-30':'vs San Antonio','2027-02-01':'vs San Antonio','2027-02-03':'@ the Clippers','2027-02-05':'@ Charlotte','2027-02-07':'@ Detroit','2027-02-09':'@ Chicago','2027-02-10':'@ Boston','2027-02-13':'@ New York','2027-02-15':'vs Indiana','2027-02-17':'vs New Orleans','2027-02-25':'vs Dallas','2027-03-01':'@ Houston','2027-03-02':'@ Dallas','2027-03-04':'vs Washington','2027-03-07':'vs Houston','2027-03-09':'vs Portland','2027-03-10':'@ Sacramento','2027-03-12':'@ Denver','2027-03-14':'@ the Lakers','2027-03-16':'vs Cleveland','2027-03-17':'vs Memphis','2027-03-19':'vs Portland','2027-03-22':'vs Atlanta','2027-03-24':'vs Philadelphia','2027-03-25':'vs Toronto','2027-03-27':'@ Washington','2027-03-29':'@ Brooklyn','2027-03-31':'@ Philadelphia','2027-04-02':'@ Minnesota','2027-04-04':'@ Sacramento','2027-04-06':'vs Phoenix','2027-04-08':'@ Oklahoma City','2027-04-09':'@ Oklahoma City','2027-04-11':'vs Utah'};
+const localKey=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const gameToday=d=>WARRIORS_GAMES[localKey(d)]||'';
+function gameDayInfo(){const el=document.getElementById('gdInfo');if(!el)return;const g=PROFILE?gameToday():'';el.textContent=g?'🏀 Game day! Wear your Warriors shirt ('+g+')':''}
+function gameDayNote(){const g=PROFILE?gameToday():'';if(!g)return;gameDayInfo();const k=localKey();if(S.gdNote===k)return;S.gdNote=k;mailLog('🏀 Warriors game today ('+g+'). Wear your Warriors shirt!');toast('🏀 Game day! The Warriors play today ('+g+'). Wear your Warriors shirt! — Grandpa','gold',8000);save('now')}
 function juryNote(){if(!juryDay()||S.juryNote===new Date().toDateString())return;S.juryNote=new Date().toDateString();mailLog('⚖️ Dad has jury duty today, so Grandpa is in charge: no breaks, no time limits and no card show tickets.');toast('⚖️ Dad has jury duty today. No breaks and no time limits, play all you like! — Grandpa','gold',7000);save('now')}
 const noBreakDay=()=>new Date().toDateString()==='Sat Dec 05 2026'||surOn('nobreak')||juryDay();
 const JOKES=[["Why did the baseball player bring string to the game?", "He wanted to tie the score!"], ["Why is a basketball court so wet?", "Because the players dribble all over it!"], ["Why did the football coach go to the bank?", "To get his quarter back!"], ["Why are baseball stadiums so cool?", "Because every seat has a fan!"], ["What's a hockey player's favorite place to eat?", "The puck-ing lot snack bar!"], ["Why don't cards ever win at hide and seek?", "Because they always get picked!"], ["Why was the card collector so calm?", "He kept everything in mint condition!"], ["What do you call a pile of cards that sings?", "A deck of harmony!"], ["Why did the soccer player bring a ladder?", "To reach the high goals!"], ["What kind of shoes does a basketball star wear on a date?", "Sneakers, but only the best pair!"], ["Why was the shed so full of cards?", "Grandpa never met a box he didn't like!"], ["Why did the card go to school?", "To get a little more graded!"], ["What did the baseball glove say to the ball?", "Catch you later!"], ["Why is it hard to trade with a rooster?", "He always wants to crow about his deal!"], ["What's a card sorter's favorite music?", "Anything with a good rhythm section... and a good sort!"], ["Why did the cards get invited to every party?", "They always bring a great hand!"], ["What do you call a basketball player who hates mornings?", "A slam DUNK-in' donut fan!"], ["Why did the golfer bring two pairs of pants?", "In case he got a hole in one!"], ["Why did the shed need a vacation?", "It was feeling a little boxed in!"], ["What's the best day to open a pack?", "Rip-sday, of course!"], ["Why did the hockey card cross the rink?", "To get to the other slide!"], ["What do you call a rare card that tells jokes?", "A one-of-a-pun!"], ["Why did Grandpa count his cards twice?", "He wanted to be sure they were sorted out!"], ["Why can't you trust a stack of cards?", "They're always shuffling around!"], ["What did one card say to the other in the binder?", "Stick with me, we'll go places!"], ["Why did the pitcher get so many hugs?", "He was great at throwing a good time!"], ["What do you call a card with great posture?", "Well-centered!"], ["Why are cards bad at winter sports?", "They keep getting thrown out of the deck!"], ["What's a basketball's favorite snack?", "Dunkaroos!"], ["Why did the referee bring a pencil?", "To draw the line!"]];
@@ -11356,7 +11366,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-17.1720';
+const APP_VERSION = '2026-12-17.1722';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
