@@ -600,6 +600,7 @@ body.bkopen{overflow:hidden}
       <div class="stat"><small id="pileLbl">Left in the shed</small><b id="pileN">10,000</b></div>
     </div>
   </header>
+  <div id="gdBar" style="display:none;margin:6px 0;padding:6px 12px;border-radius:10px;background:linear-gradient(90deg,#1d428a,#ffc72c);color:#fff;font-weight:700;text-align:center;font-size:14px;text-shadow:0 1px 2px #0006"></div>
   <nav class="tabs" id="tabs" role="tablist"></nav>
   <main id="view"></main>
   <div class="foot"><span id="savedNote">Saving…</span><span id="saveSize"></span><span id="gdInfo"></span><button id="saveBtn">💾 Save now</button><button id="bkBtn">Backups</button><button id="styleBtn">Card art: Arcade</button><button id="memoBtn">🏆 Memorabilia room</button><button id="notesBtn">📜 What's new</button><button id="jokeBtn">😄 Joke</button><button id="surBtn" style="display:none">🎁 Surprises</button><span id="surInfo" class="note"></span><button id="memBtn" style="display:none">🃏 Memory</button><button id="helpBtn" style="display:none">🧰 Help Dad sort</button><button id="switchBtn">Switch player</button><span id="vtag" style="opacity:.6"></span></div>
@@ -11136,7 +11137,7 @@ const juryDay=()=>!!PROFILE&&isColton()&&JURY_DAYS.includes(new Date().toDateStr
 const WARRIORS_GAMES={'2026-12-18':'@ Toronto','2026-12-20':'@ Milwaukee','2026-12-22':'vs Dallas','2026-12-23':'@ the Clippers','2026-12-25':'vs Denver','2026-12-27':'vs Minnesota','2026-12-28':'@ Phoenix','2026-12-30':'vs Houston','2027-01-02':'vs Brooklyn','2027-01-06':'vs New York','2027-01-07':'vs Detroit','2027-01-09':'vs Chicago','2027-01-12':'vs Sacramento','2027-01-13':'vs Charlotte','2027-01-15':'@ Atlanta','2027-01-17':'@ Miami','2027-01-19':'@ Orlando','2027-01-21':'vs the Lakers','2027-01-22':'vs Milwaukee','2027-01-24':'vs Oklahoma City','2027-01-27':'@ Portland','2027-01-28':'@ Utah','2027-01-30':'vs San Antonio','2027-02-01':'vs San Antonio','2027-02-03':'@ the Clippers','2027-02-05':'@ Charlotte','2027-02-07':'@ Detroit','2027-02-09':'@ Chicago','2027-02-10':'@ Boston','2027-02-13':'@ New York','2027-02-15':'vs Indiana','2027-02-17':'vs New Orleans','2027-02-25':'vs Dallas','2027-03-01':'@ Houston','2027-03-02':'@ Dallas','2027-03-04':'vs Washington','2027-03-07':'vs Houston','2027-03-09':'vs Portland','2027-03-10':'@ Sacramento','2027-03-12':'@ Denver','2027-03-14':'@ the Lakers','2027-03-16':'vs Cleveland','2027-03-17':'vs Memphis','2027-03-19':'vs Portland','2027-03-22':'vs Atlanta','2027-03-24':'vs Philadelphia','2027-03-25':'vs Toronto','2027-03-27':'@ Washington','2027-03-29':'@ Brooklyn','2027-03-31':'@ Philadelphia','2027-04-02':'@ Minnesota','2027-04-04':'@ Sacramento','2027-04-06':'vs Phoenix','2027-04-08':'@ Oklahoma City','2027-04-09':'@ Oklahoma City','2027-04-11':'vs Utah'};
 const localKey=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const gameToday=d=>WARRIORS_GAMES[localKey(d)]||'';
-function gameDayInfo(){const el=document.getElementById('gdInfo');if(!el)return;const g=PROFILE?gameToday():'';el.textContent=g?'🏀 Game day! Wear your Warriors shirt ('+g+')':''}
+function gameDayInfo(){const el=document.getElementById('gdInfo');if(!el)return;const g=PROFILE?gameToday():'';el.textContent=g?'🏀 Game day! Wear your Warriors shirt ('+g+')':'';const bar=document.getElementById('gdBar');if(bar){bar.textContent=g?'🏀 Game day! Wear your Warriors shirt today ('+g+')':'';bar.style.display=g?'block':'none'}}
 function gameDayNote(){const g=PROFILE?gameToday():'';if(!g)return;gameDayInfo();const k=localKey();if(S.gdNote===k)return;S.gdNote=k;mailLog('🏀 Warriors game today ('+g+'). Wear your Warriors shirt!');toast('🏀 Game day! The Warriors play today ('+g+'). Wear your Warriors shirt! — Grandpa','gold',8000);save('now')}
 function juryNote(){if(!juryDay()||S.juryNote===new Date().toDateString())return;S.juryNote=new Date().toDateString();mailLog('⚖️ Dad has jury duty today, so Grandpa is in charge: no breaks, no time limits and no card show tickets.');toast('⚖️ Dad has jury duty today. No breaks and no time limits, play all you like! — Grandpa','gold',7000);save('now')}
 const noBreakDay=()=>new Date().toDateString()==='Sat Dec 05 2026'||surOn('nobreak')||juryDay();
@@ -11366,7 +11367,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-17.1722';
+const APP_VERSION = '2026-12-17.1726';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
