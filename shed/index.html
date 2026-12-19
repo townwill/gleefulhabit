@@ -5670,6 +5670,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:96,d:'Dec 19',t:'Tidier room list',items:['✓ Rooms with no cards left now hide inside one "Emptied rooms" button. Tap it to show or hide them. You can still visit them any time.']},
   {id:95,d:'Dec 18',t:'Sell spare Superfractors',items:['💎 Extra copies of a Superfractor 1/1, Superfractor Auto 1/1 and Debut Patch 1/1 can now be sold, just like spare Grandpa 1/1s. One copy always stays in your binder.']},
   {id:94,d:'Dec 18',t:'Fewer packs, new signed stuff',items:['📦 Lenny\'s no longer sells the vintage wax packs or the single hobby packs. Hobby boxes, blasters and the rest are still there.','🎡 The Lucky Wheel slice now gives a free hobby BOX instead of a hobby pack.','🏊 New rare finds in BidBarn memorabilia units: signed flippers and Olympic medals from swimming legends, and signed Colton Townsend flippers, a medal, a basketball and a game ball. Keep them in your Memorabilia Room!']},
   {id:93,d:'Dec 18',t:'Save list does it all',items:['💾 The Steamrollers are now on your Save list like any other team, so you can take them off if you want. Nothing changes unless you do.']},
@@ -10470,6 +10471,15 @@ function updateHeader(){gameDayInfo();
   if(tab==='shed'){const pc=$('#pcN');if(pc)pc.textContent=num(S.pile);updatePile();updatePrimary()}
 }
 const TABS=[['shed','Shed',1],['binder','Binder',1],['trash','🗑️ Trash',1],['upgrades','Upgrades',1],['packs','Packs',3],['counter','Counter',5],['trade','Trade',4],['show','Card Show',5],['sets','Sets',1]];
+// rooms with 0 cards left fold into one collapsible button (Colton's idea, 2026-12-19)
+function locLeft(l){return l===S.loc?S.pile:(S.places[l]?.pile??LOCS[l].size)}
+function locBtn(l){return `<button class="loc" data-loc="${l}" aria-selected="${S.loc===l}"><b>${LOCS[l].long}</b><span>${LOCS[l].label} · ${num(locLeft(l))} left</span></button>`}
+function locBtns(list){
+  const keep=l=>l===S.loc||l==='closet'||l==='grandma'||locLeft(l)>0;
+  const live=list.filter(keep),done=list.filter(l=>!keep(l));
+  if(!done.length)return live.map(locBtn).join('');
+  return live.map(locBtn).join('')+`<button class="loc house" id="emptyTog" aria-expanded="${!!S.emptyOpen}"><b>✓ Emptied rooms (${done.length}) ${S.emptyOpen?'▲':'▼'}</b><span>${S.emptyOpen?'Tap to hide':'Tap to show'}</span></button>`+(S.emptyOpen?done.map(locBtn).join(''):'');
+}
 function renderTabs(){
   const nav=$('#tabs');nav.innerHTML='';
   if(tab==='show'&&PROFILE&&isColton())tab='shed';
@@ -10609,7 +10619,7 @@ function renderShed(v){
       </div>
     </div>
     <div class="tablecol">
-      ${S.atticOpen?`<div class="locs" role="tablist" aria-label="Where to sort">${(S.loc==='grandma'?['grandma']:['shed','attic'].concat(S.dugOpen?['dugout']:[],S.n27Open?['n27']:[],S.barnOpen?['barn']:[],S.garageOpen?['garage']:[],S.basementOpen?['basement']:[],S.rinkOpen?['rink']:[],S.stadiumOpen?['stadium']:[],S.allOpen?['allstar']:[],S.unitOpen?['storage']:[],S.bulkOpen?['bulk']:[],S.aucBoxes&&S.aucBoxes.length?['auction']:[],isColton()?['closet']:[])).map(l=>{const pl=l===S.loc?S.pile:(S.places[l]?.pile??LOCS[l].size);return `<button class="loc" data-loc="${l}" aria-selected="${S.loc===l}"><b>${LOCS[l].long}</b><span>${LOCS[l].label} · ${num(pl)} left</span></button>`}).join('')}${S.gmaOpen?(S.loc==='grandma'?`<button class="loc house" data-loc="${S.gpaLast&&S.gpaLast!=='grandma'?S.gpaLast:'shed'}"><b>← Back to Grandpa's</b><span>Sports cards</span></button>`:`<button class="loc house" data-loc="grandma"><b>🏡 Grandma's House</b><span>Non-sports · ${num(S.places.grandma?.pile??LOCS.grandma.size)} left</span></button>`):''}</div>`:''}
+      ${S.atticOpen?`<div class="locs" role="tablist" aria-label="Where to sort">${locBtns((S.loc==='grandma'?['grandma']:['shed','attic'].concat(S.dugOpen?['dugout']:[],S.n27Open?['n27']:[],S.barnOpen?['barn']:[],S.garageOpen?['garage']:[],S.basementOpen?['basement']:[],S.rinkOpen?['rink']:[],S.stadiumOpen?['stadium']:[],S.allOpen?['allstar']:[],S.unitOpen?['storage']:[],S.bulkOpen?['bulk']:[],S.aucBoxes&&S.aucBoxes.length?['auction']:[],isColton()?['closet']:[])))}${S.gmaOpen?(S.loc==='grandma'?`<button class="loc house" data-loc="${S.gpaLast&&S.gpaLast!=='grandma'?S.gpaLast:'shed'}"><b>← Back to Grandpa's</b><span>Sports cards</span></button>`:`<button class="loc house" data-loc="grandma"><b>🏡 Grandma's House</b><span>Non-sports · ${num(S.places.grandma?.pile??LOCS.grandma.size)} left</span></button>`):''}</div>`:''}
       ${boxedRoom(S.loc)&&roomBoxes()?`<div class="boxbar" id="boxbar"></div>`:''}
       <div class="table" id="table"></div>
       <div class="summary" id="summary"></div>
@@ -10624,6 +10634,7 @@ function renderShed(v){
     </aside>
   </section>`;
   document.querySelectorAll('[data-loc]').forEach(b=>b.onclick=()=>switchLoc(b.dataset.loc));
+  {const et=$('#emptyTog');if(et)et.onclick=()=>{S.emptyOpen=!S.emptyOpen;save(true);render()}}
   $('#pileBtn').onclick=grab;{const pc=$('.pilecount',v);if(pc)pc.addEventListener('click',memSecretTap)}memBtnShow();$('#primary').onclick=primary;fastTap($('#primary'),primary);$('#secondary').onclick=secondary;$('#lettersBtn').onclick=showLetters;
   renderHand();refreshSide();updatePile();renderChals();updateEye();
   setTimeout(autoDeal,250);
@@ -11442,7 +11453,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-18.1702';
+const APP_VERSION = '2026-12-19.0722';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
