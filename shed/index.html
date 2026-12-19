@@ -5442,10 +5442,7 @@ const UPGRADES = [
 
 const PACKS = [
   {id:'retail',cls:'w-retail',title:'COURTSIDE',sub:'Basketball hanger',name:'Basketball Hanger',cost:5,n:6,lv:3,desc:'6 basketball cards, 1996 to today. Double the odds of shiny parallels.'},
-  {id:'hobby',cls:'w-hobby',title:'CHROMIUM',sub:'Basketball hobby',name:'Basketball Hobby Pack',cost:25,n:8,lv:3,desc:'8 basketball cards from any era. One hit guaranteed: a refractor, numbered card, autograph or jersey relic.'},
-  {id:'vintage',cls:'w-vintage',title:'TIP-OFF',sub:'Basketball 1970–1989',name:'Basketball Vintage Wax',cost:60,n:10,lv:3,desc:'10 basketball cards from the 70s and 80s. Comes with a stick of gum. Do not chew the gum.'},
   {id:'bretail',sport:'mlb',kind:'retail',cls:'w-bretail',title:'DUGOUT',sub:'Baseball hanger',name:'Baseball Hanger',cost:8,n:6,lv:3,desc:'6 baseball cards, 1996 to today. Double the odds of shiny parallels.'},
-  {id:'bhobby',sport:'mlb',kind:'hobby',cls:'w-hobby',title:'CHROMIUM',sub:'Baseball hobby',name:'Baseball Hobby Pack',cost:35,n:8,lv:3,desc:'8 baseball cards from any era. One hit guaranteed.'},
   {id:'blaster',kind:'blaster',box:true,cls:'w-box w-blaster',title:'SPECTRA',sub:'Basketball blaster',name:'Spectra Basketball Blaster',cost:90,n:24,lv:3,desc:'6 packs, 24 basketball cards from today\'s players. About 3 refractors and 6 more inserts or parallels. Autographs are rare.'},
   {id:'mega',kind:'mega',box:true,cls:'w-box w-mega',title:'SPECTRA',sub:'Basketball mega',name:'Spectra Basketball Mega',cost:150,n:60,lv:3,desc:'6 packs, 60 basketball cards. About 14 refractors and 6 inserts or parallels, with a better shot at an auto.'},
   {id:'hobbybox',kind:'hobbybox',box:true,cls:'w-box w-hobbybox',title:'SPECTRA',sub:'Basketball hobby box',name:'Spectra Basketball Hobby Box',cost:900,n:144,lv:3,desc:'12 packs, 144 basketball cards. 2 autographs guaranteed, about 22 parallels (some numbered) and 10 inserts.'},
@@ -5453,8 +5450,6 @@ const PACKS = [
   {id:'bmega',sport:'mlb',kind:'mega',box:true,cls:'w-box w-bmega',title:'DIAMOND',sub:'Baseball mega',name:'Diamond Baseball Mega',cost:150,n:60,lv:3,desc:'6 packs, 60 baseball cards. About 14 refractors and 6 inserts or parallels.'},
   {id:'bhobbybox',sport:'mlb',kind:'hobbybox',box:true,cls:'w-box w-bhobbybox',title:'DIAMOND',sub:'Baseball hobby box',name:'Diamond Baseball Hobby Box',cost:900,n:144,lv:3,desc:'12 packs, 144 baseball cards. 2 autographs guaranteed, about 22 parallels and 10 inserts.'},
   {id:'fretail',sport:'nfl',kind:'retail',cls:'w-fretail',title:'SUNDAY',sub:'Football hanger',name:'Football Hanger',cost:8,n:6,lv:3,desc:'6 football cards, 1996 to today. Double the odds of shiny parallels.'},
-  {id:'fhobby',sport:'nfl',kind:'hobby',cls:'w-hobby',title:'CHROMIUM',sub:'Football hobby',name:'Football Hobby Pack',cost:35,n:8,lv:3,desc:'8 football cards from any era. One hit guaranteed.'},
-  {id:'fvintage',sport:'nfl',kind:'vintage',cls:'w-fvintage',title:'LEATHERHEAD',sub:'Football 1950–1979',name:'Football Vintage Wax',cost:90,n:10,lv:3,desc:'10 football cards from the 50s, 60s and 70s. Smells like a locker room.'},
   {id:'fblaster',sport:'nfl',kind:'blaster',box:true,cls:'w-box w-fblaster',title:'GRIDIRON',sub:'Football blaster',name:'Gridiron Football Blaster',cost:90,n:24,lv:3,desc:'6 packs, 24 football cards from today\'s players. About 3 refractors and 6 more inserts or parallels.'},
   {id:'fmega',sport:'nfl',kind:'mega',box:true,cls:'w-box w-fmega',title:'GRIDIRON',sub:'Football mega',name:'Gridiron Football Mega',cost:150,n:60,lv:3,desc:'6 packs, 60 football cards. About 14 refractors and 6 inserts or parallels.'},
   {id:'fhobbybox',sport:'nfl',kind:'hobbybox',box:true,cls:'w-box w-fhobbybox',title:'GRIDIRON',sub:'Football hobby box',name:'Gridiron Football Hobby Box',cost:900,n:144,lv:3,desc:'12 packs, 144 football cards. 2 autographs guaranteed, about 22 parallels and 10 inserts.'},
@@ -5463,34 +5458,26 @@ const PACKS = [
   {id:'sfg',sport:'mlb',kind:'sfg',cls:'w-sfg',title:'ORANGE & BLACK',sub:'Giants dynasty',name:'Giants Dynasty Pack',cost:45,n:6,lv:3,desc:'6 Giants cards from the 2010, 2012 and 2014 champions. One World Series Champs card guaranteed.'},
   {id:'gscle',sport:'nba',kind:'gscle',cls:'w-gscle',title:'THE FINALS',sub:'Warriors vs Cavs',name:'Warriors vs Cavs Rivalry Pack',cost:45,n:6,lv:3,desc:'6 cards from four straight Finals, 2015 to 2018. One NBA Champs card guaranteed.'},
   {id:'oretail',sport:'oly',kind:'retail',cls:'w-oretail',title:'PODIUM',sub:'All-Stars hanger',name:'All-Stars Hanger',cost:8,n:6,lv:3,desc:'6 cards of Olympians, golfers, tennis stars, kid photos and award winners. Base cards go in the All-Star Hall loose-card case.'},
-  {id:'ohobby',sport:'oly',kind:'hobby',cls:'w-hobby',title:'CHROMIUM',sub:'All-Stars hobby',name:'All-Stars Hobby Pack',cost:35,n:8,lv:3,desc:'8 All-Stars cards. One hit guaranteed.'},
   {id:'oblaster',sport:'oly',kind:'blaster',box:true,cls:'w-box w-oblaster',title:'GOLD RUSH',sub:'All-Stars blaster',name:'Gold Rush All-Stars Blaster',cost:90,n:24,lv:3,desc:'6 packs, 24 All-Stars cards. About 3 refractors and 6 more inserts or parallels.'},
   {id:'ohobbybox',sport:'oly',kind:'hobbybox',box:true,cls:'w-box w-ohobbybox',title:'GOLD RUSH',sub:'All-Stars hobby box',name:'Gold Rush All-Stars Hobby Box',cost:900,n:144,lv:3,desc:'12 packs, 144 All-Stars cards. 2 autographs guaranteed, about 22 parallels and 10 inserts.'},
   {id:'amega',sport:'oly',kind:'mega',allmega:true,box:true,cls:'w-box w-amega',title:'ALL-STAR',sub:'Mega box · every sport',name:'All-Star Mega Box',cost:10000,n:100,lv:3,desc:'10 packs, 100 cards, every one a star from every sport. A Patch Auto /5 in every box, plus 3 autographs, 3 jerseys, 10 numbered cards and 20 refractors. About 1 box in 20 has a Superfractor 1/1.'},
   {id:'doly',sport:'oly',kind:'delight',box:true,cls:'w-box w-delight w-delighto',title:"BREAKER'S DELIGHT",sub:'All-Stars',name:"Breaker's Delight: All-Stars",cost:4000,n:10,lv:3,desc:'10 cards, every one numbered, autographed or a relic: Olympians, golf and tennis legends. About 1 box in 40 has a Superfractor 1/1.'},
   {id:'nretail',sport:'ns',kind:'retail',cls:'w-nretail',title:'ENCORE',sub:'Non-sports hanger',name:'Non-sports Hanger',cost:8,n:6,lv:3,desc:'6 non-sports cards: singers, presidents, movie stars and more. Base cards go in Grandma\'s loose-card hatbox.'},
-  {id:'nhobby',sport:'ns',kind:'hobby',cls:'w-hobby',title:'CHROMIUM',sub:'Non-sports hobby',name:'Non-sports Hobby Pack',cost:35,n:8,lv:3,desc:'8 non-sports cards from any era. One hit guaranteed.'},
-  {id:'nvintage',sport:'ns',kind:'vintage',cls:'w-nvintage',title:'VICTROLA',sub:'Non-sports 1920–1969',name:'Non-sports Vintage Wax',cost:90,n:10,lv:3,desc:'10 cards from the 1920s to the 60s: jazz, early rock & roll, old Hollywood and the presidents of the day.'},
   {id:'nblaster',sport:'ns',kind:'blaster',box:true,cls:'w-box w-nblaster',title:'ENCORE',sub:'Non-sports blaster',name:'Encore Non-sports Blaster',cost:90,n:24,lv:3,desc:'6 packs, 24 non-sports cards. About 3 refractors and 6 more inserts or parallels.'},
   {id:'nmega',sport:'ns',kind:'mega',box:true,cls:'w-box w-nmega',title:'ENCORE',sub:'Non-sports mega',name:'Encore Non-sports Mega',cost:150,n:60,lv:3,desc:'6 packs, 60 non-sports cards. About 14 refractors and 6 inserts or parallels.'},
   {id:'nhobbybox',sport:'ns',kind:'hobbybox',box:true,cls:'w-box w-nhobbybox',title:'ENCORE',sub:'Non-sports hobby box',name:'Encore Non-sports Hobby Box',cost:900,n:144,lv:3,desc:'12 packs, 144 non-sports cards. 2 autographs guaranteed, about 22 parallels and 10 inserts.'},
   {id:'dns',sport:'ns',kind:'delight',box:true,cls:'w-box w-delight w-delightn',title:"BREAKER'S DELIGHT",sub:'Non-sports',name:"Breaker's Delight: Non-sports",cost:4000,n:10,lv:3,desc:'10 cards, every one numbered, autographed or a relic: stars, presidents, legends and dual autos. About 1 box in 40 has a Superfractor 1/1.'},
   {id:'sretail',sport:'soc',kind:'retail',cls:'w-sretail',title:'KICKOFF',sub:'Soccer hanger',name:'Soccer Hanger',cost:8,n:6,lv:3,desc:'6 soccer cards, 1996 to today. Base cards go in the stadium\'s loose locker.'},
-  {id:'shobby',sport:'soc',kind:'hobby',cls:'w-hobby',title:'CHROMIUM',sub:'Soccer hobby',name:'Soccer Hobby Pack',cost:35,n:8,lv:3,desc:'8 soccer cards from any era. One hit guaranteed.'},
-  {id:'svintage',sport:'soc',kind:'vintage',cls:'w-svintage',title:'TOUCHLINE',sub:'Soccer 1950–1979',name:'Soccer Vintage Wax',cost:90,n:10,lv:3,desc:'10 soccer cards from the 50s, 60s and 70s. Pele, Eusebio and Best live in here.'},
   {id:'sblaster',sport:'soc',kind:'blaster',box:true,cls:'w-box w-sblaster',title:'KICKOFF',sub:'Soccer blaster',name:'Kickoff Soccer Blaster',cost:90,n:24,lv:3,desc:'6 packs, 24 soccer cards from today\'s players. About 3 refractors and 6 more inserts or parallels.'},
   {id:'smega',sport:'soc',kind:'mega',box:true,cls:'w-box w-smega',title:'KICKOFF',sub:'Soccer mega',name:'Kickoff Soccer Mega',cost:150,n:60,lv:3,desc:'6 packs, 60 soccer cards. About 14 refractors and 6 inserts or parallels.'},
   {id:'shobbybox',sport:'soc',kind:'hobbybox',box:true,cls:'w-box w-shobbybox',title:'KICKOFF',sub:'Soccer hobby box',name:'Kickoff Soccer Hobby Box',cost:900,n:144,lv:3,desc:'12 packs, 144 soccer cards. 2 autographs guaranteed, about 22 parallels and 10 inserts.'},
   {id:'dsoc',sport:'soc',kind:'delight',box:true,cls:'w-box w-delight w-delights',title:"BREAKER'S DELIGHT",sub:'Soccer',name:"Breaker's Delight: Soccer",cost:4000,n:10,lv:3,desc:'10 cards, every one numbered, autographed or a relic, from today\'s stars, men and women. About 1 box in 40 has a Superfractor 1/1.'},
   {id:'hretail',sport:'nhl',kind:'retail',cls:'w-hretail',title:'BREAKAWAY',sub:'Hockey hanger',name:'Hockey Hanger',cost:8,n:6,lv:3,desc:'6 hockey cards, 1996 to today. Base cards go in the rink\'s loose box.'},
-  {id:'hhobby',sport:'nhl',kind:'hobby',cls:'w-hobby',title:'CHROMIUM',sub:'Hockey hobby',name:'Hockey Hobby Pack',cost:35,n:8,lv:3,desc:'8 hockey cards from any era. One hit guaranteed.'},
-  {id:'hvintage',sport:'nhl',kind:'vintage',cls:'w-hvintage',title:'FACEOFF',sub:'Hockey 1950–1979',name:'Hockey Vintage Wax',cost:90,n:10,lv:3,desc:'10 hockey cards from the 50s, 60s and 70s. Original Six legends live in here.'},
   {id:'hblaster',sport:'nhl',kind:'blaster',box:true,cls:'w-box w-hblaster',title:'BREAKAWAY',sub:'Hockey blaster',name:'Breakaway Hockey Blaster',cost:90,n:24,lv:3,desc:'6 packs, 24 hockey cards from today\'s players. About 3 refractors and 6 more inserts or parallels.'},
   {id:'hmega',sport:'nhl',kind:'mega',box:true,cls:'w-box w-hmega',title:'BREAKAWAY',sub:'Hockey mega',name:'Breakaway Hockey Mega',cost:150,n:60,lv:3,desc:'6 packs, 60 hockey cards. About 14 refractors and 6 inserts or parallels.'},
   {id:'hhobbybox',sport:'nhl',kind:'hobbybox',box:true,cls:'w-box w-hhobbybox',title:'BREAKAWAY',sub:'Hockey hobby box',name:'Breakaway Hockey Hobby Box',cost:900,n:144,lv:3,desc:'12 packs, 144 hockey cards. 2 autographs guaranteed, about 22 parallels and 10 inserts.'},
   {id:'dnhl',sport:'nhl',kind:'delight',box:true,cls:'w-box w-delight w-delighth',title:"BREAKER'S DELIGHT",sub:'Hockey',name:"Breaker's Delight: Hockey",cost:4000,n:10,lv:3,desc:'10 cards, every one numbered, autographed or a relic, from today\'s stars. About 1 box in 40 has a Superfractor 1/1.'},
   {id:'dnfl',sport:'nfl',kind:'delight',box:true,cls:'w-box w-delight w-delightf',title:"BREAKER'S DELIGHT",sub:'Football',name:"Breaker's Delight: Football",cost:4000,n:10,lv:3,desc:'10 cards, every one numbered, autographed or a relic, from today\'s stars. About 1 box in 40 has a Superfractor 1/1.'},
-  {id:'bvintage',sport:'mlb',kind:'vintage',cls:'w-bvintage',title:'GRANDSTAND',sub:'Baseball 1952–1979',name:'Baseball Vintage Wax',cost:90,n:10,lv:3,desc:'10 baseball cards from the 50s, 60s and 70s, the golden age. The gum is older than your dad.'},
 ];
 // cases (Colton's idea, Nov 2026): a sealed case of 8 Breaker's Delight boxes, opened all at once. Exactly 8x the box price, no case discount.
 const CASE_BOXES=8;
@@ -5683,6 +5670,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:94,d:'Dec 18',t:'Fewer packs, new signed stuff',items:['📦 Lenny\'s no longer sells the vintage wax packs or the single hobby packs. Hobby boxes, blasters and the rest are still there.','🎡 The Lucky Wheel slice now gives a free hobby BOX instead of a hobby pack.','🏊 New rare finds in BidBarn memorabilia units: signed flippers and Olympic medals from swimming legends, and signed Colton Townsend flippers, a medal, a basketball and a game ball. Keep them in your Memorabilia Room!']},
   {id:93,d:'Dec 18',t:'Save list does it all',items:['💾 The Steamrollers are now on your Save list like any other team, so you can take them off if you want. Nothing changes unless you do.']},
   {id:92,d:'Dec 18',t:'Spare 1/1s',items:['💰 If you have two copies of the same Grandpa, Grandma or All-Star 1/1, you can now sell the spare. One copy always stays in your binder. Sell all dupes does it too.']},
   {id:91,d:'Dec 18',t:'Out of the way',items:['🔔 The little pop-up messages now show at the top right, so they stop covering your cards.','🃏 When you Reveal all graded cards, the cards are much bigger.','🔎 On a computer, the cards after you open a pack, box or case are much bigger and the window is wider, so you can read every name.']},
@@ -5872,7 +5860,7 @@ function irlGift(){if(!PROFILE||!isColton())return;S.irl=S.irl||{n:0,day:''};con
   const c={pid:pl.id,year:r.year,par:18};addCard(c,'gift');save('now');mailLog(`🃏 IRL to Digital: ${r.note} It's in your Binder.`);
   queueModal(()=>showCardModal(c,{title:'IRL to Digital',sub:`Dad scanned a real card from your collection into the game: ${r.note} It's invaluable, so it can't be sold or traded, but you can grade it. Another one tomorrow!`,reveal:true}))}
 async function choose(p){
-  setTimeout(steamMove,1200);setTimeout(notesCheck,2500);setTimeout(tgGift,3500);setTimeout(cousyGift,4000);setTimeout(cousyGift2,4800);setTimeout(deniGift,5200);setTimeout(splashGift,6000);setTimeout(surPicksInit,3000);setTimeout(irlGift,5600);setTimeout(ctGift,6400);setTimeout(juryNote,7200);setTimeout(gameDayNote,8000);setTimeout(snowTick,3000);
+  setTimeout(steamMove,1200);setTimeout(packsMoved,1300);setTimeout(notesCheck,2500);setTimeout(tgGift,3500);setTimeout(cousyGift,4000);setTimeout(cousyGift2,4800);setTimeout(deniGift,5200);setTimeout(splashGift,6000);setTimeout(surPicksInit,3000);setTimeout(irlGift,5600);setTimeout(ctGift,6400);setTimeout(juryNote,7200);setTimeout(gameDayNote,8000);setTimeout(snowTick,3000);
   if(PROFILE&&PROFILE.id!==p.id)save('now');
   PROFILE=null;await freshCloud(p.id);
   PROFILE={id:p.id,name:p.name,color:p.color};
@@ -6742,6 +6730,13 @@ const LEGO_BIG=[['🧱','LEGO UCS Millennium Falcon 75192 (sealed)',700,1400],['
 const LEGO_SET=[['🧱','LEGO Saturn V 21309 (sealed)',90,200],['🧱','LEGO Star Wars Mos Eisley Cantina 75290 (sealed)',250,450],['🧱','LEGO Star Wars AT-AT 75288 (sealed)',150,300],['🧱','LEGO Technic Land Rover Defender 42110 (sealed)',150,300],['🧱','LEGO Harry Potter Hogwarts Express 75955 (sealed)',60,120],['🧱','LEGO City Police Station 60141',80,180],['🧱','LEGO Ninjago City 70620 (sealed)',250,500],['🧱','LEGO Creator Expert Fiat 500 10271 (sealed)',120,250],['🧱','LEGO Speed Champions Ferrari F8 Tributo 76895',15,40],['🧱','LEGO Classic Large Creative Brick Box 10698',20,60],['🧱','LEGO Star Wars X-Wing Microfighter',10,25],['🧱','Sealed LEGO minifigure blind bag',3,12]];
 const LEGO_LOOSE=[['🪣','Bin of loose LEGO, about 5 lbs',25,80],['🪣','Big tub of mixed LEGO, about 20 lbs',100,260],['🧍','Bag of LEGO minifigures',20,120],['🛍️','Zip bag of mixed LEGO bricks',8,35],['📘','Box of LEGO instruction books',10,40],['🪣','Bin of old Duplo',10,40]];
 const LEGO_JUNK=[['🧩','Knockoff brick set (not LEGO)',1,8],['🦴','Dog-chewed LEGO bricks',1,3],['🧸','Bag of random plastic toys',1,5]];
+// rare signed swimming and Colton memorabilia, only in memorabilia units (own seed, so nothing else reshuffles)
+const MEM_STAR=[['🏊','Mark Spitz signed flippers',3000,9000],['🥇','Mark Spitz signed Olympic medal',40000,90000],['🏊','Michael Phelps signed flippers',4000,12000],['🥇','Michael Phelps signed Olympic medal',50000,120000]];
+const MEM_COLTON=[['🏊','Colton Townsend signed flippers',8000,25000],['🥇','Colton Townsend signed medal',50000,150000],['🏀','Colton Townsend signed basketball',25000,80000],['🏀','Colton Townsend signed game ball',40000,120000]];
+function starMem(u,grade,day){const r=srand(hash(day+'|auc6|mem')),pick=a=>a[Math.floor(r()*a.length)],val=(d)=>{const v=d[2]+(d[3]-d[2])*Math.pow(r(),1.6);return v>=1000?Math.round(v/50)*50:Math.round(v)};
+  const add=d=>{u.items.push({e:d[0],name:d[1],v:val(d),kind:'mem'});u.show.push(d[0])};
+  if(grade===2&&r()<.35)add(pick(MEM_STAR));
+  if(grade>=1&&r()<(grade===2?.15:.05))add(pick(MEM_COLTON))}
 function aucThemed(day,base0){return ['mem','shoe','lego'].map((th,k)=>{const i=base0+k,r=srand(hash(day+'|auc5|'+th)),rr=(a,b)=>a+r()*(b-a),ri=(a,b)=>Math.floor(rr(a,b+1)),pk=a=>a[Math.floor(r()*a.length)];
   const val=(lo,hi,pw)=>{const v=lo+(hi-lo)*Math.pow(r(),pw||1.6);return v>=1000?Math.round(v/50)*50:v>=100?Math.round(v/5)*5:Math.round(v)};
   const draw=(list,n)=>{const l=list.slice(),o=[];while(o.length<n&&l.length)o.push(l.splice(Math.floor(r()*l.length),1)[0]);return o};
@@ -6750,7 +6745,7 @@ function aucThemed(day,base0){return ['mem','shoe','lego'].map((th,k)=>{const i=
   const put=(d,kind,mul)=>{let nm=d[1];if(d[1].startsWith('Signed')){const sp=d[0]==='⚾'?'mlb':d[0]==='🏈'?'nfl':d[0]==='🏀'?'nba':d[0]==='🏒'?'nhl':pk(AUC_SPS);const pool=(BY_TIER_S[sp]&&BY_TIER_S[sp][5])||[];const p=pool.length?pool[Math.floor(r()*pool.length)]:null;if(p)nm=nm.replace('Signed','Signed '+p.name)}
     u.items.push({e:d[0],name:nm,v:Math.max(1,Math.round(val(d[2],d[3])*(mul||1))),kind})};
   if(th==='mem'){const ng=[ri(0,1),ri(2,3),ri(4,5)][grade];draw(MEM_GOOD,ng).forEach((d,j)=>put(d,'mem',grade===2&&j===0?2.2:1));draw(MEM_JUNK,ri(4,6)).forEach(d=>put(d,'junk'));u.trash=Math.round(rr(300,1500)/50)*50;
-    const sh=u.show;for(let n=ri(2,3);n--;)sh.push('box');for(let n=ri(1,2);n--;)sh.push('frame');for(let n=ri(1,2);n--;)sh.push('cbox');u.items.slice().sort(()=>r()-.5).slice(0,5).forEach(x=>{if(x.e!=='👕'||!sh.includes('frame'))sh.push(x.e)});sh.push('🏆','bag')}
+    const sh=u.show;for(let n=ri(2,3);n--;)sh.push('box');for(let n=ri(1,2);n--;)sh.push('frame');for(let n=ri(1,2);n--;)sh.push('cbox');u.items.slice().sort(()=>r()-.5).slice(0,5).forEach(x=>{if(x.e!=='👕'||!sh.includes('frame'))sh.push(x.e)});sh.push('🏆','bag');starMem(u,grade,day)}
   else if(th==='shoe'){const ng=[ri(0,1),ri(2,3),ri(3,4)][grade];if(grade===2&&r()<.5)put(SHOE_PRIME,'good');draw(SHOE_GOOD,ng).forEach(d=>put(d,'good'));draw(SHOE_JUNK,ri(5,8)).forEach(d=>put(d,'junk'));u.trash=Math.round(rr(400,1800)/50)*50;
     const sh=u.show;for(let n=ri(4,7);n--;)sh.push('shoebox');sh.push('👟','👟','box','bag');if(r()<.5)sh.push('🥾')}
   else{const big=pk(LEGO_BIG),built=grade===0&&r()<.8;put(big,'good',built?.4:1);if(built)u.items[0].name=u.items[0].name.replace('(sealed)','(built, some pieces missing)');
@@ -7189,7 +7184,7 @@ const WHEEL=[
   {id:'c10k',ico:'💵',name:'$10,000',w:12,col:'#2e7d32'},
   {id:'turbo',ico:'⚡',name:'Turbo sort',w:12,col:'#1e88e5'},
   {id:'c100k',ico:'💰',name:'$100,000',w:12,col:'#00897b'},
-  {id:'hobby',ico:'📦',name:'Free hobby pack',w:8,col:'#8e24aa'},
+  {id:'hobby',ico:'📦',name:'Free hobby box',w:8,col:'#8e24aa'},
   {id:'again',ico:'🎲',name:'Spin again',w:7,col:'#f4511e'},
   {id:'grade',ico:'🏅',name:'Free Express grading',w:8,col:'#6d4c41'},
   {id:'c1m',ico:'🤑',name:'$1,000,000',w:1.5,col:'#c62828'},
@@ -7209,6 +7204,10 @@ function oneHint(){const rb=boxedRoom(S.loc)&&roomBoxes(S.loc);
   if(rb){const bs=rb.filter(b=>b.left>0&&((b.aones||[]).length||(b.gones||[]).length||(b.uones||[]).length||b.one));if(bs.length){const b=bs[Math.floor(Math.random()*bs.length)];return `A 1/1 is waiting at the bottom of “${b.label}”.`}}
   if(S.oneLeft!=null&&S.oneLeft>=0&&S.pile>0){const n=Math.max(500,Math.ceil((S.oneLeft+1)/500)*500);return `The 1/1 in the ${LOCS[S.loc].name.toLowerCase()} is somewhere in the next ${num(Math.min(n,S.pile))} cards.`}
   return null}
+// the single hobby packs and vintage wax packs were removed 2026-12-18; sealed ones in old saves/gifts become that sport's hanger pack
+const OLD_PACKS={hobby:'retail',vintage:'retail',bhobby:'bretail',bvintage:'bretail',fhobby:'fretail',fvintage:'fretail',ohobby:'oretail',nhobby:'nretail',nvintage:'nretail',shobby:'sretail',svintage:'sretail',hhobby:'hretail',hvintage:'hretail'};
+const newPackId=id=>OLD_PACKS[id]||id;
+function packsMoved(){if(!PROFILE||!Array.isArray(S.giftPacks))return;let n=0;S.giftPacks.forEach(g=>{if(OLD_PACKS[g.id]){g.id=OLD_PACKS[g.id];n++}});if(n)save('now')}
 function freePack(kind){const sp=(LOCS[S.loc]&&LOCS[S.loc].sport)||'nba';return (PACKS.find(p=>(p.sport||'nba')===sp&&(p.kind||p.id)===kind)||PACKS.find(p=>(p.kind||p.id)===kind)||{}).id}
 function wheelPrize(s){const cash=n=>{S.cash+=n;S.stats.earned=(S.stats.earned||0)+n;updateHeader()};let msg='';
   if(s.id==='insta'){S.instaTokens=(S.instaTokens||0)+1;save('now');toast('🎁 FREE INSTANT BOX!','gold',8000);if(instaRoom())setTimeout(()=>queueModal(()=>instaPick()),400);else toast('Pick a box in a room with boxes to use it.');return}
@@ -7219,7 +7218,7 @@ function wheelPrize(s){const cash=n=>{S.cash+=n;S.stats.earned=(S.stats.earned||
   else if(s.id==='turbo'){if(autoRate()<=0){cash(1e5);msg="⚡ Turbo sort! You don't have a helper yet, so here's $100,000 instead."}else{S.turboUntil=Math.max(Date.now(),S.turboUntil||0)+TURBO_MS;msg='⚡ Turbo sort! Your helpers sort twice as fast for 10 minutes.'}}
   else if(s.id==='grade'){S.freeExp=(S.freeExp||0)+1;msg='🏅 Free Express grading! Your next Express grade is free.'}
   else if(s.id==='hint'){const h=oneHint();if(h){msg='🔍 '+h;mailLog(msg)}else{cash(1e5);msg="🔍 No 1/1 is hiding here right now, so here's $100,000 instead."}}
-  else if(s.id==='hobby'||s.id==='blaster'){const id=freePack(s.id);save('now');toast(s.id==='hobby'?'📦 Free hobby pack!':'📦📦 Free blaster box!','gold',6000);if(id)setTimeout(()=>openPack(id,true),300);return}
+  else if(s.id==='hobby'||s.id==='blaster'){const id=freePack(s.id==='hobby'?'hobbybox':s.id);save('now');toast(s.id==='hobby'?'📦 Free hobby box!':'📦📦 Free blaster box!','gold',6000);if(id)setTimeout(()=>openPack(id,true),300);return}
   save('now');toast(msg,s.id==='c1m'||s.id==='hint'?'gold':'good',s.id==='hint'?15000:7000)}
 function wheelModal(){if(!PROFILE)return;const left=wheelLeft();
   const m=modal(`<h2>🎡 Lucky Wheel</h2><p>${left>0?`You have <b>${left}</b> spin${left>1?'s':''} today.`:'No spins left today. Come back tomorrow for 2 more!'}</p>
@@ -10151,7 +10150,7 @@ function giftTxt(o){if(o.summary)return o.summary;const a=[];if((o.give||[]).len
   if(o.insta)a.push(plural(o.insta,'instant sort'));if(o.cash>0)a.push(money(o.cash));if(o.aucReset)a.push("a fresh day at BidBarn (all of today's auction units are open again)");return a.join(', ')||'nothing'}
 // the receiving side; cards and big-card info were already added by settleOffers
 function takeGiftBox(o){if(o.aucReset){S.auc={day:puzDay(),res:{}};updateHeader()}if(o.cash>0)S.cash+=Math.round(+o.cash*100)/100;if(o.insta>0)S.instaTokens=(S.instaTokens||0)+(o.insta|0);
-  (o.packs||[]).forEach(id=>{if(PACKS.find(x=>x.id===id))(S.giftPacks=S.giftPacks||[]).push({id,from:o.fromName})});
+  (o.packs||[]).map(newPackId).forEach(id=>{if(PACKS.find(x=>x.id===id))(S.giftPacks=S.giftPacks||[]).push({id,from:o.fromName})});
   (o.tboxes||[]).forEach(t=>{if(!addTeamBox(t.val,t.n,o.fromName)){S.cash+=TB_PRICE[t.n]||0;mailLog(`${o.fromName}'s ${t.nick} box needs a room you haven't opened yet, so it turned into ${money(TB_PRICE[t.n]||0)}.`)}});
   giftRemember(o,'got');mailLog(`🎁 ${o.fromName} sent you a gift box: ${giftTxt(o)}.${o.note?' "'+o.note+'"':''}`);updateHeader();queueModal(()=>giftUnwrap(o))}
 // the last 10 boxes you got and sent, so you can look inside again later (Trade tab)
@@ -10534,7 +10533,9 @@ function memoArt(it){
   const n=(it.name||'').toLowerCase(),h=hash(it.id+n),[c1,c2]=MEMO_COL[h%MEMO_COL.length],num=[3,7,8,11,12,21,23,24,32,33,34,45][h%12];
   const sg=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r||-12})">${MEMO_SIG}</g>`,W=b=>`<svg viewBox="0 0 100 100" width="76" height="76" style="filter:drop-shadow(0 4px 3px #0008)">${b}</svg>`;
   if(/jersey|shirt/.test(n))return W(`<path d="M31 12 L16 21 L4 38 L18 47 L26 39 L26 90 L74 90 L74 39 L82 47 L96 38 L84 21 L69 12 Q50 32 31 12Z" fill="${c1}" stroke="#0006" stroke-width="1.5"/><path d="M31 12 Q50 32 69 12 L64 11 Q50 24 36 11Z" fill="${c2}"/><path d="M4 38 L18 47 L21 42 L9 33Z M96 38 L82 47 L79 42 L91 33Z" fill="${c2}"/><rect x="26" y="82" width="48" height="8" fill="${c2}"/><text x="50" y="62" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="26" fill="${c2}" stroke="#0007" stroke-width="1">${num}</text>${sg(50,74,-8)}`);
-  if(/basketball/.test(n))return W(`<circle cx="50" cy="50" r="38" fill="#e8742a" stroke="#6b2d0b" stroke-width="2"/><path d="M12 50 H88 M50 12 V88 M22 22 Q50 50 22 78 M78 22 Q50 50 78 78" fill="none" stroke="#6b2d0b" stroke-width="2"/>${sg(50,56,-18)}`);
+  if(/flipper/.test(n))return W(`<g transform="rotate(-18 50 50)"><path d="M18 14 Q8 58 24 88 Q38 94 50 88 Q62 94 76 88 Q92 58 82 14 Q50 24 18 14Z" fill="${c1}" stroke="#0007" stroke-width="2"/><path d="M26 20 Q50 28 74 20 L70 44 Q50 52 30 44Z" fill="${c2}" opacity=".9"/></g>${sg(50,70,-14)}`);
+  if(/medal/.test(n))return W(`<path d="M28 4 L44 40 H56 L72 4 H60 L50 26 L40 4Z" fill="${c1}" stroke="#0006" stroke-width="1.5"/><circle cx="50" cy="64" r="28" fill="#f0c43a" stroke="#7a5a08" stroke-width="3"/><circle cx="50" cy="64" r="20" fill="none" stroke="#c99a1a" stroke-width="3"/><path d="M50 50 L54 60 H65 L56 67 L60 78 L50 71 L40 78 L44 67 L35 60 H46Z" fill="#c99a1a"/>${sg(50,88,-8)}`);
+  if(/basketball|game ball/.test(n))return W(`<circle cx="50" cy="50" r="38" fill="#e8742a" stroke="#6b2d0b" stroke-width="2"/><path d="M12 50 H88 M50 12 V88 M22 22 Q50 50 22 78 M78 22 Q50 50 78 78" fill="none" stroke="#6b2d0b" stroke-width="2"/>${sg(50,56,-18)}`);
   if(/baseball(?! bat)/.test(n)&&!/bat/.test(n))return W(`<circle cx="50" cy="50" r="36" fill="#f6f1e4" stroke="#bbb" stroke-width="2"/><path d="M28 18 Q44 50 28 82 M72 18 Q56 50 72 82" fill="none" stroke="#c8102e" stroke-width="2.5" stroke-dasharray="3 4"/>${sg(50,52,-14)}`);
   if(/football/.test(n))return W(`<g transform="rotate(-25 50 50)"><ellipse cx="50" cy="50" rx="42" ry="26" fill="#8a4b22" stroke="#3b1d0a" stroke-width="2"/><path d="M24 30 Q22 50 24 70 M76 30 Q78 50 76 70" stroke="#fff" stroke-width="3" fill="none"/><path d="M38 50 H62 M42 44 V56 M50 44 V56 M58 44 V56" stroke="#fff" stroke-width="2"/></g>${sg(50,82,-8)}`);
   if(/hockey|stick/.test(n))return W(`<path d="M70 6 L74 10 L40 78 Q38 84 30 86 L14 88 L14 80 L30 78 Q34 76 36 72Z" fill="#d9b26b" stroke="#6b4a20" stroke-width="2"/><path d="M62 22 L68 26" stroke="#c8102e" stroke-width="5"/>${sg(58,40,-62)}`);
@@ -11439,7 +11440,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-18.1619';
+const APP_VERSION = '2026-12-18.1657';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
