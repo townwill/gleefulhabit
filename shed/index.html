@@ -234,6 +234,7 @@ button:focus-visible, input:focus-visible, select:focus-visible{outline:2px soli
 .gpanel{margin-bottom:12px}.gq{display:flex;flex-wrap:wrap;gap:10px}
 .gi{display:flex;gap:10px;align-items:center;background:var(--panel2);border-radius:10px;padding:8px 12px 8px 8px}
 .gi canvas{width:44px;height:62px}
+.gi.gib{flex-direction:column;align-items:center;text-align:center;width:calc(50% - 8px);max-width:180px;padding:8px}.gi.gib canvas{width:100%;height:auto}.gi.gib>div{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%}
 .pkset{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;padding:10px 14px;border-radius:12px;background:var(--panel2);font-size:15px}.pkset.fin{background:linear-gradient(135deg,#ffe14d,#ffb02e);color:#2a1d00}.pkset.fin b{font-size:20px}.pkset span{opacity:.85}.gi.gwait{opacity:.6}
 .gtiers{display:flex;gap:8px;flex-wrap:wrap}.gtier{flex:1;min-width:96px;min-height:44px;background:var(--panel2);border:2px solid transparent;border-radius:10px;padding:6px 10px;color:inherit;font:inherit;text-align:left;cursor:pointer}.gtier b{display:block;font-size:16px}.gtier span{display:block;font-size:12px;color:var(--muted)}.gtier.on{border-color:var(--bulb)}.gi b{display:block}.gi span{display:block;font-size:13px;color:var(--muted)}.gi .gt{color:var(--bulb);font-variant-numeric:tabular-nums}
 .gbadge{display:inline-block;margin-left:6px;font-family:var(--display);font-size:11px;padding:1px 6px;border-radius:4px;background:#f8f7f2;color:#1a1a1a}
@@ -249,7 +250,7 @@ button:focus-visible, input:focus-visible, select:focus-visible{outline:2px soli
 .shelfx:hover{background:var(--warn);border-color:var(--warn)}
 .toastslot{display:flex;flex-direction:column;gap:8px;width:100%;max-width:230px;margin-top:10px}
 .toastslot .toast{font-size:14px;padding:8px 12px}
-@media (max-width:640px){.toastslot{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:none;margin:0;z-index:60;pointer-events:none}}
+.toastslot{position:fixed;right:12px;left:auto;top:calc(12px + env(safe-area-inset-top,0px));bottom:auto;width:min(340px,calc(100% - 24px));max-width:none;margin:0;z-index:60;pointer-events:none}
 .shiftbar{height:5px;background:var(--panel2);border-radius:5px;overflow:hidden;margin:5px auto 2px;max-width:170px}.shiftbar i{display:block;height:100%;background:var(--good);transition:width .25s linear}
 #shiftT{font-size:12px;color:var(--dim)}
 .locs{display:flex;gap:8px;flex-wrap:wrap}
@@ -448,7 +449,7 @@ input[type=search]{min-width:0;flex:1 1 160px}
 .selck{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;border:2px solid var(--line);font-weight:800;color:#241a08}.picked .selck{background:var(--bulb);border-color:var(--bulb)}
 .selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:55;width:min(900px,calc(100% - 24px));background:#0f1217;border:1px solid var(--bulb);border-radius:14px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;box-shadow:0 12px 34px rgba(0,0,0,.6)}
 .selinfo{display:flex;flex-direction:column;line-height:1.1}.selinfo span{color:var(--good);font-size:14px}.selacts{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
-body:has(.selbar) .wrap{padding-bottom:110px}body:has(.selbar) #toasts{bottom:120px}
+body:has(.selbar) .wrap{padding-bottom:110px}
 .bsports{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;scrollbar-width:none}.bsports::-webkit-scrollbar{display:none}
 .bsp{flex:1 0 auto;min-width:150px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;color:var(--ink);display:flex;flex-direction:column;gap:2px}
 .bsp b{font-size:17px}.bsp span{font-size:13px;color:var(--muted)}.bsp[aria-selected="true"]{border-color:var(--bulb);background:linear-gradient(180deg,rgba(255,198,92,.16),var(--panel))}
@@ -520,7 +521,8 @@ html:has(#modal:not([hidden])),body:has(#modal:not([hidden])){overflow:hidden;ov
 .kv{display:grid;grid-template-columns:auto auto;gap:4px 16px;font-size:16px;text-align:left}
 .kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
 
-#toasts{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:60;width:min(440px,calc(100% - 32px));pointer-events:none}
+#toasts{position:fixed;right:12px;left:auto;top:calc(12px + env(safe-area-inset-top,0px));bottom:auto;transform:none;display:flex;flex-direction:column;gap:8px;z-index:60;width:min(340px,calc(100% - 24px));pointer-events:none}
+#toasts .toast,.toastslot .toast{font-size:14px}
 .toast{background:#0f1217;border:1px solid var(--line);border-left:4px solid var(--bulb);border-radius:10px;padding:10px 14px;font-size:16px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:pop .2s ease-out}
 .toast.good{border-left-color:var(--good)}.toast.hit{border-left-color:var(--hit)}.toast.gold{border-left-color:var(--gold)}
 .foot{margin-top:40px;display:flex;gap:12px;justify-content:center;color:var(--dim);font-size:14px}
@@ -5680,6 +5682,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:91,d:'Dec 18',t:'Out of the way',items:['🔔 The little pop-up messages now show at the top right, so they stop covering your cards.','🃏 When you Reveal all graded cards, the cards are much bigger.']},
   {id:90,d:'Dec 18',t:'Snowman cards',items:['⛄ New Snowman cards! Each snowman wears a basketball star\'s jersey with his number and holds a basketball. Find them in basketball packs and boxes, and collect them all in the Sets tab.']},
   {id:89,d:'Dec 17',t:'Warriors game days',items:['🏀 On days the Warriors play, Grandpa reminds you to wear your Warriors shirt, and a note shows at the bottom of the screen all day.']},
   {id:88,d:'Dec 17',t:'Breaks pay now!',items:['☕ Every break pays you: a 5 minute break gives $5,000.','🍀 Sometimes you get lucky! About 1 break in 20 is 15 minutes and pays $100,000, and 1 in 50 is 30 minutes and pays $500,000.','💰 You get the money when the break timer runs out.']},
@@ -9284,8 +9287,8 @@ function revealAll(){const q=S.grading||[],now=Date.now();const ready=q.filter(x
   S.grading=q.filter(x=>!ready.includes(x));const out=[];
   ready.forEach(x=>{const raw=fromKey(x.k),c={...raw,g:x.g};if(!x.re)S.stats.slabbed=(S.stats.slabbed||0)+1;S.stats.gradeGain=(S.stats.gradeGain||0)+valueOf(c)-valueOf(raw);addCard(c,'grade');if(x.pc)S.pc[key(c)]=true;challengeEvent('grade',c);out.push({c,x})});
   out.sort((a,b)=>b.c.g-a.c.g||valueOf(b.c)-valueOf(a.c));
-  const m=modal(`<h2>Slab Happy results</h2><p>${out.length} cards back.${out.some(o=>o.c.g===10)?' <b class="g10">Gem Mint 10!</b>':''}</p><div class="gq" id="raGrid" style="justify-content:center;max-height:55vh;overflow:auto"></div><div class="row2"><button class="btn go" data-close>Keep the rest</button></div>`);
-  const g=$('#raGrid',m);out.forEach(({c,x})=>{const d=document.createElement('div');d.className='gi';const cv=document.createElement('canvas');drawCard(cv,c,70);cv.style.cssText='width:70px;height:auto';d.appendChild(cv);d.insertAdjacentHTML('beforeend',`<div><b>${esc(P[c.pid].name)}</b><span><b class="g${c.g}">${c.g} ${GRADE_WORD[c.g]}</b>${x.re?` (was ${x.re})`:''}</span><span>${valTxt(c)}</span><span class="ra-act" style="display:flex;gap:4px;margin-top:3px">${isOne(c)?'':`<button class="btn sm" data-ras="${esc(key(c))}">Sell</button>`}${up('regrade')?`<button class="btn sm" data-rar="${esc(key(c))}">Resubmit</button>`:''}</span></div>`);g.appendChild(d)});
+  const m=modal(`<h2>Slab Happy results</h2><p>${out.length} cards back.${out.some(o=>o.c.g===10)?' <b class="g10">Gem Mint 10!</b>':''}</p><div class="gq" id="raGrid" style="justify-content:center;max-height:70vh;overflow:auto"></div><div class="row2"><button class="btn go" data-close>Keep the rest</button></div>`);
+  const g=$('#raGrid',m);out.forEach(({c,x})=>{const d=document.createElement('div');d.className='gi gib';const cv=document.createElement('canvas');drawCard(cv,c,170);cv.style.cssText='width:100%;height:auto';d.appendChild(cv);d.insertAdjacentHTML('beforeend',`<div><b>${esc(P[c.pid].name)}</b><span><b class="g${c.g}">${c.g} ${GRADE_WORD[c.g]}</b>${x.re?` (was ${x.re})`:''}</span><span>${valTxt(c)}</span><span class="ra-act" style="display:flex;gap:4px;margin-top:3px;justify-content:center">${isOne(c)?'':`<button class="btn sm" data-ras="${esc(key(c))}">Sell</button>`}${up('regrade')?`<button class="btn sm" data-rar="${esc(key(c))}">Resubmit</button>`:''}</span></div>`);g.appendChild(d)});
   g.querySelectorAll('[data-ras]').forEach(b=>b.onclick=()=>{const k=b.dataset.ras;if(avail(k)<=0){toast('That slab is on the shelf or in the showcase.');return}sell(k,1);save(true);b.parentNode.innerHTML='<span class="note">Sold</span>'});
   g.querySelectorAll('[data-rar]').forEach(b=>b.onclick=()=>{if(resubmit(b.dataset.rar)===true){save(true);b.parentNode.innerHTML='<span class="note">Sent back</span>'}});
   if(out.some(o=>o.c.g===10))fanfare();save(true);renderTabs();if(tab==='binder'){renderGrader();renderBinder()}}
@@ -10476,7 +10479,7 @@ function renderTabs(){
   });
 }
 function go(id){if(id!=='binder'){selMode=false;sel.clear()}tab=id;renderTabs();render();renderSelBar()}
-function toast(msg,kind='',ms=3600){const t=document.createElement('div');t.className='toast '+kind;t.textContent=msg;const box=$('#toastSlot')||$('#toasts');box.appendChild(t);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>t.remove(),ms)}
+function toast(msg,kind='',ms=3600){const t=document.createElement('div');t.className='toast '+kind;t.textContent=msg;const box=$('#toasts');box.appendChild(t);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>t.remove(),ms)}
 let modalQ=[],modalOpen=false;
 function queueModal(fn){if(modalOpen)modalQ.push(fn);else fn()}
 function modal(html,opt={}){
@@ -11428,7 +11431,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-18.0706';
+const APP_VERSION = '2026-12-18.1606';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
