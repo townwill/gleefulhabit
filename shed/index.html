@@ -5670,7 +5670,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
-  {id:97,d:'Dec 20',t:'Trickier daily puzzles',items:['🔤 Word searches are bigger now (9 by 9, 7 words) and words can hide backwards and diagonally, with 14 new themes.','✏️ Crosswords have about 135 new words and sneakier clues, and every grid has 7 words.','❓ Trivia has over 100 new questions about sports, science, geography and history. Four of the five each day are new and tougher.']},
+  {id:97,d:'Dec 20',t:'Trickier daily puzzles',items:['🔤 Word searches are bigger now (9 by 9, 7 words) and words can hide going down, up and diagonally (never right to left), with 14 new themes.','✏️ Crosswords have about 135 new words and sneakier clues, and every grid has 7 words.','❓ Trivia has over 100 new questions about sports, science, geography and history. Four of the five each day are new and tougher.']},
   {id:96,d:'Dec 19',t:'Tidier room list',items:['✓ Rooms with no cards left now hide inside one "Emptied rooms" button. Tap it to show or hide them. You can still visit them any time.']},
   {id:95,d:'Dec 18',t:'Sell spare Superfractors',items:['💎 Extra copies of a Superfractor 1/1, Superfractor Auto 1/1 and Debut Patch 1/1 can now be sold, just like spare Grandpa 1/1s. One copy always stays in your binder.']},
   {id:94,d:'Dec 18',t:'Fewer packs, new signed stuff',items:['📦 Lenny\'s no longer sells the vintage wax packs or the single hobby packs. Hobby boxes, blasters and the rest are still there.','🎡 The Lucky Wheel slice now gives a free hobby BOX instead of a hobby pack.','🏊 New rare finds in BidBarn memorabilia units: signed flippers and Olympic medals from swimming legends, and signed Colton Townsend flippers, a medal, a basketball and a game ball. Keep them in your Memorabilia Room!']},
@@ -7465,7 +7465,7 @@ const shuf=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(
 function puzState(){const d=puzDay();if(!S.puz||S.puz.day!==d)S.puz={day:d,v:PUZ_V,done:{},ws:[],cw:[],su:null,tr:{i:0,miss:[]},bonus:false};if(S.puz.v!==PUZ_V){S.puz.v=PUZ_V;S.puz.ws=[];S.puz.cw=[];S.puz.tr={i:0,miss:[]}}if(S.puz.done.su&&!S.puz.done.mm)S.puz.done.mm=true;return S.puz}
 const puzDoneN=()=>{const p=puzState();return PUZ_KINDS.filter(([k])=>p.done[k]).length};
 // ---- word search: 8x8, words go right, down or diagonally down-right
-function makeWS(){const r=puzRng('ws'),pool=r()<.8?WS_HARD:WS_THEMES,[theme,list]=pool[Math.floor(r()*pool.length)],N=9,dirs=[[0,1],[1,0],[1,1],[0,-1],[-1,0],[-1,-1],[1,-1],[-1,1]];
+function makeWS(){const r=puzRng('ws'),pool=r()<.8?WS_HARD:WS_THEMES,[theme,list]=pool[Math.floor(r()*pool.length)],N=9,dirs=[[0,1],[1,0],[1,1],[-1,0],[-1,1]];
   for(let tries=0;tries<50;tries++){const g=[...Array(N)].map(()=>Array(N).fill('')),words=[],place=[];
     for(const w of shuf(list,r)){if(words.length>=7)break;let ok=false;
       for(let t=0;t<80&&!ok;t++){const [dr,dc]=dirs[Math.floor(r()*8)],r0=Math.floor(r()*N),c0=Math.floor(r()*N),er=r0+dr*(w.length-1),ec=c0+dc*(w.length-1);if(er<0||ec<0||er>=N||ec>=N)continue;
@@ -7524,7 +7524,7 @@ const pzBack=m=>{const b=$('#pzBack',m);if(b)b.onclick=()=>{closeModal(true);puz
 function playWS(){const P0=puzzles().ws,p=puzState();if(!P0){toast("Couldn't make today's word search.");return}
   const found=new Set((p.ws||[]).filter(w=>P0.words.includes(w)));let start=null;
   const cellsOf=w=>{const i=P0.words.indexOf(w),[r0,c0,dr,dc]=P0.place[i];return [...Array(w.length)].map((_,k)=>(r0+dr*k)*P0.N+c0+dc*k)};
-  const m=modal(`<h2>🔤 Word Search: ${esc(P0.theme)}</h2><p class="note">Tap the first letter of a word, then the last letter. Words can run any direction, even backwards!</p><div class="wsg" id="wsG" style="grid-template-columns:repeat(${P0.N},minmax(0,1fr))">${P0.g.flat().map((ch,i)=>`<button class="wsc" data-i="${i}">${ch}</button>`).join('')}</div>
+  const m=modal(`<h2>🔤 Word Search: ${esc(P0.theme)}</h2><p class="note">Tap the first letter of a word, then the last letter. Words can run across, down, up or diagonal, but never right to left.</p><div class="wsg" id="wsG" style="grid-template-columns:repeat(${P0.N},minmax(0,1fr))">${P0.g.flat().map((ch,i)=>`<button class="wsc" data-i="${i}">${ch}</button>`).join('')}</div>
     <div class="wsw" id="wsW"></div><div class="row2"><button class="btn" id="pzBack">Back</button></div>`,{locked:true});pzBack(m);
   const draw=()=>{const hit=new Set();found.forEach(w=>cellsOf(w).forEach(i=>hit.add(i)));m.querySelectorAll('.wsc').forEach(b=>{const i=+b.dataset.i;b.classList.toggle('hit',hit.has(i));b.classList.toggle('sel',start===i)});
     $('#wsW',m).innerHTML=P0.words.map(w=>`<span class="${found.has(w)?'got':''}">${w}</span>`).join('')};draw();
@@ -11591,7 +11591,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-20.0705';
+const APP_VERSION = '2026-12-20.0721';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
