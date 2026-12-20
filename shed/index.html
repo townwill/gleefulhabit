@@ -7518,7 +7518,8 @@ function pzDone(k){closeModal(true);if(!puzFinish(k))puzHub()}
 function puzHub(){if(!PROFILE)return;const p=puzState(),n=puzDoneN();
   const m=modal(`<h2>🧩 Daily Puzzles</h2><p>Four new puzzles every day. Each one pays <b>${money(PUZ_EACH)}</b>. Solve all four for a <b>free blaster box</b> and an <b>extra Lucky Wheel spin</b>.</p>
     <div class="pzhub">${PUZ_KINDS.map(([k,ico,name])=>`<button class="pztile${p.done[k]?' done':''}" data-pz="${k}"><span class="pzi">${ico}</span><b>${name}</b><small>${p.done[k]?'✅ Solved':'Play'}</small></button>`).join('')}</div>
-    <p class="note">${n}/4 done today${p.bonus?' · prize collected 🏆':''}</p><div class="row2"><button class="btn" data-close>Close</button></div>`);
+    <p class="note">${n}/4 done today${p.bonus?' · prize collected 🏆':''}</p><div class="row2">${isWill()?'<button class="btn" id="pzRedo">↻ Redo today</button>':''}<button class="btn" data-close>Close</button></div>`);
+  const rd=$('#pzRedo',m);if(rd)rd.onclick=()=>{S.puz.done={};S.puz.ws=[];S.puz.cw=[];S.puz.su=null;S.puz.tr={i:0,miss:[]};S.puz.bonus=false;save('now');closeModal(true);toast('🧩 Today\'s puzzles are fresh again.');puzHub()};
   m.querySelectorAll('[data-pz]').forEach(b=>b.onclick=()=>{closeModal(true);({ws:playWS,cw:playCW,mm:playMM,tr:playTR})[b.dataset.pz]()})}
 const pzBack=m=>{const b=$('#pzBack',m);if(b)b.onclick=()=>{closeModal(true);puzHub()}};
 function playWS(){const P0=puzzles().ws,p=puzState();if(!P0){toast("Couldn't make today's word search.");return}
@@ -11591,7 +11592,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-20.0721';
+const APP_VERSION = '2026-12-20.0730';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
