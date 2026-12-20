@@ -5640,10 +5640,11 @@ function summaryFor(p){
 }
 function showPicker(){
   if(PROFILE){save('now')}
-  const list=allProfiles();
+  const list=allProfiles(),delOk=lsGet('grandpas-shed-unlock')===PW_HASH||(PROFILE&&isWill());
   const m=modal(`<h2>Who's sorting today?</h2><p>Everyone gets their own shed, binder and cash.</p><div class="pgrid">${list.map(p=>`<button class="pcard" data-pid="${esc(p.id)}"><span class="av" style="background:${esc(p.color)}">${esc(p.name.slice(0,2).toUpperCase())}</span><b>${esc(p.name)}</b><span>${esc(summaryFor(p))}</span></button>`).join('')}</div>
     <form class="newp" id="newpForm"><input id="newpName" maxlength="20" placeholder="New player's name" aria-label="New player's name"><button class="btn" type="submit">Add player</button></form>
-    <p class="note" id="syncNote" style="font-size:14px">${dbNS?'Games save to your Google account, so you can keep playing on the iPad or phone.':'Checking for saved games…'}</p>${lsGet('grandpas-shed-unlock')?'<button class="btn sm" id="pwLock" type="button">🔒 Lock Will\'s game on this device</button>':''}`,{locked:true});
+    <p class="note" id="syncNote" style="font-size:14px">${dbNS?'Games save to your Google account, so you can keep playing on the iPad or phone.':'Checking for saved games…'}</p>${lsGet('grandpas-shed-unlock')?'<button class="btn sm" id="pwLock" type="button">🔒 Lock Will\'s game on this device</button>':''}${delOk?' <button class="btn sm" id="delP" type="button">🗑️ Delete a player</button>':''}`,{locked:true});
+  {const dp=$('#delP',m);if(dp)dp.onclick=()=>{closeModal(true);delProfileModal()}}
   {const lk=$('#pwLock',m);if(lk)lk.onclick=()=>{localStorage.removeItem('grandpas-shed-unlock');lk.remove();toast("Will's game is locked on this device.")}}
   if(dbNS)dbNS.collection('profiles').get().then(snap=>{snap.docs.forEach(d=>{if(d.exists)cloudProfiles[d.id]=d.data()});m.querySelectorAll('[data-pid]').forEach(b=>{const p=allProfiles().find(x=>x.id===b.dataset.pid);const sp=b.querySelector('span:last-child');if(p&&sp)sp.textContent=summaryFor(p)})}).catch(()=>{});
   m.querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>{const p=allProfiles().find(x=>x.id===b.dataset.pid);if(!p)return;closeModal(true);if(pwLocked(p))askPw(p);else choose(p)});
@@ -5651,6 +5652,23 @@ function showPicker(){
     const list=localProfiles();let id=slug(n);if(allProfiles().some(p=>p.id===id))id+='-'+Math.random().toString(36).slice(2,6);
     const p={id,name:n,color:PCOLORS[allProfiles().length%PCOLORS.length]};list.push(p);lsSet(LS_PROFILES,list);closeModal(true);choose(p)};
 }
+// Will only: delete a player (needs Will unlocked on this device or Will's game open; typing the name confirms)
+function delProfileModal(){const list=allProfiles().filter(p=>(p.name||'').trim().toLowerCase()!=='will'&&p.id!=='will');
+  const m=modal(`<h2>🗑️ Delete a player</h2><p>This erases their save, backups and online copy for good. It can't be undone.</p>${list.length?`<div class="pgrid">${list.map(p=>`<button class="pcard" data-del="${esc(p.id)}"><span class="av" style="background:${esc(p.color)}">${esc(p.name.slice(0,2).toUpperCase())}</span><b>${esc(p.name)}</b><span>${esc(summaryFor(p))}</span></button>`).join('')}</div>`:'<p class="note">There is nobody else to delete.</p>'}<div class="row2"><button class="btn" id="delBack">Back</button></div>`,{locked:true});
+  $('#delBack',m).onclick=()=>{closeModal(true);showPicker()};
+  m.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const p=allProfiles().find(x=>x.id===b.dataset.del);if(!p)return;closeModal(true);
+    const m2=modal(`<h2>Delete ${esc(p.name)}?</h2><p>${esc(summaryFor(p))}. Everything for <b>${esc(p.name)}</b> will be erased. Type their name to confirm.</p><input id="delIn" aria-label="Type the name" placeholder="${esc(p.name)}" style="width:100%;font:inherit;font-size:16px;padding:10px;border-radius:10px;background:var(--panel2);color:inherit;border:1px solid var(--line)"><p class="note" id="delMsg"></p><div class="row2"><button class="btn" id="delGo">Delete for good</button><button class="btn go" id="delNo">Keep them</button></div>`,{locked:true});
+    $('#delNo',m2).onclick=()=>{closeModal(true);showPicker()};
+    $('#delGo',m2).onclick=async()=>{if($('#delIn',m2).value.trim().toLowerCase()!==p.name.trim().toLowerCase()){$('#delMsg',m2).textContent='The name does not match.';return}
+      $('#delGo',m2).disabled=true;$('#delMsg',m2).textContent='Deleting…';await deleteProfile(p.id);closeModal(true);toast(`${p.name} was deleted.`,'good',6000);showPicker()}})}
+async function deleteProfile(id){if(!id||id==='will'||(PROFILE&&PROFILE.id===id))return;
+  const cl=cloudProfiles[id];
+  if(dbNS){const dels=[dbNS.doc('profiles/'+id)];
+    for(let i=0;i<BK_SLOTS;i++)dels.push(dbNS.doc('backups/'+id+'-'+i));
+    const n=Math.max(40,(cl&&cl.parts)||0);for(const set of['a','b'])for(let i=0;i<n;i++)dels.push(dbNS.doc('saves/'+id+'-'+set+'-'+i));
+    await Promise.all(dels.map(d=>d.delete().catch(()=>{})))}
+  try{localStorage.removeItem(LS_SAVE+id);localStorage.removeItem(LS_SAVE+id+':backup')}catch(e){}
+  lsSet(LS_PROFILES,localProfiles().filter(p=>p.id!==id));delete cloudProfiles[id];delete lastCloudJSON[id]}
 // Dad's profile has a password (only its SHA-256 is in the code). 'Remember' keeps this device unlocked.
 const PW_HASH='8777d1478efb60f99370a1ae4ddca08fb126966a1837b03df838307f68fdce90',LS_UNLOCK='grandpas-shed-unlock';
 const pwLocked=p=>(p.name||'').trim().toLowerCase()==='will'&&lsGet(LS_UNLOCK)!==PW_HASH&&!(Number(lsGet('shed_pwoff_until')||0)>Date.now());
@@ -11592,7 +11610,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-20.0825';
+const APP_VERSION = '2026-12-20.0852';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
