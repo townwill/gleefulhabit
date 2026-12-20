@@ -6050,7 +6050,7 @@ function dadHTML(){if(!PROFILE)return '';const when=t=>new Date(t).toLocaleStrin
    Sent as a gift-box doc carrying only `insta`, so the receiver's takeGiftBox + giftUnwrap handle it. Will's own tokens are untouched. */
 // Will's tools, one compact row of small buttons (was three big cards)
 function giveInstaHTML(){if(!isApprover())return '';const k=kidProfile(),others=allProfiles().some(p=>p.id!==PROFILE.id);
-  return `<h3 class="sech">🛠️ Dad's tools</h3><div class="row2" style="display:flex;justify-content:flex-start;flex-wrap:wrap;gap:8px;margin:0 0 12px"><button class="btn sm" id="arOpen" title="Open today's auction units again (lots, items and trash already won stay)">🔨 Reset auctions</button><button class="btn sm" id="giOpen" title="Free from you, as many as you like (to anyone, yourself included)">⚡ Give an instant sort</button>${k?`<button class="btn sm" id="dadOpen" title="He says yes or no; a yes comes back here (and to ntfy)">💡 Suggest a feature to ${esc(k.name)}</button>`:''}</div>`}
+  return `<h3 class="sech">🛠️ Dad's tools</h3><div class="row2" style="display:flex;justify-content:flex-start;flex-wrap:wrap;gap:8px;margin:0 0 12px"><button class="btn sm" id="arOpen" title="Open today's auction units again (lots, items and trash already won stay)">🔨 Reset auctions</button><button class="btn sm" id="giOpen" title="Free from you, as many as you like (to anyone, yourself included)">⚡ Give an instant sort</button>${k?`<button class="btn sm" id="ebOpen" title="Ends the break he is on right now; he still gets paid">⏹️ End ${esc(k.name)}'s break</button>`:''}${k?`<button class="btn sm" id="dadOpen" title="He says yes or no; a yes comes back here (and to ntfy)">💡 Suggest a feature to ${esc(k.name)}</button>`:''}</div>`}
 // Will only: open today's auction units again, for himself (right away) or for another player (sent like a gift box, applied by takeGiftBox)
 function aucResetHTML(){return `<h3 class="sech">🔨 Reset auctions</h3><div class="up" style="margin-bottom:10px"><h4>🔨 Open today's auction units again</h4><p>Clears today's auction results so all three units can be bid on again. Lots, items and trash you already won stay.</p><button class="btn go" id="arOpen">Reset auctions</button></div>`}
 function aucResetModal(){const ps=allProfiles();const inp='font:inherit;font-size:16px;background:var(--panel2);color:inherit;border:1px solid var(--line);border-radius:10px;padding:10px';
@@ -6065,6 +6065,14 @@ function aucResetModal(){const ps=allProfiles();const inp='font:inherit;font-siz
     const doc={from:PROFILE.id,fromName:PROFILE.name,to:to.id,toName:to.name,give:[],want:[],gift:true,box:true,cash:0,packs:[],tboxes:[],insta:0,aucReset:true,note:'Fresh auctions! Go get those storage units.',status:'open',at:Date.now(),big:{},wantBig:{}};
     try{await dbNS.doc('offers/'+id).set(doc)}catch(e){b.disabled=false;$('#arMsg',m).textContent="Couldn't send it. Try again.";return}
     outAdd({...doc,id});mailLog(`🔨 Reset ${to.name}'s auctions.`);closeModal(true);toast(`🔨 ${to.name}'s auctions will reset when the game checks the mail.`,'good',6000);save(true)}}
+// Will only: end the break Colton is on right now. Sent like a gift box (endBreak:true, nothing inside); Colton's open game applies it in takeGiftBox.
+function endBreakModal(){const k=kidProfile();if(!k){toast('There is no other player to end a break for.');return}if(!dbNS){toast('This needs the online save.');return}
+  const m=modal(`<h2>⏹️ End ${esc(k.name)}'s break?</h2><p>If ${esc(k.name)} is on a break right now, it ends the next time his game checks the mail (a few seconds when it's open) and he gets paid for it like a normal break. If he isn't on one, nothing happens.</p>
+    <p class="note" id="ebMsg"></p><div class="row2"><button class="btn go" id="ebGo">End the break</button><button class="btn" data-close>Cancel</button></div>`);
+  $('#ebGo',m).onclick=async()=>{const b=$('#ebGo',m);if(b.disabled)return;b.disabled=true;const id='o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    const doc={from:PROFILE.id,fromName:PROFILE.name,to:k.id,toName:k.name,give:[],want:[],gift:true,box:true,cash:0,packs:[],tboxes:[],insta:0,endBreak:true,note:'',status:'open',at:Date.now(),big:{},wantBig:{}};
+    try{await dbNS.doc('offers/'+id).set(doc)}catch(e){b.disabled=false;$('#ebMsg',m).textContent="Couldn't send it. Try again.";return}
+    outAdd({...doc,id});mailLog(`⏹️ Sent ${k.name}'s game a message to end his break.`);closeModal(true);toast(`⏹️ ${k.name}'s break will end when his game checks the mail.`,'good',6000);save(true)}}
 function giveInstaModal(){const ps=allProfiles().filter(p=>p.id!==PROFILE.id);ps.unshift({id:PROFILE.id,name:PROFILE.name,me:1});
   const inp='font:inherit;font-size:16px;background:var(--panel2);color:inherit;border:1px solid var(--line);border-radius:10px;padding:10px';
   const m=modal(`<h2>⚡ Give an instant sort</h2>
@@ -6080,7 +6088,7 @@ function giveInstaModal(){const ps=allProfiles().filter(p=>p.id!==PROFILE.id);ps
     const doc={from:PROFILE.id,fromName:PROFILE.name,to:to.id,toName:to.name,give:[],want:[],gift:true,box:true,cash:0,packs:[],tboxes:[],insta:n,note,status:'open',at:Date.now(),big:{},wantBig:{}};
     try{await dbNS.doc('offers/'+id).set(doc)}catch(e){sb.disabled=false;$('#giMsg',m).textContent="Couldn't send it. Try again.";return}
     outAdd({...doc,id});giftRemember({...doc,id},'sent');mailLog(`⚡ Gave ${to.name} ${plural(n,'instant sort')}.`);closeModal(true);toast(`⚡ Sent ${to.name} ${plural(n,'instant sort')}!`,'good',6000);save(true)}}
-function dadWire(v){const b=$('#dadOpen',v);if(b)b.onclick=dadModal;{const g=$('#giOpen',v);if(g)g.onclick=giveInstaModal}{const ar=$('#arOpen',v);if(ar)ar.onclick=aucResetModal}const fo=id=>OFF_OUT.find(x=>x.id===id),fi=id=>OFF_IN.find(x=>x.id===id);
+function dadWire(v){const b=$('#dadOpen',v);if(b)b.onclick=dadModal;{const g=$('#giOpen',v);if(g)g.onclick=giveInstaModal}{const ar=$('#arOpen',v);if(ar)ar.onclick=aucResetModal}{const eb=$('#ebOpen',v);if(eb)eb.onclick=endBreakModal}const fo=id=>OFF_OUT.find(x=>x.id===id),fi=id=>OFF_IN.find(x=>x.id===id);
   v.querySelectorAll('[data-dclaude]').forEach(b=>b.onclick=()=>{const o=fo(b.dataset.dclaude);if(o)dadCopy(o)});
   v.querySelectorAll('[data-dbuilt]').forEach(b=>b.onclick=()=>{const o=fo(b.dataset.dbuilt);if(o)dadBuilt(o)});
   v.querySelectorAll('[data-ddrop]').forEach(b=>b.onclick=()=>{const o=fo(b.dataset.ddrop);if(!o)return;if(o.status==='open'&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to take it back';return}dadDrop(o)});
@@ -10311,7 +10319,7 @@ function giftTxt(o){if(o.summary)return o.summary;const a=[];if((o.give||[]).len
   Object.entries(c).forEach(([id,n])=>{const p=PACKS.find(x=>x.id===id);if(p)a.push(`${n>1?n+' ':''}${p.name}${n>1?'s':''}`)});(o.tboxes||[]).forEach(t=>a.push(`a ${t.nick} box`));
   if(o.insta)a.push(plural(o.insta,'instant sort'));if(o.cash>0)a.push(money(o.cash));if(o.aucReset)a.push("a fresh day at BidBarn (all of today's auction units are open again)");return a.join(', ')||'nothing'}
 // the receiving side; cards and big-card info were already added by settleOffers
-function takeGiftBox(o){if(o.aucReset){S.auc={day:puzDay(),res:{}};updateHeader()}if(o.cash>0)S.cash+=Math.round(+o.cash*100)/100;if(o.insta>0)S.instaTokens=(S.instaTokens||0)+(o.insta|0);
+function takeGiftBox(o){if(o.endBreak){if(breakOn()&&Date.now()-(o.at||0)<45*60e3){S.breakUntil=0;save('now');breakTick(0)}return}if(o.aucReset){S.auc={day:puzDay(),res:{}};updateHeader()}if(o.cash>0)S.cash+=Math.round(+o.cash*100)/100;if(o.insta>0)S.instaTokens=(S.instaTokens||0)+(o.insta|0);
   (o.packs||[]).map(newPackId).forEach(id=>{if(PACKS.find(x=>x.id===id))(S.giftPacks=S.giftPacks||[]).push({id,from:o.fromName})});
   (o.tboxes||[]).forEach(t=>{if(!addTeamBox(t.val,t.n,o.fromName)){S.cash+=TB_PRICE[t.n]||0;mailLog(`${o.fromName}'s ${t.nick} box needs a room you haven't opened yet, so it turned into ${money(TB_PRICE[t.n]||0)}.`)}});
   giftRemember(o,'got');mailLog(`🎁 ${o.fromName} sent you a gift box: ${giftTxt(o)}.${o.note?' "'+o.note+'"':''}`);updateHeader();queueModal(()=>giftUnwrap(o))}
@@ -11612,7 +11620,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-20.1148';
+const APP_VERSION = '2026-12-20.1315';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
