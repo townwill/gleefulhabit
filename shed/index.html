@@ -48,7 +48,7 @@ html,body{touch-action:manipulation}
 body.alls{--bulb:#ffd23f;--bulb2:#f2b705}
 body.alls .logo{color:var(--bulb);text-shadow:0 0 18px rgba(255,210,63,.45)}
 .pzhub{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.pztile{background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:14px 8px;color:inherit;font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;min-height:96px}.pztile.done{border-color:var(--good);opacity:.8}.pzi{font-size:30px}
-.wsg{display:grid;gap:3px;width:100%;max-width:360px}.wsc{aspect-ratio:1;border:1px solid var(--line);background:var(--panel2);color:inherit;font:700 18px/1 system-ui;border-radius:6px;padding:0;min-height:36px}.wsc.hit{background:#2e7d32;color:#fff}.wsc.sel{background:#ffd23f;color:#111}
+.wsg{display:grid;gap:3px;width:100%;max-width:360px}.wsc{aspect-ratio:1;border:1px solid var(--line);background:var(--panel2);color:inherit;font:700 17px/1 system-ui;border-radius:6px;padding:0;min-height:0;min-width:0}.wsc.hit{background:#2e7d32;color:#fff}.wsc.sel{background:#ffd23f;color:#111}
 .wsw{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.wsw span{padding:4px 10px;border-radius:99px;background:var(--panel2);font-weight:700}.wsw span.got{background:#2e7d32;color:#fff;text-decoration:line-through}
 .cwg{display:grid;gap:2px;width:100%}.cwc{aspect-ratio:1;background:#f4f1e8;color:#111;border-radius:3px;position:relative;font:700 17px/1 system-ui;display:grid;place-items:center;cursor:pointer;min-height:26px}.cwc.cur{background:#ffe58a}.cwc.ok{background:#b9e3b0}.cwc sup{position:absolute;left:2px;top:1px;font-size:9px;font-weight:600}.cwx{aspect-ratio:1}
 .cwin{width:100%;display:flex;flex-direction:column;gap:8px}.cwclue{font-size:1.05em}#cwIn{font:700 20px system-ui;letter-spacing:4px;text-transform:uppercase;width:11em;max-width:60vw;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:inherit;text-align:center}
@@ -5670,6 +5670,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:97,d:'Dec 20',t:'Trickier daily puzzles',items:['🔤 Word searches are bigger now (9 by 9, 7 words) and words can hide backwards and diagonally, with 14 new themes.','✏️ Crosswords have about 135 new words and sneakier clues, and every grid has 7 words.','❓ Trivia has over 100 new questions about sports, science, geography and history. Four of the five each day are new and tougher.']},
   {id:96,d:'Dec 19',t:'Tidier room list',items:['✓ Rooms with no cards left now hide inside one "Emptied rooms" button. Tap it to show or hide them. You can still visit them any time.']},
   {id:95,d:'Dec 18',t:'Sell spare Superfractors',items:['💎 Extra copies of a Superfractor 1/1, Superfractor Auto 1/1 and Debut Patch 1/1 can now be sold, just like spare Grandpa 1/1s. One copy always stays in your binder.']},
   {id:94,d:'Dec 18',t:'Fewer packs, new signed stuff',items:['📦 Lenny\'s no longer sells the vintage wax packs or the single hobby packs. Hobby boxes, blasters and the rest are still there.','🎡 The Lucky Wheel slice now gives a free hobby BOX instead of a hobby pack.','🏊 New rare finds in BidBarn memorabilia units: signed flippers and Olympic medals from swimming legends, and signed Colton Townsend flippers, a medal, a basketball and a game ball. Keep them in your Memorabilia Room!']},
@@ -7321,23 +7322,160 @@ const TRIVIA=[
   ['What do you call a word that means the same as another word?','A synonym','An antonym','A noun','A verb'],
   ['Which is a mammal?','Dolphin','Shark','Trout','Octopus'],
 ];
+const PUZ_V=2; // bump when puzzle content changes, so a half-finished puzzle from the old lists restarts
+// ---- tougher puzzle content (2026-12-20): used ~80% of the time alongside the original easy lists
+const WS_HARD=[
+  ['Basketball',['DRIBBLE','REBOUND','LAYUP','BASELINE','ASSIST','BUZZER','JUMPER','BLOCK','SWISH','STEAL','ARENA','DEFENSE']],
+  ['Baseball',['PITCHER','CATCHER','INNING','BUNT','HOMER','STRIKE','DUGOUT','OUTFIELD','MOUND','SLIDE','BALLPARK','SHORTSTOP']],
+  ['Dinosaurs',['RAPTOR','FOSSIL','JURASSIC','EXTINCT','ASTEROID','REPTILE','SPIKES','CLAWS','SKULL','AMBER','BONES','FEROCIOUS']],
+  ['Ocean life',['DOLPHIN','OCTOPUS','SEAHORSE','JELLYFISH','STINGRAY','URCHIN','SQUID','TURTLE','LOBSTER','PLANKTON','BARNACLE','ANEMONE']],
+  ['Planets and stars',['GALAXY','NEBULA','ECLIPSE','ASTEROID','SATURN','JUPITER','NEPTUNE','URANUS','MERCURY','GRAVITY','COMET','METEOR']],
+  ['Landforms',['VOLCANO','CANYON','GLACIER','PENINSULA','ISLAND','DESERT','VALLEY','PLATEAU','TUNDRA','LAGOON','DELTA','MEADOW']],
+  ['US states',['TEXAS','OHIO','UTAH','IDAHO','MAINE','KANSAS','NEVADA','ALASKA','HAWAII','FLORIDA','OREGON','ARIZONA','GEORGIA','MONTANA']],
+  ['Inventions',['TELEPHONE','AIRPLANE','LIGHTBULB','COMPUTER','CAMERA','TELESCOPE','MAGNET','ENGINE','ROBOT','RADIO','BATTERY','COMPASS']],
+  ['Music',['GUITAR','TRUMPET','VIOLIN','CELLO','FLUTE','CLARINET','TROMBONE','SAXOPHONE','HARP','TUBA','MELODY','RHYTHM']],
+  ['Jungle animals',['JAGUAR','PARROT','GORILLA','CHEETAH','LEOPARD','TOUCAN','PYTHON','MONKEY','SLOTH','ANACONDA','VINES','CANOPY']],
+  ['Science lab',['ATOM','ENERGY','MOLECULE','GRAVITY','MAGNET','FRICTION','CIRCUIT','BEAKER','OXYGEN','CARBON','PRISM','FOSSIL']],
+  ['Winter holidays',['SLEIGH','REINDEER','SNOWMAN','MITTENS','COCOA','TINSEL','WREATH','CAROLS','STOCKING','PRESENTS','CHIMNEY','FIREPLACE']],
+  ['Castles and knights',['KNIGHT','DRAGON','CASTLE','DUNGEON','ARCHER','SHIELD','TURRET','MOAT','CROWN','SWORD','WIZARD','BANNER']],
+  ['Wild weather',['TORNADO','BLIZZARD','HURRICANE','DROUGHT','MONSOON','LIGHTNING','THUNDER','TYPHOON','FLOOD','SLEET','BREEZE','HUMID']],
+];
+const CW_HARD=[['DRIBBLE','Bounce the basketball while you walk'],['REBOUND','Grab the ball after a missed shot'],['PITCHER','The player who throws from the mound'],['CATCHER','Crouches behind home plate'],['INNING','Nine of these make a baseball game'],['REFEREE','Blows the whistle and makes the calls'],['STADIUM','A huge building where fans watch games'],['MARATHON','A 26-mile running race'],['GYMNAST','An athlete who flips on a balance beam'],['ARCHERY','Shooting arrows at a target'],['HURDLE','A barrier runners jump over'],['RELAY','A race where teammates pass a baton'],['TROPHY','A shiny cup for the winner'],['WARRIORS','Golden State\'s team'],['CURRY','Stephen, the Warriors\' sharpshooter'],['THREE','A shot from beyond the arc is worth this many points'],['SWISH','The sound of a perfect shot'],['FINALS','The NBA championship series'],['JERSEY','The shirt a player wears'],['AUTOGRAPH','A signature from a famous player'],['REFRACTOR','A shiny, rainbow-finish card parallel'],['VINTAGE','Old and collectible'],['GRADING','Scoring a card from 1 to 10'],['BINDER','Where you keep cards in plastic pages'],
+['SUPERNOVA','An exploding star'],['GALAXY','The Milky Way is one'],['TELESCOPE','You look through it to see far-off stars'],['ASTRONAUT','A person who travels in space'],['GRAVITY','The force that pulls things toward the ground'],['ECLIPSE','When the moon blocks the sun'],['SATURN','The planet with big rings'],['JUPITER','The largest planet'],['MERCURY','The planet closest to the sun'],['NEPTUNE','The windy, blue, eighth planet from the sun'],
+['VOLCANO','A mountain that erupts with lava'],['GLACIER','A huge, slow-moving river of ice'],['ISLAND','Land surrounded by water'],['DESERT','A very dry place with lots of sand'],['CANYON','A deep valley cut by a river'],['EQUATOR','The imaginary line around the middle of Earth'],['COMPASS','A tool with a needle that points north'],['CONTINENT','Africa and Asia are each one'],['ARCTIC','The frozen area around the North Pole'],
+['PENGUIN','A bird that can swim but cannot fly'],['DOLPHIN','A smart sea mammal that clicks and whistles'],['OCTOPUS','A sea animal with eight arms'],['CHEETAH','The fastest animal on land'],['GORILLA','The biggest ape'],['GIRAFFE','The tallest animal'],['KANGAROO','An Australian animal that hops and has a pouch'],['PLATYPUS','An egg-laying mammal with a duck-like bill'],['BUTTERFLY','A caterpillar turns into one'],['HIBERNATE','Sleep through the winter like a bear'],['PREDATOR','An animal that hunts other animals'],['HERBIVORE','An animal that eats only plants'],['REPTILE','A cold-blooded animal with scales, like a snake'],['AMPHIBIAN','A frog is this kind of animal'],['MAMMAL','A warm-blooded animal that feeds its babies milk'],
+['SKELETON','All the bones in your body'],['MUSCLE','Your biceps is one'],['OXYGEN','The gas you breathe in'],['MAGNET','It sticks to a fridge and attracts iron'],['BATTERY','It stores power for a flashlight or toy'],['CIRCUIT','A closed loop that electricity flows around'],['ENGINE','The machine that makes a car go'],['PROPELLER','Spinning blades that push a boat or plane'],['SUBMARINE','A ship that travels underwater'],['TELEPHONE','Alexander Graham Bell invented it'],
+['PYRAMID','Ancient Egyptians built huge ones as tombs'],['PHARAOH','A king of ancient Egypt'],['KNIGHT','A medieval soldier in armor'],['CASTLE','A fortress with towers and a moat'],['DRAGON','A fire-breathing creature in legends'],['PIRATE','A sailor who robs ships'],['TREASURE','Gold and jewels in a buried chest'],['EXPLORER','Someone who travels to discover new places'],['COLUMBUS','He sailed across the Atlantic in 1492'],['PRESIDENT','The leader of the United States'],['CONGRESS','The part of government that makes laws'],['LIBERTY','The Statue of ___ in New York'],['CAPITAL','A city where a state\'s government sits'],
+['GUITAR','A string instrument you strum'],['TRUMPET','A brass instrument you blow into'],['VIOLIN','A string instrument played with a bow'],['CLARINET','A woodwind with a single reed'],['ORCHESTRA','A big group of musicians playing together'],['MELODY','The tune of a song'],['RHYTHM','The beat pattern in music'],['CHORUS','The part of a song that repeats'],
+['POPCORN','A movie snack that pops'],['PANCAKE','A flat breakfast round, often with syrup'],['SPAGHETTI','Long noodles with red sauce'],['BROCCOLI','A green veggie that looks like tiny trees'],['AVOCADO','A green fruit used to make guacamole'],['PUMPKIN','A big orange vegetable carved at Halloween'],['CINNAMON','A brown spice that smells sweet'],['SANDWICH','Two slices of bread with filling'],['LEMONADE','A sour and sweet yellow drink'],['CHOCOLATE','Made from cocoa beans'],
+['THUNDER','The loud boom after lightning'],['TORNADO','A funnel of spinning wind'],['BLIZZARD','A fierce snowstorm'],['HURRICANE','A big tropical storm with a spinning eye'],['RAINBOW','An arch of colors after rain'],['SUNRISE','When the sun comes up'],['LIGHTNING','A bright flash in a storm'],['AUTUMN','Another word for fall'],
+['REINDEER','Santa\'s flying team'],['SNOWMAN','Frosty is one'],['SLEIGH','Santa rides in it'],['WREATH','A round holiday decoration for the door'],['CHIMNEY','Santa slides down it'],['MITTENS','Warm covers for your hands'],['TINSEL','Shiny strands for a Christmas tree'],
+['ALPHABET','A to Z'],['LIBRARY','A place to borrow books'],['SENTENCE','Words that make a complete thought'],['ADJECTIVE','A word that describes a noun'],['MULTIPLY','What you do with times tables'],['FRACTION','One half is an example'],['TRIANGLE','A shape with three sides'],['RECTANGLE','A shape with four square corners and two long sides'],['PERIMETER','The distance around a shape'],['MILLION','A thousand thousands'],
+['COMPUTER','A machine you use to code and play games'],['KEYBOARD','You type on it'],['INTERNET','The worldwide network of computers'],['PASSWORD','A secret word that locks your account'],['LIFEGUARD','Watches swimmers at the pool'],['ESCALATOR','Moving stairs at the mall'],['BACKPACK','You carry books to school in it'],['CARPENTER','Builds things from wood'],['MUSEUM','A place to see art and old artifacts'],['DETECTIVE','Someone who solves mysteries'],['VOLUNTEER','Someone who helps without pay']];
+const TRIVIA_HARD=[
+  ['Which NBA player scored 100 points in a single game?','Wilt Chamberlain','Michael Jordan','Kobe Bryant','Kareem Abdul-Jabbar'],
+  ['How many NBA championships did Michael Jordan win?','6','5','7','4'],
+  ['Which country has won the most men\'s World Cups in soccer?','Brazil','Germany','Italy','Argentina'],
+  ['How many players per team are on the ice in hockey, counting the goalie?','6','5','7','11'],
+  ['What is a perfect score in bowling?','300','200','250','100'],
+  ['In golf, finishing a hole one stroke under par is called a…','Birdie','Eagle','Bogey','Albatross'],
+  ['In golf, finishing a hole two strokes under par is called an…','Eagle','Albatross','Birdie','Ace'],
+  ['How long is a marathon?','26.2 miles','20 miles','13.1 miles','31 miles'],
+  ['Which Warriors player is Stephen Curry\'s fellow "Splash Brother"?','Klay Thompson','Draymond Green','Kevin Durant','Andrew Wiggins'],
+  ['In what year did the Warriors win their first NBA title in 40 years?','2015','2017','2013','2019'],
+  ['Which sport uses a shuttlecock?','Badminton','Tennis','Squash','Volleyball'],
+  ['How many rings are on the Olympic flag?','5','4','6','7'],
+  ['In which country did the ancient Olympic Games begin?','Greece','Italy','Egypt','France'],
+  ['Which trophy goes to the NHL champion?','The Stanley Cup','The Lombardi Trophy','The Larry O\'Brien Trophy','The Commissioner\'s Trophy'],
+  ['The Larry O\'Brien Trophy goes to the champion of which league?','NBA','NFL','MLB','NHL'],
+  ['Who hit 73 home runs in a season, the most ever?','Barry Bonds','Mark McGwire','Sammy Sosa','Babe Ruth'],
+  ['Which Giants legend was nicknamed the "Say Hey Kid"?','Willie Mays','Barry Bonds','Willie McCovey','Juan Marichal'],
+  ['Which NFL team plays at Levi\'s Stadium?','San Francisco 49ers','Las Vegas Raiders','Los Angeles Rams','Los Angeles Chargers'],
+  ['What is the most points you can score with three darts in one turn?','180','150','200','120'],
+  ['What color jersey does the Tour de France leader wear?','Yellow','Green','Red','White'],
+  ['What is it called when a player gets 10 or more in points, rebounds and assists?','A triple-double','A double-double','A hat trick','A grand slam'],
+  ['Michael Phelps won a record number of Olympic medals in which sport?','Swimming','Gymnastics','Track','Rowing'],
+  ['Which swimmer won seven gold medals at the 1972 Olympics?','Mark Spitz','Michael Phelps','Ryan Lochte','Johnny Weissmuller'],
+  ['Which team beat the Warriors in the 2016 NBA Finals?','Cleveland Cavaliers','Toronto Raptors','Boston Celtics','Houston Rockets'],
+  ['What is the name of the Warriors\' arena in San Francisco?','Chase Center','Oracle Arena','Staples Center','Moda Center'],
+  ['Before moving to San Francisco, the Warriors played in which city across the bay?','Oakland','San Jose','Sacramento','Berkeley'],
+  ['Who was the first Black player in modern Major League Baseball?','Jackie Robinson','Hank Aaron','Willie Mays','Satchel Paige'],
+  ['The San Francisco 49ers are named after which gold rush year?','1849','1949','1749','1894'],
+  ['What is the hardest natural material?','Diamond','Gold','Iron','Quartz'],
+  ['Which gas do plants take in to make their food?','Carbon dioxide','Oxygen','Nitrogen','Helium'],
+  ['Which planet spins on its side?','Uranus','Neptune','Saturn','Mars'],
+  ['What is the center of an atom called?','The nucleus','The orbit','The molecule','The shell'],
+  ['How many bones does an adult human have?','206','106','306','150'],
+  ['What is the largest organ of the human body?','Skin','Liver','Heart','Brain'],
+  ['Which blood cells carry oxygen?','Red blood cells','White blood cells','Platelets','Plasma'],
+  ['What is the boiling point of water in Celsius?','100 degrees','212 degrees','90 degrees','0 degrees'],
+  ['An animal that eats both plants and meat is called an…','Omnivore','Herbivore','Carnivore','Insectivore'],
+  ['What is the closest star to Earth?','The Sun','Proxima Centauri','Sirius','The North Star'],
+  ['Which planet is the hottest?','Venus','Mercury','Mars','Jupiter'],
+  ['How many hearts does an octopus have?','3','1','2','8'],
+  ['A group of lions is called a…','Pride','Pack','Herd','Flock'],
+  ['Which mammal can truly fly?','Bat','Flying squirrel','Sugar glider','Ostrich'],
+  ['What is the largest animal on Earth?','Blue whale','African elephant','Giraffe','Great white shark'],
+  ['A baby kangaroo is called a…','Joey','Cub','Pup','Calf'],
+  ['What do bees collect from flowers to make honey?','Nectar','Sap','Water','Seeds'],
+  ['What kind of animal is a Komodo dragon?','A lizard','A snake','A crocodile','A dinosaur'],
+  ['Which bird lays the largest egg?','Ostrich','Eagle','Emu','Penguin'],
+  ['Which bird is the fastest when diving?','Peregrine falcon','Bald eagle','Hummingbird','Ostrich'],
+  ['What is the chemical symbol for gold?','Au','Go','Gd','Ag'],
+  ['Which metal is liquid at room temperature?','Mercury','Iron','Lead','Tin'],
+  ['At what temperature does water freeze in Fahrenheit?','32 degrees','0 degrees','100 degrees','212 degrees'],
+  ['Which layer of the Earth do we live on?','The crust','The mantle','The core','The atmosphere'],
+  ['How many continents are there?','7','6','5','8'],
+  ['Which vitamin does your body make from sunlight?','Vitamin D','Vitamin A','Vitamin C','Vitamin B12'],
+  ['Which ocean is the largest?','Pacific','Atlantic','Indian','Arctic'],
+  ['What is the capital of California?','Sacramento','Los Angeles','San Francisco','San Diego'],
+  ['What is the capital of Australia?','Canberra','Sydney','Melbourne','Perth'],
+  ['What is the capital of Canada?','Ottawa','Toronto','Vancouver','Montreal'],
+  ['What is the capital of Brazil?','Brasilia','Rio de Janeiro','Sao Paulo','Buenos Aires'],
+  ['Which is the largest hot desert in the world?','The Sahara','The Gobi','The Mojave','The Kalahari'],
+  ['Mount Everest is part of which mountain range?','The Himalayas','The Andes','The Alps','The Rockies'],
+  ['Which US state is the largest by area?','Alaska','Texas','California','Montana'],
+  ['Which US state has the most people?','California','Texas','Florida','New York'],
+  ['What is the smallest US state?','Rhode Island','Delaware','Connecticut','Hawaii'],
+  ['The Great Barrier Reef is off the coast of which country?','Australia','Mexico','Brazil','The Philippines'],
+  ['Which river flows through Egypt?','The Nile','The Amazon','The Thames','The Danube'],
+  ['Which canal connects the Atlantic and Pacific oceans?','The Panama Canal','The Suez Canal','The Erie Canal','The Corinth Canal'],
+  ['Which of the Great Lakes is the biggest?','Lake Superior','Lake Michigan','Lake Erie','Lake Ontario'],
+  ['Which sea lies between Europe and Africa?','The Mediterranean Sea','The Caribbean Sea','The Baltic Sea','The Red Sea'],
+  ['What is the tallest mountain in North America?','Denali','Mount Whitney','Mount Rainier','Pikes Peak'],
+  ['Lake Tahoe sits on the border of California and which state?','Nevada','Oregon','Arizona','Utah'],
+  ['Which California national park has El Capitan and Half Dome?','Yosemite','Sequoia','Joshua Tree','Redwood'],
+  ['Which red-orange bridge is a famous San Francisco landmark?','The Golden Gate Bridge','The Brooklyn Bridge','The Bay Bridge','The London Bridge'],
+  ['Which continent has no permanent residents?','Antarctica','Australia','Europe','Africa'],
+  ['Who was the main author of the Declaration of Independence?','Thomas Jefferson','Ben Franklin','George Washington','John Adams'],
+  ['In what year was the Declaration of Independence adopted?','1776','1789','1492','1812'],
+  ['Who was the first person to walk on the Moon?','Neil Armstrong','Buzz Aldrin','Yuri Gagarin','John Glenn'],
+  ['In what year did humans first land on the Moon?','1969','1959','1975','1981'],
+  ['Who was the first woman to fly solo across the Atlantic Ocean?','Amelia Earhart','Rosa Parks','Harriet Tubman','Sally Ride'],
+  ['The Statue of Liberty was a gift from which country?','France','England','Spain','Italy'],
+  ['Which ancient people built the pyramids at Giza?','The Egyptians','The Romans','The Greeks','The Mayans'],
+  ['Who was president during the American Civil War?','Abraham Lincoln','George Washington','Teddy Roosevelt','Thomas Jefferson'],
+  ['Which leader gave the "I Have a Dream" speech?','Martin Luther King Jr.','Rosa Parks','Malcolm X','Frederick Douglass'],
+  ['Which ship sank in 1912 after hitting an iceberg?','The Titanic','The Mayflower','The Lusitania','The Bismarck'],
+  ['Which ship carried the Pilgrims to America in 1620?','The Mayflower','The Santa Maria','The Titanic','The Endeavour'],
+  ['Who painted the Mona Lisa?','Leonardo da Vinci','Michelangelo','Pablo Picasso','Vincent van Gogh'],
+  ['Which inventor is famous for making a practical light bulb?','Thomas Edison','Nikola Tesla','Ben Franklin','Alexander Graham Bell'],
+  ['Which brothers built and flew the first powered airplane?','The Wright brothers','The Montgolfier brothers','The Lumiere brothers','The Grimm brothers'],
+  ['How many stripes are on the American flag?','13','50','7','10'],
+  ['How many sides does a hexagon have?','6','5','8','7'],
+  ['How many sides does an octagon have?','8','6','10','9'],
+  ['What is 12 times 12?','144','124','122','154'],
+  ['What is the next prime number after 7?','11','9','13','8'],
+  ['What is the square root of 81?','9','8','7','11'],
+  ['What is the Roman numeral for 50?','L','X','C','V'],
+  ['What is the opposite of "ancient"?','Modern','Old','Rusty','Heavy'],
+  ['What do you call a word that means the opposite of another word?','An antonym','A synonym','A homophone','An acronym'],
+  ['A group of fish swimming together is called a…','School','Pack','Flock','Herd'],
+  ['What language do people speak in Brazil?','Portuguese','Spanish','French','Italian'],
+  ['How many strings does a standard guitar have?','6','4','8','12'],
+  ['How many keys does a standard piano have?','88','76','100','64'],
+  ['In what country were LEGO bricks invented?','Denmark','Sweden','Germany','Japan'],
+  ['The word LEGO comes from Danish words that mean…','Play well','Small blocks','Build more','Plastic brick'],
+  ['What shape is a stop sign?','An octagon','A hexagon','A circle','A triangle'],
+  ['What is the longest bone in the human body?','The femur','The humerus','The tibia','The spine'],
+];
 const puzDay=()=>new Date().toDateString();
 const puzRng=k=>srand(hash(puzDay()+'|'+k));
 const shuf=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function puzState(){const d=puzDay();if(!S.puz||S.puz.day!==d)S.puz={day:d,done:{},ws:[],cw:[],su:null,tr:{i:0,miss:[]},bonus:false};if(S.puz.done.su&&!S.puz.done.mm)S.puz.done.mm=true;return S.puz}
+function puzState(){const d=puzDay();if(!S.puz||S.puz.day!==d)S.puz={day:d,v:PUZ_V,done:{},ws:[],cw:[],su:null,tr:{i:0,miss:[]},bonus:false};if(S.puz.v!==PUZ_V){S.puz.v=PUZ_V;S.puz.ws=[];S.puz.cw=[];S.puz.tr={i:0,miss:[]}}if(S.puz.done.su&&!S.puz.done.mm)S.puz.done.mm=true;return S.puz}
 const puzDoneN=()=>{const p=puzState();return PUZ_KINDS.filter(([k])=>p.done[k]).length};
 // ---- word search: 8x8, words go right, down or diagonally down-right
-function makeWS(){const r=puzRng('ws'),[theme,list]=WS_THEMES[Math.floor(r()*WS_THEMES.length)],N=8,dirs=[[0,1],[1,0],[1,1]];
+function makeWS(){const r=puzRng('ws'),pool=r()<.8?WS_HARD:WS_THEMES,[theme,list]=pool[Math.floor(r()*pool.length)],N=9,dirs=[[0,1],[1,0],[1,1],[0,-1],[-1,0],[-1,-1],[1,-1],[-1,1]];
   for(let tries=0;tries<50;tries++){const g=[...Array(N)].map(()=>Array(N).fill('')),words=[],place=[];
-    for(const w of shuf(list,r)){if(words.length>=6)break;let ok=false;
-      for(let t=0;t<80&&!ok;t++){const [dr,dc]=dirs[Math.floor(r()*3)],r0=Math.floor(r()*N),c0=Math.floor(r()*N);if(r0+dr*(w.length-1)>=N||c0+dc*(w.length-1)>=N)continue;
+    for(const w of shuf(list,r)){if(words.length>=7)break;let ok=false;
+      for(let t=0;t<80&&!ok;t++){const [dr,dc]=dirs[Math.floor(r()*8)],r0=Math.floor(r()*N),c0=Math.floor(r()*N),er=r0+dr*(w.length-1),ec=c0+dc*(w.length-1);if(er<0||ec<0||er>=N||ec>=N)continue;
         let fit=true;for(let i=0;i<w.length;i++){const x=g[r0+dr*i][c0+dc*i];if(x&&x!==w[i]){fit=false;break}}
         if(fit){for(let i=0;i<w.length;i++)g[r0+dr*i][c0+dc*i]=w[i];words.push(w);place.push([r0,c0,dr,dc]);ok=true}}}
-    if(words.length>=6){const AB='ABCDEFGHIJKLMNOPRSTUWY';for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(!g[i][j])g[i][j]=AB[Math.floor(r()*AB.length)];return {theme,g,words,place,N}}}
+    if(words.length>=7){const AB='ABCDEFGHIJKLMNOPRSTUWY';for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(!g[i][j])g[i][j]=AB[Math.floor(r()*AB.length)];return {theme,g,words,place,N}}}
   return null}
 // ---- crossword: crossing words built from the clue bank
 function makeCW(){const r=puzRng('cw'),N=13;
-  for(let tries=0;tries<60;tries++){const g=[...Array(N)].map(()=>Array(N).fill(null)),dirAt={},words=[];const bank=shuf(CW_BANK,r);
+  for(let tries=0;tries<60;tries++){const g=[...Array(N)].map(()=>Array(N).fill(null)),dirAt={},words=[];const bank=shuf(CW_BANK.concat(CW_HARD),r);
     const put=(w,clue,row,col,d)=>{for(let i=0;i<w.length;i++){const rr=row+(d?i:0),cc=col+(d?0:i);g[rr][cc]=w[i];(dirAt[rr+','+cc]=dirAt[rr+','+cc]||[]).push(d)}words.push({w,clue,row,col,d})};
     const can=(w,row,col,d)=>{let cross=0;const at=(a,b)=>a>=0&&b>=0&&a<N&&b<N?g[a][b]:null;
       if(row<0||col<0||row+(d?w.length-1:0)>=N||col+(d?0:w.length-1)>=N)return false;
@@ -7347,10 +7485,10 @@ function makeCW(){const r=puzRng('cw'),N=13;
         else{if(d){if(at(rr,cc-1)||at(rr,cc+1))return false}else{if(at(rr-1,cc)||at(rr+1,cc))return false}}}
       return cross>0};
     const first=bank[0];put(first[0],first[1],6,Math.floor((N-first[0].length)/2),0);
-    for(const [w,clue] of bank.slice(1)){if(words.length>=6)break;if(words.some(x=>x.w===w))continue;const opts=[];
+    for(const [w,clue] of bank.slice(1)){if(words.length>=7)break;if(words.some(x=>x.w===w))continue;const opts=[];
       for(const pw of words)for(let i=0;i<pw.w.length;i++)for(let j=0;j<w.length;j++){if(pw.w[i]!==w[j])continue;const d=pw.d?0:1,rr=pw.row+(pw.d?i:0),cc=pw.col+(pw.d?0:i);const row=d?rr-j:rr,col=d?cc:cc-j;if(can(w,row,col,d))opts.push([row,col,d])}
       if(opts.length){const o=opts[Math.floor(r()*opts.length)];put(w,clue,...o)}}
-    if(words.length>=5){let r0=N,c0=N,r1=0,c1=0;for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(g[i][j]){r0=Math.min(r0,i);c0=Math.min(c0,j);r1=Math.max(r1,i);c1=Math.max(c1,j)}
+    if(words.length>=6){let r0=N,c0=N,r1=0,c1=0;for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(g[i][j]){r0=Math.min(r0,i);c0=Math.min(c0,j);r1=Math.max(r1,i);c1=Math.max(c1,j)}
       const grid=g.slice(r0,r1+1).map(row=>row.slice(c0,c1+1));words.forEach(x=>{x.row-=r0;x.col-=c0});
       // number the starts in reading order
       const starts=[...new Set(words.map(x=>x.row*100+x.col))].sort((a,b)=>a-b);words.forEach(x=>x.n=starts.indexOf(x.row*100+x.col)+1);
@@ -7368,7 +7506,7 @@ function makeSU(){const r=puzRng('su');const base=[];for(let i=0;i<6;i++)for(let
   const puz=sol.slice();for(const i of shuf([...Array(36).keys()],r)){if(puz.filter(Boolean).length<=18)break;const v=puz[i];puz[i]=0;if(suCount(puz.slice(),2)!==1)puz[i]=v}
   return {sol,puz}}
 // ---- trivia: 5 questions a day
-function makeTR(){const r=puzRng('tr');return shuf(TRIVIA,r).slice(0,5).map(q=>({q:q[0],a:q[1],opts:shuf(q.slice(1),r)}))}
+function makeTR(){const r=puzRng('tr');return shuf(shuf(TRIVIA_HARD,r).slice(0,4).concat(shuf(TRIVIA,r).slice(0,1)),r).map(q=>({q:q[0],a:q[1],opts:shuf(q.slice(1),r)}))}
 let PZ=null;function puzzles(){if(!PZ||PZ.day!==puzDay())PZ={day:puzDay(),ws:makeWS(),cw:makeCW(),tr:makeTR()};return PZ}
 function puzFinish(k){const p=puzState();if(p.done[k])return;p.done[k]=true;S.cash+=PUZ_EACH;S.stats.earned=(S.stats.earned||0)+PUZ_EACH;addXP(PUZ_XP);
   const name=PUZ_KINDS.find(x=>x[0]===k)[2];toast(`🧩 ${name} solved! +${money(PUZ_EACH)}`,'good',6000);
@@ -7384,9 +7522,9 @@ function puzHub(){if(!PROFILE)return;const p=puzState(),n=puzDoneN();
   m.querySelectorAll('[data-pz]').forEach(b=>b.onclick=()=>{closeModal(true);({ws:playWS,cw:playCW,mm:playMM,tr:playTR})[b.dataset.pz]()})}
 const pzBack=m=>{const b=$('#pzBack',m);if(b)b.onclick=()=>{closeModal(true);puzHub()}};
 function playWS(){const P0=puzzles().ws,p=puzState();if(!P0){toast("Couldn't make today's word search.");return}
-  const found=new Set(p.ws||[]);let start=null;
+  const found=new Set((p.ws||[]).filter(w=>P0.words.includes(w)));let start=null;
   const cellsOf=w=>{const i=P0.words.indexOf(w),[r0,c0,dr,dc]=P0.place[i];return [...Array(w.length)].map((_,k)=>(r0+dr*k)*P0.N+c0+dc*k)};
-  const m=modal(`<h2>🔤 Word Search: ${esc(P0.theme)}</h2><p class="note">Tap the first letter of a word, then the last letter.</p><div class="wsg" id="wsG" style="grid-template-columns:repeat(${P0.N},1fr)">${P0.g.flat().map((ch,i)=>`<button class="wsc" data-i="${i}">${ch}</button>`).join('')}</div>
+  const m=modal(`<h2>🔤 Word Search: ${esc(P0.theme)}</h2><p class="note">Tap the first letter of a word, then the last letter. Words can run any direction, even backwards!</p><div class="wsg" id="wsG" style="grid-template-columns:repeat(${P0.N},minmax(0,1fr))">${P0.g.flat().map((ch,i)=>`<button class="wsc" data-i="${i}">${ch}</button>`).join('')}</div>
     <div class="wsw" id="wsW"></div><div class="row2"><button class="btn" id="pzBack">Back</button></div>`,{locked:true});pzBack(m);
   const draw=()=>{const hit=new Set();found.forEach(w=>cellsOf(w).forEach(i=>hit.add(i)));m.querySelectorAll('.wsc').forEach(b=>{const i=+b.dataset.i;b.classList.toggle('hit',hit.has(i));b.classList.toggle('sel',start===i)});
     $('#wsW',m).innerHTML=P0.words.map(w=>`<span class="${found.has(w)?'got':''}">${w}</span>`).join('')};draw();
@@ -11453,7 +11591,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-19.0722';
+const APP_VERSION = '2026-12-20.0705';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
