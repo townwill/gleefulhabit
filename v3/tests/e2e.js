@@ -31,7 +31,7 @@ const small = (page, sel) => page.evaluate(sel => [...document.querySelectorAll(
   check('exactly four habit tiles', (await page.locator('.tile').count()) === 4);
   check('tiles read Workout, Protein, Wind down, Sleep', (await page.locator('.tile .t-nm').allTextContents()).join() === 'Workout,Protein,Wind down,Sleep');
   check('seven rivets on every tile', (await page.locator('.tile .rivets .rv').count()) === 28);
-  check('four tabs: Today Workout Sleep Rewards', (await page.locator('.tabbar .tab span').allTextContents()).join() === 'Today,Workout,Sleep,Rewards');
+  check('five tabs: Today Workout Sleep 2027 Rewards', (await page.locator('.tabbar .tab span').allTextContents()).join() === 'Today,Workout,Sleep,2027,Rewards');
   check('no dollar amounts on Today', !/\$\d/.test(await page.innerText('#app')));
   check('fresh install is schema 3 under gh3 (not gh2)', await page.evaluate(() => JSON.parse(localStorage.getItem('gh3')).schema === 3 && localStorage.getItem('gh2') === null));
   const icons = await page.evaluate(() => ({ ap: (document.querySelector('link[rel=apple-touch-icon]') || {}).href, fav: (document.querySelector('link[rel=icon]') || {}).href }));
@@ -74,8 +74,17 @@ const small = (page, sel) => page.evaluate(sel => [...document.querySelectorAll(
   await page.click('.tabbar .tab:nth-child(1)'); await page.waitForTimeout(200);
   check('Today shows the Workout tile sealed and one rivet lit', (await page.locator('.tile.workout .seal').count()) === 1 && (await page.locator('.tile.workout .rv.on').count()) === 1);
 
-  // ===== C. Rewards: Colton opens the pack =====
+  // ===== B2. The 2027 tab: scrolls, starter win from Her night, plan page =====
   await page.click('.tabbar .tab:nth-child(4)'); await page.waitForTimeout(250);
+  check('2027 tab shows the three goals', /Body/.test(await page.textContent('#tabMain')) && /Home & money/.test(await page.textContent('#tabMain')) && /Being present/.test(await page.textContent('#tabMain')));
+  check('2027 tab taps are at least 44px', await page.evaluate(() => [...document.querySelectorAll('#tabMain button')].filter(b => b.offsetParent).every(b => b.getBoundingClientRect().height >= 44)));
+  await page.click('button:has-text("The whole plan")'); await page.waitForTimeout(350);
+  check('the plan page opens with twelve months', (await page.locator('.pl-m').count()) === 12);
+  await page.click('.over .back'); await page.waitForTimeout(200);
+  await page.evaluate(() => { S.goals.nights[todayKey()] = 'slept'; save(); render(); });
+
+  // ===== C. Rewards: Colton opens the pack =====
+  await page.click('.tabbar .tab:nth-child(5)'); await page.waitForTimeout(250);
   check('Rewards shows one pack token', (await page.locator('.cubbies .token').count()) === 1);
   await page.click('button:has-text("Open")'); await page.waitForTimeout(300);
   check('opening spends it', await page.evaluate(() => S.packs.opened === 1 && packsOwed() === 0));

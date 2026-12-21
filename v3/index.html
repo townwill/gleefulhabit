@@ -283,7 +283,7 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--brassl)
 .rv.pop{animation:rvclick .42s cubic-bezier(.2,.9,.3,1.3)}
 @keyframes rvclick{0%{transform:scale(1.5);filter:brightness(1.7)}55%{transform:scale(.82);filter:brightness(1.2)}100%{transform:scale(1);filter:none}}
 /* tab bar: walnut with a brass rail */
-.tabbar{flex:none;display:grid;grid-template-columns:repeat(4,1fr);height:calc(var(--tabh) + var(--sab));padding:6px 6px var(--sab);background-color:var(--walnut);background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27220%27 height=%27380%27%3E%3Cfilter id=%27g%27 x=%270%27 y=%270%27 width=%27100%25%27 height=%27100%25%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.9 0.012%27 numOctaves=%273%27 seed=%277%27/%3E%3CfeColorMatrix values=%270 0 0 0 .16  0 0 0 0 .08  0 0 0 0 .02  0 0 0 .9 -.18%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url%28%23g%29%27/%3E%3C/svg%3E"),linear-gradient(180deg,#3d2713,#241409);border-top:3px solid var(--brass);box-shadow:0 -1px 0 #f5dc90 inset,0 -6px 14px rgba(0,0,0,.55);position:relative;z-index:5}
+.tabbar{flex:none;display:grid;grid-template-columns:repeat(5,1fr);height:calc(var(--tabh) + var(--sab));padding:6px 6px var(--sab);background-color:var(--walnut);background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27220%27 height=%27380%27%3E%3Cfilter id=%27g%27 x=%270%27 y=%270%27 width=%27100%25%27 height=%27100%25%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.9 0.012%27 numOctaves=%273%27 seed=%277%27/%3E%3CfeColorMatrix values=%270 0 0 0 .16  0 0 0 0 .08  0 0 0 0 .02  0 0 0 .9 -.18%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url%28%23g%29%27/%3E%3C/svg%3E"),linear-gradient(180deg,#3d2713,#241409);border-top:3px solid var(--brass);box-shadow:0 -1px 0 #f5dc90 inset,0 -6px 14px rgba(0,0,0,.55);position:relative;z-index:5}
 .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#b99b62;border-radius:12px;min-height:52px;font-family:Cinzel,Georgia,serif;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
 .tab svg{width:27px;height:27px;filter:drop-shadow(0 1px 0 #000)}
 .tab.on{color:#ffe9a8;background:radial-gradient(60% 90% at 50% 0%,rgba(255,170,60,.28),rgba(0,0,0,0));box-shadow:inset 0 -2px 0 var(--ember)}
@@ -428,6 +428,39 @@ body::before{content:"";position:fixed;inset:0;background:rgba(8,4,0,0);pointer-
   :root[data-theme=auto] svg .sl,:root[data-theme=auto] svg .sv{fill:#e8d6a6}:root[data-theme=auto] svg .sl.today{fill:#fff1bb}
   :root[data-theme=auto] .rule{background-color:#33241a}:root[data-theme=auto] .chk-row.on{color:#a89572}}
 .field.num,.field{font-family:Alegreya,Georgia,serif}
+
+/* 2027 goals */
+.tab{position:relative}.tdot{position:absolute;top:6px;right:calc(50% - 20px);width:9px;height:9px;border-radius:50%;background:#ff9a3c;box-shadow:0 0 0 2px #2a1709,0 0 8px rgba(255,150,50,.9)}
+.t-tag{position:relative;z-index:1;font-family:Cinzel,serif;font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#e9cf86;border:1px solid rgba(233,207,134,.45);border-radius:6px;padding:2px 5px 1px;opacity:.85}
+.gdue{display:grid;gap:8px;margin:0 0 12px}.gdue .btn{width:100%;margin:0}
+.glist{margin:6px 0 10px;padding:0;list-style:none;display:grid;gap:7px}.glist li{font-size:15.5px;line-height:1.3;color:var(--ink)}.glist b{display:block;font-family:Cinzel,serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.gtd{display:flex;flex-direction:column;gap:1px;padding:6px 0}.gtd b{font-weight:600;font-size:16px}.gtd i{font-style:normal;font-size:13.5px;color:var(--muted)}
+.chk-row.on .gtd i{text-decoration:none}
+.gchips{display:flex;flex-wrap:wrap;gap:6px}.gchip{padding:6px 10px;border-radius:16px;font-size:14px;background:rgba(120,90,40,.14);color:var(--muted);border:1px solid rgba(125,94,28,.3)}.gchip.on{background:linear-gradient(180deg,#2c6a47,#184230);color:#f6e6b0;border-color:#0b2418}
+.gh{display:flex;align-items:center;gap:8px}.gh .ph{margin:0}.gic{font-size:22px}.gfeed{font-size:13.5px;color:var(--muted);margin:2px 0 8px}
+.grow{display:block;width:100%;text-align:left;padding:9px 0 8px;border-top:1px solid rgba(125,94,28,.25);color:var(--ink);font:inherit}.grow.tap:active{opacity:.7}
+.grl{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.grl span{font-family:Cinzel,serif;font-weight:700;font-size:15px;color:var(--ink)}.grl b{font-size:22px;color:var(--ink)}.grl small{font-size:13px;color:var(--muted);font-weight:500}
+.grs{font-size:13px;color:var(--muted);margin-top:4px}
+.gbar{position:relative;height:10px;border-radius:6px;margin-top:6px;background:rgba(80,55,20,.22);box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}.gbar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#c98c20,#f4c95e)}.gbar em{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;border-radius:2px;background:#2c6a47;box-shadow:0 0 0 1px rgba(255,240,200,.7)}
+.gout{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0 8px}.gout span{display:block;font-family:Cinzel,serif;font-weight:700;font-size:15px}.gout b{font-size:28px}.gout small{font-size:14px;color:var(--muted)}
+.gpm{display:flex;gap:8px}.gpm button{width:52px;height:48px;border-radius:12px;background:linear-gradient(180deg,#3b2514,#25150a);color:#f0d98c;border:1px solid #6e4e24;font-size:24px;font-weight:700}
+.gmonths{display:grid;grid-template-columns:repeat(12,1fr);gap:3px}.gm{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;padding:4px 0;border-radius:8px;background:rgba(120,90,40,.14);border:1px solid rgba(125,94,28,.3);color:var(--muted);font:inherit}
+.gm span{font-family:Cinzel,serif;font-size:11px;font-weight:700}.gm i{font-style:normal;font-size:15px;font-weight:700;min-height:18px}.gm.yes{background:linear-gradient(180deg,#2c6a47,#184230);color:#f6e6b0}.gm.no{background:#c9a08a;color:#5a1a0c}.gm[disabled]{opacity:.4}
+.gbooks{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:8px 0 10px}.gbooks i{height:34px;border-radius:3px;background:rgba(120,90,40,.18);border:1px solid rgba(125,94,28,.35)}.gbooks i.on{background:linear-gradient(90deg,#7a2e1c,#a8452a 45%,#7a2e1c);border-color:#4a1a0c;box-shadow:inset 0 3px 0 rgba(255,220,150,.35),inset 0 -3px 0 rgba(255,220,150,.35)}.gbooks i.half{background:linear-gradient(0deg,#a8452a 50%,rgba(120,90,40,.18) 50%)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g2 .btn{width:100%;font-size:14px}
+.gphone{display:flex;gap:6px;flex-wrap:wrap}.gphone span{padding:5px 10px;border-radius:14px;font-size:14px;background:rgba(120,90,40,.14);color:var(--muted)}.gphone .mostly{background:linear-gradient(180deg,#2c6a47,#184230);color:#f6e6b0}.gphone .no{background:#c9a08a;color:#5a1a0c}
+.gms{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(125,94,28,.25)}.gms .rv{width:18px;height:18px}.gms .rv.off{background:radial-gradient(circle at 40% 35%,#a58a58,#6e5530 72%)}
+.gml{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.gml b{font-weight:600;font-size:15.5px;line-height:1.25;color:var(--ink)}.gml span{font-size:13px;color:var(--muted)}
+.gms.done .gml span{color:#2c6a47;font-weight:700}
+.grw{flex:none;font-family:Cinzel,serif;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:7px;background:rgba(120,90,40,.14);color:var(--muted);white-space:nowrap}
+.grw.value{background:#e3c98a;color:#4a3015}.grw.hobby{background:#c98c20;color:#2a1a08}.grw.grail{background:linear-gradient(180deg,#f4c95e,#b9821d);color:#2a1a08;box-shadow:0 0 8px rgba(255,180,60,.6)}
+.gclaim{flex:none;display:flex;flex-direction:column;align-items:center;min-height:48px;padding:6px 10px;border-radius:10px;background:radial-gradient(circle at 50% 0%,#f2c35a,#b9821d);color:#2a1a08;border:1px solid #6a4410;font-family:Cinzel,serif;font-weight:700;font-size:13px;box-shadow:0 0 12px rgba(255,170,50,.6)}.gclaim small{font-family:Alegreya,serif;font-weight:500;font-size:11.5px}
+.ckweek{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin:10px 0 4px;padding:10px 4px;border-radius:12px;background:rgba(120,90,40,.12)}.ckweek b{display:block;font-size:22px}.ckweek small{font-size:13px;color:var(--muted)}.ckweek span{font-size:12.5px;color:var(--muted)}
+.chips.her .chip{flex:1 1 100%;justify-content:flex-start}
+.pl-m.cur{border:2px solid #c98c20;box-shadow:0 0 14px rgba(255,180,60,.45)}.pl-m.past{opacity:.75}
+.pl-h{display:flex;align-items:baseline;gap:8px}.pl-h span{font-family:Cinzel,serif;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.pl-h b{font-family:Cinzel,serif;font-size:18px;color:var(--ink);flex:1}.pl-h em{font-style:normal;font-size:11px;font-weight:700;padding:3px 7px;border-radius:7px;background:#c98c20;color:#2a1a08}
+.pl-tg{display:flex;flex-wrap:wrap;gap:4px 10px;margin:4px 0 6px;font-size:13px;color:var(--muted)}.pl-tg b{color:var(--ink)}
+.pl-t{margin-top:8px}.pl-t>b{font-family:Cinzel,serif;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.pl-t ul{margin:4px 0 0;padding-left:18px}.pl-t li{font-size:15px;line-height:1.3;margin:3px 0}
 /* shorter phones: tighten the plaques so Today never scrolls */
 @media (max-height:700px){.tile{padding:8px 14px 6px}.t-nm{font-size:18px}.t-sub{font-size:14px}.rv{width:17px;height:17px}.today{gap:8px}.tabmain{padding:8px 12px}.hd{height:52px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -452,7 +485,7 @@ const V2_KEY = 'gh2';
 const V1_KEY = 'habitflow';
 const LAUNCH = '2026-11-30';       // 3.0 day one (a Monday): the training plan and the packs start here
 const LEGACY_END = '2026-11-29';   // the old spending money stops here; it stays in History, read-only
-const APP_VERSION = '2026-12-04.1340';
+const APP_VERSION = '2026-12-20.1828';
 const HABITS = ['workout','protein','wind','sleep'];                 // the four on the main page. Less sugar is switched off (its data is kept) until January 2027.
 const LEGACY_HABITS = ['workout','protein','wind','sugar'];          // what 2.0 counted, for days before LAUNCH
 const SUGAR_CUTOFF_HOUR = 22;   // (2.0) Less sugar settled at 10pm
@@ -600,6 +633,7 @@ function blankState() {
     sleep: {},       // wake-up date -> minutes slept the night before
     training: blankTraining(),   // the plan: current lift targets, the session in progress, finished sessions
     packs: { opened:0, log:[] }, // packs opened so far (earned ones are derived from the workouts)
+    goals: cleanGoals(null),     // 2027 goals: her nights, eating out, Thursday/Friday ticks, check-ins, bests, books, card months, milestones handed over
     ui: { lastVersion:null, v1Offer:'none', theme:'auto', from2:null },
   };
 }
@@ -619,7 +653,7 @@ function migrateState(raw) {
   if (s.weight.goal === undefined) s.weight.goal = null;
   s.ui = Object.assign({ lastVersion:null, v1Offer:'none', theme:'auto', from2:null }, raw.ui || {});
   if (['auto', 'day', 'night'].indexOf(s.ui.theme) < 0) s.ui.theme = 'auto';
-  s.sleep = cleanSleep(raw.sleep); s.training = cleanTraining(raw.training); s.packs = cleanPacks(raw.packs);
+  s.sleep = cleanSleep(raw.sleep); s.training = cleanTraining(raw.training); s.packs = cleanPacks(raw.packs); s.goals = cleanGoals(raw.goals);
   if (s.comeback === undefined) s.comeback = null;
   if (s.imported === undefined) s.imported = null;
   for (const k of ['fiberGoal', 'satFatGoal']) if (!(+s.settings[k] > 0)) s.settings[k] = blankState().settings[k];
@@ -1011,7 +1045,7 @@ function bonusWeeks(upTo) {                    // plan weeks (Mon starts) with a
   for (let w = weekStart(LAUNCH); w <= end; w = addDays(w, 7)) if (plannedDone(w) === PLANNED_DOWS.length) out.push(w);
   return out;
 }
-function packsEarned() { return packDays().length + bonusWeeks().length; }
+function packsEarned() { return packDays().length + bonusWeeks().length + goalPacks(); }   // + one per starter win (2027 goals)
 function packsOwed() { return Math.max(0, packsEarned() - S.packs.opened); }
 function packsThisWeek() {
   const wk = weekStart(todayKey()), days = weekDays(wk);
@@ -1876,23 +1910,24 @@ function sleepWeek(wk) {
 
 /* ── Shell: header, four tabs (Today · Workout · Sleep · Rewards), overlays for everything secondary ── */
 let TAB = 'today';
-function setTab(t) { if (['today', 'workout', 'sleep', 'rewards'].indexOf(t) < 0) return; TAB = t; if (OV) closeOver(); render(); }
+function setTab(t) { if (['today', 'workout', 'sleep', 'goals', 'rewards'].indexOf(t) < 0) return; TAB = t; if (OV) closeOver(); render(); }
 const ICONS = {
   today:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15 16 5l12 10"/><path d="M7 13v14h18V13"/><path d="M13 27v-8h6v8"/></svg>',
   workout:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v8M7 9v14M25 9v14M29 12v8M7 16h18"/></svg>',
   sleep:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 20.5A10 10 0 0 1 11.5 8 10 10 0 1 0 24 20.5Z"/></svg>',
   rewards:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="13" width="24" height="14" rx="2"/><path d="M4 13a12 7 0 0 1 24 0"/><path d="M16 13v6"/><circle cx="16" cy="21" r="1.6"/></svg>',
+  goals:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 27 12 12l5 8 4-6 8 13Z"/><path d="M12 12V4l6 2.5-6 2.5"/></svg>',
   star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8z"/></svg>',
   menu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
 };
-const TABS = [['today', 'Today'], ['workout', 'Workout'], ['sleep', 'Sleep'], ['rewards', 'Rewards']];
+const TABS = [['today', 'Today'], ['workout', 'Workout'], ['sleep', 'Sleep'], ['goals', '2027'], ['rewards', 'Rewards']];
 function headerHTML() {
   const d = new Date(), day = d.toLocaleDateString('en-US', { weekday:'long' }), date = d.toLocaleDateString('en-US', { month:'long', day:'numeric' });
   return `<header class="hd"><div class="hd-l"><h1 class="hd-title">GleefulHabit</h1><div class="hd-date">${day} · ${date}</div></div>
     <div class="hd-r"><button class="hd-btn" aria-label="Little win" onclick="openWin()">${ICONS.star}</button><button class="hd-btn" aria-label="Menu" onclick="openStudy()">${ICONS.menu}</button></div></header>`;
 }
 function tabbarHTML() {
-  return `<nav class="tabbar" aria-label="Main">${TABS.map(([id, nm]) => `<button class="tab ${TAB === id ? 'on' : ''}" aria-label="${nm}" aria-current="${TAB === id}" onclick="setTab('${id}')">${ICONS[id]}<span>${nm}</span></button>`).join('')}</nav>`;
+  return `<nav class="tabbar" aria-label="Main">${TABS.map(([id, nm]) => `<button class="tab ${TAB === id ? 'on' : ''}" aria-label="${nm}" aria-current="${TAB === id}" onclick="setTab('${id}')">${ICONS[id]}<span>${nm}</span>${id === 'goals' && goalsBadge() ? '<i class="tdot"></i>' : ''}</button>`).join('')}</nav>`;
 }
 
 /* ── Today: four leather plaques, each with a week of brass rivets ── */
@@ -1949,7 +1984,7 @@ function tileHTML(id) {
   const big = id === 'protein' ? `<div class="t-big num">${s.val || 0}<small> / ${S.settings.proteinGoal} g</small></div>` : '';
   const nudge = (id === 'sleep' && !paused && typeof S.sleep[dk] !== 'number' && new Date().getHours() < 12) || (id === 'wind' && !paused && !(S.days[dk] || {}).windDown && new Date().getHours() >= 20);
   return `<div class="tile ${id}${paused ? ' paused' : ''}${nudge ? ' nudge' : ''}" role="button" tabindex="0" aria-label="${meta.name}" onclick="onTile('${id}')">
-    <div class="t-top"><span class="t-ic">${meta.icon}</span><div class="t-nm">${meta.name}</div>${big}<span class="t-fill"></span>${pz}${seal}</div>
+    <div class="t-top"><span class="t-ic">${meta.icon}</span><div class="t-nm">${meta.name}</div>${HABIT_BUCKET[id] ? `<span class="t-tag">${HABIT_BUCKET[id]}</span>` : ''}${big}<span class="t-fill"></span>${pz}${seal}</div>
     <div class="t-sub">${esc(subFor(id, s, dk))}</div>${gauge}${rivetsHTML(id)}</div>`;
 }
 function todayModel() {
@@ -2134,30 +2169,35 @@ function sleepPickM(m) {
 function sleepDaySet(dk) { sleepDay = dk; SLP.h = null; render(); }
 function sleepNav(n) { SLP.wk = addDays(SLP.wk || weekStart(addDays(todayKey(), -1)), 7 * n); render(); }
 function sleepChartHTML(w) {
-  const W = 340, H = 168, pl = 30, pr = 8, pt = 10, pb = 26, max = 600, bw = 28, gap = (W - pl - pr - bw * 7) / 6;
+  const GOAL = sleepGoalFor(w.wk), W = 340, H = 168, pl = 30, pr = 8, pt = 10, pb = 26, max = 600, bw = 28, gap = (W - pl - pr - bw * 7) / 6;
   const y = m => pt + (H - pt - pb) * (1 - Math.min(m, max) / max);
   const bars = w.days.map((d, i) => {
     const x = pl + i * (bw + gap), t = d.wake === todayKey();
     const h = d.mins == null ? 0 : (H - pt - pb) * Math.min(d.mins, max) / max;
-    return `<rect x="${x.toFixed(1)}" y="${(H - pb - h).toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="4" class="sb ${d.mins == null ? 'none' : d.mins >= SLEEP_GOAL_MIN ? 'ok' : 'low'}"/>`
+    return `<rect x="${x.toFixed(1)}" y="${(H - pb - h).toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="4" class="sb ${d.mins == null ? 'none' : d.mins >= GOAL ? 'ok' : 'low'}"/>`
       + (d.mins == null ? `<rect x="${x.toFixed(1)}" y="${H - pb - 3}" width="${bw}" height="3" rx="1.5" class="sb none"/>` : `<text x="${(x + bw / 2).toFixed(1)}" y="${(H - pb - h - 4).toFixed(1)}" text-anchor="middle" class="sv">${(d.mins / 60).toFixed(1)}</text>`)
       + `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" class="sl${t ? ' today' : ''}">${'MTWTFSS'[i]}</text>`;
   }).join('');
   const ticks = [0, 2, 4, 6, 8, 10].map(h => `<text x="${pl - 6}" y="${(y(h * 60) + 3.5).toFixed(1)}" text-anchor="end" class="sl">${h}</text>`).join('');
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Hours slept on each night of the week, by the day you went to bed, with a line at 6 hours">${ticks}${bars}
-    <line x1="${pl}" x2="${W - pr}" y1="${y(SLEEP_GOAL_MIN).toFixed(1)}" y2="${y(SLEEP_GOAL_MIN).toFixed(1)}" class="goal"/><text x="${W - pr}" y="${(y(SLEEP_GOAL_MIN) - 4).toFixed(1)}" text-anchor="end" class="sl goalt">6 h</text></svg>`;
+    <line x1="${pl}" x2="${W - pr}" y1="${y(GOAL).toFixed(1)}" y2="${y(GOAL).toFixed(1)}" class="goal"/><text x="${W - pr}" y="${(y(GOAL) - 4).toFixed(1)}" text-anchor="end" class="sl goalt">${fmtGoalH(GOAL)}</text></svg>`;
 }
 function sleepTabHTML() {
   const t = todayKey(), dk = sleepTarget(), cur = S.sleep[dk], base = weekStart(addDays(t, -1)), wk = SLP.wk || base, w = sleepWeek(wk), thisWk = wk === base;
   const st = habitState('sleep', dk);
-  const status = w.avg == null ? 'No nights logged this week' : w.avg > SLEEP_GOAL_MIN ? 'Over 6 hours — on track' : `${fmtHM(SLEEP_GOAL_MIN - w.avg)} short of the 6-hour goal`;
+  const sg = sleepGoalFor(wk), sgTxt = fmtGoalH(sg).replace(' h', '-hour'), pre27 = wk < PLAN27[0].ym + '-01';
+  const status = w.avg == null ? 'No nights logged this week' : w.avg >= sg ? `${fmtGoalH(sg)} or more — on track` : `${fmtHM(sg - w.avg)} short of the ${sgTxt} goal`;
+  const her = S.goals.nights[dk] || null;
   const picker = st.st === 'paused' ? `<p class="pt">Sleep is paused.</p><button class="btn primary" onclick="onPauseTap('sleep')">Resume</button>` : `
     ${nightsHTML(dk)}
     <div class="slabel">Hours</div><div class="sgrid h">${SLEEP_HOURS.map(h => `<button class="sq${SLP.h === h ? ' on' : ''}" onclick="sleepPickH(${h})">${h}</button>`).join('')}</div>
     <div class="slabel">Minutes</div><div class="sgrid m">${SLEEP_MINS.map(m => `<button class="sq${SLP.h == null ? ' dim' : ''}${cur != null && SLP.h == null && cur % 60 === m ? ' cur' : ''}" onclick="sleepPickM(${m})">${pad(m)}</button>`).join('')}</div>
     ${cur != null ? `<p class="pn">${dk === t ? 'Last night' : 'That night'}: <b>${fmtHM(cur)}</b>. Pick hours and minutes again to change it. <button class="inl" onclick="clearSleep('${dk}')">Clear</button></p>` : '<p class="pn">Two taps: the hours, then the minutes. The day is the night you went to bed.</p>'}`;
-  return `<div class="panel"><h2 class="ph">${dk === t ? 'Last night' : 'Night of ' + DOW3[parseDk(addDays(dk, -1)).getDay()] + ' ' + fmtShort(addDays(dk, -1))}</h2>${picker}</div>
-    <div class="panel avgp"><div class="slabel" style="margin-top:0">Week average</div><div class="avg num">${w.avg == null ? '—' : fmtHM(w.avg)}</div><div class="pn" style="margin:2px 0 0">${status}${w.n ? ` · ${w.n} night${w.n === 1 ? '' : 's'}` : ''}</div><div class="pn" style="margin:2px 0 0">December goal: average over 6 hours a night.</div></div>
+  const herHTML = st.st === 'paused' ? '' : `<div class="panel"><h3 class="ph2">Her night</h3><p class="pn" style="margin:0 0 8px">If she woke up: sit on the edge of her bed, stay sitting up, then back to your own bed.</p>
+    <div class="chips her">${NIGHT_ANS.map(([v, l], i) => `<button class="chip ${her === v ? 'on' : ''}" aria-pressed="${her === v}" onclick="gNight(${i})">${l}</button>`).join('')}</div>
+    <p class="pn">${(() => { const g = goalWeek(weekStart(addDays(dk, -1))); return g.logged ? `This week: ${g.ownBed} of ${g.logged} nights in your own bed.` : 'Counts toward the starter wins on the 2027 tab.'; })()}</p></div>`;
+  return `<div class="panel"><h2 class="ph">${dk === t ? 'Last night' : 'Night of ' + DOW3[parseDk(addDays(dk, -1)).getDay()] + ' ' + fmtShort(addDays(dk, -1))}</h2>${picker}</div>${herHTML}
+    <div class="panel avgp"><div class="slabel" style="margin-top:0">Week average</div><div class="avg num">${w.avg == null ? '—' : fmtHM(w.avg)}</div><div class="pn" style="margin:2px 0 0">${status}${w.n ? ` · ${w.n} night${w.n === 1 ? '' : 's'}` : ''}</div><div class="pn" style="margin:2px 0 0">${pre27 ? 'December goal: average over 6 hours a night.' : `${monthName(ymOf(wk)).split(' ')[0]} goal: average ${fmtGoalH(sg)} a night, building to 6½.`}</div></div>
     <div class="panel"><div class="wknav"><button aria-label="Previous week" onclick="sleepNav(-1)">‹</button><b>${thisWk ? 'This week' : fmtShort(wk) + ' – ' + fmtShort(addDays(wk, 6))}</b><button aria-label="Next week" ${thisWk ? 'disabled' : ''} onclick="sleepNav(1)">›</button></div>${sleepChartHTML(w)}</div>`;
 }
 
@@ -2183,8 +2223,16 @@ function rewardsTabHTML() {
       <div class="slabel">Bonus pack · all five planned sessions</div>
       <div class="plan5">${planned.map(d => `<div class="${d.done ? 'on' : ''}"><i class="rv ${d.done ? 'on' : 'off'}"></i><span>${d.lbl}</span></div>`).join('')}</div>
       <p class="pn">${wk.bonus ? 'Bonus earned this week.' : `${wk.planned} of 5 planned sessions done.`}</p></div>
-    <div class="panel rule"><p class="pt" style="margin:0">One pack per completed workout, plus one bonus pack for completing all five planned sessions in a week. Nothing else earns anything.</p>
-      <p class="pn" style="margin:8px 0 0">${earned} earned since ${fmtShort(LAUNCH)} · ${S.packs.opened} opened · ${owed} owed.</p></div>`;
+    ${bigRewardsHTML()}
+    <div class="panel rule"><p class="pt" style="margin:0">One pack per completed workout, plus one bonus pack for all five planned sessions in a week. The 2027 goals add more: each January starter win is a pack, and the halfway markers and finish line earn value boxes, hobby boxes and grail cards.</p>
+      <p class="pn" style="margin:8px 0 0">${earned} pack${earned === 1 ? "" : "s"} earned since ${fmtShort(LAUNCH)}${goalPacks() ? ` (${goalPacks()} from starter wins)` : ''} · ${S.packs.opened} opened · ${owed} owed.</p></div>`;
+}
+function bigRewardsHTML() {
+  const ms = milestoneStates(), wait = bigRewardsWaiting(ms), next = ms.filter(m => !m.done && m.r !== 'pack').sort((a, b) => b.have / b.need - a.have / a.need).slice(0, 3);
+  return `<div class="panel"><h3 class="ph2">Big rewards</h3>
+    ${wait.length ? wait.map(m => `<div class="gms done"><i class="rv on"></i><div class="gml"><b>${esc(m.label)}</b><span>Earned! Colton hands it over</span></div><button class="gclaim" onclick="gClaim('${m.id}')">${REWARD[m.r]}<small>Hand it over</small></button></div>`).join('') : '<p class="pn" style="margin:0 0 4px">Nothing waiting yet. Closest:</p>'}
+    ${next.map(m => `<div class="gms"><i class="rv off"></i><div class="gml"><b>${esc(m.label)}</b><span>${m.need > 1 ? `${m.have} of ${m.need}` : 'Not yet'}</span></div><span class="grw ${m.r}">${REWARD[m.r]}</span></div>`).join('')}
+    <button class="inl" onclick="setTab('goals')">All 2027 milestones ›</button></div>`;
 }
 function onOpenPack() { if (openPack()) toast('Pack opened'); }
 function onUndoPack() { if (undoPack()) toast('Put one back'); }
@@ -2215,9 +2263,350 @@ function renderLarderOver(first) { setOver(`<div class="bar2"><button class="bac
 function openBackup() { OV = 'backup'; renderBackupOver(true); }
 function renderBackupOver(first) { setOver(`<div class="bar2"><button class="back" onclick="openStudy()">‹ Study</button><h2>Backup</h2></div><div class="body">${backupHTML()}</div>`, first); }
 
+/* ── 2027 goals: three buckets (the why), the four habits underneath (the daily stuff), milestones, the Sunday check-in,
+      and the month-by-month plan. Everything here is derived from S.goals plus the logs that already exist. ── */
+const G27 = { start:{ weight:200, pull:0, push:5 }, goal:{ weight:170, pull:5, push:30, books:12, sleep:390, out:1 }, from:'2026-12-14', lightsFrom:'2026-12-20' };
+const HABIT_BUCKET = { workout:'Body', protein:'Body', wind:'Present', sleep:'Body' };
+const REWARD = { pack:'A pack', value:'Value box', hobby:'Hobby box', grail:'Grail card' };
+const PHONE_ANS = [['mostly', 'Mostly'], ['some', 'Some'], ['no', 'Not really']];
+const ADMIN_ANS = [['done', 'Done'], ['none', 'Nothing to do'], ['not', 'Not yet']];
+const NIGHT_ANS = [['slept', 'She slept through'], ['back', 'Went in, back to my bed'], ['stuck', 'Fell asleep in hers']];
+const TODOS = [
+  ['specialist', 'Book the specialist appointments', 'Wednesday, after jury duty. One phone call.'],
+  ['charger', 'Move the phone charger across the bedroom', 'Music and alarm still work; scrolling means getting up.'],
+  ['backtap', 'Make a Back Tap shortcut that starts your audiobook', 'For her wake-ups: no screen, no scrolling.'],
+  ['passcode', 'Ask your wife to set the Screen Time passcode', 'So the 10 pm lock can’t be waved away.'],
+  ['statement', 'Look at December’s card: where did the food money go?', 'The starting line for the money goal.'],
+];
+
+/* The month-by-month scaffolding. Each month adds a layer; targets are where you'd like to be by the end of that month. */
+const PLAN27 = [
+  { ym:'2027-01', title:'Sleep first', note:'Gentle start. Sleep is the domino: fix it and the energy, workouts and eating follow. Starter wins pay a pack each: first night back in your own bed, first book, first check-in, first Thursday plan and Friday shop, and more on the 2027 tab.',
+    body:['Bed by 11, screens off at 10, phone charging across the room', 'Her wake-ups: sit on the edge of her bed and rub her back. Stay sitting up, then back to your own bed', 'Workouts: whatever you can. On a wiped day shrink it, don’t skip it: 10 easy minutes on the bike counts', 'Two short strength days: counter push-ups (easy on the elbow) and dead hangs from the bar', 'Eat a little less of things, cut nothing out: half the cookie, later a quarter. Protein stays at 150 g', 'Weigh in two or three times a week'],
+    money:['Thursday night: 10 minutes with the Safeway app, plan meals around the deals', 'Friday: shop the $5 Friday deals', 'Eat out Saturday night only'],
+    present:['The phone lives on the kitchen counter from dinner till bedtime', 'Start a book. An audiobook in one earbud counts, even on her wake-ups', 'Sunday check-in, with 10 minutes of admin: book it, send it, done'],
+    t:{ weight:196, push:8, pull:0, books:1, sleep:360 } },
+  { ym:'2027-02', title:'Add the fuel', note:'Sleep is better, so now the plan gets its full shape.',
+    body:['The calorie deficit starts: keep tapering portions, protein stays high', 'If the scale stalls for 2–3 weeks, that’s when you start counting calories', 'The full five days: weights Mon and Wed, bike Tue, Fri and Sun', 'Her wake-ups: just a hand on her back, then try a chair by the bed', 'Bike test: same resistance, 20 minutes, note your average heart rate', 'Elbow still sore on push-ups? Get it looked at early'],
+    money:['Keep the Thursday plan and the Friday shop', 'First monthly check: was January’s card paid from paychecks, savings untouched?'],
+    present:['Book two', 'Phone-free dinners with the kids', 'Follow up with one person you’ve been meaning to'],
+    t:{ weight:191, push:10, pull:0, books:2, sleep:375 } },
+  { ym:'2027-03', title:'First checkpoint', note:'185 by the end of the month.',
+    body:['185 by March 31', 'The chair moves a little closer to the door each week', 'Pull-up prep: jump up, lower yourself slowly for 3–5 seconds. 3 sets of 3', 'Push-ups: lower the incline as they get easy', 'Aim for 30 minutes nonstop on the bike'],
+    money:['Card check for February', 'Compare February’s food spending with January'],
+    present:['Book three', 'Sleep target goes up to 6½ hours'],
+    t:{ weight:185, push:12, pull:0, books:3, sleep:390 } },
+  { ym:'2027-04', title:'Halfway on push-ups', note:'',
+    body:['15 push-ups in one go', 'Chair by the door: she settles with you close, not touching', 'Bike test again: lower heart rate at the same effort?', 'Keep losing about a pound a week'],
+    money:['Card check for March. Three months in a row earns a reward'],
+    present:['Book four', 'Book any checkups or follow-ups that came up'],
+    t:{ weight:180, push:15, pull:0, books:4, sleep:390 } },
+  { ym:'2027-05', title:'She’s got it', note:'',
+    body:['Her wake-ups: a quick tuck-in, then she settles on her own', 'Pull-ups: longer lowers, add band-assisted reps if you have a band', '17 push-ups'],
+    money:['Card check for April', 'Plan summer meals around the grill deals'],
+    present:['Book five', 'Phone stays in your pocket at the park and at games'],
+    t:{ weight:175, push:17, pull:0, books:5, sleep:390 } },
+  { ym:'2027-06', title:'Summer checkpoint', note:'170 and your first pull-up.',
+    body:['170 by June 30', 'Your first real pull-up', '20 push-ups'],
+    money:['Card check for May', 'Six-month look at eating out: still Saturdays only?'],
+    present:['Book six: halfway', 'Hold 6½ hours of sleep as summer nights get later'],
+    t:{ weight:170, push:20, pull:1, books:6, sleep:390 } },
+  { ym:'2027-07', title:'Switch to strong', note:'The weight is done. The rest of the year is about getting strong.',
+    body:['Eat at maintenance now, protein stays high', 'Strength is the main thing: a third lift day if you feel good', '2 pull-ups', '22 push-ups'],
+    money:['Card check for June'], present:['Book seven', 'Summer with the kids: phone in the bag'],
+    t:{ weight:170, push:22, pull:2, books:7, sleep:390 } },
+  { ym:'2027-08', title:'Build', note:'',
+    body:['2 clean pull-ups, working toward 3', '24 push-ups', 'Bike test: compare with February'],
+    money:['Card check for July', 'Back-to-school shopping from the sales'], present:['Book eight'],
+    t:{ weight:170, push:24, pull:2, books:8, sleep:390 } },
+  { ym:'2027-09', title:'Back to school', note:'',
+    body:['3 pull-ups', '26 push-ups', 'New school year, same bedtime: bed by 11'],
+    money:['Card check for August', 'Nine-month money look'], present:['Book nine', 'Follow up with the people you said you would'],
+    t:{ weight:170, push:26, pull:3, books:9, sleep:390 } },
+  { ym:'2027-10', title:'Steady', note:'',
+    body:['4 pull-ups on a good day', '28 push-ups'],
+    money:['Card check for September', 'Halloween candy: taper it, don’t ban it'], present:['Book ten'],
+    t:{ weight:170, push:28, pull:4, books:10, sleep:390 } },
+  { ym:'2027-11', title:'Test month', note:'',
+    body:['Go for 30 push-ups in one go', '4 solid pull-ups', 'Holiday food: half portions of the treats, not none'],
+    money:['Card check for October', 'Holiday gifts from the sales, planned early'], present:['Book eleven'],
+    t:{ weight:170, push:30, pull:4, books:11, sleep:390 } },
+  { ym:'2027-12', title:'Finish line', note:'',
+    body:['5 pull-ups', '30 push-ups', 'Look back: weight, sleep, the stairs with the kids'],
+    money:['Card check for November', 'Twelve months of the card paid without touching savings?'], present:['Book twelve', 'Sit down and write 2028'],
+    t:{ weight:170, push:30, pull:5, books:12, sleep:390 } },
+];
+function planIdx(ym) { ym = ym || ymOf(todayKey()); if (ym < PLAN27[0].ym) return -1; const i = PLAN27.findIndex(m => m.ym === ym); return i < 0 ? PLAN27.length - 1 : i; }
+function planMonth(ym) { const i = planIdx(ym); return PLAN27[Math.max(0, i)]; }
+/* Sleep goal for the week a night falls in: 6 h through January, then 6¼, then 6½ from March. */
+function sleepGoalFor(dk) { return dk < PLAN27[0].ym + '-01' ? SLEEP_GOAL_MIN : planMonth(ymOf(dk)).t.sleep; }
+const fmtGoalH = m => (m / 60 % 1 === 0 ? m / 60 : m % 60 === 30 ? Math.floor(m / 60) + '½' : m % 60 === 15 ? Math.floor(m / 60) + '¼' : m % 60 === 45 ? Math.floor(m / 60) + '¾' : (m / 60).toFixed(1)) + ' h';
+
+/* ── state helpers ── */
+function cleanGoals(raw) {
+  const r = raw && typeof raw === 'object' ? raw : {};
+  const isDk = x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x), isYm = x => typeof x === 'string' && /^\d{4}-\d{2}$/.test(x);
+  const map = (o, keyOk, valOk) => { const out = {}; if (o && typeof o === 'object' && !Array.isArray(o)) for (const k of Object.keys(o)) if (keyOk(k) && valOk(o[k])) out[k] = o[k]; return out; };
+  const list = (a, ok) => (Array.isArray(a) ? a : []).filter(x => x && typeof x === 'object' && isDk(x.dk) && ok(x)).slice(-400);
+  const int = (lo, hi) => v => Number.isInteger(v) && v >= lo && v <= hi;
+  const checkins = {};
+  if (r.checkins && typeof r.checkins === 'object') for (const k of Object.keys(r.checkins)) {
+    const c = r.checkins[k]; if (!isDk(k) || !c || typeof c !== 'object') continue;
+    checkins[k] = { phone:['mostly', 'some', 'no'].indexOf(c.phone) >= 0 ? c.phone : null, admin:['done', 'none', 'not'].indexOf(c.admin) >= 0 ? c.admin : null, ts:+c.ts || 0 };
+  }
+  return {
+    nights:map(r.nights, isDk, v => ['slept', 'back', 'stuck'].indexOf(v) >= 0),   // wake-up date -> her night
+    out:map(r.out, isDk, int(0, 14)),                                               // plan week (Monday) -> nights eaten out
+    deals:map(r.deals, isDk, isDk), shop:map(r.shop, isDk, isDk),                   // plan week -> the day you did it
+    checkins,                                                                       // plan week -> { phone, admin, ts }
+    pull:list(r.pull, x => int(0, 100)(x.n)), push:list(r.push, x => int(0, 200)(x.n)),
+    books:list(r.books, x => x.kind === 'start' || x.kind === 'done'),
+    card:map(r.card, isYm, v => v === 'yes' || v === 'no'),                         // month -> card paid from paychecks, savings untouched?
+    bike30:isDk(r.bike30) ? r.bike30 : null,
+    todos:map(r.todos, k => typeof k === 'string' && k.length < 30, isDk),
+    claimed:map(r.claimed, k => typeof k === 'string' && k.length < 30, isDk),
+    seen:(Array.isArray(r.seen) ? r.seen : []).filter(x => typeof x === 'string' && x.length < 30).slice(-200),
+  };
+}
+function gSave() { save(); refresh(); }
+const bestOf = a => a.reduce((m, x) => Math.max(m, x.n), -1);
+function pullBest() { return Math.max(G27.start.pull, bestOf(S.goals.pull)); }
+function pushBest() { return Math.max(G27.start.push, bestOf(S.goals.push)); }
+function booksDone() { return S.goals.books.filter(b => b.kind === 'done' && b.dk >= '2027-01-01').length; }
+function booksAny() { return S.goals.books.length; }
+function weightNow() { const l = latestWeight(); return l ? l.val : null; }
+function weightBest() { const v = Object.values(S.weight.logs).filter(x => typeof x === 'number'); return v.length ? Math.min.apply(null, v) : null; }
+/* Monday of the week a check-in is for: Monday counts back to the week just ended, every other day is this week. */
+function ckWeek() { const t = todayKey(); return parseDk(t).getDay() === 1 ? weekStart(addDays(t, -1)) : weekStart(t); }
+function ckDue() { const dow = parseDk(todayKey()).getDay(); return (dow === 0 || dow === 1 || dow === 6) && !S.goals.checkins[ckWeek()]; }
+/* One week of the micro goals. Her nights and sleep are stored by the morning you woke up, like Sleep. */
+function goalWeek(wk) {
+  const wakes = weekDays(wk).map(dk => addDays(dk, 1)), t = todayKey();
+  const nights = wakes.map(w => S.goals.nights[w] || null);
+  const sw = sleepWeek(wk);
+  return { wk, nights, ownBed:nights.filter(n => n === 'slept' || n === 'back').length, back:nights.filter(n => n === 'back').length, stuck:nights.filter(n => n === 'stuck').length,
+    logged:nights.filter(Boolean).length, out:typeof S.goals.out[wk] === 'number' ? S.goals.out[wk] : null, deals:S.goals.deals[wk] || null, shop:S.goals.shop[wk] || null,
+    checkin:S.goals.checkins[wk] || null, planned:plannedDone(wk), sleepAvg:sw.avg, sleepN:sw.n, sleepGoal:sleepGoalFor(wk), done:addDays(wk, 6) < t };
+}
+function goalWeeks() { const out = [], end = weekStart(todayKey()); for (let w = weekStart(G27.from); w <= end; w = addDays(w, 7)) out.push(goalWeek(w)); return out; }
+function runOf(weeks, ok) { let best = 0, cur = 0; for (const w of weeks) { cur = ok(w) ? cur + 1 : 0; best = Math.max(best, cur); } return best; }
+function cardRun() { let best = 0, cur = 0; for (const m of PLAN27) { cur = S.goals.card[m.ym] === 'yes' ? cur + 1 : 0; best = Math.max(best, cur); } return best; }
+function goalCtx() {
+  const weeks = goalWeeks(), nightVals = Object.values(S.goals.nights);
+  return { weeks, back:nightVals.filter(n => n === 'back').length, bestOwnBedWeek:weeks.reduce((m, w) => Math.max(m, w.ownBed), 0),
+    fullBedRun:runOf(weeks, w => w.ownBed === 7), checkins:Object.keys(S.goals.checkins).length, phoneMostly:Object.values(S.goals.checkins).some(c => c.phone === 'mostly'),
+    shopWeek:weeks.some(w => w.deals && w.shop), outOk:weeks.some(w => w.out != null && w.out <= 1), outRun:runOf(weeks, w => w.out != null && w.out <= 1),
+    sleep6:weeks.some(w => w.sleepN >= 5 && w.sleepAvg >= 360), sleep65Run:runOf(weeks, w => w.sleepN >= 5 && w.sleepAvg >= 390),
+    pull:pullBest(), push:pushBest(), books:booksDone(), booksAny:booksAny(), weightLow:weightBest(), bike30:!!S.goals.bike30,
+    lights10:Object.keys(S.days).some(dk => dk >= G27.lightsFrom && S.days[dk].windDown && ['9:30', '10:00'].indexOf(S.days[dk].windDown.lights) >= 0),
+    cardRun:cardRun(), cardYes:PLAN27.filter(m => S.goals.card[m.ym] === 'yes').length, todos:S.goals.todos };
+}
+/* Milestones: January starter wins pay a pack each (generous on purpose), halfway markers and the finish line pay bigger. */
+const MILESTONES = [
+  { id:'s_bed1', tier:'start', b:'body', label:'First night you went in and got back to your own bed', r:'pack', p:c => [Math.min(c.back, 1), 1] },
+  { id:'s_bed3', tier:'start', b:'body', label:'3 nights in one week in your own bed', r:'pack', p:c => [Math.min(c.bestOwnBedWeek, 3), 3] },
+  { id:'s_bed7', tier:'start', b:'body', label:'A whole week, every night in your own bed', r:'value', p:c => [Math.min(c.bestOwnBedWeek, 7), 7] },
+  { id:'s_sleep6', tier:'start', b:'body', label:'First week averaging 6 hours of sleep', r:'pack', p:c => [c.sleep6 ? 1 : 0, 1] },
+  { id:'s_ckin', tier:'start', b:'present', label:'First Sunday check-in', r:'pack', p:c => [Math.min(c.checkins, 1), 1] },
+  { id:'s_book', tier:'start', b:'present', label:'First book started', r:'pack', p:c => [Math.min(c.booksAny, 1), 1] },
+  { id:'s_book1', tier:'start', b:'present', label:'First book of 2027 finished', r:'pack', p:c => [Math.min(c.books, 1), 1] },
+  { id:'s_lights', tier:'start', b:'present', label:'First wind-down with lights out by 10', r:'pack', p:c => [c.lights10 ? 1 : 0, 1] },
+  { id:'s_phone', tier:'start', b:'present', label:'A week with the phone away around the kids', r:'pack', p:c => [c.phoneMostly ? 1 : 0, 1] },
+  { id:'s_spec', tier:'start', b:'present', label:'Specialist appointments booked', r:'pack', p:c => [c.todos.specialist ? 1 : 0, 1] },
+  { id:'s_shop', tier:'start', b:'money', label:'First Thursday deals plan and Friday shop', r:'pack', p:c => [c.shopWeek ? 1 : 0, 1] },
+  { id:'s_out', tier:'start', b:'money', label:'First week eating out just once', r:'pack', p:c => [c.outOk ? 1 : 0, 1] },
+  { id:'h_185', tier:'half', b:'body', label:'Down to 185', r:'hobby', p:c => [c.weightLow == null ? 0 : Math.max(0, Math.min(15, Math.round(G27.start.weight - c.weightLow))), 15] },
+  { id:'h_push15', tier:'half', b:'body', label:'15 push-ups in one go', r:'value', p:c => [Math.min(c.push, 15), 15] },
+  { id:'h_pull1', tier:'half', b:'body', label:'Your first pull-up', r:'hobby', p:c => [Math.min(c.pull, 1), 1] },
+  { id:'h_bike30', tier:'half', b:'body', label:'30 minutes nonstop on the bike', r:'value', p:c => [c.bike30 ? 1 : 0, 1] },
+  { id:'h_sleep', tier:'half', b:'body', label:'4 weeks in a row averaging 6½ hours', r:'hobby', p:c => [Math.min(c.sleep65Run, 4), 4] },
+  { id:'h_bed4', tier:'half', b:'body', label:'4 weeks in a row, every night in your own bed', r:'hobby', p:c => [Math.min(c.fullBedRun, 4), 4] },
+  { id:'h_out4', tier:'half', b:'money', label:'4 weeks in a row eating out once or less', r:'value', p:c => [Math.min(c.outRun, 4), 4] },
+  { id:'h_card3', tier:'half', b:'money', label:'3 months in a row: card paid, savings untouched', r:'value', p:c => [Math.min(c.cardRun, 3), 3] },
+  { id:'h_book6', tier:'half', b:'present', label:'6 books finished', r:'value', p:c => [Math.min(c.books, 6), 6] },
+  { id:'f_170', tier:'finish', b:'body', label:'Down to 170', r:'grail', p:c => [c.weightLow == null ? 0 : Math.max(0, Math.min(30, Math.round(G27.start.weight - c.weightLow))), 30] },
+  { id:'f_pull5', tier:'finish', b:'body', label:'5 pull-ups', r:'grail', p:c => [Math.min(c.pull, 5), 5] },
+  { id:'f_push30', tier:'finish', b:'body', label:'30 push-ups in one go', r:'hobby', p:c => [Math.min(c.push, 30), 30] },
+  { id:'f_card12', tier:'finish', b:'money', label:'All of 2027: card paid, savings untouched', r:'hobby', p:c => [c.cardYes, 12] },
+  { id:'f_book12', tier:'finish', b:'present', label:'12 books finished', r:'hobby', p:c => [Math.min(c.books, 12), 12] },
+];
+const TIER_NAME = { start:'January starter wins', half:'Halfway markers', finish:'Finish line' };
+function milestoneStates(ctx) { ctx = ctx || goalCtx(); return MILESTONES.map(m => { const [have, need] = m.p(ctx); return Object.assign({}, m, { have, need, done:have >= need, claimed:S.goals.claimed[m.id] || null }); }); }
+function goalPacks() { return S.goals ? milestoneStates().filter(m => m.done && m.r === 'pack').length : 0; }
+function bigRewardsWaiting(ms) { return (ms || milestoneStates()).filter(m => m.done && m.r !== 'pack' && !m.claimed); }
+/* Newly earned milestones get one toast. */
+function goalSweep() {
+  const ms = milestoneStates(), fresh = ms.filter(m => m.done && S.goals.seen.indexOf(m.id) < 0);
+  if (!fresh.length) return;
+  fresh.forEach(m => S.goals.seen.push(m.id)); save();
+  const m = fresh[0];
+  toast(`${m.tier === 'start' ? 'Starter win' : m.tier === 'half' ? 'Halfway marker' : 'Finish line'}! ${m.label} · ${m.r === 'pack' ? 'a pack for Colton to hand over' : REWARD[m.r]}${fresh.length > 1 ? ` (+${fresh.length - 1} more)` : ''}`);
+}
+function goalsBadge() {
+  const dow = parseDk(todayKey()).getDay(), wk = weekStart(todayKey());
+  return ckDue() || bigRewardsWaiting().length > 0 || (dow === 4 && new Date().getHours() >= 17 && !S.goals.deals[wk]);
+}
+
+/* ── actions ── */
+function gNight(i) { const dk = sleepTarget(), v = NIGHT_ANS[i][0]; if (!canLogSleep(dk)) return; if (S.goals.nights[dk] === v) delete S.goals.nights[dk]; else S.goals.nights[dk] = v; gSave(); }
+function gOut(d) { const wk = weekStart(todayKey()), n = Math.max(0, Math.min(14, (S.goals.out[wk] || 0) + d)); S.goals.out[wk] = n; gSave(); }
+function gTick(which) { const wk = weekStart(todayKey()), o = S.goals[which]; if (o[wk]) delete o[wk]; else o[wk] = todayKey(); gSave(); }
+function gTodo(id) { if (S.goals.todos[id]) delete S.goals.todos[id]; else S.goals.todos[id] = todayKey(); gSave(); }
+function gBook(kind) { S.goals.books.push({ dk:todayKey(), kind }); gSave(); toast(kind === 'done' ? `Book finished · ${booksDone()} this year` : 'Book started. Enjoy it'); }
+function gBookUndo() { if (!S.goals.books.length) return; S.goals.books.pop(); gSave(); }
+function gBike() { S.goals.bike30 = S.goals.bike30 ? null : todayKey(); gSave(); }
+function gCard(ym) { const v = S.goals.card[ym]; if (!v) S.goals.card[ym] = 'yes'; else if (v === 'yes') S.goals.card[ym] = 'no'; else delete S.goals.card[ym]; gSave(); }
+function gClaim(id) { S.goals.claimed[id] = todayKey(); gSave(); toast('Handed over. Enjoy it'); }
+function gUnclaim(id) { delete S.goals.claimed[id]; gSave(); }
+
+/* New best: a stepper sheet for pull-ups and push-ups. */
+function openBest(kind) { const cur = kind === 'pull' ? pullBest() : pushBest(); SH = { kind:'best', what:kind, v:cur + 1 }; renderBestSheet(false); }
+function renderBestSheet(inPlace) {
+  const nm = SH.what === 'pull' ? 'Pull-ups' : 'Push-ups', cur = SH.what === 'pull' ? pullBest() : pushBest(), goal = G27.goal[SH.what];
+  openSheet(`<h2>${nm}: new best</h2><p class="hint">Most in one go, good form. Your best so far: <b>${cur}</b> · goal ${goal}.</p>
+    <div class="stepper"><button aria-label="1 less" onclick="bestAdj(-1)">−</button><div class="st-v num">${SH.v}</div><button aria-label="1 more" onclick="bestAdj(1)">+</button></div>
+    <button class="btn primary" onclick="bestSave()">Save ${SH.v} ${nm.toLowerCase()}</button>
+    <button class="btn quiet" onclick="closeSheet()">Not today</button>`, inPlace);
+}
+function bestAdj(d) { SH.v = Math.max(0, Math.min(200, SH.v + d)); renderBestSheet(true); }
+function bestSave() { const k = SH.what, v = SH.v; S.goals[k].push({ dk:todayKey(), n:v }); closeSheet(); gSave(); toast(`Saved: ${v} ${k === 'pull' ? 'pull-ups' : 'push-ups'}`); }
+
+/* The Sunday check-in: review the week, all taps. */
+function openCheckin() {
+  const wk = ckWeek(), c = S.goals.checkins[wk] || {};
+  const t = todayKey(), ym = ymOf(t), prevYm = addMonths(ym, -1), day = +t.slice(8);
+  const cardYm = day <= 10 ? prevYm : day >= dim(ym) - 6 ? ym : null;                 // the card question shows around month end
+  SH = { kind:'checkin', wk, out:typeof S.goals.out[wk] === 'number' ? S.goals.out[wk] : null, phone:c.phone || null, admin:c.admin || null, cardYm:cardYm && cardYm >= PLAN27[0].ym ? cardYm : null, card:null };
+  if (SH.cardYm) SH.card = S.goals.card[SH.cardYm] || null;
+  renderCheckin(false);
+}
+function renderCheckin(inPlace) {
+  const s = SH, w = goalWeek(s.wk), seg = (opts, sel, fn) => `<div class="chips">${opts.map(([v, l]) => `<button class="chip ${sel === v ? 'on' : ''}" onclick="${fn}('${v}')">${l}</button>`).join('')}</div>`;
+  const outs = [0, 1, 2, 3, 4].map(n => [String(n), n === 4 ? '4+' : String(n)]);
+  openSheet(`<h2>Sunday check-in</h2><p class="hint">Week of ${fmtShort(s.wk)}. Look back, then set up the week ahead.</p>
+    <div class="ckweek">
+      <div><b class="num">${w.planned}<small>/5</small></b><span>workouts</span></div>
+      <div><b class="num">${w.sleepAvg == null ? '—' : fmtHM(w.sleepAvg).replace(' ', '')}</b><span>sleep avg</span></div>
+      <div><b class="num">${w.logged ? w.ownBed : '—'}<small>${w.logged ? '/' + w.logged : ''}</small></b><span>own-bed nights</span></div>
+    </div>
+    <div class="q">Nights eaten out this week</div>${seg(outs, s.out == null ? null : String(Math.min(4, s.out)), 'ckOut')}
+    <div class="q">Phone away around the kids?</div>${seg(PHONE_ANS, s.phone, 'ckPhone')}
+    <div class="q">10 minutes of admin: booked it, sent it?</div>${seg(ADMIN_ANS, s.admin, 'ckAdmin')}
+    ${s.cardYm ? `<div class="q">${monthName(s.cardYm).split(' ')[0]}: card paid from paychecks, savings untouched?</div>${seg([['yes', 'Yes'], ['no', 'No']], s.card, 'ckCard')}` : ''}
+    <div class="q">Anything new?</div>
+    <div class="chips"><button class="chip" onclick="ckJump('pull')">Pull-up best</button><button class="chip" onclick="ckJump('push')">Push-up best</button><button class="chip" onclick="ckJump('book')">Finished a book</button></div>
+    <button class="btn primary" ${s.out != null && s.phone && s.admin ? '' : 'disabled'} onclick="ckSave()">Done for the week</button>
+    <p class="hint" style="text-align:center">Next: plan from the Safeway deals on Thursday night.</p>`, inPlace);
+}
+function ckOut(v) { SH.out = +v; renderCheckin(true); }
+function ckPhone(v) { SH.phone = v; renderCheckin(true); }
+function ckAdmin(v) { SH.admin = v; renderCheckin(true); }
+function ckCard(v) { SH.card = v; renderCheckin(true); }
+function ckSaveDraft() { if (SH.out != null) S.goals.out[SH.wk] = SH.out; if (SH.cardYm && SH.card) S.goals.card[SH.cardYm] = SH.card; }
+function ckJump(k) { ckSaveDraft(); save(); if (k === 'book') { closeSheet(); gBook('done'); return; } openBest(k); }
+function ckSave() {
+  const s = SH; if (s.out == null || !s.phone || !s.admin) return;
+  ckSaveDraft(); S.goals.checkins[s.wk] = { phone:s.phone, admin:s.admin, ts:Date.now() };
+  closeSheet(); gSave(); toast('Week reviewed. Nice work');
+}
+
+/* ── Goals tab ── */
+function gBar(pct, mark) { pct = Math.max(0, Math.min(1, pct || 0)); return `<div class="gbar"><i style="width:${Math.round(pct * 100)}%"></i>${mark != null ? `<em style="left:${Math.round(Math.max(0, Math.min(1, mark)) * 100)}%"></em>` : ''}</div>`; }
+function gRow(label, val, pct, mark, sub, tap) {
+  return `<${tap ? `button class="grow tap" onclick="${tap}"` : 'div class="grow"'}><div class="grl"><span>${label}</span><b class="num">${val}</b></div>${gBar(pct, mark)}${sub ? `<div class="grs">${sub}</div>` : ''}</${tap ? 'button' : 'div'}>`;
+}
+function dueHTML() {
+  const t = todayKey(), dow = parseDk(t).getDay(), wk = weekStart(t), out = [];
+  if (ckDue()) out.push(`<button class="btn primary big" onclick="openCheckin()">Sunday check-in</button>`);
+  if (dow === 4 && !S.goals.deals[wk]) out.push(`<button class="btn primary" onclick="gTick('deals')">Planned meals from the Friday deals</button>`);
+  if (dow === 5 && !S.goals.shop[wk]) out.push(`<button class="btn primary" onclick="gTick('shop')">Did the Safeway shop</button>`);
+  return out.length ? `<div class="gdue">${out.join('')}</div>` : '';
+}
+function monthCardHTML() {
+  const i = planIdx(), m = planMonth(), pre = i < 0;
+  const firsts = [['Body', m.body[0]], ['Home & money', m.money[0]], ['Being present', m.present[0]]];
+  const todoLeft = TODOS.filter(([id]) => !S.goals.todos[id]);
+  return `<div class="panel gmonth"><div class="slabel" style="margin-top:0">${pre ? 'Starts January 1' : monthName(m.ym).split(' ')[0] + ' · month ' + (i + 1) + ' of 12'}</div>
+    <h2 class="ph">${esc(m.title)}</h2>${m.note ? `<p class="pn" style="margin-top:0">${esc(m.note)}</p>` : ''}
+    <ul class="glist">${firsts.map(([b, x]) => `<li><b>${b}</b>${esc(x)}</li>`).join('')}</ul>
+    <button class="btn" onclick="openPlan()">The whole plan, month by month ›</button>
+    ${pre || todoLeft.length ? `<div class="slabel">Set up before January</div>${TODOS.map(([id, nm, sub]) => { const on = !!S.goals.todos[id];
+      return `<button class="chk-row${on ? ' on' : ''}" onclick="gTodo('${id}')"><span class="mc-chk${on ? ' on' : ''}">${on ? ICON_CHECK : ''}</span><span class="gtd"><b>${esc(nm)}</b><i>${esc(sub)}</i></span></button>`; }).join('')}` : ''}</div>`;
+}
+function weekCardHTML() {
+  const wk = weekStart(todayKey()), w = goalWeek(wk), c = (on, txt) => `<div class="gchip${on ? ' on' : ''}">${on ? '✓ ' : ''}${txt}</div>`;
+  return `<div class="panel"><h3 class="ph2">This week</h3><div class="gchips">
+      ${c(w.planned >= 5, `Workouts ${w.planned}/5`)}${c(w.sleepAvg != null && w.sleepAvg >= w.sleepGoal, `Sleep ${w.sleepAvg == null ? '—' : fmtHM(w.sleepAvg)}`)}
+      ${c(w.logged > 0 && w.stuck === 0, `Own bed ${w.ownBed}/${w.logged || 0}`)}${c(w.out != null && w.out <= 1, `Ate out ${w.out == null ? 0 : w.out}/1`)}
+      ${c(!!w.deals, 'Thu deals plan')}${c(!!w.shop, 'Fri shop')}${c(!!w.checkin, 'Check-in')}</div>
+    ${w.checkin ? '' : `<button class="inl" onclick="openCheckin()">Do the check-in${ckDue() ? '' : ' early'}</button>`}</div>`;
+}
+function bodyCardHTML() {
+  const m = planMonth(), wn = weightNow(), wb = weightBest(), sw = goalWeek(weekStart(addDays(todayKey(), -1)));
+  const span = G27.start.weight - G27.goal.weight, wPct = wb == null ? 0 : (G27.start.weight - wb) / span, wMark = (G27.start.weight - m.t.weight) / span;
+  return `<div class="panel gcard"><div class="gh"><span class="gic">💪</span><h2 class="ph">Body</h2></div><div class="gfeed">Fed daily by Workout, Protein and Sleep</div>
+    ${gRow('Weight', wn == null ? '— <small>/ 170</small>' : `${wn}<small> / 170</small>`, wPct, wMark, `185 by March · 170 by June · this month: ${m.t.weight}`, 'openWeight()')}
+    ${gRow('Pull-ups', `${pullBest()}<small> / 5</small>`, pullBest() / 5, m.t.pull / 5, `First one by summer · this month: ${m.t.pull || 'prep work'}`, "openBest('pull')")}
+    ${gRow('Push-ups', `${pushBest()}<small> / 30</small>`, pushBest() / 30, m.t.push / 30, `In one go · this month: ${m.t.push}`, "openBest('push')")}
+    ${gRow('Sleep', sw.sleepAvg == null ? `—<small> / ${fmtGoalH(sw.sleepGoal)}</small>` : `${fmtHM(sw.sleepAvg)}<small> / ${fmtGoalH(sw.sleepGoal)}</small>`, sw.sleepAvg == null ? 0 : sw.sleepAvg / G27.goal.sleep, sw.sleepGoal / G27.goal.sleep, `Week average · building to 6½ h`, "setTab('sleep')")}
+    ${gRow('Her nights', `${sw.ownBed}<small> / 7</small>`, sw.ownBed / 7, null, 'Nights in your own bed this week · log it on Sleep', "setTab('sleep')")}
+    <button class="chk-row${S.goals.bike30 ? ' on' : ''}" onclick="gBike()"><span class="mc-chk${S.goals.bike30 ? ' on' : ''}">${S.goals.bike30 ? ICON_CHECK : ''}</span><span class="gtd"><b>30 minutes nonstop on the bike</b><i>Endurance: running around with the kids, up the stairs</i></span></button></div>`;
+}
+function moneyCardHTML() {
+  const wk = weekStart(todayKey()), w = goalWeek(wk), cur = ymOf(todayKey());
+  return `<div class="panel gcard"><div class="gh"><span class="gic">🛒</span><h2 class="ph">Home &amp; money</h2></div><div class="gfeed">Thursday plan, Friday shop, Saturday night out</div>
+    <div class="gout"><div><span>Eaten out this week</span><b class="num">${w.out || 0}<small> / 1</small></b></div><div class="gpm"><button aria-label="One less" onclick="gOut(-1)">−</button><button aria-label="One more" onclick="gOut(1)">+</button></div></div>
+    <button class="chk-row${w.deals ? ' on' : ''}" onclick="gTick('deals')"><span class="mc-chk${w.deals ? ' on' : ''}">${w.deals ? ICON_CHECK : ''}</span><span class="gtd"><b>Thursday: planned meals from the deals</b><i>10 minutes with the Safeway app</i></span></button>
+    <button class="chk-row${w.shop ? ' on' : ''}" onclick="gTick('shop')"><span class="mc-chk${w.shop ? ' on' : ''}">${w.shop ? ICON_CHECK : ''}</span><span class="gtd"><b>Friday: the Safeway shop</b><i>$5 Fridays and the weekend sales</i></span></button>
+    <div class="slabel">Card paid from paychecks, savings untouched</div>
+    <div class="gmonths">${PLAN27.map(m => { const v = S.goals.card[m.ym], open = m.ym <= cur;
+      return `<button class="gm ${v || ''}" ${open ? '' : 'disabled'} aria-label="${monthName(m.ym)}: ${v || 'not set'}" onclick="gCard('${m.ym}')"><span>${'JFMAMJJASOND'[+m.ym.slice(5) - 1]}</span><i>${v === 'yes' ? '✓' : v === 'no' ? '✕' : ''}</i></button>`; }).join('')}</div>
+    <p class="pn">Tap a month: yes, then no, then clear. The check-in asks at month end.</p></div>`;
+}
+function presentCardHTML() {
+  const done = booksDone(), m = planMonth(), started = S.goals.books.length && S.goals.books[S.goals.books.length - 1].kind === 'start';
+  const recent = Object.keys(S.goals.checkins).sort().slice(-4).map(k => S.goals.checkins[k].phone);
+  return `<div class="panel gcard"><div class="gh"><span class="gic">📖</span><h2 class="ph">Being present</h2></div><div class="gfeed">Fed daily by Wind down</div>
+    <div class="grl"><span>Books this year</span><b class="num">${done}<small> / 12 · this month ${m.t.books}</small></b></div>
+    <div class="gbooks">${Array.from({ length:12 }, (_, i) => `<i class="${i < done ? 'on' : i === done && started ? 'half' : ''}"></i>`).join('')}</div>
+    <div class="g2"><button class="btn" onclick="gBook('start')">Started a book</button><button class="btn primary" onclick="gBook('done')">Finished a book</button></div>
+    ${S.goals.books.length ? `<button class="inl" onclick="gBookUndo()">Undo last book entry</button>` : ''}
+    <div class="slabel">Phone away around the kids</div>
+    <div class="gphone">${recent.length ? recent.map(p => `<span class="${p}">${p === 'mostly' ? 'Mostly' : p === 'some' ? 'Some' : p === 'no' ? 'Not really' : '—'}</span>`).join('') : '<span class="none">Comes from the Sunday check-in</span>'}</div>
+    <p class="pn">No late-night Instagram: Wind down's “lights out by” tracks it. Movies are just for fun, no tracking.</p></div>`;
+}
+function milestonesHTML(ms) {
+  return ['start', 'half', 'finish'].map(tier => {
+    const rows = ms.filter(m => m.tier === tier);
+    return `<div class="panel"><h3 class="ph2">${TIER_NAME[tier]}</h3>${tier === 'start' ? '<p class="pn" style="margin:0 0 6px">Easy on purpose. Each one is a pack to get the year rolling.</p>' : ''}
+      ${rows.map(m => `<div class="gms${m.done ? ' done' : ''}"><i class="rv ${m.done ? 'on' : 'off'}"></i><div class="gml"><b>${esc(m.label)}</b><span>${m.done ? (m.r === 'pack' ? 'Earned · added to your packs' : m.claimed ? `Handed over ${fmtShort(m.claimed)}` : 'Earned!') : m.need > 1 ? `${m.have} of ${m.need}` : 'Not yet'}</span></div>
+        ${m.done && m.r !== 'pack' && !m.claimed ? `<button class="gclaim" onclick="gClaim('${m.id}')">${REWARD[m.r]}<small>Hand it over</small></button>` : `<span class="grw ${m.r}">${REWARD[m.r]}</span>`}</div>`).join('')}</div>`;
+  }).join('');
+}
+function goalsTabHTML() {
+  const ms = milestoneStates();
+  return `${dueHTML()}${monthCardHTML()}${weekCardHTML()}${bodyCardHTML()}${moneyCardHTML()}${presentCardHTML()}${milestonesHTML(ms)}
+    <p class="pn" style="text-align:center;color:#e9d6a4;text-shadow:0 1px 2px #000">Three goals are the why. The four habits on Today are the daily stuff that gets you there.</p>`;
+}
+
+/* ── The plan: month by month ── */
+function openPlan() { OV = 'plan'; renderPlanOver(true); }
+function renderPlanOver(first) {
+  const cur = planIdx();
+  const tier = (nm, xs) => `<div class="pl-t"><b>${nm}</b><ul>${xs.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  const tg = t => `<div class="pl-tg"><span>Weight <b>${t.weight}</b></span><span>Push-ups <b>${t.push}</b></span><span>Pull-ups <b>${t.pull}</b></span><span>Books <b>${t.books}</b></span><span>Sleep <b>${fmtGoalH(t.sleep)}</b></span></div>`;
+  setOver(`<div class="bar2"><button class="back" onclick="closeOver()">‹ Back</button><h2>The 2027 plan</h2></div><div class="body">
+    <div class="card"><h3>How it stacks</h3><p class="pn" style="margin:0">One layer at a time. January is sleep first; the calorie deficit and the full five days come in February. Money runs alongside, since it’s mostly planning. If a month goes badly, repeat it instead of piling on the next layer.</p>
+      <p class="pn">Targets are where you’d like to be by the end of each month. Weight: 185 by March, 170 by June, then the rest of the year is about getting strong.</p></div>
+    ${PLAN27.map((m, i) => `<div class="card pl-m${i === cur ? ' cur' : ''}${i < cur ? ' past' : ''}" id="pl${i}"><div class="pl-h"><span>${monthName(m.ym).split(' ')[0]}</span><b>${esc(m.title)}</b>${i === cur ? '<em>Now</em>' : ''}</div>
+      ${m.note ? `<p class="pn" style="margin:2px 0 6px">${esc(m.note)}</p>` : ''}${tg(m.t)}${tier('Body', m.body)}${tier('Home & money', m.money)}${tier('Being present', m.present)}</div>`).join('')}
+    <p class="small muted" style="text-align:center">Rewards: workouts earn packs, milestones earn the bigger stuff. See the Goals tab.</p></div>`, first);
+  if (first && cur > 0) setTimeout(() => { const el = document.getElementById && document.getElementById('pl' + cur); if (el && el.scrollIntoView) el.scrollIntoView({ block:'start' }); }, 50);
+}
+
 /* ── Today / render / refresh ── */
-let OV = null;   // which full-screen page is open: 'protein' | 'history' | 'study' | 'weight' | 'larder' | 'backup' | null
-function tabHTML() { return ({ today:todayHTML, workout:workoutTabHTML, sleep:sleepTabHTML, rewards:rewardsTabHTML })[TAB](); }
+let OV = null;   // which full-screen page is open: 'protein' | 'history' | 'study' | 'weight' | 'larder' | 'backup' | 'plan' | null
+function tabHTML() { return ({ today:todayHTML, workout:workoutTabHTML, sleep:sleepTabHTML, goals:goalsTabHTML, rewards:rewardsTabHTML })[TAB](); }
 function render() {
   const m = document.querySelector && document.querySelector('#tabMain'), top = m ? m.scrollTop : 0, same = m && m.getAttribute && m.getAttribute('data-tab') === TAB;
   _litNext = new Set();
@@ -2228,6 +2617,7 @@ function render() {
 }
 function refresh() {
   closeMonths();
+  goalSweep();
   render();
   if (OV === 'protein') renderProteinOver();
   else if (OV === 'history' && typeof renderHistoryOver === 'function') renderHistoryOver();
@@ -2235,6 +2625,7 @@ function refresh() {
   else if (OV === 'weight') renderWeightOver();
   else if (OV === 'larder') renderLarderOver();
   else if (OV === 'backup') renderBackupOver();
+  else if (OV === 'plan') renderPlanOver();
 }
 
 function calendarCells(ym) {
