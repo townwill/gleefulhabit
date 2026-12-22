@@ -94,7 +94,7 @@ def pal():
       wood=mat('wd3',(150,92,48),.55,bump=.4,bscale=22,var=.25),snow=mat('sb3',(246,250,255),.8,bump=.4,bscale=22,sss=.2,emit=.05),cr=mat('cred',(214,24,34),.15,coat=1),cw=mat('cwhite',(248,244,240),.15,coat=1),
       wt=mat('ew3',(252,252,250),.12,coat=1),pu=mat('ep3',(14,16,18),.05,coat=1),hi=mat('eh3',(255,255,255),.2,emit=2.2),ln=mat('el3',(74,38,24),.6),lf=mat('holly',(26,104,50),.35,coat=.6),br=mat('berry',(214,20,32),.12,coat=1))
 def elf3(p=(0,0,0),s=1,rot=0,lv=0,act=0,sway=0,ammo=True,blink=False,spin=0,hair=1):
-    """Snowball elf, "Big Jaw": wide jaw, hat pulled low, cocky grin. lv 0 throws by hand, 1 slingshot, 2 launcher, 3 gatling. act 0 = ready, 1 = just fired. No stand: he stands right on the snow (Will)."""
+    """Mouthy, the snowball elf: wide jaw, hat pulled low, cocky grin. lv 0 throws by hand, 1 slingshot, 2 launcher, 3 gatling. act 0 = ready, 1 = just fired. No stand: he stands right on the snow (Will)."""
     e=empty(p,None,s); e['ch']=1; c_=pal(); gr,gr2,red,cream,hr,wool,lea,gold,wood,snow,cr,cw,wt,pu,hi,ln=[c_[k] for k in 'gr gr2 red cream hr wool lea gold wood snow cr cw wt pu hi ln'.split()]
     skin=mat('skin3',(244,188,152),.5,sss=.3); b=empty((0,0,0),e); b.rotation_euler.z=rot
     for x in(-1,1):       # stumpy striped legs, big boots
@@ -122,11 +122,11 @@ def elf3(p=(0,0,0),s=1,rot=0,lv=0,act=0,sway=0,ammo=True,blink=False,spin=0,hair
         for fx,fz in((.175,-.045),(.205,-.052),(.187,-.068)): ball((x*fx,F.y(x*fx,fz)-.001,fz),(.0075,.004,.0075),mat('fr3',(206,126,90),.8),h,seg=8)
     ball((.004,F.y(0,-.015)-.025,-.018),(.074,.062,.056),mat('ns3',(236,148,118),.42,sss=.35),h)
     # lopsided toothy grin
-    lo=lambda x:-.168+.30*(x-.02)**2*8*.62+.10*x*(x>0); hi_=lambda x:-.088+1.1*(x-.02)**2*.55+.14*x; X0,X1=-.155,.205
+    lo=lambda x:-.160+1.9*(x-.02)**2+.10*x*(x>0); hi_=lambda x:-.096+.9*(x-.02)**2+.14*x; X0,X1=-.112,.150
     end=lambda f,g:lambda x:(f(x)+g(x))/2+(f(x)-g(x))/2*min(1,(min(x-X0,X1-x)/.05+.0))**.6 if X0<x<X1 else (f(x)+g(x))/2
     A,B=end(lo,hi_),end(hi_,lo); patch(F,X0,X1,A,B,mat('th3',(252,249,240),.2,coat=1),h,off=.007)
-    xs=[X0+(X1-X0)*i/24 for i in range(25)]; tube([V((x,F.y(x,B(x))-.007,B(x))) for x in xs],.0095,ln,h); tube([V((x,F.y(x,A(x))-.007,A(x))) for x in xs],.0095,ln,h)
-    for x in(-.075,-.012,.055,.12): tube([V((x,F.y(x,A(x))-.0085,A(x))),V((x,F.y(x,B(x))-.0085,B(x)))],.0042,ln,h)
+    xs=[X0+(X1-X0)*i/24 for i in range(25)]; tube([V((x,F.y(x,B(x))-.007,B(x))) for x in xs],.008,ln,h); tube([V((x,F.y(x,A(x))-.007,A(x))) for x in xs],.008,ln,h)
+    for x in(-.052,-.004,.046,.095): tube([V((x,F.y(x,A(x))-.0085,A(x))),V((x,F.y(x,B(x))-.0085,B(x)))],.0042,ln,h)
     tube([V((X1-.004,F.y(X1-.004,B(X1)+.02)-.003,B(X1)-.02)),V((X1+.012,F.y(X1+.012,B(X1))-.003,B(X1)+.004)),V((X1+.01,F.y(X1+.01,B(X1)+.03)-.003,B(X1)+.03))],[.004,.008,.004],ln,h)
     Form([(-.12,.17,.10,2.4,0),(.06,.21,.13,2.4,0),(.15,.2,.13,2.3,0)]).mesh(hr,h).location=(0,.10,0)
     # hat pulled down to the brows
@@ -158,7 +158,7 @@ def elf3(p=(0,0,0),s=1,rot=0,lv=0,act=0,sway=0,ammo=True,blink=False,spin=0,hair
         box(pq,(.10,.035,.07),lea,b,bev=.014)
         if ammo and act<.5: sbl(pq+V((0,-.055,.01)),.085)
     if lv>=2:
-        k=.10*act; g=empty((.09,-.27+k,.40),b); g.scale=(1.18,)*3; g.rotation_euler=(-.08-.08*act,0,.10); A=lambda q:V(g.location)+g.rotation_euler.to_matrix()@(V(q)*1.18)
+        k=.10*act; g=empty((.09,-.28+k,.365),b); g.scale=(1.18,)*3; g.rotation_euler=(-.08-.08*act,0,.10); A=lambda q:V(g.location)+g.rotation_euler.to_matrix()@(V(q)*1.18)
         arm(-1,(-.28,-.14,.36),A((-.10,-.08,-.02))); arm(1,(.34,.0,.37),A((.105,.05,-.03)))
         Y=lambda q,r1,r2,l,m,n=32:cone(q,r1,r2,l,m,g,rot=(pi/2,0,0),seg=n)
         box((0,.1,-.02),(.07,.16,.09),wood,g,bev=.025); Y((0,.03,0),.085,.085,.12,gold)
@@ -170,14 +170,14 @@ def elf3(p=(0,0,0),s=1,rot=0,lv=0,act=0,sway=0,ammo=True,blink=False,spin=0,hair
             sp=empty((0,-.05,0),g); sp.rotation_euler=(pi/2,0,0); r=empty((0,0,0),sp); r.rotation_euler.z=spin
             for i in range(6): a=i/6*2*pi; cone((.078*cos(a),.078*sin(a),.15),.036,.036,.36,cr if i%2 else cw,r,seg=20); donut((.078*cos(a),.078*sin(a),.33),.032,.009,gold,r,n=18); ball((.078*cos(a),.078*sin(a),.325),.027,snow,r,seg=12)
             for z in(.02,.26): donut((0,0,z),.118,.017,gold,r)
-        hy,hz=-.06,.115; cone((0,hy,hz),.045,.10,.07,gold,g,seg=32); donut((0,hy,hz+.035),.098,.012,gold,g)
-        for q in((-.045,hy-.02,.155),(.045,hy-.02,.155),(0,hy+.045,.155),(0,hy,.195)): ball(q,.044,snow,g,lump=.1,seg=18)
+        hy,hz=-.07,.09; cone((0,hy,hz),.045,.10,.07,gold,g,seg=32); donut((0,hy,hz+.035),.098,.012,gold,g)
+        for q in((-.045,hy-.02,.122),(.045,hy-.02,.122),(0,hy+.045,.122),(0,hy-.005,.155)): ball(q,.044,snow,g,lump=.1,seg=18)
     return e
-def blocky(p=(0,0,0),s=1,rot=0,lv=0,act=0,sway=0,blink=False):
-    """Candy crusher, "Blocky": a carved, painted wooden toy. lv 0 giant mint, 1 peppermint stick, 2 lollipop, 3 candy cane, each bigger. act 0 = wound up, 1 = slammed down."""
+def robot(p=(0,0,0),s=1,rot=0,lv=0,act=0,sway=0,blink=False):
+    """Elf Robot 5000: a tin robot the elves built in the workshop, crushes baddies with candy. lv 0 giant mint, 1 peppermint stick, 2 lollipop, 3 candy cane, each bigger. act 0 = wound up, 1 = slammed down."""
     e=empty(p,None,s); e['ch']=1; c_=pal(); gold,lea,cr,cw,hi,pu=[c_[k] for k in 'gold lea cr cw hi pu'.split()]; b=empty((0,0,0),e); b.rotation_euler.z=rot
-    pt=lambda n,c,v=.10:mat(n,c,.42,bump=.16,bscale=13,var=v,coat=.35)      # satin toy paint over wood
-    G,G2,R,SK,HR,WH,DK,CR_=pt('pg',(36,128,60)),pt('pg2',(18,74,40)),pt('pr',(202,30,38)),pt('psk',(238,184,140)),pt('phr',(172,78,30)),pt('pw',(248,244,234),.03),pt('pdk',(40,28,24)),pt('pck',(232,112,92))
+    pt=lambda n,c,v=.05:mat(n,c,.32,bump=.05,bscale=9,var=v,coat=.7)      # glossy tin-toy enamel
+    G,G2,R,SK,HR,WH,DK,CR_=pt('pg',(28,120,56)),pt('pg2',(18,74,40)),pt('pr',(202,30,38)),mat('tin',(196,204,216),.3,metal=.92,bump=.06,bscale=30,var=.06),mat('brs',(214,150,62),.3,metal=1,bump=.05,bscale=20),pt('pw',(248,244,234),.03),pt('pdk',(40,28,24)),pt('pck',(232,112,92))
     def blk(q,bot,top,h,m,par,rot=(0,0,0),bev=.022):
         """tapered block, q = centre of its base"""
         def f(bm):
@@ -190,12 +190,21 @@ def blocky(p=(0,0,0),s=1,rot=0,lv=0,act=0,sway=0,blink=False):
         def f(bm):
             A=[bm.verts.new((x,y-d/2,z)) for x,z in pts]; C=[bm.verts.new((x,y+d/2,z)) for x,z in pts]; n=len(pts); bm.faces.new(A); bm.faces.new(C[::-1]); [bm.faces.new((A[i],C[i],C[(i+1)%n],A[(i+1)%n])) for i in range(n)]; bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
         o=link(mkbm(f),'prism',m,par,smooth=True); k=o.modifiers.new('b','BEVEL'); k.width=.014; k.segments=3; o.modifiers.new('w','WEIGHTED_NORMAL'); return o
+    st=mat('tin2',(120,128,144),.35,metal=.95); rub=mat('bel',(46,48,56),.55,coat=.2); led=mat('led',(20,190,255),.3,emit=1.5); amber=mat('amb',(255,140,10),.3,emit=1.3); redl=mat('redl',(255,16,12),.2,emit=.9,coat=1); glass=mat('scr',(14,20,28),.12,coat=1)
+    def rivet(q,par,r=.0125): ball(q,(r,r*.7,r),HR,par,seg=12)
     for x in(-1,1):
         for i in range(4): blk((x*.11,0,.09+.035*i),(.13,.13),(.13,.13),.036,R if i%2 else WH,b,bev=.005)
-        blk((x*.118,-.045,0),(.19,.29),(.17,.25),.105,G2,b)
+        blk((x*.118,-.045,0),(.19,.29),(.17,.25),.105,G2,b); blk((x*.118,-.187,.004),(.15,.03),(.15,.03),.04,SK,b,bev=.008)
+        for d in(-.055,.055): rivet((x*.118+d,-.183,.072),b,.011)
     sq=1-.05*act
     blk((0,0,.20),(.48,.34),(.36,.27),.36*sq,G,b,bev=.028); blk((0,0,.195),(.50,.36),(.49,.35),.045,WH,b,bev=.012); blk((0,0,.315),(.462,.336),(.446,.326),.062,lea,b,bev=.01); blk((0,-.168,.30),(.12,.03),(.12,.03),.092,gold,b,bev=.01); blk((0,-.178,.323),(.068,.03),(.068,.03),.046,lea,b,bev=.004)
-    for z in(.42,.49): blk((0,-.155+(z-.42)*.1,z),(.036,.03),(.036,.03),.036,gold,b,bev=.006)
+    # chest: brass name plate, rivets, row of lamps; big wind-up key on the back
+    pl=empty((0,-.158,.455*sq),b); pl.rotation_euler=(-.095,0,0); blk((0,-.004,-.052),(.262,.024),(.262,.024),.104,HR,pl,bev=.012); blk((0,-.012,-.042),(.238,.02),(.238,.02),.084,glass,pl,bev=.008)
+    cu=bpy.data.curves.new('t','FONT'); cu.body='5000'; cu.size=.098; cu.align_x='CENTER'; cu.align_y='CENTER'; cu.extrude=.004; cu.offset=.0022; tx=bpy.data.objects.new('t',cu); bpy.context.scene.collection.objects.link(tx); cu.materials.append(amber); tx.parent=pl; tx.location=(0,-.026,0); tx.rotation_euler=(pi/2,0,0)
+    for x in(-1,1):
+        for z,d in((.255,.215),(.40,.185),(.52,.165)): rivet((x*d,-.168+(z-.25)*.10,z*sq),b)
+    for x,m in((-.15,redl),(.15,led)): ball((x,-.172,.268),(.021,.014,.021),m,b,seg=16); donut((x,-.168,.268),.024,.006,HR,b,rot=(pi/2,0,0),n=20)
+    ky=empty((0,.17,.44),b); ky.rotation_euler=(0,.5+sway*.5,0); cone((0,.05,0),.022,.022,.12,HR,ky,rot=(pi/2,0,0)); [donut((x*.075,.115,0),.058,.018,HR,ky,rot=(pi/2,0,0),n=28) for x in(-1,1)]
     h=empty((0,-.01,.555*sq+.01),b); h.rotation_euler=(-.02+.02*sin(sway)+.10*act,.03*sin(sway),0)
     blk((0,0,0),(.47,.38),(.455,.37),.44,SK,h,bev=.03); fy=-.19
     # nutcracker jaw: a separate block that drops open on the hit
@@ -204,21 +213,28 @@ def blocky(p=(0,0,0),s=1,rot=0,lv=0,act=0,sway=0,blink=False):
     for i in range(5): blk((-.0925+.04625*i,fy-.024,.094),(.042,.02),(.042,.02),.044,WH,h,bev=.006)
     for x in(-1,1):
         blk((x*.137,fy-.002,-.012),(.014,.03),(.014,.03),.10,DK,h,bev=.002)
-        blk((x*.108,fy-.004,.205),(.118,.03),(.118,.03),.115,WH,h,bev=.012)
-        if blink: blk((x*.108,fy-.014,.25),(.10,.02),(.10,.02),.018,DK,h,bev=.004)
-        else: blk((x*.108+.006,fy-.014,.213),(.07,.02),(.07,.02),.092,pu,h,bev=.01); blk((x*.108-.012,fy-.026,.266),(.024,.008),(.024,.008),.026,hi,h,bev=.003); blk((x*.108+.024,fy-.026,.224),(.012,.008),(.012,.008),.013,hi,h,bev=.002)
-        blk((x*.11,fy-.022,.325),(.14,.03),(.14,.03),.036,HR,h,rot=(0,x*(-.20) if x>0 else .20,0),bev=.008)
-        cone((x*.178,fy-.006,.155),.036,.036,.012,CR_,h,rot=(pi/2,0,0),seg=36)
-        blk((x*.225,-.05,.13),(.05,.17),(.06,.2),.26,HR,h,bev=.012)
+        blk((x*.108,fy-.002,.200),(.150,.03),(.150,.03),.128,HR,h,bev=.014); blk((x*.108,fy-.010,.210),(.126,.03),(.126,.03),.108,glass,h,bev=.01)
+        if blink: blk((x*.108,fy-.02,.255),(.085,.016),(.085,.016),.016,led,h,bev=.004)
+        else: blk((x*.108+.004,fy-.02,.226),(.066,.016),(.066,.016),.076,led,h,bev=.012); blk((x*.108-.010,fy-.030,.270),(.024,.008),(.024,.008),.024,hi,h,bev=.004)
+        blk((x*.11,fy-.022,.325),(.145,.034),(.145,.034),.036,G2,h,rot=(0,x*(-.20) if x>0 else .20,0),bev=.008)
+        ball((x*.180,fy-.004,.148),(.034,.02,.034),redl,h,seg=20); donut((x*.180,fy-.002,.148),.037,.009,HR,h,rot=(pi/2,0,0),n=24)
+        for z in(.035,.375): rivet((x*.205,fy-.002,z),h)
+        cone((x*.137,fy-.012,.045-j*.5),.02,.02,.03,HR,h,rot=(pi/2,0,0),seg=6,smooth=False)
+        cone((x*.25,.045,.225),.075,.062,.06,HR,h,rot=(0,x*pi/2,0),seg=6,smooth=False)
         prism([(x*.23,.165),(x*.34,.20),(x*.47,.335),(x*.36,.31),(x*.23,.275)],.07,SK,h,.045); prism([(x*.255,.19),(x*.335,.215),(x*.405,.285),(x*.34,.275),(x*.255,.25)],.03,CR_,h,.018)
-    blk((0,fy-.02,.165),(.074,.075),(.05,.05),.085,CR_,h,bev=.012); blk((0,.13,.08),(.45,.14),(.45,.14),.32,HR,h,bev=.02)
+    cone((0,fy-.03,.195),.038,.034,.05,HR,h,rot=(pi/2,0,0),seg=6,smooth=False); blk((0,.186,.10),(.30,.03),(.30,.03),.24,st,h,bev=.01)     # hex-bolt nose, back panel
+    for i in range(4): blk((0,.20,.13+.05*i),(.24,.02),(.24,.02),.018,rub,h,bev=.004)
     H=empty((0,0,.40),h); w=.04*sin(sway+1)
     blk((0,0,-.03),(.55,.46),(.55,.46),.105,WH,H,bev=.026); blk((0,0,.06),(.47,.38),(.33,.28),.23,G,H,bev=.026)
-    a1=empty((.02,0,.275),H); a1.rotation_euler=(0,.62+w,0); blk((0,0,-.05),(.31,.265),(.215,.19),.23,G,a1,bev=.024); a2=empty((.0,0,.17),a1); a2.rotation_euler=(0,1.05+w,0); blk((0,0,-.05),(.20,.18),(.12,.11),.22,G,a2,bev=.02); blk((0,0,.155),(.125,.125),(.125,.125),.12,WH,a2,bev=.02)
+    a1=empty((.02,0,.275),H); a1.rotation_euler=(0,.62+w,0); blk((0,0,-.05),(.31,.265),(.215,.19),.23,G,a1,bev=.024); a2=empty((.0,0,.17),a1); a2.rotation_euler=(0,1.05+w,0); blk((0,0,-.05),(.20,.18),(.12,.11),.22,G,a2,bev=.02); cone((0,0,.18),.05,.05,.05,HR,a2,seg=24); ball((0,0,.245),(.062,.062,.068),redl,a2)
     prism([(-.225,.0),(-.185,.05),(-.115,.045),(-.13,.005),(-.18,-.02)],.03,c_['lf'],H,-.235); prism([(-.055,.055),(-.095,.05),(-.115,.012),(-.075,-.005),(-.045,.02)],.03,c_['lf'],H,-.235)
     for d,z in((-.018,.0),(.02,.004),(.0,.034)): blk((-.115+d,-.25,z-.01),(.032,.03),(.032,.03),.03,cr,H,bev=.009)
     def arm(x,el,hd,g=.135):
-        bar((x*.17,0,.47*sq),el,.125,G); d=(V(hd)-V(el)).normalized(); bar(V(el)-d*.045,hd,.118,G); bar(V(hd)-d*.02,V(hd)+d*.035,.15,WH,.012); m=V(hd)+d*.09; o=bar(m-d*.062,m+d*.07,g,R,.024); return m
+        A0=V((x*.17,0,.47*sq)); ball(A0+V((x*.045,0,.0)),.085,SK,b); L_=densify([A0+V((x*.05,0,0)),A0.lerp(V(el),.6)+V((x*.03,0,-.01)),V(el)],7)      # ball shoulder, bellows
+        tube(L_,.042,rub,b)
+        for i,p0 in enumerate(L_[1:-1]):
+            q_=donut(p0,.048,.015,rub if i%2 else st,b,n=22); q_.rotation_mode='QUATERNION'; q_.rotation_quaternion=(L_[i+2]-L_[i]).to_track_quat('Z','Y')
+        d=(V(hd)-V(el)).normalized(); bar(V(el)-d*.045,hd,.118,G); bar(V(hd)-d*.02,V(hd)+d*.035,.15,WH,.012); m=V(hd)+d*.09; o=bar(m-d*.062,m+d*.07,g,R,.024); return m
     def hold(m,d):   # the weapon's own axis: z runs up the handle
         w_=empty(m,b); w_.rotation_mode='QUATERNION'; w_.rotation_quaternion=V(d).to_track_quat('Z','Y'); return w_
     arm(-1,(-.32,.0,.36),(-.25,-.13,.30))        # fist on hip
