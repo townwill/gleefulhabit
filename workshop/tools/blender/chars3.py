@@ -522,23 +522,43 @@ def notsanta(p=(0,0,0),s=1,rot=0,ph=None,sway=0):
         for i in range(4): cone((0,0,-.145+.036*i),.062,.062,.037,mat('ns1',(196,186,70),.7) if i%2 else mat('ns2',(62,54,72),.7),L,seg=24)
         Form([(0,.105,.17,2.8,-.05),(.04,.115,.18,2.8,-.055),(.10,.10,.15,2.6,-.04),(.16,.09,.10,2.3,0),(.20,.092,.095,2.2,0)]).mesh(LE,L).location=(x*.01,0,-.26); donut((x*.01,0,-.06),.088,.028,FR,L,n=28)
     B=empty((0,0,0 if ph is None else .03*abs(ct)),b); B.rotation_euler=(.02,.035*ct,.05*st)
-    C=Form([(.20,.44,.37,2.4,0),(.28,.455,.385,2.4,0),(.55,.475,.41,2.4,-.005),(.85,.485,.42,2.4,-.01),(1.15,.485,.42,2.4,-.012),(1.45,.455,.39,2.4,-.008),(1.68,.38,.32,2.4,0),(1.83,.27,.23,2.3,0),(1.90,.15,.14,2.2,0)]); C.mesh(RD,B,M=110); g=lambda x,z,o=.004:V((x,C.y(x,z)-o,z))
-    Form([(.155,.44,.37,2.4,0),(.17,.485,.415,2.4,0),(.225,.50,.43,2.4,0),(.28,.485,.415,2.4,0),(.295,.44,.38,2.4,0)]).mesh(FR,B,N=130)
-    bz=.955; Form([(bz-.05,.482,.417,2.4,-.01),(bz-.04,.494,.429,2.4,-.01),(bz+.04,.494,.429,2.4,-.01),(bz+.05,.482,.417,2.4,-.01)]).mesh(LE,B); y=C.y(0,bz); box((-.03,y-.027,bz),(.20,.037,.155),GD,B,rot=(0,.10,0),bev=.017); box((-.03,y-.038,bz),(.125,.037,.09),LE,B,rot=(0,.10,0),bev=.006)
-    # the coat won't close: the middle elf looks out of the top gap, only the bottom one's eyes show in the lower one. All three are the same size.
-    oval=lambda cx,cz,rx,rz,sg:lambda x:cz+sg*rz*math.sqrt(max(0,1-((x-cx)/rx)**2)); mz,rx_,rz_=1.325,.315,.255
-    patch(C,-rx_,rx_,oval(0,mz,rx_+.001,rz_,-1),oval(0,mz,rx_+.001,rz_,1),DK,B,off=.005,n=60,k=24); hm=grab(.86,(0,-.275,mz+.045),(-.04,-.08,.05))
-    for o in list(hm.children):
-        if o.type=='CURVE' and max(abs(q.co.x) for q in o.data.splines[0].points)>.36: bpy.data.objects.remove(o)
-    [bpy.data.objects.remove(o) for o in list(hm.children) if o.name.startswith('donut')]
-    tube([g(rx_*cos(t),mz+rz_*sin(t),.012) for t in [i/36*2*pi for i in range(37)]],.034,FR,B)
-    ez_=.60; patch(C,-.215,.195,oval(-.01,ez_,.206,.092,-1),oval(-.01,ez_,.206,.092,1),DK,B,off=.006,n=46,k=12); tube([g(-.01+.208*cos(t),ez_+.096*sin(t),.008) for t in [i/28*2*pi for i in range(29)]],.016,RD,B)
-    for x in(-.095,.075): ball(g(x,ez_,.010),(.060,.022,.050),mat('neye',(248,240,196),.15,coat=1),B); ball(g(x+.008,ez_-.004,.029),(.028,.011,.031),mat('niris',(222,158,20),.15,coat=1),B); ball(g(x+.008,ez_-.004,.036),(.014,.009,.018),mat('ep3',(14,16,18),.05,coat=1),B); ball(g(x-.004,ez_+.012,.043),(.007,.004,.008),mat('eh3',(255,255,255),.2,emit=2.2),B,seg=10); tube([g(x-.062,ez_+.052-(.026 if x>0 else 0),.032),g(x+.062,ez_+.052-(.026 if x<0 else 0),.032)],.016,mat('hairN',(40,36,42),.6),B)
-    for z_,x in((.775,-.02),(.42,.0)): ball(g(x,z_,.008),(.034,.02,.034),GD,B,seg=20)
-    pu_=mat('nb',(92,52,134),.95,bump=.35,bscale=70,sheen=.35); sk_=mat('nskin3',(218,176,138),.6,sss=.2,var=.10,bscale=14)      # an extra hand gives the game away
-    tube([V((.33,-.24,1.17)),V((.43,-.38,1.12)),V((.45,-.46,1.20))],[.062,.064,.060],pu_,B); m=V((.455,-.485,1.275)); ball(m,.066,GL,B); [tube([m+V((-.036+.024*i,-.012,.045)),m+V((-.044+.029*i,-.022,.10+.012*(i in(1,2)))) ],[.0165,.013],sk_,B) for i in range(4)]; tube([m+V((-.05,-.02,.0)),m+V((-.09,-.03,.045))],[.019,.014],sk_,B)
+    C=Form([(.20,.44,.37,2.4,0),(.28,.455,.385,2.4,0),(.55,.475,.41,2.4,-.005),(.85,.485,.42,2.4,-.01),(1.15,.485,.42,2.4,-.012),(1.45,.455,.39,2.4,-.008),(1.68,.38,.32,2.4,0),(1.83,.27,.23,2.3,0),(1.90,.15,.14,2.2,0)])
+    # the coat hangs half open, collar to hem, only the belt holds it: all three elves show, standing on each other's heads. Same size, three of them.
+    gap=_pc([.15,.30,.55,.80,.955,1.10,1.30,1.50,1.70,1.83,1.90],[.325,.325,.315,.265,.235,.27,.30,.265,.17,.08,.04]); LN=mat('sline',(84,14,24),.9,bump=.2,bscale=60)
+    def shell(F,m,z0,z1,M,N=120,pad=0,th=.03):
+        def f(bm):
+            pr=None
+            for j in range(M+1):
+                z=z0+(z1-z0)*j/M; rx,ry,n,o=F.at(z); al=math.acos(min(.98,(float(gap(z))+pad)/rx)**(n/2)); rg=[]
+                for i in range(N+1):
+                    t=-al+(pi+2*al)*i/N; c,q=cos(t),sin(t); x=rx*math.copysign(abs(c)**(2/n),c); y_=o+ry*math.copysign(abs(q)**(2/n),q); k=max(0,1-min(i,N-i)/14)**2; rg.append(bm.verts.new((x*(1+.03*k),y_-.035*k,z)))      # edges flare outward
+                if pr: [bm.faces.new((pr[i],pr[i+1],rg[i+1],rg[i])) for i in range(N)]
+                pr=rg
+        o=link(mkbm(f),'shell',m,B); o.data.materials.append(LN); q=o.modifiers.new('t','SOLIDIFY'); q.thickness=th; q.offset=-1; q.material_offset=1 if m is RD else 0; return o
+    shell(C,RD,.20,1.90,110)
+    shell(Form([(.155,.44,.37,2.4,0),(.17,.485,.415,2.4,0),(.225,.50,.43,2.4,0),(.28,.485,.415,2.4,0),(.295,.44,.38,2.4,0)]),FR,.155,.295,20,130,.0)
+    ed=lambda x,z,o=.035:V((x*float(gap(z))*1.03,C.y(float(gap(z)),z)-o,z))
+    for x in(-1,1):
+        tube([ed(x,.20+(1.80-.20)*i/30) for i in range(31)],.040,FR,B)      # fur edging
+        for z_ in(.46,.70,1.20,1.42):      # buttons one side, empty loops the other
+            xx=x*(float(gap(z_))+.085); y=C.y(xx,z_)
+            if x>0: ball((xx,y-.012,z_),(.030,.018,.030),GD,B,seg=20)
+            else: tube([V((xx+.02,y-.012,z_+.016)),V((xx-.03,y-.016,z_+.018)),V((xx-.045,y-.012,z_)),V((xx-.03,y-.016,z_-.018)),V((xx+.02,y-.012,z_-.016))],.007,GD,B)
+    bz=.955; Form([(bz-.05,.487,.467,2.4,-.04),(bz-.04,.503,.488,2.4,-.04),(bz+.04,.503,.488,2.4,-.04),(bz+.05,.487,.467,2.4,-.04)]).mesh(LE,B); y=-.530; box((-.03,y-.027,bz),(.20,.037,.145),GD,B,rot=(0,.10,0),bev=.017); box((-.03,y-.038,bz),(.125,.037,.08),LE,B,rot=(0,.10,0),bev=.006)
+    pu_=mat('nb',(92,52,134),.95,bump=.35,bscale=70,sheen=.35); sk_=mat('nskin3',(218,176,138),.6,sss=.2,var=.10,bscale=14); hr_=mat('hairN',(40,36,42),.6,bump=.4,bscale=26); gr2_=mat('nb2',(46,36,58),.95,bump=.35,bscale=70,sheen=.35,var=.14)
+    for zb_,zt_ in((.20,.42),(.93,1.18),(1.62,1.85)): Form([(zb_,.27,.20,2.6,-.06),((zb_+zt_)/2,.255,.19,2.7,-.06),(zt_,.17,.14,2.4,-.06)]).mesh(pu_,B)
+    for hz_,sc,look in((.545,(.88,.88,.80),(-.10,.09,.12)),(1.305,(.86,)*3,(-.04,-.09,-.06))):
+        hm=grab(1,(0,-.185,hz_),look); hm.scale=sc
+        for o in list(hm.children):
+            if o.name.startswith('donut') or (o.type=='CURVE' and max(abs(q.co.x) for q in o.data.splines[0].points)>.36): o.scale.x=.80; o.location.x*=.80      # ears folded in to fit
+        ball((0,.03,.185),(.215,.20,.085),hr_,hm); [tube([V((x,-.12,.215)),V((x*1.12+.01,-.195,.185)),V((x*1.25+q_,-.222,zq))],[.058,.044,.004],hr_,hm) for x,q_,zq in((-.15,-.01,.105),(-.055,.03,.125),(.05,-.02,.135),(.145,.02,.10))]
+    for z_ in(.775,1.525):      # boots on heads
+        for x in(-1,1):
+            q=empty((x*.105,-.17,z_),B); q.rotation_euler=(.05,0,x*.22); Form([(0,.070,.115,2.6,-.05),(.03,.080,.13,2.6,-.055),(.065,.074,.115,2.5,-.045),(.095,.06,.08,2.3,-.01),(.115,.055,.06,2,0)]).mesh(mat('nboot',(96,62,40),.75,bump=.5,bscale=30,var=.2),q); [cone((0,0,.115+.034*i),.056,.056,.035,mat('ns1',(196,186,70),.7) if i%2 else mat('ns2',(62,54,72),.7),q,seg=24) for i in range(4)]
+    for x,z_ in((-1,1.15),(1,1.15),(1,.40)):      # fists clutching the coat's edges
+        m=ed(x,z_,.060)+V((-x*.030,0,0)); ball(m,(.058,.050,.066),GL,B); [tube([m+V((-x*.01,-.030,-.042+.028*i)),m+V((x*.040,-.044,-.042+.028*i)),m+V((x*.074,-.022,-.042+.028*i))],[.016,.0165,.012],sk_,B) for i in range(4)]
     for x in(-1,1):      # sleeves far too long
-        q=.10*st*x; P=[V((x*.24,0,1.72)),V((x*.38,-.01,1.67)),V((x*.60,-.05-q,1.40)),V((x*.645,-.14-q,1.12)),V((x*.635,-.18-q,.97))]; tube(P,[.12,.145,.145,.135,.12],RD,B); donut(P[-1],.112,.048,FR,B,n=32).rotation_euler=(.25,0,0); c_=P[-1]+V((x*.005,-.02,-.075)); ball(c_,(.075,.07,.07),GL,B); [ball(c_+V((-.036+.024*i,-.045,-.05)),(.015,.022,.024),sk_,B,seg=12) for i in range(4)]
+        q=.10*st*x; P=[V((x*.24,0,1.72)),V((x*.38,-.01,1.67)),V((x*.60,-.05-q,1.40)),V((x*.645,-.14-q,1.12)),V((x*.635,-.18-q,.97))]; tube(P,[.12,.145,.145,.135,.12],RD,B); donut(P[-1],.112,.048,FR,B,n=32).rotation_euler=(-.26,0,0); c_=P[-1]+V((x*.005,-.02,-.075)); ball(c_,(.075,.07,.07),GL,B); [ball(c_+V((-.036+.024*i,-.045,-.05)),(.015,.022,.024),sk_,B,seg=12) for i in range(4)]
     donut((0,-.01,1.855),.215,.065,FR,B,ry=.185,rot=(.05,0,0))
     h=grab(.98,(0,-.04,2.08),(-.04,.06,.0)); H=empty((0,.0,.135),h); H.rotation_euler=(-.10,-.10,0); w=.03*sin(sway)      # top elf: Santa hat, fake beard on elastic
     Form([(-.055,.215,.21,2.4,0),(-.045,.245,.24,2.4,0),(0,.265,.26,2.4,0),(.045,.245,.24,2.4,0),(.055,.215,.21,2.4,0)]).mesh(FR,H,N=128); tube([V((0,0,.02)),V((0,0,.12)),V((.02,.01,.22)),V((.12,.02,.27)),V((.24+w,.01,.20)),V((.30+w,-.01,.08))],[.232,.222,.17,.11,.065,.035],RD,H); ball((.305+w,-.015,.03),.068,FR,H,lump=.1)
@@ -613,7 +633,7 @@ def krampus3(p=(0,0,0),s=1,rot=0,ph=None,sway=0,hair=1):
     X0,X1=-.150,.165; lo=lambda x:-.178+1.7*(x-.005)**2+.06*x; up=lambda x:-.125+1.3*(x-.005)**2+.06*x; en=lambda p_,q_:lambda x:(p_(x)+q_(x))/2+(p_(x)-q_(x))/2*min(1,min(x-X0,X1-x)/.05)**.6 if X0<x<X1 else (p_(x)+q_(x))/2; A_,D_=en(lo,up),en(up,lo)
     patch(K,X0,X1,A_,D_,mat('nmouth',(44,16,26),.7),h,off=.004); xs=[X0+(X1-X0)*i/28 for i in range(29)]; [tube([g(x,q(x),.006) for x in xs],.009,ln,h) for q in(A_,D_)]
     for i,x in enumerate((-.11,-.075,-.04,.045,.08,.115)): cone(g(x,D_(x)-.018,.012),.0165,.001,.042,th,h,rot=(pi,0,0),seg=10)
-    tg=mat('tong',(236,84,104),.25,coat=1,sss=.3); tube([g(.0,-.150,-.01),g(.0,-.165,.05),V((.01,y-.13,-.26)),V((.03,y-.11,-.40)),V((.07,y-.15,-.47))],[.035,.040,.038,.032,.006],tg,h)
+    tg=mat('tong',(236,84,104),.25,coat=1,sss=.3); tube([g(.0,-.150,-.01),g(.0,-.165,.05),V((.008,y-.10,-.215)),V((.022,y-.13,-.262))],[.035,.040,.036,.008],tg,h)
     [tube([V((q*.03,K.y(q*.03,-.25)+.02,-.24)),V((q*.05,-.20,-.34)),V((q*.02,-.21,-.45+.04*abs(q)))],[.045,.035,.003],hm,h) for q in(-1,0,1)]      # goatee
     def arm(x,el,hd):
         P=[V((x*.27,.01,1.34)),V((x*.40,.0,1.30)),V(el),V(hd)]; tube([P[0],P[1],P[2]],[.14,.155,.145],rb,B); c=donut(P[2].lerp(P[3],.02),.135,.04,wl,B,n=26); d=(P[3]-P[2]).normalized(); c.rotation_mode='QUATERNION'; c.rotation_quaternion=d.to_track_quat('Z','Y'); tube([P[2],P[2].lerp(P[3],.5),P[3]],[.085,.075,.062],sk,B); return P[3]+d*.05
