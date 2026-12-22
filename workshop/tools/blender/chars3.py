@@ -239,7 +239,7 @@ def robot(p=(0,0,0),s=1,rot=0,lv=0,act=0,sway=0,blink=False,bad=False,spin=.4):
         prism([(x*.23,.165),(x*.34,.20),(x*.47,.335),(x*.36,.31),(x*.23,.275)],.07,SK,h,.045); prism([(x*.255,.19),(x*.335,.215),(x*.405,.285),(x*.34,.275),(x*.255,.25)],.03,CR_,h,.018)
     cone((0,fy-.03,.195),.038,.034,.05,HR,h,rot=(pi/2,0,0),seg=6,smooth=False); blk((0,.186,.10),(.30,.03),(.30,.03),.24,st,h,bev=.01)     # hex-bolt nose, back panel
     for i in range(4): blk((0,.20,.13+.05*i),(.24,.02),(.24,.02),.018,rub,h,bev=.004)
-    H=empty((0,0,.40),h); w=.04*sin(sway+1)
+    H=empty((0,0,.40),h); w=.04*sin(sway+1); e['H']=H; e['B']=b; e['r']=(.28,.235)
     blk((0,0,-.03),(.55,.46),(.55,.46),.105,WH,H,bev=.026); blk((0,0,.06),(.47,.38),(.33,.28),.23,G,H,bev=.026)
     if bad:      # rotor bolted through the hat
         cone((0,0,.31),.075,.06,.06,HR,H,seg=6,smooth=False); cone((0,0,.42),.026,.026,.22,st,H,seg=16); rt=empty((0,0,.53),H); rt.rotation_euler=(.05,.04,spin); cone((0,0,0),.075,.075,.06,HR,rt,seg=20); ball((0,0,.035),(.06,.06,.045),redl,rt)
@@ -353,7 +353,7 @@ def kin(kind,p=(0,0,0),s=1,rot=0,lv=0,act=0,sway=0,ammo=True,blink=False,look=0,
     g_=lambda x,z,o=.004:V((x,F.y(x,z)-o,z)); tube([g_(*m) for m in M],[.005,.0085,.0095,.0085,.005],ln,h); m=M[-1]; tube([g_(m[0]-.008,m[1]-.016),g_(m[0]+.006,m[1]),g_(m[0]+.004,m[1]+.02)],[.003,.006,.003],ln,h)
     if not T_: cone(g_(.045,-.143,.006),.013,.001,.036,mat('th3',(252,249,240),.2,coat=1),h,rot=(pi,0,0),seg=10)
     # hats cut from the same pattern as Mouthy's
-    bz=.215 if T_ else .135; rx,ry,_,_o=F.at(bz); H=empty((0,.0,bz),h); H.rotation_euler=(-.08,-.03 if T_ else .04,0); w=.03*sin(sway+1); rx+=.03; ry+=.03
+    bz=.215 if T_ else .135; rx,ry,_,_o=F.at(bz); H=empty((0,.0,bz),h); H.rotation_euler=(-.08,-.03 if T_ else .04,0); e['H']=H; e['B']=b; e['r']=(rx+.03,ry+.03); w=.03*sin(sway+1); rx+=.03; ry+=.03
     Form([(-.048,rx-.02,ry-.02,2.4,0),(-.04,rx+.005,ry+.005,2.4,0),(0,rx+.024,ry+.024,2.4,0),(.04,rx+.005,ry+.005,2.4,0),(.048,rx-.02,ry-.02,2.4,0)]).mesh(wool,H,N=128); ball((0,.03,-.05),(rx-.02,ry-.03,.12),hr,H)
     if T_: tube([V((0,0,.02)),V((0,0,.15)),V((-.01,.01,.32)),V((.0,.02,.47)),V((.08+w,.02,.565)),V((.175+w,.0,.50)),V((.20+w,-.01,.40))],[rx,rx*.95,rx*.74,rx*.5,.065,.042,.026],blk_ if bad else gr,H); ball((.202+w,-.012,.355),.058,wool,H,lump=.1)
     else: tube([V((0,0,.02)),V((0,.0,.12)),V((-.03,.02,.24)),V((.03,.04,.34)),V((.14,.05,.33)),V((.25+w,.03,.40)),V((.36+w,.01,.36))],[rx,rx*.93,rx*.66,.105,.075,.045,.018],gr,H); ball((.385+w,.005,.335),.045,wool,H,lump=.1)
@@ -475,7 +475,7 @@ def rogue(kind,p=(0,0,0),s=1,rot=0,ph=None,sway=0,ride=False):
         patch(F,X0,X1,A,D,em,h,off=.004); xs=[X0+(X1-X0)*i/24 for i in range(25)]; [tube([g_(x,q(x),.006) for x in xs],.0075,pu,h) for q in(A,D)]
         for i,x in enumerate((-.075,-.038,0,.038,.075)): top=i%2; H_=.034; zt=(D(x)-H_/2+.004) if top else (A(x)+H_/2-.004); cone(g_(x,zt,.009),.017,.001,H_,pu,h,rot=(pi if top else 0,0,0),seg=8)
         for P in (((-.205,-.01),(-.165,-.045),(-.175,-.085),(-.14,-.12)),((.20,.02),(.165,-.03),(.185,-.07)),((.03,.115),(.012,.085),(.028,.062))): tube([g_(x,z_,.0) for x,z_ in P],[.002]+[.0065]*(len(P)-2)+[.002],em,h)      # he's living coal: the fire shows through the cracks
-    bz=.135 if N_ else .125; rx,ry,_,_o=F.at(bz); rx+=.03; ry+=.03; H=empty((0,0,bz),h); H.rotation_euler=(-.10,.12 if N_ else -.05,0); w=.04*sin(sway+1)-.05*st
+    bz=.135 if N_ else .125; rx,ry,_,_o=F.at(bz); rx+=.03; ry+=.03; H=empty((0,0,bz),h); H.rotation_euler=(-.10,.12 if N_ else -.05,0); e['H']=H; e['B']=B; e['r']=(rx,ry); w=.04*sin(sway+1)-.05*st
     Form([(-.045,rx-.02,ry-.02,2.4,0),(-.037,rx+.005,ry+.005,2.4,0),(0,rx+.022,ry+.022,2.4,0),(.037,rx+.005,ry+.005,2.4,0),(.045,rx-.02,ry-.02,2.4,0)]).mesh(wool,H,N=128); ball((0,.03,-.05),(rx-.02,ry-.03,.12),hr,H)
     if N_:        # crumpled hat flopped to one side, patched
         tube([V((0,0,.02)),V((0,0,.10)),V((-.02,.01,.20)),V((-.13,.02,.255)),V((-.25+w,.0,.20)),V((-.315+w,-.02,.09)),V((-.33+w,-.02,.0))],[rx,rx*.95,rx*.68,.105,.07,.045,.024],gr,H); ball((-.332+w,-.022,-.045),.048,wool,H,lump=.25)
@@ -560,7 +560,7 @@ def notsanta(p=(0,0,0),s=1,rot=0,ph=None,sway=0):
     for x in(-1,1):      # sleeves far too long
         q=.10*st*x; P=[V((x*.24,0,1.72)),V((x*.38,-.01,1.67)),V((x*.60,-.05-q,1.40)),V((x*.645,-.14-q,1.12)),V((x*.635,-.18-q,.97))]; tube(P,[.12,.145,.145,.135,.12],RD,B); donut(P[-1],.112,.048,FR,B,n=32).rotation_euler=(-.26,0,0); c_=P[-1]+V((x*.005,-.02,-.075)); ball(c_,(.075,.07,.07),GL,B); [ball(c_+V((-.036+.024*i,-.045,-.05)),(.015,.022,.024),sk_,B,seg=12) for i in range(4)]
     donut((0,-.01,1.855),.215,.065,FR,B,ry=.185,rot=(.05,0,0))
-    h=grab(.98,(0,-.04,2.08),(-.04,.06,.0)); H=empty((0,.0,.135),h); H.rotation_euler=(-.10,-.10,0); w=.03*sin(sway)      # top elf: Santa hat, fake beard on elastic
+    h=grab(.98,(0,-.04,2.08),(-.04,.06,.0)); H=empty((0,.0,.135),h); H.rotation_euler=(-.10,-.10,0); e['H']=H; e['B']=B; e['r']=(.255,.25); w=.03*sin(sway)      # top elf: Santa hat, fake beard on elastic
     Form([(-.055,.215,.21,2.4,0),(-.045,.245,.24,2.4,0),(0,.265,.26,2.4,0),(.045,.245,.24,2.4,0),(.055,.215,.21,2.4,0)]).mesh(FR,H,N=128); tube([V((0,0,.02)),V((0,0,.12)),V((.02,.01,.22)),V((.12,.02,.27)),V((.24+w,.01,.20)),V((.30+w,-.01,.08))],[.232,.222,.17,.11,.065,.035],RD,H); ball((.305+w,-.015,.03),.068,FR,H,lump=.1)
     bd=empty((.012,-.235,-.262),h,1.22); bd.rotation_euler=(-.05,.13,0)
     for x,z_,r_ in((0,-.03,.11),(-.10,.0,.090),(.10,.0,.090),(-.175,.045,.062),(.175,.045,.062),(-.055,-.11,.092),(.055,-.11,.092),(0,-.175,.082),(0,-.235,.058)): ball((x,.02+abs(x)*.45,z_),(r_,r_*.72,r_),BD,bd,lump=.22,seg=26)
