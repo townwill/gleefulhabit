@@ -263,8 +263,8 @@ def flake(p,R,r,m,par,rot=(0,0,0),fancy=1):
     ball((0,0,0),(r*2.1,r*1.5,r*2.1),m,f,seg=20); return f
 def kin(kind,p=(0,0,0),s=1,rot=0,lv=0,act=0,sway=0,ammo=True,blink=False,look=0):
     """Mouthy's kin: same skin, ears, eyes, wool, belt and boots, different build. act 0 = ready, 1 = just fired.
-    'tall'   freezes: 0 icicle wand, 1 snowflake staff, 2 snow-globe staff, 3 great crystal staff.
-    'pointy' long-range archer: 0 wooden bow, 1 candy bow, 2 two arrows at once, 3 golden star bow."""
+    'tall'   Brrrnard, freezes: 0 icicle wand, 1 snowflake staff, 2 snow-globe staff, 3 great crystal staff.
+    'pointy' Bowregard, long-range archer: 0 wooden bow, 1 candy bow, 2 two arrows at once, 3 golden star bow."""
     T_=kind=='tall'; e=empty(p,None,s); e['ch']=1; c_=pal(); red,cream,wool,lea,gold,wood,cr,cw,wt,pu,hi,ln=[c_[k] for k in 'red cream wool lea gold wood cr cw wt pu hi ln'.split()]
     felt=lambda n,c:mat(n,c,.9,bump=.2,bscale=85,sheen=.7,var=.06)
     if T_: gr,gr2,sc=felt('tb',(48,116,186)),felt('tb2',(26,62,120)),mat('tsc',(236,242,250),.9,bump=.6,bscale=60,sheen=.6); hr=mat('hairT',(226,190,112),.5,bump=.3,bscale=26,var=.12); ic_=(60,150,220)
@@ -312,8 +312,7 @@ def kin(kind,p=(0,0,0),s=1,rot=0,lv=0,act=0,sway=0,ammo=True,blink=False,look=0)
     else: y=F.y(0,-.04); tube([V((0,y+.02,.015)),V((0,y-.03,-.035)),V((0,y-.085,-.052)),V((0,y-.118,-.032))],[.022,.036,.026,.006],ns,h)
     M=[(-.062,-.158),(-.03,-.176),(.01,-.180),(.05,-.166),(.078,-.138)] if T_ else [(-.075,-.118),(-.035,-.140),(.01,-.143),(.055,-.122),(.092,-.082)]
     g_=lambda x,z,o=.004:V((x,F.y(x,z)-o,z)); tube([g_(*m) for m in M],[.005,.0085,.0095,.0085,.005],ln,h); m=M[-1]; tube([g_(m[0]-.008,m[1]-.016),g_(m[0]+.006,m[1]),g_(m[0]+.004,m[1]+.02)],[.003,.006,.003],ln,h)
-    if T_: tm=mat('th3',(252,249,240),.2,coat=1); [box(g_(x,-.166,.004),(.024,.012,.026),tm,h,bev=.005) for x in(.0,.027)]
-    else: cone(g_(.045,-.143,.006),.013,.001,.036,mat('th3',(252,249,240),.2,coat=1),h,rot=(pi,0,0),seg=10)
+    if not T_: cone(g_(.045,-.143,.006),.013,.001,.036,mat('th3',(252,249,240),.2,coat=1),h,rot=(pi,0,0),seg=10)
     # hats cut from the same pattern as Mouthy's
     bz=.215 if T_ else .135; rx,ry,_,_o=F.at(bz); H=empty((0,.0,bz),h); H.rotation_euler=(-.08,-.03 if T_ else .04,0); w=.03*sin(sway+1); rx+=.03; ry+=.03
     Form([(-.048,rx-.02,ry-.02,2.4,0),(-.04,rx+.005,ry+.005,2.4,0),(0,rx+.024,ry+.024,2.4,0),(.04,rx+.005,ry+.005,2.4,0),(.048,rx-.02,ry-.02,2.4,0)]).mesh(wool,H,N=128); ball((0,.03,-.05),(rx-.02,ry-.03,.12),hr,H)
@@ -342,19 +341,19 @@ def kin(kind,p=(0,0,0),s=1,rot=0,lv=0,act=0,sway=0,ammo=True,blink=False,look=0)
             donut((0,0,.41),.045,.018,gold,W_,n=28); cone((0,0,.66),.062,.001,.34,ice,W_,seg=6,smooth=False); cone((0,0,.455),.02,.062,.07,ice,W_,seg=6,smooth=False); flake((0,.02,.62),.285,.024,ice,W_)
             for i in range(5): a=i/5*2*pi+sway; cone((.36*cos(a),.10*sin(a),.62+.05*sin(a*2)),.026,.001,.11,ice,W_,rot=(0,.3*cos(a),0),seg=6,smooth=False)
     else:
-        drawn=ammo and act<.5; m=arm(-1,(-.21,-.15,.54),(-.15,-.34,.585)); B0=empty(m+V((0,-.02,0)),b); B0.rotation_euler=(0,-.22,0)
+        drawn=ammo and act<.5; m=arm(-1,(-.20,-.22,.545),(-.14,-.42,.585)); B0=empty(m+V((0,-.02,0)),b); B0.rotation_euler=(0,-.22,0)
         R_=(.36,.38,.40,.44)[lv]; pts=[V((0,.15,-R_)),V((0,.05,-R_*.72)),V((0,-.03,-R_*.3)),V((0,-.04,0)),V((0,-.03,R_*.3)),V((0,.05,R_*.72)),V((0,.15,R_))]; pts=[V((p.x,p.y+(.05 if drawn and abs(p.z)>R_*.9 else 0),p.z)) for p in pts]
         if lv==0: tube(pts,[.014,.022,.028,.03,.028,.022,.014],wood,B0)
         elif lv<3: candy(densify(pts,110),.030,B0,cr,cw,3.6)
         else: tube(pts,[.014,.026,.034,.036,.034,.026,.014],gold,B0); [ball(q,.026,mat('starg',(255,196,60),.2,emit=1.2),B0,seg=14) for q in(pts[0],pts[-1])]
-        tube([V((0,-.04,-.05)),V((0,-.04,.05))],.040,lea,B0); nk=V((0,.27,0)) if drawn else V((0,.15 if act<.5 else .13,0)); [tube([pts[k]+V((0,.0,0)),pts[k].lerp(nk,.5),nk],.006,cream,B0) for k in(0,-1)]
-        bpy.context.view_layer.update(); hand=V(B0.location)+B0.rotation_euler.to_matrix()@V((0,.27,0)); arm(1,(.27,.10,.60),tuple(hand+V((.062,.022,.0))) if act<.5 else (.27,-.05,.62))
+        tube([V((0,-.04,-.05)),V((0,-.04,.05))],.040,lea,B0); nk=V((0,.235,0)) if drawn else V((0,.15 if act<.5 else .13,0)); [tube([pts[k]+V((0,.0,0)),pts[k].lerp(nk,.5),nk],.006,cream,B0) for k in(0,-1)]
+        bpy.context.view_layer.update(); hand=V(B0.location)+B0.rotation_euler.to_matrix()@V((0,.235,0)); arm(1,(.31,-.13,.565),tuple(hand+V((.068,-.002,-.004))) if act<.5 else (.25,-.24,.62))      # elbow out, forearm across the front of the chest
         def arrow(dx,dz):
-            a=empty((0,0,0),B0); a.rotation_euler=(dz,0,dx); tube([V((0,.27,0)),V((0,0,0)),V((0,-.20,0))],.0125,cw if lv else wood,a)
+            a=empty((0,0,0),B0); a.rotation_euler=(dz,0,dx); tube([V((0,.235,0)),V((0,0,0)),V((0,-.20,0))],.0125,cw if lv else wood,a)
             if lv<3: cone((0,-.235,0),.034,.001,.09,cr if lv else mat('stl3',(196,206,222),.18,metal=1),a,rot=(pi/2,0,0),seg=16)
             else:
                 g=mat('starg',(255,196,60),.2,emit=1.2); [cone((.034*sin(k*1.2566),-.235,.034*cos(k*1.2566)),.026,.001,.085,g,a,rot=(0,k*1.2566,0),seg=6) for k in range(5)]
-            for k in range(3): t=k*2.094; box((.02*sin(t),.235,.02*cos(t)),(.006,.07,.034),red if lv<3 else gold,a,rot=(0,t,0),bev=.002)
+            for k in range(3): t=k*2.094; box((.02*sin(t),.195,.02*cos(t)),(.006,.07,.034),red if lv<3 else gold,a,rot=(0,t,0),bev=.002)
         if drawn: [arrow(*q) for q in(((0,0),) if lv<2 else ((0,.10),(0,-.10)))]
         Qv=empty((.13,.17,.60),b); Qv.rotation_euler=(-.15,.45,0); cone((0,0,-.02),.062,.075,.30,lea,Qv,seg=24); donut((0,0,.13),.075,.015,gold,Qv,n=28)
         for x,y in((-.03,-.01),(.03,.0),(.0,.03)): tube([V((x,y,.1)),V((x,y,.17)),V((x,y,.25))],.011,cw,Qv); box((x,y,.25),(.045,.008,.08),red if lv<3 else gold,Qv,bev=.003)
