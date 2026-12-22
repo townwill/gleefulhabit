@@ -1,7 +1,7 @@
 """Renders the animation frames for the game (transparent PNGs in out/spr/<name>/), then pack3d.py makes the sheets.
   python3 sprites3d.py <samples> <name[,name...]|all> [test]
 Baddies: s (toward viewer), e (right), n (away), 8 walk frames each (16 for the slow bosses); the game mirrors e for left.
-Truck: 13 headings (0 = toward viewer, 6 = right, 12 = away), 2 wheel frames. Towers: <level>_<frame>.
+Truck: 13 headings (0 = toward viewer, 6 = right, 12 = away), 2 wheel frames. Towers: see CREW.
 [test] renders only a few poses of each."""
 import sys, os; os.chdir(os.path.dirname(os.path.abspath(__file__)))
 from chars2 import *
@@ -116,130 +116,23 @@ def do_truck():
             for w in W: w.rotation_euler.x=i*.628
             shot('truck',f'h{h:02d}_{i}')
 
-# ---------- towers: 4 looks each (level 0-3) ----------
-BULB=[(255,60,50),(255,196,60),(70,220,110),(80,150,255)]
-def trim(e,lv,r):
-    """the stand gets richer: evergreen garland, then ice, then gold with lights"""
-    pts=lambda n,q,z,o=0:[V((q*cos(i/n*2*pi+o),q*sin(i/n*2*pi+o),z)) for i in range(n)]
-    if lv==1:
-        tube(pts(20,r,.25),.045,mat('garl',(28,116,58),.8,bump=1,bscale=40),e,cyc=True)
-        for p in pts(9,r+.035,.255): ball(p,.034,mat('berry2',(220,24,34),.2,coat=1),e,seg=10)
-    if lv==2:
-        ic=mat('icet',(120,205,255),.06,coat=1,emit=.5); tube(pts(20,r,.25),.045,ic,e,cyc=True)
-        for i,p in enumerate(pts(15,r+.02,.15)): cone(p,.035,.002,.16+.06*(i%3),ic,e,rot=(pi,0,0),seg=7)
-    if lv==3:
-        gd=mat('gold',(245,190,60),.25,metal=1); tube(pts(24,r,.26),.05,gd,e,cyc=True); tube(pts(24,r+.03,.06),.04,gd,e,cyc=True)
-        for i,p in enumerate(pts(12,r+.055,.17)): ball(p,.042,mat('bulb%d'%(i%4),BULB[i%4],.4,emit=4),e,seg=10)
-def crystals(e,L):
-    ic=mat('icet',(120,205,255),.06,coat=1,emit=.5)
-    for x,y,h,a in L: cone((x,y,.34+h*.42),h*.26,.004,h,ic,e,rot=(a,x*1.0,0),seg=6,smooth=False)
-def t_mortar(lv):
-    e=mortar((0,0,0),1); trim(e,lv,.46); gold=mat('gold',(245,190,60),.25,metal=1); b=[o for o in e.children if o.type=='EMPTY' and o.location.z>.6][0]
-    B=[b]; pk=mat('taffy',(255,120,180),.12,coat=1,sss=.2)
-    if lv==1:
-        b.scale=(1.16,)*3; b.location.z=.7
-        for z in(-.02,.25): ring((0,0,z),.262,.262,.03,gold,b)
-    if lv>=2:
-        b.scale=(1.16,)*3; b.location.z=.7
-        if lv==2:
-            for m in(mat('irond',(0,0,0)),): next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED').inputs['Base Color'].default_value=(.35,.05,.16,1)
-            for i in range(11):
-                q=i/11*2*pi+.2; l=.12+.1*((i*7)%3); c,s=cos(q),sin(q); tube([V((c*.27,s*.27,.42)),V((c*.315,s*.315,.38)),V((c*.3,s*.3,.38-l)),V((c*.29,s*.29,.36-l))],[.05,.055,.04,.05],pk,b)
-            for q in((-.3,-.3,.17,.05),(.12,-.4,.13,.04),(.36,-.22,.13,.045),(-.4,0,.1,.04)): ball((q[0],q[1],.36),(q[2],q[2],q[3]),pk,e)
-            for o in e.children:
-                if o.name.startswith('mint'): o.data.materials[1]=pk
-            for o in b.children:
-                if o.name.startswith('mint'): o.data.materials[1]=pk
-        if lv==3:
-            gr=mat('cgreen',(28,150,70),.25,coat=1); ir=mat('irond',(58,62,78),.35)
-            for s in(-1,1):
-                c=empty((s*.36,.1,.62),e,.68); c.rotation_euler=(.55,s*.34,0); ball((0,0,-.02),(.25,)*3,ir,c); cone((0,0,.18),.24,.27,.4,gold,c,seg=32); ring((0,0,.38),.27,.27,.05,ir,c); m=mint((0,0,.46),.245,c,rot=(.3,.2,0)); m.data.materials[1]=gr; B.append(c)
-            b.location=(0,-.02,.78)
-            for o in e.children:
-                if o.type=='MESH' and o.name.startswith('box'): o.hide_render=True
-    M=[[o for o in c.children if o.name.startswith('mint')][0] for c in B]; L0=[c.location.copy() for c in B]; ms=[(m.location.copy(),m.scale.x) for m in M]
-    def pose(k):
-        q=(0,1,.6,.25,.05)[k]; g=(1,0,0,.55,.9)[k]
-        for c,l in zip(B,L0): ax=c.rotation_euler.to_matrix()@V((0,0,1)); c.location=l-ax*.13*q
-        for m,(l,s) in zip(M,ms): m.hide_render=g==0; m.scale=(s*max(g,.01),)*3; m.location=l-V((0,0,.2*(1-g)))
-    return e,pose,5,.22,(1.9,2.2,.9)
-def t_cocoa(lv):
-    if lv==1: mat('knit',(34,128,62),.9,bump=1,bscale=60,sheen=.5)
-    if lv==2: mat('knit',(60,120,200),.9,bump=1,bscale=60,sheen=.5)
-    if lv==3: mat('cer',(214,130,72),.2,metal=1); mat('knit',(120,20,24),.9,bump=1,bscale=60,sheen=.5); mat('knitw',(245,190,60),.3,metal=1)
-    e=cocoa((0,0,0),.98); co=mat('cocoa',(140,78,44)); cer=mat('cer',(0,0,0)); mm=mat('marsh',(255,248,240)); base_=[o for o in e.children if o.location.z<.36 and o.type=='MESH']; trim(e,lv,.46)
-    D9=pivot(e,pick(e,lambda x,y,z,o:o.type=='CURVE' and .15<math.hypot(x,y)<.26 and 1.05<z<1.25),(0,0,.98)); D6=pivot(e,pick(e,lambda x,y,z,o:o.type=='CURVE' and .06<math.hypot(x,y)<.15 and z>1.3),(0,0,1.2))
-    F=pivot(e,[D9,D6]+pick(e,lambda x,y,z,o:o.type=='MESH' and math.hypot(x,y)<.05 and z>1.05),(0,0,.98)); MM=pick(e,lambda x,y,z,o:o.type=='MESH' and abs(math.hypot(x,y)-.325)<.01 and z>.95)
-    fl=None
-    if lv>=1: 
-        for x,y,rx in((-.2,.22,-.25),(-.3,.08,-.35)):
-            c=empty((x,y,.98),e); c.rotation_euler=(-.1,rx,0); r1=mat('cred',(214,24,34),.25,coat=1); w1=mat('cwhite',(248,244,240),.25,coat=1); P=[V((0,0,.055*i)) for i in range(7)]+[V((-.08+.08*cos(q),0,.33+.08*sin(q))) for q in(.6,1.2,1.8,2.4,3.1)]
-            for i in range(len(P)-1): tube([P[i],P[i+1]],.03,r1 if i%2 else w1,c)
-    if lv==2:
-        for i in range(16): q=i/16*2*pi; ball((.36*cos(q),.36*sin(q),1.02+.03*(i%2)),.1+.02*(i%3),mm,e,lump=.15,seg=16)
-        for i in range(7): q=i/7*2*pi; ball((.12*cos(q),.12*sin(q),.5),.085,mm,F,seg=16)
-        ball((0,0,.56),.11,mm,F)
-        for q,l in((-1.9,.3),(-1.2,.2),(-2.5,.18)): tube([V((.42*cos(q),.42*sin(q),1.02)),V((.47*cos(q),.47*sin(q),.95)),V((.45*cos(q),.45*sin(q),.95-l))],[.07,.065,.055],mm,e)
-    if lv==3:
-        f1=mat('flame',(255,140,0),.5,emit=.8); f2=mat('ember',(255,60,0),.5,emit=.9); fl=empty((0,0,.36),e)
-        for i in range(14):
-            q=i/14*2*pi; r=.39; h=.2+.09*(i%3); tube([V((r*cos(q),r*sin(q),0)),V(((r+.05)*cos(q+.1),(r+.05)*sin(q+.1),h*.5)),V((r*cos(q+.15),r*sin(q+.15),h))],[.06,.05,.004],f1 if i%2 else f2,fl)
-        next(n for n in co.node_tree.nodes if n.type=='BSDF_PRINCIPLED').inputs['Emission Color'].default_value=(.8,.08,.0,1); next(n for n in co.node_tree.nodes if n.type=='BSDF_PRINCIPLED').inputs['Emission Strength'].default_value=.16
-    mug=pivot(e,[o for o in e.children if o.location.z>.36 or o.type=='EMPTY' or (o.type=='CURVE' and ctr(o).z>.4)],(0,0,.35)); mug.scale=((1,1.1,1.1,1.14)[lv],)*3
-    mz=[o.location.z for o in MM]; spl=empty((0,0,1.0),e)
-    for i in range(8): q=i/8*2*pi; ball((.42*cos(q),.42*sin(q),.24+.08*(i%2)),.045,co,spl,seg=10)
-    def pose(k):
-        t=k/4*2*pi; D9.rotation_euler.z=k*.1745; D6.rotation_euler.z=-k*.2618
-        for i,(o,z) in enumerate(zip(MM,mz)): o.location.z=z+.02*sin(t+i*2)
-        for o in spl.children: o.hide_render=k<4
-        q=(0,0,0,0,1,.5)[k]; F.scale=(1+.12*q,1+.12*q,1+.35*q); mug.rotation_euler=(0,0,0); spl.scale=(1-.15*(k==5),)*3; spl.location.z=1.0-.1*(k==5)
-        if fl: fl.scale=(1,1,1+.2*sin(t*1+.5)); fl.rotation_euler.z=k*.449
-    return e,pose,6,-.1,(2.0,2.3,1.0)
-def t_reindeer(lv,happy):
-    if lv==1: mat('scarfr',(40,110,210),.9,bump=1,bscale=55,sheen=.5); mat('hoof',(245,190,60),.25,metal=1)
-    if lv==3: mat('ant2',(255,200,70),.25,metal=.9,emit=.35); mat('hoof',(245,190,60),.25,metal=1); mat('scarfr',(110,40,160),.9,bump=1,bscale=55,sheen=.5)
-    e=reindeer((0,0,0),1,happy=happy); trim(e,lv,.52); gold=mat('gold',(245,190,60),.25,metal=1); B=[[o for o in e.children if o.type=='EMPTY'][0]]
-    if lv==1:
-        wg=mat('wing',(240,246,255),.6,sheen=.4,emit=.12)
-        for s in(-1,1):
-            for i in range(4): ball((s*(.27+.055*i),.16+.02*i,.44+.075*i-.01*i*i),(.05,.02,.17-.015*i),wg,B[0],rot=(-.2,s*(.95-.18*i),0),seg=16)
-    if lv==2:
-        e2=reindeer((0,0,0),1,happy=happy); b2=[o for o in e2.children if o.type=='EMPTY'][0]; b2.parent=e
-        for o in list(e2.children): delete(o)
-        bpy.data.objects.remove(e2); B[0].scale=b2.scale=(.86,)*3; B[0].location=(-.2,-.1,.34); b2.location=(.22,.2,.36); B[0].rotation_euler.z=-.1; b2.rotation_euler.z=.12; B.append(b2)
-        for q in tree_of(b2):
-            if q.type=='CURVE' and q.data.materials[0].name.startswith('scarfr'): q.data.materials[0]=mat('scarfb',(36,140,72),.9,bump=1,bscale=55,sheen=.5)
-    if lv==3:
-        B[0].scale=(1.2,)*3; rb=mat('robe3',(110,40,160),.8,bump=.4,bscale=50,sheen=.5); ball((0,.14,.37),(.225,.17,.185),rb,B[0]); ring((0,.0,.36),.0,.0,.001,gold,B[0],8)
-        for i in range(9): q=pi*i/8; ball((.235*cos(q),-.02,.36+.19*sin(q)),.03,gold,B[0],seg=10)
-        st=mat('star3',(255,220,110),.3,emit=5); H=[o for o in B[0].children if o.type=='EMPTY'][0]
-        for i,(x,z) in enumerate(((-.165,.44),(.165,.44),(-.245,.385),(.245,.385))): ball((x,.0,z),.042,st,H,seg=12)
-        S5=empty((0,-.02,.5),H)
-        for k in range(5): cone((.06*sin(k*1.2566),0,.06*cos(k*1.2566)),.04,.002,.14,st,S5,rot=(0,k*1.2566,0),seg=6)
-    HH=[[o for o in b.children if o.type=='EMPTY'][0] for b in B]; h0=[h.rotation_euler.copy() for h in HH]; b0=[b.location.copy() for b in B]
-    def pose(k):
-        for i,(h,r,b,l) in enumerate(zip(HH,h0,B,b0)):
-            h.rotation_euler=r; b.location=l; b.rotation_euler.x=0
-            if k==1: h.rotation_euler=(r.x+.04,r.y+(.16 if i==0 else -.14),r.z+.1)
-            if k==2: h.rotation_euler=(r.x-.05,r.y-.05,r.z); b.location=l+V((0,0,.05))
-            if k==3: h.rotation_euler=(r.x+.42,r.y,r.z)
-            if k==4: h.rotation_euler=(r.x-.28,r.y,r.z); b.rotation_euler.x=-.12; b.location=l+V((0,0,.07))
-    return e,pose,(2,) if happy else (0,1,3,4),.25,(1.9,2.8,1.15)
-def do_tower(n,lv):
-    for hp in ((0,1) if n=='reindeer' and not TEST else (0,)):
-        begin(); e,pose,K_,rot,fr=(t_reindeer(lv,hp) if n=='reindeer' else {'mortar':t_mortar,'cocoa':t_cocoa}[n](lv)); stick_textures(e); finish(*fr); face(e,rot)
-        ks=K_ if hasattr(K_,'__len__') else range(K_)
-        for k in ((0,4) if TEST and n!='mortar' else (0,1) if TEST else ks): pose(k); shot(n,f'{lv}_{k}')
-
-def do_elf(lv):
-    """<level>_<heading>_<frame>: heading 0 toward viewer, 2 right, 4 away (the game mirrors for left); frames 0-3 idle, 4 just fired, 5 reloading, 6 blink"""
-    for k in ((0,4) if TEST else range(7)):
-        begin(); t=k/4*2*pi
-        e=chars3.elf3((0,0,0),1.12,0,lv,act={4:1,5:.35}.get(k,0),sway=t if k<4 else 0,ammo=k not in(4,5),blink=k==6,spin={4:.5,5:.25}.get(k,0)); b=[o for o in e.children if o.type=='EMPTY'][0]
-        stick_textures(e); finish(2.0,2.2,.78); face(e,0)
-        for h in range(5):
+# ---------- towers ----------
+# <level>_<heading>_<frame>: heading 0 toward viewer, 2 right, 4 away (the game mirrors for left); frames 0-2 idle, 4 attack, 5 recovering / mid-swing, 6 blink (front headings only)
+CREW={ # name: (builder, scale, frame size w h centre)
+ 'elf':   (lambda lv,h,**k:chars3.elf3((0,0,0),1.12,0,lv,**k),2.1,2.3,.80),
+ 'robot': (lambda lv,h,act=0,sway=0,ammo=True,blink=False,spin=0:chars3.robot((0,0,0),1.02,0,lv,act,sway,blink),3.4,3.2,.80),
+ 'frost': (lambda lv,h,act=0,sway=0,ammo=True,blink=False,spin=0:chars3.kin('tall',(0,0,0),.95,0,lv,act,sway,ammo,blink),2.6,2.7,1.0),
+ 'archer':(lambda lv,h,act=0,sway=0,ammo=True,blink=False,spin=0:chars3.kin('pointy',(0,0,0),1.1,0,lv,act,sway,ammo,blink,look=(0,-.15,-.35,-.3,0)[h]),2.6,2.5,.85)}
+def do_crew(n,lv):
+    f,*fr=CREW[n]
+    for k in ((0,4) if TEST else (0,1,2,4,5,6)):
+        if n=='frost' and k==5: continue
+        kw=dict(act={4:1,5:.5 if n=='robot' else .35}.get(k,0),sway=k/3*2*pi if k<3 else 0,ammo=k not in(4,5),blink=k==6,spin={4:.5,5:.25}.get(k,0))
+        for h in ((0,2,3) if TEST else range(5)):
             if k==6 and h>2: continue
-            b.rotation_euler.z=.22 if h==0 else h*pi/4; shot('elf',f'{lv}_{h}_{k}')
+            if h==0 or n=='archer': begin(); e=f(lv,h,**kw); b=[o for o in e.children if o.type=='EMPTY'][0]; stick_textures(e); finish(*fr); face(e,0)
+            b.rotation_euler.z=(-.35 if n=='archer' and h==0 else .22,.72,1.18,2.25,2.95)[h]; shot(   # turned a little toward the camera so faces stay visible
+                n,f'{lv}_{h}_{k}')
 
 # ---------- small things ----------
 def do_props():
@@ -252,13 +145,11 @@ def do_props():
     box((0,0,s/2),(s,s,s),m1,e,bev=.03); box((0,0,s/2),(s*1.02,s*.2,s*1.03),m2,e,bev=.01); box((0,0,s/2),(s*.2,s*1.02,s*1.03),m2,e,bev=.01)
     for x in(-1,1): tube([V((0,0,s)),V((x*s*.3,0,s*1.5)),V((x*s*.55,0,s*1.2)),V((0,0,s))],s*.075,m2,e)
     finish(1.3,1.5,.4); shot('present','0')
-    begin(); e=empty((0,0,.5)); mint((0,0,0),.4,e,n=5,rot=(.75,.2,0)); finish(.95,.95,.5); shot('mintball','0')
     begin(); e=empty((0,0,.5)); ball((0,0,0),.4,mat('fluff',(245,248,255),.9,bump=.7,bscale=8,emit=.12),e,lump=.12); finish(.95,.95,.5); shot('snowball','0')
 
 JOBS={'naughty':lambda:do_walk('naughty',r_naughty),'imp':lambda:do_walk('imp',r_imp),'bandit':lambda:do_walk('bandit',r_bandit),'yeti':lambda:do_walk('yeti',r_yeti),'krampus':lambda:do_walk('krampus',r_krampus),'ghost':do_ghost,'truck':do_truck,'props':do_props}
-for lv in range(4): JOBS[f'elf{lv}']=lambda lv=lv:do_elf(lv)
-for n in('mortar','cocoa','reindeer'):
-    for lv in range(4): JOBS[f'{n}{lv}']=lambda n=n,lv=lv:do_tower(n,lv)
+for n in CREW:
+    for lv in range(4): JOBS[f'{n}{lv}']=lambda n=n,lv=lv:do_crew(n,lv)
 import time
 for j in (JOBS if WHICH=='all' else WHICH.split(',')):
     t=time.time(); JOBS[j](); print(j,round(time.time()-t),'s',flush=True)
