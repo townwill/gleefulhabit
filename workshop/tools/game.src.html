@@ -188,7 +188,7 @@ const FONT = "900 14px 'Nunito', system-ui, sans-serif";
 // ---------- towers & baddies ----------
 const TW = {
   elf: { name: 'Snowball Elf', short: 'Elf', cost: 50, ups: [40, 75, 120], air: true, ground: true,
-    lv: ['Snowball Elf', 'Packed Snow', 'Ice Core', 'Snowball Gatling'],
+    lv: ['Snowball Elf', 'Slingshot', 'Snow Launcher', 'Snowball Gatling'],
     info: ['Fast snowballs, hits flyers', 'More damage and range', 'Even harder snowballs', 'Throws twice as fast'],
     dmg: [6, 9, 13, 16], rng: [2.3, 2.6, 2.9, 3.1], rate: [0.6, 0.5, 0.42, 0.21] },
   mortar: { name: 'Peppermint Mortar', short: 'Mortar', cost: 90, ups: [80, 130, 200], air: false, ground: true,
@@ -489,12 +489,17 @@ function fire(t) {
   }
   const tg = targets(t, t.k === 'reindeer' && t.lv >= 2 ? 2 : 1); if (!tg.length) return false;
   for (const e of tg) {
-    const [ex, ey] = ePos(e); if (Math.abs(ex - cx) > 6) t.face = ex < cx ? -1 : 1;
+    const [ex, ey] = ePos(e); aim(t, ex - cx, ey - cy);
     if (t.k === 'mortar') S.shots.push({ k: 'mortar', x0: cx, y0: cy - 30, x1: ex, y1: ey, t: 0, life: 0.75, dmg: stat(t, 'dmg'), sp: stat(t, 'splash') * T, puddle: t.lv >= 2, from: t });
-    else S.shots.push({ k: t.k === 'elf' ? 'snow' : 'star', x: cx + (t.k === 'elf' ? 15 * (t.face || 1) : 0), y: cy - (t.k === 'elf' ? 21 : 46), from: t, e, dmg: stat(t, 'dmg') * (t.k === 'reindeer' && e.fly ? 2 : 1), v: t.k === 'elf' ? 420 : 620 });
+    else S.shots.push({ k: t.k === 'elf' ? 'snow' : 'star', x: cx + (t.k === 'elf' ? 20 * Math.sin((t.h || 0) * Math.PI / 4) * (t.face || 1) : 0), y: cy - (t.k === 'elf' ? 27 - 12 * Math.cos((t.h || 0) * Math.PI / 4) : 46), from: t, e, dmg: stat(t, 'dmg') * (t.k === 'reindeer' && e.fly ? 2 : 1), v: t.k === 'elf' ? 420 : 620 });
   }
   sfx(t.k === 'elf' ? 'throw' : t.k === 'mortar' ? 'launch' : 'bell');
   t.shot = S.t; return true;
+}
+// turn toward a target. Sheets hold 5 headings (0 toward viewer, 2 sideways, 4 away) and mirror for the left side. dy is stretched because the ground is seen at a tilt.
+function aim(t, dx, dy) {
+  const a = Math.atan2(Math.abs(dx), dy * 1.269); t.h = Math.round(a / (Math.PI / 4));
+  if (Math.abs(dx) > 6) t.face = dx < 0 ? -1 : 1;
 }
 function damage(e, dmg) {
   if (e.hp <= 0) return; e.hp -= dmg; e.flash = 0.08;
@@ -625,8 +630,8 @@ function draw() {
 }
 function towerFrame(t) {
   const q = S.t - (t.shot ?? -9), i = S.t + t.x * 1.7 + t.y; let f = 0;
-  if (t.stun > 0) f = 0;
-  else if (t.k === 'elf') { const st = t.lv === 3 ? 0.045 : 0.07; f = q < st * 3 ? 4 + Math.floor(q / st) : Math.floor(i * 5) % 4; }
+  if (t.stun > 0) return t.k === 'elf' ? `${t.lv}_${t.h || 0}_0` : t.lv + '_0';
+  else if (t.k === 'elf') { const st = t.lv === 3 ? 0.045 : 0.07; f = q < st ? 4 : q < st * 3 ? 5 : (t.h || 0) < 3 && i % 3.7 < 0.14 ? 6 : Math.floor(i * 5) % 4; return t.lv + '_' + (t.h || 0) + '_' + f; }
   else if (t.k === 'mortar') f = q < 0.1 ? 1 : q < 0.24 ? 2 : q < 0.5 ? 3 : q < 0.75 ? 4 : 0;
   else if (t.k === 'cocoa') f = q < 0.16 ? 4 : q < 0.36 ? 5 : Math.floor(i * 9) % 4;
   else { const m = i % 4.2; f = q < 0.09 ? 3 : q < 0.32 ? 4 : S.t - (t.happy ?? -9) < 0.7 || m < 0.16 ? 2 : m > 2.4 && m < 3.5 ? 1 : 0; }

@@ -25,7 +25,7 @@ fs=sorted(glob.glob('out/spr/truck/*.png'),key=key)
 if fs: group('truck',fs,[('h03_0','truck')])
 for n in('elf','mortar','cocoa','reindeer'):
     fs=sorted(glob.glob(f'out/spr/{n}/*.png'),key=key)
-    if fs: group(n,fs,[(f'{l}_0',f'{n}{l}') for l in range(4) if any(f.endswith(f'/{l}_0.png') for f in fs)])
+    if fs: group(n,fs,[(f'{l}_0_0' if n=='elf' else f'{l}_0',f'{n}{l}') for l in range(4)])
 for n in('coin','present','mintball','snowball'): group(n,[f'out/spr/{n}/0.png'],[('0',n)])
 # background + things characters can walk behind
 bg=Image.open('out/l1bg.png').convert('RGB'); save(bg,'bg_workshop',86); B=np.asarray(bg); cells=[]

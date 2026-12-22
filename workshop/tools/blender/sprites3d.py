@@ -5,6 +5,7 @@ Truck: 13 headings (0 = toward viewer, 6 = right, 12 = away), 2 wheel frames. To
 [test] renders only a few poses of each."""
 import sys, os; os.chdir(os.path.dirname(os.path.abspath(__file__)))
 from chars2 import *
+import chars3
 import lib, contextlib
 PX=120                         # pixels per tile (2.5x the 48 px stage tile)
 LEAN=-.36
@@ -132,36 +133,6 @@ def trim(e,lv,r):
 def crystals(e,L):
     ic=mat('icet',(120,205,255),.06,coat=1,emit=.5)
     for x,y,h,a in L: cone((x,y,.34+h*.42),h*.26,.004,h,ic,e,rot=(a,x*1.0,0),seg=6,smooth=False)
-def t_elf(lv):
-    if lv==2: mat('elfg',(52,140,214),.8,bump=.5,bscale=60,sheen=.4); mat('elfd',(28,78,140),.8); mat('red',(236,242,250),.7,bump=.4,bscale=70,sheen=.4)
-    if lv==3: mat('elfg',(206,34,40),.8,bump=.5,bscale=60,sheen=.4); mat('elfd',(120,18,26),.8); mat('red',(40,140,64),.7,bump=.4,bscale=70,sheen=.4)
-    e=elf((0,0,0),1); trim(e,lv,.46); b=[o for o in e.children if o.type=='EMPTY'][0]; h=[o for o in b.children if o.type=='EMPTY' and o.location.z>.7][0]; a=[o for o in b.children if o.type=='EMPTY' and o.location.z<.7][0]
-    wh=mat('fluff',(245,246,250),.95,bump=1,bscale=30,sheen=.6); gold=mat('gold',(245,190,60),.25,metal=1); spin=None
-    if lv==1:
-        for q in((-.3,-.2,.41,.085),(-.33,-.04,.4,.075),(-.19,-.31,.4,.075),(-.27,-.13,.52,.075)): ball(q[:3],q[3],wh,e,lump=.1)
-        a.scale=(1.2,)*3
-    if lv==2:
-        crystals(e,[(-.33,-.12,.34,.1),(-.24,-.28,.22,.3),(.34,.05,.38,-.1),(.3,.24,.26,-.2),(-.3,.18,.3,-.2)])
-        a.scale=(1.22,)*3; ic=mat('icet',(120,205,255),.06,coat=1,emit=.5)
-        for o in a.children:
-            if o.data.materials[0].name.startswith(('cop','fluff')): o.data.materials[0]=ic
-    if lv==3:
-        for o in list(a.children): delete(o)
-        a.location=(.03,-.32,.52); a.scale=(1.25,)*3; ax=empty((0,0,0),a); ax.rotation_euler=(1.42,0,0); spin=empty((0,0,0),ax); st=mat('gsteel',(170,182,204),.25,metal=1)
-        for i in range(6): q=i/6*2*pi; cone((.075*cos(q),.075*sin(q),.1),.036,.036,.44,st,spin,seg=14); ball((.075*cos(q),.075*sin(q),.315),.03,wh,spin,seg=10)
-        for z in(.0,.24): ring((0,0,z),.115,.115,.022,gold,spin)
-        cone((0,0,-.16),.14,.14,.16,gold,ax); ball((0,.17,-.14),(.11,.11,.11),mat('glass',(170,220,250),.05,coat=1),ax)
-        for i in range(5): ball((-.13-.05*i,-.02+.01*i*i,.42-.012*i*i),.04,wh,b,seg=12)
-    ball0=[o for o in a.children if o.type=='MESH' and o.location.y<-.29]; ay=a.location.copy()
-    def pose(k):
-        t=k/4*2*pi; b.scale=(1,1,1); h.rotation_euler=(0,0,0); b.rotation_euler=(0,0,0); a.location=ay
-        for o in ball0: o.hide_render=False
-        if k<4: b.scale=(1,1,1+.02*sin(t)); h.rotation_euler=(.03*cos(t),.07*sin(t),.05*sin(t))
-        else:
-            j=k-4; q=(1,.55,.2)[j]; b.rotation_euler=(-.16*q,0,0); a.location=ay+V((0,.12*q,.02*q)); h.rotation_euler=(-.1*q,0,0)
-            for o in ball0: o.hide_render=j<2
-            if spin: spin.rotation_euler.z=j*.35
-    return e,pose,7,.3,(1.8,2.2,.95)
 def t_mortar(lv):
     e=mortar((0,0,0),1); trim(e,lv,.46); gold=mat('gold',(245,190,60),.25,metal=1); b=[o for o in e.children if o.type=='EMPTY' and o.location.z>.6][0]
     B=[b]; pk=mat('taffy',(255,120,180),.12,coat=1,sss=.2)
@@ -256,9 +227,19 @@ def t_reindeer(lv,happy):
     return e,pose,(2,) if happy else (0,1,3,4),.25,(1.9,2.8,1.15)
 def do_tower(n,lv):
     for hp in ((0,1) if n=='reindeer' and not TEST else (0,)):
-        begin(); e,pose,K_,rot,fr=(t_reindeer(lv,hp) if n=='reindeer' else {'elf':t_elf,'mortar':t_mortar,'cocoa':t_cocoa}[n](lv)); stick_textures(e); finish(*fr); face(e,rot)
+        begin(); e,pose,K_,rot,fr=(t_reindeer(lv,hp) if n=='reindeer' else {'mortar':t_mortar,'cocoa':t_cocoa}[n](lv)); stick_textures(e); finish(*fr); face(e,rot)
         ks=K_ if hasattr(K_,'__len__') else range(K_)
         for k in ((0,4) if TEST and n!='mortar' else (0,1) if TEST else ks): pose(k); shot(n,f'{lv}_{k}')
+
+def do_elf(lv):
+    """<level>_<heading>_<frame>: heading 0 toward viewer, 2 right, 4 away (the game mirrors for left); frames 0-3 idle, 4 just fired, 5 reloading, 6 blink"""
+    for k in ((0,4) if TEST else range(7)):
+        begin(); t=k/4*2*pi
+        e=chars3.elf3((0,0,0),1.12,0,lv,act={4:1,5:.35}.get(k,0),sway=t if k<4 else 0,ammo=k not in(4,5),blink=k==6,spin={4:.5,5:.25}.get(k,0)); b=[o for o in e.children if o.type=='EMPTY'][0]
+        stick_textures(e); finish(2.0,2.2,.78); face(e,0)
+        for h in range(5):
+            if k==6 and h>2: continue
+            b.rotation_euler.z=.22 if h==0 else h*pi/4; shot('elf',f'{lv}_{h}_{k}')
 
 # ---------- small things ----------
 def do_props():
@@ -275,7 +256,8 @@ def do_props():
     begin(); e=empty((0,0,.5)); ball((0,0,0),.4,mat('fluff',(245,248,255),.9,bump=.7,bscale=8,emit=.12),e,lump=.12); finish(.95,.95,.5); shot('snowball','0')
 
 JOBS={'naughty':lambda:do_walk('naughty',r_naughty),'imp':lambda:do_walk('imp',r_imp),'bandit':lambda:do_walk('bandit',r_bandit),'yeti':lambda:do_walk('yeti',r_yeti),'krampus':lambda:do_walk('krampus',r_krampus),'ghost':do_ghost,'truck':do_truck,'props':do_props}
-for n in('elf','mortar','cocoa','reindeer'):
+for lv in range(4): JOBS[f'elf{lv}']=lambda lv=lv:do_elf(lv)
+for n in('mortar','cocoa','reindeer'):
     for lv in range(4): JOBS[f'{n}{lv}']=lambda n=n,lv=lv:do_tower(n,lv)
 import time
 for j in (JOBS if WHICH=='all' else WHICH.split(',')):
