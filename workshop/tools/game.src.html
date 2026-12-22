@@ -74,6 +74,12 @@ img.sp{object-fit:contain;display:block;flex:none}
 .card h1{margin:0;font-size:28px;line-height:1.1;color:var(--gold)}
 .card p{margin:0;font-size:16px;line-height:1.3;color:#e6f2ea}
 .btns{display:flex;gap:8px;width:100%}.btns .big{flex:1}
+#lab{position:absolute;right:46px;top:58px;width:268px;height:272px;display:none;flex-direction:column;gap:6px;padding:8px 10px;z-index:7;background:rgba(22,34,28,.86);overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#lab .hd{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-8px;background:#1b2a22;margin:-8px -10px 0;padding:2px 4px 2px 10px;z-index:1}#lab .hd b{color:var(--gold);font-size:13px}#labX{width:44px;height:36px;font-size:16px;background:none;border:0}
+#labRows{display:grid;gap:3px}#labRows label{display:grid;grid-template-columns:1fr auto;font-size:13px;line-height:1.2}#labRows output{font-weight:900;color:var(--gold)}
+#labRows input{grid-column:span 2;width:100%;height:30px;margin:0;accent-color:#ffd34d;touch-action:none}
+#lab .lb{display:grid;grid-template-columns:1fr 1fr;gap:6px}#lab .lb button{min-height:40px;background:var(--card);border:2px solid var(--edge);border-radius:10px;font-size:13px;font-weight:700}
+#labTxt{display:none;width:100%;height:84px;font:12px/1.35 ui-monospace,monospace;background:#0e1712;color:#fff;border:0;border-radius:8px;padding:6px;user-select:text;-webkit-user-select:text}
 #levels .card{width:760px}
 .topbar{display:flex;align-items:center;justify-content:space-between;width:100%;gap:12px}
 .topbar h1{font-size:24px!important}
@@ -119,6 +125,7 @@ img.sp{object-fit:contain;display:block;flex:none}
 <div class="s"><span id="wave">Wave 0/15</span><div id="wbar"><div id="wfill"></div></div></div>
 </div>
 <div id="ctl">
+<button class="panel" id="labBtn" aria-label="Balance lab" style="display:none"><svg width="20" height="20" viewBox="0 0 20 20" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M2 5h16M2 10h16M2 15h16"/><g fill="#ffd34d" stroke="none"><circle cx="13" cy="5" r="3"/><circle cx="6" cy="10" r="3"/><circle cx="11" cy="15" r="3"/></g></svg></button>
 <button class="panel" id="pause" aria-label="Pause"><span style="display:flex;gap:5px"><i style="width:5px;height:16px;background:#fff"></i><i style="width:5px;height:16px;background:#fff"></i></span></button>
 <button class="panel" id="speed" aria-label="Game speed">1x</button>
 </div>
@@ -135,6 +142,8 @@ img.sp{object-fit:contain;display:block;flex:none}
 <div style="display:flex;gap:6px"><button class="big" id="uGo" style="flex:1"></button><button class="sell" id="uSell"></button></div>
 </div>
 <div id="banner" class="panel"></div>
+<div id="lab" class="panel"><div class="hd"><b>BALANCE LAB</b><button id="labX" aria-label="Close">✕</button></div><div id="labRows"></div>
+<div class="lb"><button data-l="soft">Normal</button><button data-l="hard">Tougher</button><button data-l="coins">+500 coins</button><button data-l="skip">Skip 1 wave</button><button data-l="max">Max all towers</button><button data-l="copy">Copy for Claude</button></div><textarea id="labTxt" readonly></textarea></div>
 <div id="levels" class="over"><div class="card panel">
 <div class="topbar"><h1>WORKSHOP DEFENSE</h1><div class="starBank"><span id="bank"></span><button class="big alt" id="openUp">Upgrades</button></div></div>
 <div id="lvlList"></div>
@@ -215,6 +224,25 @@ const EN = {
   yeti: { hp: 950, sp: 0.42, rw: 60, lose: 8, scale: 1.5, boss: true, freeze: true, name: 'Icicle Yeti' },
   krampus: { hp: 2600, sp: 0.36, rw: 150, lose: 20, scale: 1.6, boss: true, chains: true, name: 'Krampus' }
 };
+
+// ---------- balance lab: live multipliers, moved by the sliders in the preview ----------
+const LAB = [ // key, label, min, max, step, starting value, unit, "Tougher" preset
+  ['up', 'How much upgrades add', 0, 150, 5, 100, '%', 75],
+  ['cost', 'Upgrade prices', 50, 300, 10, 100, '%', 130],
+  ['hp', 'Baddie health', 50, 300, 10, 100, '%', 100],
+  ['grow', 'Extra health each wave', 0, 50, 1, 13, '%', 19],
+  ['boss', 'Boss health', 50, 400, 10, 100, '%', 150],
+  ['sp', 'Baddie speed', 50, 200, 5, 100, '%', 100],
+  ['coin', 'Coins per baddie', 25, 200, 5, 100, '%', 100],
+  ['elf', 'Mouthy damage', 25, 200, 5, 100, '%', 90],
+  ['robot', 'Robot 5000 damage', 25, 200, 5, 100, '%', 110],
+  ['frost', 'Brrrnard slow', 25, 130, 5, 100, '%', 100],
+  ['frz', 'Brrrnard freeze time', 0, 3, 0.1, 1, ' s', 1],
+  ['archer', 'Bowregard damage', 25, 200, 5, 100, '%', 100]
+];
+const TUNE = Object.fromEntries(LAB.map(l => [l[0], l[5]]));
+if (PREVIEW) try { const v = JSON.parse(localStorage.getItem('wd-lab')) || {}; for (const k in TUNE) if (typeof v[k] === 'number') TUNE[k] = v[k]; } catch (e) {}
+const upCost = t => Math.round(TW[t.k].ups[t.lv] * TUNE.cost / 500) * 5;
 
 // ---------- levels ----------
 const HUDT = [[0,0],[1,0],[2,0],[3,0],[4,0],[12,0],[13,0],[14,0],[15,0],[0,7],[1,7],[2,7],[3,7],[4,7],[5,7],[13,7],[14,7],[15,7]];
@@ -460,7 +488,7 @@ function startWave() {
 function spawn(type, d = 0, p) {
   const e = EN[type];
   if (p === undefined) { p = S.lane % routes.length; S.lane++; }
-  const hp = Math.round(e.hp * (e.boss ? LV.bossMul : 1 + LV.grow * (S.wave - 1)));
+  const hp = Math.max(1, Math.round(e.hp * TUNE.hp / 100 * (e.boss ? LV.bossMul * TUNE.boss / 100 : 1 + LV.grow * TUNE.grow / 13 * (S.wave - 1))));
   S.enemies.push({ type, hp, max: hp, d, p, slow: 0, slowT: 0, bob: Math.random() * 6, walk: Math.random() * 40, fly: !!e.fly, stunT: 0 });
 }
 function banner(txt) { const b = $('banner'); b.textContent = txt; b.style.display = 'block'; clearTimeout(banner.t); banner.t = setTimeout(() => b.style.display = 'none', 1800); }
@@ -469,7 +497,10 @@ function floatText(x, y, txt, col) { S.fx.push({ k: 'txt', x, y, txt, col, t: 0,
 // ---------- towers ----------
 const tc = t => [OX + t.x * T + 24, OY + t.y * T + 24];
 const stat = (t, f) => {
-  let v = TW[t.k][f][t.lv]; const m = MULT[t.k] && MULT[t.k][f]; if (m) v *= m();
+  const base = TW[t.k][f][0]; let v = base + (TW[t.k][f][t.lv] - base) * TUNE.up / 100;
+  if (f === 'dmg' && t.k !== 'frost') v *= TUNE[t.k] / 100;
+  if (f === 'slow') v *= TUNE.frost / 100;
+  const m = MULT[t.k] && MULT[t.k][f]; if (m) v *= m();
   if (f === 'slow' && has('coc2')) v = Math.min(0.8, v + 0.1);
   return v;
 };
@@ -489,7 +520,7 @@ function fire(t) {
     const solid = (t.n = (t.n || 0) + 1) % 4 === 0, lead = near.reduce((a, b) => b.d > a.d ? b : a), [lx, ly] = ePos(lead); aim(t, lx - cx, ly - cy);
     for (const e of near) {
       e.slow = Math.max(e.slow, stat(t, 'slow')); e.slowT = 1.6;
-      if (solid && !EN[e.type].boss && !(e.warm > 0)) { e.frz = 1; e.warm = 4; } // warm: can't be frozen again right away, even by a second Brrrnard
+      if (solid && !EN[e.type].boss && !(e.warm > 0)) { e.frz = TUNE.frz; e.warm = 3 + TUNE.frz; } // warm: can't be frozen again right away, even by a second Brrrnard
       damage(e, stat(t, 'dmg'));
     }
     S.fx.push({ k: 'ring', x: cx, y: cy, r: r * T, t: 0, life: 0.55, col: '#a6e2ff' });
@@ -517,7 +548,7 @@ function aim(t, dx, dy) {
 function damage(e, dmg) {
   if (e.hp <= 0) return; e.hp -= dmg; e.flash = 0.08;
   if (e.hp <= 0) {
-    const D = EN[e.type], rw = D.rw + (has('bon3') ? 1 : 0); S.money += rw; const [x, y] = ePos(e);
+    const D = EN[e.type], rw = Math.max(1, Math.round(D.rw * TUNE.coin / 100)) + (has('bon3') ? 1 : 0); S.money += rw; const [x, y] = ePos(e);
     floatText(x, y - 30, '+' + rw, '#ffd34d'); sfx('pop');
     for (let i = 0; i < 6; i++) S.fx.push({ k: 'puff', x, y: y - 6, vx: (Math.random() - .5) * 90, vy: -Math.random() * 70, t: 0, life: 0.45 });
     if (D.split) { spawn(D.split, e.d + 8, e.p); spawn(D.split, Math.max(0, e.d - 12), e.p); floatText(x, y - 38, 'Elves bail out!', '#ffffff'); }
@@ -540,7 +571,7 @@ function update(dt) {
     for (const p of S.puddles) if (!e.fly && Math.hypot(px - p.x, py - p.y) < p.r) slow = Math.max(slow, 0.3);
     const onIce = !e.fly && iceSet.has(key(Math.floor((px - OX) / T), Math.floor((py - OY) / T)));
     e.ice = onIce;
-    e.d += (e.back ? -1.4 : 1) * EN[e.type].sp * T * (1 - slow) * (onIce ? 1.5 : 1) * dt; e.walk += EN[e.type].sp * T * (1 - slow) * (e.back ? 1.4 : 1) * dt; e.bob += dt * 8;
+    e.d += (e.back ? -1.4 : 1) * EN[e.type].sp * TUNE.sp / 100 * T * (1 - slow) * (onIce ? 1.5 : 1) * dt; e.walk += EN[e.type].sp * TUNE.sp / 100 * T * (1 - slow) * (e.back ? 1.4 : 1) * dt; e.bob += dt * 8;
     if (e.flash) e.flash -= dt;
     if (e.back && e.d <= -60) { e.hp = 0; e.gone = true; floatText(60, 70, 'Present stolen!', '#ff7b7b'); continue; }
     const D = EN[e.type];
@@ -722,7 +753,7 @@ function refreshUp() {
   $('pips').innerHTML = [0, 1, 2].map(i => `<i class="${i < t.lv ? 'f' : ''}"></i>`).join('');
   const go = $('uGo');
   if (S.mode === 'noup') { $('uNextT').textContent = 'No upgrades'; $('uNext').textContent = 'Not allowed in this challenge'; go.disabled = true; go.textContent = 'Locked'; }
-  else if (t.lv < 3) { const c = D.ups[t.lv]; $('uNextT').textContent = 'Next: ' + D.lv[t.lv + 1]; $('uNext').textContent = D.info[t.lv + 1]; go.disabled = S.money < c; go.innerHTML = `Upgrade <img class="sp" src="${url('coin')}" width="13" height="13" alt="">${c}`; }
+  else if (t.lv < 3) { const c = upCost(t); $('uNextT').textContent = 'Next: ' + D.lv[t.lv + 1]; $('uNext').textContent = D.info[t.lv + 1]; go.disabled = S.money < c; go.innerHTML = `Upgrade <img class="sp" src="${url('coin')}" width="13" height="13" alt="">${c}`; }
   else { $('uNextT').textContent = 'Max level'; $('uNext').textContent = D.info[3]; go.disabled = true; go.textContent = 'Maxed'; }
   $('uSell').textContent = 'Sell ' + Math.floor(t.spent * 0.7);
 }
@@ -738,18 +769,31 @@ function placeTower(x, y) {
   S.fx.push({ k: 'ring', x: OX + x * T + 24, y: OY + y * T + 24, r: 28, t: 0, life: 0.35, col: '#ffd34d' }); sfx('build');
   endPlace(); ui();
 }
+// which tower did a tap land on? Any visible part of the character counts (front ones first), then the closest one within a fingertip.
+function towerUnder(sx, sy) {
+  for (const t of S.towers.slice().sort((a, b) => b.y - a.y)) {
+    const im = dark[t.k]; if (!im) continue; const [x, y] = tc(t), [fx, fy, w, h, l, tp] = ART.sheets[t.k].f[towerFrame(t)];
+    for (const [ox, oy] of [[0, 0], [-5, 0], [5, 0], [0, -5], [0, 5]]) {
+      const u = ((sx + ox - x) * (t.face < 0 ? -1 : 1)) / PXS - l, v = (sy + oy - y) / PXS - tp;
+      if (u >= 0 && v >= 0 && u < w && v < h && im.getContext('2d').getImageData((fx + u) >> 1, (fy + v) >> 1, 1, 1).data[3] > 60) return t;
+    }
+  }
+  let best = null, bd = 34;
+  for (const t of S.towers) { const [x, y] = tc(t), d = Math.hypot(sx - x, (sy - (y - 18)) * 0.75); if (d < bd) { bd = d; best = t; } }
+  return best;
+}
 cv.addEventListener('pointerdown', ev => {
   if (!S || S.over || !S.started) return;
   const r = cv.getBoundingClientRect(), sx = (ev.clientX - r.left) / r.width * W, sy = (ev.clientY - r.top) / r.height * H;
   const x = Math.floor((sx - OX) / T), y = Math.floor((sy - OY) / T), inGrid = x >= 0 && x < COLS && y >= 0 && y < ROWS;
   if (S.placing) { if (inGrid && !blocked.has(key(x, y)) && !towerAt(x, y)) placeTower(x, y); else { banner("CAN'T BUILD THERE"); sfx('deny'); } return; }
-  if (inGrid && towerAt(x, y)) return openUp(x, y);
+  const hit = towerUnder(sx, sy); if (hit) return openUp(hit.x, hit.y);
   closePop();
 });
 $('opts').addEventListener('click', ev => { const b = ev.target.closest('.opt'); if (!b) return; if (b.dataset.lock) { sfx('deny'); return; } startPlace(b.dataset.k); });
 $('storeBtn').addEventListener('click', () => { if (!S || !S.started || S.over) return; $('store').style.display === 'flex' ? closeStore() : openStore(); });
 $('pCancel').addEventListener('click', endPlace);
-$('uGo').addEventListener('click', () => { const t = towerAt(S.sel.x, S.sel.y); if (!t || t.lv >= 3 || S.mode === 'noup') return; const c = TW[t.k].ups[t.lv]; if (S.money < c) return sfx('deny'); S.money -= c; t.spent += c; t.lv++; S.fx.push({ k: 'ring', x: tc(t)[0], y: tc(t)[1], r: 30, t: 0, life: 0.4, col: '#ffd34d' }); sfx('upgrade'); ui(); });
+$('uGo').addEventListener('click', () => { const t = towerAt(S.sel.x, S.sel.y); if (!t || t.lv >= 3 || S.mode === 'noup') return; const c = upCost(t); if (S.money < c) return sfx('deny'); S.money -= c; t.spent += c; t.lv++; S.fx.push({ k: 'ring', x: tc(t)[0], y: tc(t)[1], r: 30, t: 0, life: 0.4, col: '#ffd34d' }); sfx('upgrade'); ui(); });
 $('uSell').addEventListener('click', () => { const t = towerAt(S.sel.x, S.sel.y); if (!t) return; S.money += Math.floor(t.spent * 0.7); S.towers = S.towers.filter(o => o !== t); sfx('sell'); closePop(); ui(); });
 $('next').addEventListener('click', () => { closePop(); startWave(); });
 function setPause(p) { if (!S || S.over || !S.started) return; S.paused = p; $('pauseMenu').style.display = p ? 'flex' : 'none'; if (p) { closePop(); endPlace(); } applySound(); }
@@ -789,6 +833,31 @@ function gameOver(win) {
   setTimeout(() => $('end').style.display = 'flex', 600); ui();
 }
 
+// ---------- balance lab panel (preview only) ----------
+if (PREVIEW) {
+  $('labBtn').style.display = 'flex';
+  const show = (k, v) => (LAB.find(l => l[0] === k)[4] < 1 ? (+v).toFixed(1) : v) + LAB.find(l => l[0] === k)[6];
+  const keep = () => { try { localStorage.setItem('wd-lab', JSON.stringify(TUNE)); } catch (e) {} ui(); };
+  const drawLab = () => { $('labRows').innerHTML = LAB.map(([k, n, a, b, st]) => `<label>${n}<output id="lo-${k}">${show(k, TUNE[k])}</output><input type="range" id="lr-${k}" data-k="${k}" min="${a}" max="${b}" step="${st}" value="${TUNE[k]}"></label>`).join(''); };
+  $('labRows').addEventListener('input', e => { const k = e.target.dataset.k; TUNE[k] = +e.target.value; $('lo-' + k).textContent = show(k, TUNE[k]); keep(); });
+  $('labBtn').addEventListener('click', () => { const on = $('lab').style.display !== 'flex'; closePop(); $('lab').style.display = on ? 'flex' : 'none'; if (on) drawLab(); });
+  $('labX').addEventListener('click', () => $('lab').style.display = 'none');
+  $('lab').addEventListener('click', e => {
+    const a = e.target.dataset.l; if (!a) return; sfx('build');
+    if (a === 'soft' || a === 'hard') { LAB.forEach(l => TUNE[l[0]] = l[a === 'soft' ? 5 : 7]); drawLab(); keep(); }
+    if (a === 'copy') {
+      const txt = 'Workshop Defense balance: ' + LAB.map(l => `${l[1]} ${show(l[0], TUNE[l[0]])}`).join(', ') + (S ? `. At wave ${S.wave}, ${S.lives} presents, ${S.money} coins.` : '');
+      const box = $('labTxt'); box.value = txt; box.style.display = 'block'; box.scrollIntoView({ block: 'end' }); const done = () => { e.target.textContent = 'Copied!'; setTimeout(() => e.target.textContent = 'Copy for Claude', 1400); };
+      try { navigator.clipboard.writeText(txt).then(done, () => box.select()); } catch (err) { box.select(); }
+    }
+    if (!S || !S.started || S.over) return;
+    if (a === 'coins') S.money += 500;
+    if (a === 'max') S.towers.forEach(t => { while (t.lv < 3) { t.spent += upCost(t); t.lv++; } });
+    if (a === 'skip' && S.wave < LV.waves.length - 1) { S.queue = []; S.enemies = []; S.wave++; banner('NEXT UP: WAVE ' + (S.wave + 1)); }
+    ui();
+  });
+}
+
 // ---------- loop ----------
 setupLevel(0);
 let last = performance.now();
@@ -811,7 +880,7 @@ const APP_VERSION = '__VERSION__';
  if(lastV&&lastV!==APP_VERSION){const t=note('Updated to version '+APP_VERSION);setTimeout(()=>t.remove(),3000);}
  if(location.search.includes('v='))history.replaceState(null,'',location.pathname);checkForUpdate();}
 requestAnimationFrame(loop);
-window.__wd = { get S() { return S; }, update, spawn, draw, startLevel, startWave, blocked: () => blocked }; // test hooks
+window.__wd = { TUNE, LAB, towerUnder, get S() { return S; }, update, spawn, draw, startLevel, startWave, blocked: () => blocked }; // test hooks
 if (document.fonts) document.fonts.load(FONT).catch(() => {});
 }
 </script>
