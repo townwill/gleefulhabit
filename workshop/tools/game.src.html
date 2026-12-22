@@ -74,12 +74,16 @@ img.sp{object-fit:contain;display:block;flex:none}
 .card h1{margin:0;font-size:28px;line-height:1.1;color:var(--gold)}
 .card p{margin:0;font-size:16px;line-height:1.3;color:#e6f2ea}
 .btns{display:flex;gap:8px;width:100%}.btns .big{flex:1}
-#lab{position:absolute;right:46px;top:58px;width:268px;height:272px;display:none;flex-direction:column;gap:6px;padding:8px 10px;z-index:7;background:rgba(22,34,28,.86);overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
-#lab .hd{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-8px;background:#1b2a22;margin:-8px -10px 0;padding:2px 4px 2px 10px;z-index:1}#lab .hd b{color:var(--gold);font-size:13px}#labX{width:44px;height:36px;font-size:16px;background:none;border:0}
-#labRows{display:grid;gap:3px}#labRows label{display:grid;grid-template-columns:1fr auto;font-size:13px;line-height:1.2}#labRows output{font-weight:900;color:var(--gold)}
-#labRows input{grid-column:span 2;width:100%;height:30px;margin:0;accent-color:#ffd34d;touch-action:none}
-#lab .lb{display:grid;grid-template-columns:1fr 1fr;gap:6px}#lab .lb button{min-height:40px;background:var(--card);border:2px solid var(--edge);border-radius:10px;font-size:13px;font-weight:700}
-#labTxt{display:none;width:100%;height:84px;font:12px/1.35 ui-monospace,monospace;background:#0e1712;color:#fff;border:0;border-radius:8px;padding:6px;user-select:text;-webkit-user-select:text}
+#lab{position:absolute;right:46px;top:58px;width:420px;display:none;flex-direction:column;gap:8px;padding:8px;z-index:7;background:rgba(22,34,28,.92);touch-action:manipulation}
+#lab .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}#lab .tabs{display:flex;gap:6px;flex:1}#lab .tabs button{flex:1;height:40px;border-radius:10px;background:var(--card);border:2px solid var(--edge);font-size:14px;font-weight:800}#lab .tabs .on{background:var(--gold);color:#1a1622}
+#labX{width:44px;height:40px;font-size:18px;background:none;border:0}
+#labRows{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+#labRows .r{display:grid;grid-template-columns:36px 1fr 36px;align-items:center;gap:0 6px;font-size:13px;line-height:1.2}#labRows .r span{grid-column:span 3;display:flex;justify-content:space-between}#labRows output{font-weight:900;color:var(--gold)}
+#labRows .r button{height:34px;border-radius:9px;background:var(--card);border:2px solid var(--edge);font-size:20px;font-weight:900;line-height:1}
+#labRows input{width:100%;height:34px;margin:0;accent-color:#ffd34d;touch-action:none}
+#labRows .tl{height:52px;border-radius:10px;background:var(--card);border:2px solid var(--edge);font-size:14px;font-weight:800}
+#lab button:active{background:var(--gold);color:#1a1622}
+#labTxt{grid-column:span 2;height:96px;resize:none;font:13px/1.35 'Nunito',sans-serif;background:#0e1712;color:#fff;border:0;border-radius:8px;padding:8px;user-select:text;-webkit-user-select:text}
 #levels .card{width:760px}
 .topbar{display:flex;align-items:center;justify-content:space-between;width:100%;gap:12px}
 .topbar h1{font-size:24px!important}
@@ -142,8 +146,7 @@ img.sp{object-fit:contain;display:block;flex:none}
 <div style="display:flex;gap:6px"><button class="big" id="uGo" style="flex:1"></button><button class="sell" id="uSell"></button></div>
 </div>
 <div id="banner" class="panel"></div>
-<div id="lab" class="panel"><div class="hd"><b>BALANCE LAB</b><button id="labX" aria-label="Close">✕</button></div><div id="labRows"></div>
-<div class="lb"><button data-l="soft">Normal</button><button data-l="hard">Tougher</button><button data-l="coins">+500 coins</button><button data-l="skip">Skip 1 wave</button><button data-l="max">Max all towers</button><button data-l="copy">Copy for Claude</button></div><textarea id="labTxt" readonly></textarea></div>
+<div id="lab" class="panel"><div class="hd"><div class="tabs"><button data-t="towers">Towers</button><button data-t="baddies">Baddies</button><button data-t="tools">Tools</button></div><button id="labX" aria-label="Close">✕</button></div><div id="labRows"></div></div>
 <div id="levels" class="over"><div class="card panel">
 <div class="topbar"><h1>WORKSHOP DEFENSE</h1><div class="starBank"><span id="bank"></span><button class="big alt" id="openUp">Upgrades</button></div></div>
 <div id="lvlList"></div>
@@ -227,7 +230,7 @@ const EN = {
 
 // ---------- balance lab: live multipliers, moved by the sliders in the preview ----------
 const LAB = [ // key, label, min, max, step, starting value, unit, "Tougher" preset
-  ['up', 'How much upgrades add', 0, 150, 5, 100, '%', 75],
+  ['up', 'Upgrade strength', 0, 150, 5, 100, '%', 75],
   ['cost', 'Upgrade prices', 50, 300, 10, 100, '%', 130],
   ['hp', 'Baddie health', 50, 300, 10, 100, '%', 100],
   ['grow', 'Extra health each wave', 0, 50, 1, 13, '%', 19],
@@ -741,7 +744,7 @@ function ui() {
 }
 function closeStore() { $('store').style.display = 'none'; $('storeBtn').setAttribute('aria-expanded', 'false'); }
 function closePop() { if (S) S.sel = null; $('up').style.display = 'none'; closeStore(); }
-function openStore() { closePop(); endPlace(); drawStore(); $('store').style.display = 'flex'; $('storeBtn').setAttribute('aria-expanded', 'true'); ui(); }
+function openStore() { $('lab').style.display = 'none'; closePop(); endPlace(); drawStore(); $('store').style.display = 'flex'; $('storeBtn').setAttribute('aria-expanded', 'true'); ui(); }
 function startPlace(k) {
   if (S.money < TW[k].cost) { banner('NEED ' + TW[k].cost + ' COINS'); sfx('deny'); return; }
   closeStore(); closePop(); S.placing = k; $('pImg').src = url(k); $('pTxt').textContent = 'Place ' + TW[k].short + ' · ' + TW[k].cost; $('placeBar').style.display = 'flex';
@@ -838,23 +841,35 @@ if (PREVIEW) {
   $('labBtn').style.display = 'flex';
   const show = (k, v) => (LAB.find(l => l[0] === k)[4] < 1 ? (+v).toFixed(1) : v) + LAB.find(l => l[0] === k)[6];
   const keep = () => { try { localStorage.setItem('wd-lab', JSON.stringify(TUNE)); } catch (e) {} ui(); };
-  const drawLab = () => { $('labRows').innerHTML = LAB.map(([k, n, a, b, st]) => `<label>${n}<output id="lo-${k}">${show(k, TUNE[k])}</output><input type="range" id="lr-${k}" data-k="${k}" min="${a}" max="${b}" step="${st}" value="${TUNE[k]}"></label>`).join(''); };
-  $('labRows').addEventListener('input', e => { const k = e.target.dataset.k; TUNE[k] = +e.target.value; $('lo-' + k).textContent = show(k, TUNE[k]); keep(); });
-  $('labBtn').addEventListener('click', () => { const on = $('lab').style.display !== 'flex'; closePop(); $('lab').style.display = on ? 'flex' : 'none'; if (on) drawLab(); });
-  $('labX').addEventListener('click', () => $('lab').style.display = 'none');
+  const PAGE = { towers: ['up', 'cost', 'elf', 'robot', 'archer', 'frost', 'frz'], baddies: ['hp', 'grow', 'boss', 'sp', 'coin'] };
+  const TOOLS = [['soft', 'Normal settings'], ['hard', 'Tougher settings'], ['coins', '+500 coins'], ['skip', 'Skip 1 wave'], ['max', 'Max all towers'], ['copy', 'Copy for Claude']];
+  let tab = 'towers';
+  const drawLab = () => { // one short page per tab: nothing in here scrolls
+    document.querySelectorAll('#lab .tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
+    $('labRows').innerHTML = tab === 'tools' ? TOOLS.map(([a, n]) => `<button class="tl" data-l="${a}">${n}</button>`).join('')
+      : PAGE[tab].map(k => { const [, n, a, b, st] = LAB.find(l => l[0] === k); return `<div class="r"><span>${n}<output id="lo-${k}">${show(k, TUNE[k])}</output></span><button data-s="-1" data-k="${k}" aria-label="Less">−</button><input type="range" id="lr-${k}" data-k="${k}" min="${a}" max="${b}" step="${st}" value="${TUNE[k]}" aria-label="${n}"><button data-s="1" data-k="${k}" aria-label="More">+</button></div>`; }).join('');
+  };
+  const setLab = (k, v) => { const [, , a, b] = LAB.find(l => l[0] === k); TUNE[k] = +Math.min(b, Math.max(a, v)).toFixed(1); $('lo-' + k).textContent = show(k, TUNE[k]); keep(); };
+  const shut = () => $('lab').style.display = 'none';
+  $('labBtn').addEventListener('click', () => { if ($('lab').style.display === 'flex') return shut(); closePop(); endPlace(); $('lab').style.display = 'flex'; drawLab(); });
+  $('labX').addEventListener('click', shut);
+  $('labRows').addEventListener('input', e => { if (e.target.dataset.k) setLab(e.target.dataset.k, +e.target.value); });
   $('lab').addEventListener('click', e => {
-    const a = e.target.dataset.l; if (!a) return; sfx('build');
-    if (a === 'soft' || a === 'hard') { LAB.forEach(l => TUNE[l[0]] = l[a === 'soft' ? 5 : 7]); drawLab(); keep(); }
-    if (a === 'copy') {
+    const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+    if (d.t) { tab = d.t; return drawLab(); }
+    if (d.s) { const k = d.k; setLab(k, TUNE[k] + d.s * LAB.find(l => l[0] === k)[4]); $('lr-' + k).value = TUNE[k]; return; }
+    const a = d.l; if (!a) return; const live = S && S.started && !S.over; let say = 'Done!';
+    if (a === 'soft' || a === 'hard') { LAB.forEach(l => TUNE[l[0]] = l[a === 'soft' ? 5 : 7]); keep(); }
+    else if (a === 'copy') {
       const txt = 'Workshop Defense balance: ' + LAB.map(l => `${l[1]} ${show(l[0], TUNE[l[0]])}`).join(', ') + (S ? `. At wave ${S.wave}, ${S.lives} presents, ${S.money} coins.` : '');
-      const box = $('labTxt'); box.value = txt; box.style.display = 'block'; box.scrollIntoView({ block: 'end' }); const done = () => { e.target.textContent = 'Copied!'; setTimeout(() => e.target.textContent = 'Copy for Claude', 1400); };
-      try { navigator.clipboard.writeText(txt).then(done, () => box.select()); } catch (err) { box.select(); }
+      const byHand = () => { $('labRows').innerHTML = '<textarea id="labTxt" readonly></textarea>'; $('labTxt').value = txt; $('labTxt').select(); }; // only if the phone blocks copying
+      say = 'Copied!'; try { navigator.clipboard.writeText(txt).catch(byHand); } catch (err) { byHand(); }
     }
-    if (!S || !S.started || S.over) return;
-    if (a === 'coins') S.money += 500;
-    if (a === 'max') S.towers.forEach(t => { while (t.lv < 3) { t.spent += upCost(t); t.lv++; } });
-    if (a === 'skip' && S.wave < LV.waves.length - 1) { S.queue = []; S.enemies = []; S.wave++; banner('NEXT UP: WAVE ' + (S.wave + 1)); }
-    ui();
+    else if (!live) say = 'Start a level first';
+    else if (a === 'coins') { S.money += 500; say = S.money + ' coins'; }
+    else if (a === 'max') { if (!S.towers.length) say = 'No towers yet'; S.towers.forEach(t => { while (t.lv < 3) { t.spent += upCost(t); t.lv++; } }); }
+    else if (a === 'skip') { if (S.wave < LV.waves.length - 1) { S.queue = []; S.enemies = []; S.wave++; say = 'Next: wave ' + (S.wave + 1); } else say = 'Last wave'; }
+    sfx('build'); if (live) ui(); const was = TOOLS.find(t => t[0] === a)[1]; b.textContent = say; clearTimeout(b.tm); b.tm = setTimeout(() => b.textContent = was, 1200);
   });
 }
 
