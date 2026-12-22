@@ -5,7 +5,7 @@ Baddies (naughty0..2 coal0..2 robin0..2 santa0..2 copter0..2, the digit is the r
 [test] renders only a few poses of each."""
 import sys, os; os.chdir(os.path.dirname(os.path.abspath(__file__)))
 from chars2 import *
-import chars3, ranks3
+import math, chars3, ranks3
 import lib, contextlib
 PX=120                         # pixels per tile (2.5x the 48 px stage tile)
 LEAN=-.36
@@ -83,11 +83,11 @@ CREW={ # name: (builder, scale, frame size w h centre)
  'archer':(lambda lv,h,act=0,sway=0,ammo=True,blink=False,spin=0:chars3.kin('pointy',(0,0,0),1.1,0,lv,act,sway,ammo,blink,look=(0,-.15,-.35,-.3,0)[h]),2.6,2.5,.85)}
 def do_crew(n,lv):
     f,*fr=CREW[n]
-    for k in ((0,4) if TEST else (0,1,2,4,5,6)):
-        if n=='frost' and k==5: continue
-        kw=dict(act={4:1,5:.5 if n=='robot' else .35}.get(k,0),sway=k/3*2*pi if k<3 else 0,ammo=k not in(4,5),blink=k==6,spin={4:.5,5:.25}.get(k,0))
+    # a0-a3: the idle sway from one end to the other (the game goes back and forth, blending between them); p1-p4: 25-100% of the attack pose; b: blink
+    for k in (('a0','a3','p2','p4') if TEST else ('a0','a1','a2','a3','p1','p2','p3','p4','b')):
+        i_=int(k[1:] or 0); A=i_/4 if k[0]=='p' else 0; kw=dict(act=A,sway=math.asin(i_/1.5-1) if k[0]=='a' else 0,ammo=k[0]!='p',blink=k=='b',spin=A/2)
         for h in ((0,2,3) if TEST else range(5)):
-            if k==6 and h>2: continue
+            if k=='b' and h>2: continue
             if h==0 or n=='archer': begin(); e=f(lv,h,**kw); b=[o for o in e.children if o.type=='EMPTY'][0]; stick_textures(e); finish(*fr); face(e,0)
             b.rotation_euler.z=(-.35 if n=='archer' and h==0 else .22,.72,1.18,2.25,2.95)[h]; shot(   # turned a little toward the camera so faces stay visible
                 n,f'{lv}_{h}_{k}')

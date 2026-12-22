@@ -151,17 +151,17 @@ def elf3(p=(0,0,0),s=1,rot=0,lv=0,act=0,sway=0,ammo=True,blink=False,spin=0,hair
         P=[V((x*.13,0,.48)),V((x*.19,-.01,.47)),V(el),V(hd)]; tube([P[0],P[1],P[2],P[2].lerp(P[3],.55),P[3]],[.07,.078,.078,.074,.07],gr,b)
         d=(P[3]-P[2]).normalized(); c=donut(P[3],.06,.032,wool,b,n=24); c.rotation_mode='QUATERNION'; c.rotation_quaternion=d.to_track_quat('Z','Y')
         m=P[3]+d*.075; ball(m,.078,red,b); ball(m+V((-x*.055,-.03,.038)),.033,red,b,seg=14); return m
+    L=lambda a,c:tuple(V(a).lerp(V(c),act))      # arms travel all the way from ready to fired
     sbl=lambda q,r=.08:ball(q,r,snow,b,lump=.10,seg=28)
     if lv<2:
         for q in((-.42,.12,.055),(-.32,.2,.055),(-.44,.24,.05),(-.385,.175,.15)): ball(q,.074,snow,e,lump=.10,seg=24)
     if lv==0:
-        if act<.5: arm(-1,(-.31,-.05,.38),(-.30,-.18,.36)); m=arm(1,(.36,-.04,.43),(.44,-.15,.56))
-        else: arm(-1,(-.31,.02,.39),(-.35,-.05,.33)); m=arm(1,(.28,-.2,.5),(.14,-.38,.47))
+        arm(-1,L((-.31,-.05,.38),(-.31,.02,.39)),L((-.30,-.18,.36),(-.35,-.05,.33))); m=arm(1,L((.36,-.04,.43),(.28,-.2,.5)),L((.44,-.15,.56),(.14,-.38,.47)))
         if ammo and act<.5: sbl(m+V((.014,-.03,.125)),.108)
     if lv==1:
         m=arm(-1,(-.28,-.18,.42),(-.17,-.36,.42)); B=m+V((0,-.02,0)); tube([B+V((0,0,-.12)),B,B+V((0,0,.09))],[.031,.029,.034],wood,b); tips=[]
         for x in(-1,1): tube([B+V((0,0,.075)),B+V((x*.065,0,.12)),B+V((x*.098,0,.19)),B+V((x*.10,0,.245))],[.031,.029,.025,.024],wood,b); tips.append(B+V((x*.10,0,.228))); donut(B+V((x*.10,0,.222)),.025,.0085,cr,b,n=16)
-        pq=V((.17,-.33,.53)) if act<.5 else B+V((0,-.07,.22)); arm(1,(.34,-.06,.42),(.30,-.25,.49) if act<.5 else (.31,-.2,.42))
+        pq=V(L((.17,-.33,.53),B+V((0,-.07,.22)))); arm(1,(.34,-.06,.42),L((.30,-.25,.49),(.31,-.2,.42)))
         for t in tips: tube([t,t.lerp(pq,.5),pq],[.013,.011,.013],mat('rub',(150,40,34),.5),b)
         box(pq,(.10,.035,.07),lea,b,bev=.014)
         if ammo and act<.5: sbl(pq+V((0,-.055,.01)),.085)
@@ -376,8 +376,8 @@ def kin(kind,p=(0,0,0),s=1,rot=0,lv=0,act=0,sway=0,ammo=True,blink=False,look=0,
             for x in(-1,1): tube([V((0,0,w*.5)),V((x*w*.3,0,w*.95)),V((x*w*.5,0,w*.68)),V((0,0,w*.5))],w*.075,b_,g)
         gift((-.115,-.225,.665),.17,('r',(206,28,40)),('y',(250,210,80)),(.05,.12,.2)); gift((.30,.24,.99),.15,('b',(40,120,206)),('w',(246,246,250)),(.1,.35,.3)); gift((.44,.20,.90),.12,('g',(40,150,74)),('r',(206,28,40)),(-.1,.6,.2))
     elif T_:
-        arm(-1,(-.25,.0,.60),(-.165,-.13,.52)) if act<.5 else arm(-1,(-.24,-.08,.66),(-.23,-.24,.74))
-        m=arm(1,(.27,-.03,.60),(.335,-.17,.68),False) if act<.5 else arm(1,(.24,-.14,.64),(.24,-.33,.74),False); W_=empty(m+V((.01,-.03,0)),b); grip(W_,.028,red,red,1.05,z=-.02,back=.3); W_.rotation_euler=(.04,.19,0) if act<.5 else (.55,.04,0)
+        L=lambda a,c:tuple(V(a).lerp(V(c),act)); arm(-1,L((-.25,.0,.60),(-.24,-.08,.66)),L((-.165,-.13,.52),(-.23,-.24,.74)))
+        m=arm(1,L((.27,-.03,.60),(.24,-.14,.64)),L((.335,-.17,.68),(.24,-.33,.74)),False); W_=empty(m+V((.01,-.03,0)),b); grip(W_,.028,red,red,1.05,z=-.02,back=.3); W_.rotation_euler=L((.04,.19,0),(.55,.04,0))
         ln_=(0,.62,.62,.62)[lv]; st=wood if lv<3 else mat('silv',(206,218,236),.2,metal=1)
         if lv: candy([V((0,0,-ln_+(ln_+(.36,.36,.40)[lv-1])*i/60)) for i in range(61)],.026,W_,mat('cblue',(60,140,220),.15,coat=1),cw,4) if lv<3 else tube([V((0,0,-ln_)),V((0,0,-.1)),V((0,0,.42))],.028,st,W_)
         if lv==0: cone((0,-.0,-.05),.034,.034,.14,wood,W_,seg=20); donut((0,0,.03),.038,.014,gold,W_,n=24); cone((0,0,.24),.052,.002,.42,ice,W_,seg=7,smooth=False); [cone((x*.035,-.01,.11),.026,.001,.17,ice,W_,rot=(0,x*.3,0),seg=6,smooth=False) for x in(-1,1)]
@@ -395,8 +395,8 @@ def kin(kind,p=(0,0,0),s=1,rot=0,lv=0,act=0,sway=0,ammo=True,blink=False,look=0,
         if lv==0: tube(pts,[.014,.022,.028,.03,.028,.022,.014],wood,B0)
         elif lv<3: candy(densify(pts,110),.030,B0,cr,cw,3.6)
         else: tube(pts,[.014,.026,.034,.036,.034,.026,.014],gold,B0); [ball(q,.026,mat('starg',(255,196,60),.2,emit=1.2),B0,seg=14) for q in(pts[0],pts[-1])]
-        tube([V((0,-.04,-.05)),V((0,-.04,.05))],.040,lea,B0); nk=V((0,.235,0)) if drawn else V((0,.15 if act<.5 else .13,0)); [tube([pts[k]+V((0,.0,0)),pts[k].lerp(nk,.5),nk],.006,cream,B0) for k in(0,-1)]
-        bpy.context.view_layer.update(); hand=V(B0.location)+B0.rotation_euler.to_matrix()@V((0,.235,0)); arm(1,(.31,-.13,.565),tuple(hand+V((.068,-.002,-.004))) if act<.5 else (.25,-.24,.62))      # elbow out, forearm across the front of the chest
+        tube([V((0,-.04,-.05)),V((0,-.04,.05))],.040,lea,B0); nk=V((0,.235,0)) if drawn else V((0,.15-.02*act,0)); [tube([pts[k]+V((0,.0,0)),pts[k].lerp(nk,.5),nk],.006,cream,B0) for k in(0,-1)]
+        bpy.context.view_layer.update(); hand=V(B0.location)+B0.rotation_euler.to_matrix()@V((0,.235,0)); arm(1,(.31,-.13,.565),tuple((hand+V((.068,-.002,-.004))).lerp(V((.25,-.24,.62)),act)))      # elbow out, forearm across the front of the chest
         def arrow(dx,dz):
             a=empty((0,0,0),B0); a.rotation_euler=(dz,0,dx); tube([V((0,.235,0)),V((0,0,0)),V((0,-.20,0))],.0125,cw if lv else wood,a)
             if lv<3: cone((0,-.235,0),.034,.001,.09,cr if lv else mat('stl3',(196,206,222),.18,metal=1),a,rot=(pi/2,0,0),seg=16)
@@ -408,12 +408,15 @@ def kin(kind,p=(0,0,0),s=1,rot=0,lv=0,act=0,sway=0,ammo=True,blink=False,look=0,
         for x,y in((-.03,-.01),(.03,.0),(.0,.03)): tube([V((x,y,.1)),V((x,y,.17)),V((x,y,.25))],.011,cw,Qv); box((x,y,.25),(.045,.008,.08),red if lv<3 else gold,Qv,bev=.003)
     return e
 def fire(p,s,par,n=7,lean=0,seed=0,sway=0):
-    """a tuft of cartoon flame, hot in the middle"""
+    """a tuft of cartoon flame, hot in the middle. sway 0..2pi = one flicker loop: every tongue licks up and down in its own rhythm, a wave runs up it and sparks fly off"""
     f=empty(p,par,s); a_=mat('fl_o',(255,62,0),.5,emit=.95); b_=mat('fl_y',(255,150,0),.5,emit=1.15)
     for i in range(n):
-        a=i/n*2*pi+seed; r=.055 if i else 0; h=.24+.10*((i*3+seed)%4)/3; w=.03*sin(sway+i*1.7)
-        tube([V((r*cos(a),r*sin(a),0)),V((r*1.7*cos(a)+lean*.03,r*1.7*sin(a),h*.35)),V((r*1.0*cos(a+.5)+lean*.09+w,r*sin(a+.5),h*.72)),V((r*.5*cos(a+1)+lean*.17+w*2,r*.4*sin(a+1),h))],[.045,.058,.03,.002],a_ if i%2 else b_,f)
-    ball((0,0,.05),(.075,.075,.08),b_,f,seg=18); return f
+        a=i/n*2*pi+seed; r=.055 if i else 0; q=sway*(1+i%2)+i*2.4; h=(.24+.10*((i*3+seed)%4)/3)*(.80+.34*sin(q)); w=lambda t:.075*t*sin(sway*2-t*3.2+i*.5)
+        tube([V((r*cos(a),r*sin(a),0)),V((r*1.7*cos(a)+lean*.03+w(.35),r*1.7*sin(a),h*.35)),V((r*1.0*cos(a+.5)+lean*.09+w(.72),r*sin(a+.5),h*.72)),V((r*.5*cos(a+1)+lean*.17+w(1),r*.4*sin(a+1),h))],[.045,.058,.03,.002],a_ if i%2 else b_,f)
+    for i in range(2):
+        t=(sway/(2*pi)+i*.5+.2)%1; k=.020*sin(pi*min(1,t*1.15)); 
+        if k>.004: ball((lean*(.08+.16*t)+.04*sin(t*7+i*3),.0,.22+.26*t),(k,k,k*1.4),b_,f,seg=10)
+    ball((0,0,.05),(.075,.075,.08*(1+.10*sin(sway*2))),b_,f,seg=18); return f
 def rogue(kind,p=(0,0,0),s=1,rot=0,ph=None,sway=0,ride=False):
     """Elves gone bad: Mouthy's species, scruffy. ph = walk phase in radians (None = standing).
     'naughty' Badmouthy, the Naughty-List Elf (Mouthy's shape): torn purple coat, crooked teeth, sharpened candy cane.  'coal' Burnie (Bowregard's shape): turned to living coal, ember eyes, hat on fire."""
@@ -475,13 +478,13 @@ def rogue(kind,p=(0,0,0),s=1,rot=0,ph=None,sway=0,ride=False):
         patch(F,X0,X1,A,D,em,h,off=.004); xs=[X0+(X1-X0)*i/24 for i in range(25)]; [tube([g_(x,q(x),.006) for x in xs],.0075,pu,h) for q in(A,D)]
         for i,x in enumerate((-.075,-.038,0,.038,.075)): top=i%2; H_=.034; zt=(D(x)-H_/2+.004) if top else (A(x)+H_/2-.004); cone(g_(x,zt,.009),.017,.001,H_,pu,h,rot=(pi if top else 0,0,0),seg=8)
         for P in (((-.205,-.01),(-.165,-.045),(-.175,-.085),(-.14,-.12)),((.20,.02),(.165,-.03),(.185,-.07)),((.03,.115),(.012,.085),(.028,.062))): tube([g_(x,z_,.0) for x,z_ in P],[.002]+[.0065]*(len(P)-2)+[.002],em,h)      # he's living coal: the fire shows through the cracks
-    bz=.135 if N_ else .125; rx,ry,_,_o=F.at(bz); rx+=.03; ry+=.03; H=empty((0,0,bz),h); H.rotation_euler=(-.10,.12 if N_ else -.05,0); e['H']=H; e['B']=B; e['r']=(rx,ry); w=.04*sin(sway+1)-.05*st
+    bz=.135 if N_ else .125; rx,ry,_,_o=F.at(bz); rx+=.03; ry+=.03; H=empty((0,0,bz),h); H.rotation_euler=(-.10,.12 if N_ else -.05,0); e['H']=H; e['B']=B; e['r']=(rx,ry); e['sw']=float(sway); w=.04*sin(sway+1)-.05*st
     Form([(-.045,rx-.02,ry-.02,2.4,0),(-.037,rx+.005,ry+.005,2.4,0),(0,rx+.022,ry+.022,2.4,0),(.037,rx+.005,ry+.005,2.4,0),(.045,rx-.02,ry-.02,2.4,0)]).mesh(wool,H,N=128); ball((0,.03,-.05),(rx-.02,ry-.03,.12),hr,H)
     if N_:        # crumpled hat flopped to one side, patched
         tube([V((0,0,.02)),V((0,0,.10)),V((-.02,.01,.20)),V((-.13,.02,.255)),V((-.25+w,.0,.20)),V((-.315+w,-.02,.09)),V((-.33+w,-.02,.0))],[rx,rx*.95,rx*.68,.105,.07,.045,.024],gr,H); ball((-.332+w,-.022,-.045),.048,wool,H,lump=.25)
         q=empty((.075,-.185,.135),H); q.rotation_euler=(-.45,.25,.35); box((0,0,0),(.09,.014,.08),mat('pt1',(176,104,44),.95,bump=.6,bscale=60),q,bev=.006); [box((sx*.045,-.009,sz),(.028,.006,.006),ln,q,bev=0) for sx in(-1,1) for sz in(-.022,.012)]
     else:         # hat burnt off at the tip and still burning
-        tube([V((0,0,.02)),V((0,0,.11)),V((.0,.02,.21)),V((.04,.04,.29)),V((.10,.05,.335))],[rx,rx*.94,rx*.68,.105,.07],gr,H); fire((.095,.05,.27),1.2,H,lean=1.0+(2 if ph is not None else 0),sway=sway*2); 
+        tube([V((0,0,.02)),V((0,0,.11)),V((.0,.02,.21)),V((.04,.04,.29)),V((.10,.05,.335))],[rx,rx*.94,rx*.68,.105,.07],gr,H); fire((.095,.05,.285),.66,H,lean=1.0+(.6 if ph is not None else 0),sway=sway); 
         for x,z_,l in((-.07,.13,.06),(.05,.19,.05),(.11,.10,.05)): ya=-math.sqrt(max(.001,(rx*.93-(z_-.02)*.35)**2-x*x)); tube([V((x,ya-.004,z_)),V((x+.02,ya+.006,z_+l*.5)),V((x-.004,ya+.022,z_+l))],[.002,.008,.002],em,H)
     sx_,sz_=.19*bw,Z1-.11; ar=.062 if N_ else .05
     def arm(x,el,hd,hand=True):
@@ -501,7 +504,7 @@ def rogue(kind,p=(0,0,0),s=1,rot=0,ph=None,sway=0,ride=False):
     else:
         arm(-1,(-.26,-.03+q,.34),(-.29,-.16+q,.30)); m=arm(1,(.27,-.02-q,.37),(.32,-.14-q,.47)); k=ball(m+V((.01,-.02,.115)),.095,coal,B,lump=.6,seg=9)
         for p_ in k.data.polygons: p_.use_smooth=False
-        fire(m+V((.01,-.01,.135)),.66,B,n=6,seed=1,sway=sway*2)
+        fire(m+V((.01,-.01,.135)),.52,B,n=6,seed=1,sway=sway+2)
         S_=empty((0,.21,.36),B); S_.rotation_euler=(-.2,0,0); cone((0,0,0),.12,.15,.24,mat('buck',(108,112,124),.4,metal=.9,bump=.3,bscale=14,var=.2),S_,seg=20); donut((0,0,.12),.15,.014,lea,S_,n=32); random.seed(2)      # coal scuttle on his back
         for i in range(9): r=ball((random.uniform(-.09,.09),random.uniform(-.09,.09),.13+random.uniform(0,.06)),random.uniform(.05,.07),em if i%4==0 else coal,S_,lump=.6,seg=8); [setattr(p_,'use_smooth',False) for p_ in r.data.polygons]
     return e

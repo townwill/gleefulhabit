@@ -28,7 +28,7 @@ for n in [f'{b}{r}' for b in('naughty','coal','robin','santa','copter') for r in
     if fs: group(n,fs,[('s1',n)])
 for n in('elf','robot','frost','archer'):
     fs=sorted(glob.glob(f'out/spr/{n}/*.png'),key=key)
-    if fs: group(n,fs,[(f'{l}_0_0',f'{n}{l}') for l in range(4)])
+    if fs: group(n,fs,[(f'{l}_0_a1',f'{n}{l}') for l in range(4)])
 for n in('coin','present','snowball','pot'): group(n,[f'out/spr/{n}/0.png'],[('0',n)])
 # background + things characters can walk behind
 bg=Image.open('out/l1bg.png').convert('RGB'); save(bg,'bg_workshop',86); B=np.asarray(bg); cells=[]

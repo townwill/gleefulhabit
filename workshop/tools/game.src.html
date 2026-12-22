@@ -641,10 +641,10 @@ function cell(n, f, x, y, flip, alpha = 1, src = sheet[n], k = 1) {
   g.drawImage(src, sx * k, sy * k, w * k, h * k, l * PXS, t * PXS, w * PXS, h * PXS); g.restore();
 }
 // the same frame laid on the snow, away from the low sun (same direction as the shadows in the background)
-function shade(n, f, x, y, flip) {
+function shade(n, f, x, y, flip, alpha = 0.3) {
   if (!dark[n]) return;
   const [sx, sy, w, h, l, t] = ART.sheets[n].f[f], up = Math.min(h, -t); if (up <= 0) return; // only the part above the feet casts
-  g.save(); g.translate(x, y); g.transform(1, 0, -1.05, 0.7, 0, 0); if (flip) g.scale(-1, 1); g.globalAlpha = 0.3;
+  g.save(); g.translate(x, y); g.transform(1, 0, -1.05, 0.7, 0, 0); if (flip) g.scale(-1, 1); g.globalAlpha = alpha;
   g.drawImage(dark[n], sx / 2, sy / 2, w / 2, up / 2, l * PXS, t * PXS, w * PXS, up * PXS); g.restore();
 }
 function icon(n, x, y, size) { const [sx, sy, w, h] = ART.sheets[n].f['0'], k = size / h; g.drawImage(sheet[n], sx, sy, w, h, x - w * k / 2, y - size / 2, w * k, size); }
@@ -671,7 +671,7 @@ function draw() {
   }
   const peek = S.enemies.some(e => (EN[e.type].big || EN[e.type].boss) && e.d < 320 && ePos(e)[1] < 100); if (peek !== hudSee) { hudSee = peek; $('hud').style.opacity = peek ? 0.4 : 1; } // faces behind the bar stay visible
   const items = [];
-  for (const t of S.towers) { const [x, y] = tc(t), f = towerFrame(t); shade(t.k, f, x, y, t.face < 0); items.push({ y, f: () => drawTower(t, x, y, f) }); }
+  for (const t of S.towers) { const [x, y] = tc(t), f = towerFrame(t), hd = t.lv + '_' + (t.h || 0) + '_'; for (const [p, w] of towerMix(t)) if (p !== 'b' && w > 0.03) shade(t.k, hd + p, x, y, t.face < 0, 0.3 * w); items.push({ y, f: () => drawTower(t, x, y, f) }); }
   for (const e of S.enemies) { const p = pose(e); if (!e.fly) shade(art(e), p.f, p.x, p.y, p.flip); items.push({ y: p.y + (e.fly ? 30 : 0), f: () => drawEnemy(e, p) }); }
   if (LV.occ && occImg.complete) for (const o of LV.occ) items.push({ y: o[6], f: () => g.drawImage(occImg, o[0], o[1], o[2], o[3], o[4] / 2, o[5] / 2, o[2] / 2, o[3] / 2) });
   items.sort((a, b) => a.y - b.y).forEach(i => i.f());
@@ -693,17 +693,41 @@ function draw() {
     else if (f.k === 'txt') { g.globalAlpha = 1 - p * p; g.font = FONT; g.textAlign = 'center'; g.lineWidth = 4; g.lineJoin = 'round'; g.strokeStyle = '#1a1622'; g.strokeText(f.txt, f.x, f.y - p * 24); g.fillStyle = f.col; g.fillText(f.txt, f.x, f.y - p * 24); g.globalAlpha = 1; }
   }
 }
-function towerFrame(t) {
-  const q = S.t - (t.shot ?? -9), i = S.t + t.x * 1.7 + t.y; let f = 0;
-  if (t.stun > 0) f = 0;
-  else if (t.k === 'robot') f = q < 0.06 ? 5 : q < 0.32 ? 4 : q < 0.46 ? 5 : -1;
-  else if (t.k === 'frost') f = q < 0.3 ? 4 : -1;
-  else { const st = t.lv === 3 && t.k === 'elf' ? 0.045 : 0.08; f = q < st ? 4 : q < st * 3 ? 5 : -1; }
-  if (f < 0) f = (t.h || 0) < 3 && i % 3.7 < 0.14 ? 6 : Math.floor(i * 4) % 3;
-  return t.lv + '_' + (t.h || 0) + '_' + f;
+// Towers never snap from picture to picture: every moment is a weighted mix of rendered poses.
+// a0-a3 = idle sway end to end, p1-p4 = 25-100% of the attack pose, b = blink. Returns [[pose, weight], ...].
+const HIT = { elf: [0.05, 0, 0.3], robot: [0.1, 0.2, 0.26], frost: [0.07, 0.12, 0.35], archer: [0.05, 0.04, 0.36] }; // seconds: swing, hold, settle
+function towerMix(t) {
+  const [up, hold, down] = t.k === 'elf' && t.lv === 3 ? [0.03, 0, 0.13] : HIT[t.k], q = S.t - (t.shot ?? -9), end = up + hold + down;
+  const stop = t.stun > 0, i = stop ? 0 : t.shot != null ? Math.max(0, q - end) : S.t + t.x * 1.7 + t.y, turn = i * 2.1;
+  const u = (Math.sin(turn) + 1) * 1.5, k = Math.min(2, Math.floor(u)), idle = [['a' + k, 1 - u + k], ['a' + (k + 1), u - k]];
+  if (stop) return idle;
+  if (q < end) {
+    let v = q < up ? (q / up) ** 2 : q < up + hold ? 1 : 1 - (q - up - hold) / down; if (q >= up + hold) v = v * v * (3 - 2 * v);
+    v *= 4; const n = Math.min(3, Math.floor(v)), r = Math.max(0, Math.min(1, (v - n - 0.5) * 2 + 0.5)); // quick dissolves: arms move far between poses
+    return n ? [['p' + n, 1 - r], ['p' + (n + 1), r]] : [...idle.map(([f, w]) => [f, w * (1 - r)]), ['p1', r]];
+  }
+  if ((t.h || 0) < 3) { const c = turn % 12.566, b = Math.max(0, 1 - Math.abs(c - 6.283) / 0.24) * 2; if (b > 0) { const w = Math.min(1, b); return [...idle.map(([f, a]) => [f, a * (1 - w)]), ['b', w]]; } }
+  return idle;
+}
+const towerFrame = t => t.lv + '_' + (t.h || 0) + '_' + towerMix(t).reduce((a, b) => b[1] > a[1] ? b : a)[0]; // the strongest pose, for taps and frost
+// the mix is added up on a small canvas of the tower's own, so outlines dissolve cleanly instead of flickering
+const TB = [200, 190, 100, 158];
+function towerPic(t) {
+  const h = t.h || 0, fl = t.face < 0;
+  if (t.sh === undefined || t.slv !== t.lv) { t.sh = h; t.sf = fl; t.slv = t.lv; t.turnT = -9; }
+  else if (t.sh !== h || t.sf !== fl) { t.oh = t.sh; t.of = t.sf; t.sh = h; t.sf = fl; t.turnT = S.t; }
+  t.skip = !t.skip; if (t.skip && t.pic && S.t - (t.shot ?? -9) > 0.7 && S.t - t.turnT > 0.2 && t.slvPic === t.lv) return t.pic; // a resting elf only needs every other frame
+  t.slvPic = t.lv;
+  const r = Math.min(1, (S.t - t.turnT) / 0.12), mix = towerMix(t), k = Math.min(2.5, cv.width / W);
+  const c = t.pic || (t.pic = document.createElement('canvas')), w = Math.round(TB[0] * k), hh = Math.round(TB[1] * k);
+  if (c.width !== w || c.height !== hh) { c.width = w; c.height = hh; }
+  const o = c.getContext('2d'); o.setTransform(1, 0, 0, 1, 0, 0); o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, w, hh); o.globalCompositeOperation = 'lighter';
+  const put = (hd, flip, m) => { o.setTransform(flip ? -k : k, 0, 0, k, TB[2] * k, TB[3] * k); for (const [f, a] of mix) { const F = ART.sheets[t.k].f[t.lv + '_' + hd + '_' + f] || ART.sheets[t.k].f[t.lv + '_' + hd + '_a1']; if (a * m < 0.004) continue; o.globalAlpha = a * m; o.drawImage(sheet[t.k], F[0], F[1], F[2], F[3], F[4] * PXS, F[5] * PXS, F[2] * PXS, F[3] * PXS); } };
+  if (r < 1) put(t.oh, t.of, 1 - r); put(h, fl, r);
+  return c;
 }
 function drawTower(t, x, y, f) {
-  cell(t.k, f, x, y, t.face < 0);
+  g.drawImage(towerPic(t), x - TB[2], y - TB[3], TB[0], TB[1]);
   for (let i = 0; i < t.lv; i++) { blob(x - (t.lv - 1) * 5 + i * 10, y + 20, 4.2, 4.2, '#1a1622'); blob(x - (t.lv - 1) * 5 + i * 10, y + 20, 2.8, 2.8, '#ffd34d'); }
   if (t.stun > 0 && t.frozen && ice(t.k)) cell(t.k, f, x, y, t.face < 0, 0.62, ice(t.k), 0.5);
   if (t.stun > 0 && !t.frozen) { g.font = FONT; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#1a1622'; const zy = y - 56 + Math.sin(S.t * 6) * 2; g.strokeText('zz', x + 16, zy); g.fillStyle = '#ff7b7b'; g.fillText('zz', x + 16, zy); }

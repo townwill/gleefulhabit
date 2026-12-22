@@ -64,7 +64,7 @@ def rank(e,kind,r):
         q=pot(H,rx*1.02,ry*1.05,{'naughty':.24,'coal':.17,'robin':.25,'santa':.27}[kind],.035,handle=1 if kind!='robin' else -1)
         if kind=='naughty': tray(B,(0,-.262,.435),.30,.25,(-.12,.07,0),'cookie'); straps(B,.12,-.235,.54,.625,.20)
         if kind=='coal':
-            S,D,R=_steel(); cone((.02,0,.22),.075,.07,.14,D,q,seg=28); donut((.02,0,.285),.078,.012,S,q,n=28); fire((.02,.0,.25),1.15,q,lean=.5); tray(B,(0,-.200,.375),.235,.20,(-.12,-.05,0),'oven'); straps(B,.09,-.18,.46,.545,.16)
+            S,D,R=_steel(); cone((.02,0,.22),.075,.07,.14,D,q,seg=28); donut((.02,0,.285),.078,.012,S,q,n=28); fire((.02,.0,.265),.66,q,lean=1.2,sway=e['sw']); tray(B,(0,-.200,.375),.235,.20,(-.12,-.05,0),'oven'); straps(B,.09,-.18,.46,.545,.16)
         if kind=='robin': tray(B,(0,-.185,.475),.235,.25,(-.10,-.05,0),'muffin')
         if kind=='santa':
             [lid(B,(x*.43,-.06,1.70),.215,(.18,x*.80,0)) for x in(-1,1)]
