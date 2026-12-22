@@ -9,32 +9,34 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <title>Workshop Defense</title>
-<meta name="claude:search" content="A Christmas tower defense game in pixel art, played in landscape on a phone, with three levels: Santa's Workshop, Frozen Lake and Candy Cane Forest. Naughty-list elves, coal imps, present bandits, logging trucks, the Ghost of Christmas Past, an icicle yeti and Krampus march toward the goal while the player buys towers from a store and places them on the snow. Old-school tower defense with star ratings, chiptune carols and sound effects.">
+<meta name="claude:search" content="A Christmas tower defense game with 3D-rendered characters, played in landscape on a phone, with three levels: Santa's Workshop, Frozen Lake and Candy Cane Forest. Naughty-list elves, coal imps, present bandits, logging trucks, the Ghost of Christmas Past, an icicle yeti and Krampus march toward the goal while the player buys towers from a store and places them on the snow. Old-school tower defense with star ratings, chiptune carols and sound effects.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--panel:rgba(22,34,28,.9);--edge:#0e1712;--gold:#ffd34d;--red:#d8333a;--ink:#fff;--soft:#d6ebdc;--card:#24432f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;background:#16281d;overflow:hidden;touch-action:none;overscroll-behavior:none}
 body{font-family:'Nunito',ui-rounded,system-ui,sans-serif;font-weight:600;color:var(--ink)}
 #stage{position:absolute;left:50%;top:50%;width:844px;height:390px}
-canvas{position:absolute;inset:0;width:844px;height:390px;image-rendering:pixelated}
+canvas{position:absolute;inset:0;width:844px;height:390px}
 .b{font-weight:700;letter-spacing:.03em}
-.num,#lives,#money,#wave,#prev .e,#nextT,.opt .c,.big,.sell,#pTxt,#storeBtn,#ctl button,#banner,.card h1,.pop .hd b,#up .nx b,#placeBar button{font-family:'Silkscreen', ui-monospace, monospace;font-weight:400;letter-spacing:0}
+.num,#lives,#money,#wave,#prev .e,#nextT,.opt .c,.big,.sell,#pTxt,#storeBtn,#ctl button,#banner,.card h1,.pop .hd b,#up .nx b,#placeBar button{font-family:'Nunito',ui-rounded,system-ui,sans-serif;font-weight:900;letter-spacing:.01em;font-variant-numeric:tabular-nums}
 .panel{background:var(--panel);border:2px solid var(--edge);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12),0 3px 0 rgba(0,0,0,.25)}
 button{font:inherit;color:inherit;margin:0;padding:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
-img.sp{image-rendering:pixelated;display:block;flex:none}
+img.sp{object-fit:contain;display:block;flex:none}
 .big{min-height:44px;padding:0 12px;background:var(--red);color:#fff;border:2px solid var(--edge);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25);font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px}
 .big.alt{background:var(--card)}
 .big:disabled{background:#5d6b62;color:#dfe7e2}
+.panel{border-radius:14px}.big,.sell,.opt,.cb,.lvl,.ug,.ub,.tog button,#placeBar button{border-radius:10px}.lvl img,#detail .head img,.soon{border-radius:7px}.chips i,#up .nx,#prev .boss{border-radius:5px}#wbar,#wfill,#pips i{border-radius:4px}
+.soon{width:100%;aspect-ratio:422/195;display:flex;align-items:center;justify-content:center;background:#1a3324;border:2px solid var(--edge);font-size:14px;font-weight:800;color:var(--soft)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-#hud{position:absolute;left:46px;top:8px;height:42px;display:flex;align-items:center;gap:16px;padding:0 14px}
-#hud .s{display:flex;align-items:center;gap:6px;font-size:18px}
+#hud{position:absolute;left:46px;top:3px;height:30px;display:flex;align-items:center;gap:12px;padding:0 10px;background:rgba(22,34,28,.72);pointer-events:none}
+#hud .s{display:flex;align-items:center;gap:5px;font-size:16px}
 #wave{font-size:13px;color:var(--soft)}
 #wbar{width:44px;height:6px;background:var(--edge)}#wfill{height:6px;background:var(--gold);width:0}
 #ctl{position:absolute;right:46px;top:8px;display:flex;gap:6px}
@@ -51,12 +53,12 @@ img.sp{image-rendering:pixelated;display:block;flex:none}
 .pop .hd b{font-size:13px;color:var(--gold)}.pop .hd span{font-size:13px;color:var(--soft)}
 #store{right:46px;bottom:68px}
 .opts{display:flex;gap:6px}
-.opt{width:92px;height:116px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--card);border:2px solid var(--edge);box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}
+.opt{width:92px;height:150px;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--card);border:2px solid var(--edge);box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}
 .opt .n{font-size:15px;font-weight:700;line-height:1.1}
 .opt .i{font-size:12px;color:var(--soft);line-height:1.15;padding:0 4px;text-align:center}
 .opt .c{display:flex;align-items:center;gap:3px;font-size:13px;color:var(--gold)}
 .opt.no .c{color:#ffb0b0}.opt.no img{opacity:.45}.opt.no .n{color:#c5d3ca}
-#placeBar{position:absolute;left:50%;top:8px;transform:translateX(-50%);display:none;align-items:center;gap:10px;padding:0 6px 0 10px;height:50px;z-index:6;white-space:nowrap}
+#placeBar{position:absolute;left:58%;top:6px;transform:translateX(-50%);display:none;align-items:center;gap:10px;padding:0 6px 0 10px;height:50px;z-index:6;white-space:nowrap}
 #placeBar span{font-size:13px;color:var(--gold)}
 #placeBar button{height:38px;padding:0 12px;background:var(--card);border:2px solid var(--edge);font-size:12px}
 #up{width:240px}
@@ -66,7 +68,7 @@ img.sp{image-rendering:pixelated;display:block;flex:none}
 #up .nx{display:flex;flex-direction:column;gap:2px;padding:7px 8px;background:rgba(0,0,0,.25)}
 #up .nx b{font-size:11px;color:var(--gold)}#up .nx span{font-size:14px;color:#e6f2ea;line-height:1.2}
 .sell{width:84px;min-height:44px;background:var(--card);border:2px solid var(--edge);font-size:12px}
-#banner{position:absolute;left:50%;top:80px;transform:translateX(-50%);padding:8px 16px;font-size:16px;color:var(--gold);display:none;white-space:nowrap;z-index:4}
+#banner{position:absolute;left:50%;top:44px;transform:translateX(-50%);padding:8px 16px;font-size:16px;color:var(--gold);display:none;white-space:nowrap;z-index:4}
 .over{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,20,14,.6);z-index:10}
 .card{padding:18px 20px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center}
 .card h1{margin:0;font-size:28px;line-height:1.1;color:var(--gold)}
@@ -75,16 +77,16 @@ img.sp{image-rendering:pixelated;display:block;flex:none}
 #levels .card{width:760px}
 .topbar{display:flex;align-items:center;justify-content:space-between;width:100%;gap:12px}
 .topbar h1{font-size:24px!important}
-.starBank{display:flex;align-items:center;gap:8px;font-family:'Silkscreen',ui-monospace,monospace;font-size:14px;color:var(--gold)}
+.starBank{display:flex;align-items:center;gap:8px;font-family:'Nunito',ui-rounded,system-ui,sans-serif;font-weight:900;font-size:14px;color:var(--gold)}
 .lvl.locked{opacity:.55}.lvl .lk{font-size:13px;color:#ffb0b0}
-.chips{display:flex;gap:4px}.chips i{font-style:normal;font-family:'Silkscreen',ui-monospace,monospace;font-size:10px;padding:2px 5px;border:2px solid #3c5a46;color:#9fb3a6}.chips i.on{border-color:var(--gold);color:var(--gold)}
+.chips{display:flex;gap:4px}.chips i{font-style:normal;font-family:'Nunito',ui-rounded,system-ui,sans-serif;font-weight:900;font-size:10px;padding:2px 5px;border:2px solid #3c5a46;color:#9fb3a6}.chips i.on{border-color:var(--gold);color:var(--gold)}
 #detail .card{width:600px;align-items:stretch;text-align:left}
 #detail .head{display:flex;gap:14px;align-items:center}
-#detail .head img{width:200px;aspect-ratio:844/390;border:2px solid var(--edge);image-rendering:pixelated}
+#detail .head img{width:200px;aspect-ratio:844/390;border:2px solid var(--edge)}
 #detail .head .n{font-size:24px;font-weight:700;color:var(--gold)}#detail .head .t{font-size:15px;color:var(--soft)}
 .chal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .cb{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:8px;background:var(--card);border:2px solid var(--edge);box-shadow:inset 0 -3px 0 rgba(0,0,0,.3);text-align:left;min-height:92px}
-.cb .n{font-size:16px;font-weight:700}.cb .d{font-size:13px;color:var(--soft);line-height:1.2}.cb .r{font-family:'Silkscreen',ui-monospace,monospace;font-size:11px;color:var(--gold);margin-top:auto}
+.cb .n{font-size:16px;font-weight:700}.cb .d{font-size:13px;color:var(--soft);line-height:1.2}.cb .r{font-family:'Nunito',ui-rounded,system-ui,sans-serif;font-weight:900;font-size:11px;color:var(--gold);margin-top:auto}
 .cb.done{border-color:var(--gold)}.cb:disabled{opacity:.5}
 #upgrades .card{width:770px;align-items:stretch}
 .ugrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -93,12 +95,12 @@ img.sp{image-rendering:pixelated;display:block;flex:none}
 .ug .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.ug:not(.wide) .row{grid-template-columns:1fr}
 .ub{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 6px;padding:4px 7px;min-height:44px;background:var(--card);border:2px solid var(--edge);text-align:left}
 .ub .n{font-size:14px;font-weight:700;line-height:1.05}.ub .d{grid-column:1;font-size:12px;color:var(--soft);line-height:1.1}
-.ub .c{grid-row:1/span 2;grid-column:2;font-family:'Silkscreen',ui-monospace,monospace;font-size:12px;color:var(--gold)}
+.ub .c{grid-row:1/span 2;grid-column:2;font-family:'Nunito',ui-rounded,system-ui,sans-serif;font-weight:900;font-size:12px;color:var(--gold)}
 .ub.got{border-color:var(--gold)}.ub.got .c{color:#6fe06a}.ub:disabled{opacity:.5}.ub.got:disabled{opacity:1}
 .opt.lock img{filter:grayscale(1);opacity:.35}.opt.lock .c{color:#ffb0b0}
 #lvlList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%}
 .lvl{display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--card);border:2px solid var(--edge);box-shadow:inset 0 -3px 0 rgba(0,0,0,.3);text-align:left}
-.lvl img{width:100%;height:auto;aspect-ratio:422/195;image-rendering:pixelated;border:2px solid var(--edge)}
+.lvl img{width:100%;height:auto;aspect-ratio:422/195;border:2px solid var(--edge)}
 .lvl .n{font-size:18px;font-weight:700;line-height:1}.lvl .t{font-size:13px;color:var(--soft);line-height:1.2}
 .stars{display:flex;gap:3px;font-size:20px;line-height:1;color:#3c5a46}.stars .on{color:var(--gold)}
 .endStars{font-size:40px;gap:8px}
@@ -128,7 +130,7 @@ img.sp{image-rendering:pixelated;display:block;flex:none}
 </div>
 <div id="placeBar" class="panel"><img class="sp" id="pImg" width="34" height="34" alt=""><span id="pTxt"></span><button id="pCancel">Cancel</button></div>
 <div id="up" class="pop panel">
-<div class="row"><img class="sp" id="uImg" width="44" height="44" alt=""><div style="display:flex;flex-direction:column;gap:6px"><div class="nm" id="uName"></div><div id="pips"></div></div></div>
+<div class="row"><img class="sp" id="uImg" width="60" height="64" alt=""><div style="display:flex;flex-direction:column;gap:6px"><div class="nm" id="uName"></div><div id="pips"></div></div></div>
 <div class="nx"><b id="uNextT"></b><span id="uNext"></span></div>
 <div style="display:flex;gap:6px"><button class="big" id="uGo" style="flex:1"></button><button class="sell" id="uSell"></button></div>
 </div>
@@ -164,20 +166,24 @@ img.sp{image-rendering:pixelated;display:block;flex:none}
 <script>
 {
 const BGS = __BGS__;
-const SPR = __SPRITES__;
-const SZ = __SIZES__;
+const ART = __ART__;      // sheet layout from tools/art3d/meta.json
+const IMG = __IMAGES__;   // sheets and icons as data URIs
+const PREVIEW = __PREVIEW__; // level 1 only, every tower open
 const MAPS = __MAPS__;
 const W = 844, H = 390, T = 48, OX = 38, OY = 2, COLS = 16, ROWS = 8;
 const $ = id => document.getElementById(id);
 
-// ---------- sprites ----------
-const sprite = {};
-for (const n in SPR) { const i = new Image(); i.src = SPR[n]; sprite[n] = i; }
-const url = n => SPR[n];
+// ---------- sprites (Blender renders, see tools/blender/README.md) ----------
+const sheet = {}, dark = {}, icy = {}; // dark/icy = half-size silhouettes for cast shadows and frozen towers
+const tint = (im, col) => { const c = document.createElement('canvas'); c.width = im.width >> 1; c.height = im.height >> 1; const q = c.getContext('2d'); q.drawImage(im, 0, 0, c.width, c.height); q.globalCompositeOperation = 'source-in'; q.fillStyle = col; q.fillRect(0, 0, c.width, c.height); return c; };
+for (const n in ART.sheets) { const i = new Image(); i.onload = () => { dark[n] = tint(i, 'rgb(38,50,104)'); if (n === 'elf' || n === 'mortar' || n === 'cocoa' || n === 'reindeer') icy[n] = tint(i, 'rgb(150,215,255)'); }; i.src = IMG[n]; sheet[n] = i; }
+const occImg = new Image(); occImg.src = IMG.occ_workshop;
+const url = (n, lv = 0) => IMG['icon_' + (n in TW ? n + lv : n)];
+const isz = (n, h) => { const [w, hh] = ART.icons[n]; return [Math.round(h * w / hh), h]; };
+const PXS = 48 / ART.px; // sheet pixel -> stage pixel
 const cv = $('cv'), g = cv.getContext('2d');
 const dpr = Math.min(3, window.devicePixelRatio || 1);
-cv.width = W * dpr; cv.height = H * dpr; g.scale(dpr, dpr); g.imageSmoothingEnabled = false;
-const FONT = "400 13px 'Silkscreen', ui-monospace, monospace";
+const FONT = "900 14px 'Nunito', system-ui, sans-serif";
 
 // ---------- towers & baddies ----------
 const TW = {
@@ -213,7 +219,9 @@ const EN = {
 const HUDT = [[0,0],[1,0],[2,0],[3,0],[4,0],[12,0],[13,0],[14,0],[15,0],[0,7],[1,7],[2,7],[3,7],[4,7],[5,7],[13,7],[14,7],[15,7]];
 const LEVELS = [
   { name: "Santa's Workshop", tag: 'Where it all began', money: 120, grow: 0.13, bossMul: 1, song: 'jingle',
-    paths: [[[-1.6,1],[5,1],[5,5],[9,5],[9,2],[12,2],[12,6],[14.1,6]]], ice: [], blocked: MAPS.workshop.blocked,
+    paths: [[[-1.6,1],[5,1],[5,5],[9,5],[9,2],[12,2],[12,6],[14.1,6]]], ice: [], occ: ART.occ,
+    // tiles taken by the 3D scene: trees, lamps, rocks, pond, workshop (positions come from blender/scene.py)
+    blocked: [[8,0],[9,0],[10,1],[15,1],[0,2],[1,2],[4,2],[7,2],[15,2],[0,3],[1,3],[14,3],[15,3],[0,4],[1,4],[2,4],[3,4],[6,4],[8,4],[11,4],[13,4],[14,4],[15,4],[1,5],[2,5],[3,5],[13,5],[14,5],[15,5],[0,6],[1,6],[2,6],[3,6],[10,6],[13,6],[14,6],[15,6],[7,7],[10,7],[11,7],[12,7]],
     waves: [
       [['naughty', 8, 1.2]], [['naughty', 12, 0.95]], [['naughty', 10, 1], ['imp', 6, 0.9]], [['naughty', 12, 0.8], ['imp', 10, 0.7]],
       [['truck', 3, 3.2], ['naughty', 10, 0.9]], [['ghost', 6, 1.3], ['naughty', 12, 0.8], ['bandit', 2, 3]], [['imp', 18, 0.5], ['truck', 3, 3]],
@@ -221,7 +229,7 @@ const LEVELS = [
       [['truck', 8, 1.8], ['ghost', 12, 0.8], ['bandit', 4, 2]], [['imp', 30, 0.35], ['truck', 5, 2]], [['naughty', 28, 0.4], ['ghost', 14, 0.7], ['truck', 7, 1.7], ['bandit', 5, 1.8]],
       [['truck', 12, 1.3], ['imp', 24, 0.4], ['ghost', 16, 0.65]], [['krampus', 1, 1], ['naughty', 20, 0.6], ['imp', 16, 0.5], ['bandit', 6, 2]]] },
   { name: 'Frozen Lake', tag: 'Baddies slide fast across the ice', money: 140, grow: 0.15, bossMul: 1.3, song: 'deck',
-    paths: [[[-1.6,1],[3,1],[3,6],[8,6],[8,1],[13,1],[13,5],[14.1,5]]], ice: MAPS.lake.ice, blocked: MAPS.lake.blocked,
+    paths: [[[-1.6,1],[3,1],[3,6],[8,6],[8,1],[13,1],[13,5],[14.1,5]]], ice: (MAPS.lake || {}).ice || [], blocked: (MAPS.lake || {}).blocked || [],
     waves: [
       [['naughty', 10, 1.1]], [['imp', 10, 0.8], ['naughty', 6, 1]], [['naughty', 12, 0.9], ['ghost', 4, 1.5]], [['imp', 16, 0.6], ['bandit', 2, 3]],
       [['truck', 4, 2.8], ['naughty', 12, 0.8]], [['ghost', 10, 1], ['imp', 12, 0.6]], [['truck', 5, 2.4], ['bandit', 4, 2.2], ['naughty', 12, 0.7]],
@@ -229,7 +237,7 @@ const LEVELS = [
       [['truck', 9, 1.7], ['bandit', 6, 1.8], ['ghost', 12, 0.8]], [['imp', 34, 0.32], ['ghost', 14, 0.7]], [['naughty', 30, 0.4], ['truck', 10, 1.5], ['bandit', 6, 1.8]],
       [['ghost', 22, 0.55], ['imp', 30, 0.35], ['truck', 8, 1.6]], [['yeti', 2, 9], ['naughty', 24, 0.5], ['imp', 20, 0.45], ['bandit', 6, 2]]] },
   { name: 'Candy Cane Forest', tag: 'Two trails, twice the trouble', money: 180, grow: 0.16, bossMul: 1.5, song: 'wish',
-    paths: [[[-1.6,1],[8,1],[8,4],[11,4],[11,2],[13,2],[13,5],[14.1,5]], [[-1.6,6],[5,6],[5,4],[8,4],[11,4],[11,2],[13,2],[13,5],[14.1,5]]], ice: [], blocked: MAPS.forest.blocked,
+    paths: [[[-1.6,1],[8,1],[8,4],[11,4],[11,2],[13,2],[13,5],[14.1,5]], [[-1.6,6],[5,6],[5,4],[8,4],[11,4],[11,2],[13,2],[13,5],[14.1,5]]], ice: [], blocked: (MAPS.forest || {}).blocked || [],
     waves: [
       [['naughty', 12, 0.9]], [['naughty', 14, 0.8], ['imp', 8, 0.7]], [['truck', 3, 2.6], ['naughty', 12, 0.8]], [['ghost', 8, 1], ['imp', 14, 0.55]],
       [['bandit', 4, 2], ['truck', 4, 2.4], ['naughty', 14, 0.7]], [['imp', 24, 0.4], ['ghost', 10, 0.9]], [['truck', 8, 1.8], ['naughty', 20, 0.55]],
@@ -285,8 +293,8 @@ const CH = [
   { id: 'noup', chip: 'No Ups', name: 'No Upgrades', d: 'Towers stay at level 1 all game' }
 ];
 const UNLOCK = { elf: -1, mortar: -1, cocoa: 0, reindeer: 1 };
-const towerOpen = k => UNLOCK[k] < 0 || stars[UNLOCK[k]] > 0;
-const levelOpen = i => i === 0 || stars[i - 1] > 0;
+const towerOpen = k => PREVIEW || UNLOCK[k] < 0 || stars[UNLOCK[k]] > 0;
+const levelOpen = i => i === 0 || (!PREVIEW && stars[i - 1] > 0);
 const totalStars = () => stars.reduce((a, b) => a + b, 0) + Object.values(chal).filter(Boolean).length;
 const spentStars = () => UPG.filter(u => ups[u.id]).reduce((a, u) => a + u.c, 0);
 const bank = () => totalStars() - spentStars();
@@ -385,12 +393,12 @@ function fresh(i, mode) { const L0 = mode === 'onelife' ? 1 : 20 + (has('bon4') 
 $('iLife').src = url('present'); $('iCoin').src = url('coin'); $('iStore').src = url('elf');
 function drawStore() {
   $('opts').innerHTML = ORDER.map(k => { const lockMsg = !towerOpen(k) ? 'Beat ' + LEVELS[UNLOCK[k]].name : S && S.mode === 'elves' && k !== 'elf' ? 'Not in this challenge' : '';
-    return `<button class="opt ${lockMsg ? 'lock' : ''}" data-k="${k}" ${lockMsg ? 'data-lock="1"' : ''}><img class="sp" src="${url(k)}" width="44" height="44" alt=""><span class="n">${TW[k].short}</span><span class="i">${lockMsg || TW[k].info[0]}</span><span class="c">${lockMsg ? 'Locked' : `<img class="sp" src="${url('coin')}" width="12" height="12" alt="">${TW[k].cost}`}</span></button>`; }).join('');
+    return `<button class="opt ${lockMsg ? 'lock' : ''}" data-k="${k}" ${lockMsg ? 'data-lock="1"' : ''}><img class="sp" src="${url(k)}" width="62" height="56" alt=""><span class="n">${TW[k].short}</span><span class="i">${lockMsg || TW[k].info[0]}</span><span class="c">${lockMsg ? 'Locked' : `<img class="sp" src="${url('coin')}" width="12" height="12" alt="">${TW[k].cost}`}</span></button>`; }).join('');
 }
 const starHtml = n => [0, 1, 2].map(i => `<span class="${i < n ? 'on' : ''}">★</span>`).join('');
 function drawLevels() {
   $('bank').textContent = '★ ' + bank();
-  $('lvlList').innerHTML = LEVELS.map((L, i) => { const open = levelOpen(i); return `<button class="lvl ${open ? '' : 'locked'}" data-i="${i}"><img src="${BGS[i]}" alt="${L.name} map"><span class="n">${L.name}</span><span class="t">${open ? L.tag : ''}</span>${open ? `<span class="stars" aria-label="${stars[i]} of 3 stars">${starHtml(stars[i])}</span><span class="chips">${CH.map(c => `<i class="${chal[i + '-' + c.id] ? 'on' : ''}">${c.chip}</i>`).join('')}</span>` : `<span class="lk">Beat ${LEVELS[i - 1].name} to unlock</span>`}</button>`; }).join('');
+  $('lvlList').innerHTML = LEVELS.map((L, i) => { const open = levelOpen(i); return `<button class="lvl ${open ? '' : 'locked'}" data-i="${i}">${BGS[i] ? `<img src="${BGS[i]}" alt="${L.name} map">` : '<span class="soon">3D version coming next</span>'}<span class="n">${L.name}</span><span class="t">${open ? L.tag : ''}</span>${open ? `<span class="stars" aria-label="${stars[i]} of 3 stars">${starHtml(stars[i])}</span><span class="chips">${CH.map(c => `<i class="${chal[i + '-' + c.id] ? 'on' : ''}">${c.chip}</i>`).join('')}</span>` : `<span class="lk">${PREVIEW ? 'Not in this preview' : 'Beat ' + LEVELS[i - 1].name + ' to unlock'}</span>`}</button>`; }).join('');
 }
 function syncTog() {
   document.querySelectorAll('.tMusic').forEach(b => { b.setAttribute('aria-pressed', snd.music); b.textContent = 'Music ' + (snd.music ? 'on' : 'off'); });
@@ -400,7 +408,8 @@ document.querySelectorAll('.tMusic').forEach(b => b.addEventListener('click', ()
 document.querySelectorAll('.tSfx').forEach(b => b.addEventListener('click', () => { audioInit(); snd.sfx = !snd.sfx; save(); syncTog(); applySound(); sfx('build'); }));
 syncTog(); drawLevels();
 
-function fit() { const s = Math.min(innerWidth / W, innerHeight / H); $('stage').style.transform = `translate(-50%,-50%) scale(${s})`; }
+function fit() { const s = Math.min(innerWidth / W, innerHeight / H); $('stage').style.transform = `translate(-50%,-50%) scale(${s})`;
+  const k = Math.min(3, Math.max(1, dpr * s)); cv.width = Math.round(W * k); cv.height = Math.round(H * k); g.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; }
 addEventListener('resize', fit); fit();
 
 // ---------- flow ----------
@@ -449,7 +458,7 @@ function spawn(type, d = 0, p) {
   const e = EN[type];
   if (p === undefined) { p = S.lane % routes.length; S.lane++; }
   const hp = Math.round(e.hp * (e.boss ? LV.bossMul : 1 + LV.grow * (S.wave - 1)));
-  S.enemies.push({ type, hp, max: hp, d, p, slow: 0, slowT: 0, bob: Math.random() * 6, fly: !!e.fly, stunT: 0 });
+  S.enemies.push({ type, hp, max: hp, d, p, slow: 0, slowT: 0, bob: Math.random() * 6, walk: Math.random() * 40, fly: !!e.fly, stunT: 0 });
 }
 function banner(txt) { const b = $('banner'); b.textContent = txt; b.style.display = 'block'; clearTimeout(banner.t); banner.t = setTimeout(() => b.style.display = 'none', 1800); }
 function floatText(x, y, txt, col) { S.fx.push({ k: 'txt', x, y, txt, col, t: 0, life: 0.9 }); }
@@ -475,23 +484,23 @@ function fire(t) {
   if (t.k === 'cocoa') {
     const r = stat(t, 'rng'); let hit = false;
     for (const e of S.enemies) if (!e.fly && e.hp > 0 && inRange(t, e, r)) { hit = true; e.slow = Math.max(e.slow, stat(t, 'slow')); e.slowT = 1.6; damage(e, stat(t, 'dmg')); }
-    if (hit) { S.fx.push({ k: 'ring', x: cx, y: cy, r: r * T, t: 0, life: 0.55 }); t.recoil = 0.2; sfx('cocoa'); }
+    if (hit) { S.fx.push({ k: 'ring', x: cx, y: cy, r: r * T, t: 0, life: 0.55 }); t.shot = S.t; sfx('cocoa'); }
     return hit;
   }
   const tg = targets(t, t.k === 'reindeer' && t.lv >= 2 ? 2 : 1); if (!tg.length) return false;
   for (const e of tg) {
-    const [ex, ey] = ePos(e);
-    if (t.k === 'mortar') S.shots.push({ k: 'mortar', x0: cx, y0: cy - 12, x1: ex, y1: ey, t: 0, life: 0.75, dmg: stat(t, 'dmg'), sp: stat(t, 'splash') * T, puddle: t.lv >= 2 });
-    else S.shots.push({ k: t.k === 'elf' ? 'snow' : 'star', x: cx, y: cy - 14, e, dmg: stat(t, 'dmg') * (t.k === 'reindeer' && e.fly ? 2 : 1), v: t.k === 'elf' ? 420 : 620 });
+    const [ex, ey] = ePos(e); if (Math.abs(ex - cx) > 6) t.face = ex < cx ? -1 : 1;
+    if (t.k === 'mortar') S.shots.push({ k: 'mortar', x0: cx, y0: cy - 30, x1: ex, y1: ey, t: 0, life: 0.75, dmg: stat(t, 'dmg'), sp: stat(t, 'splash') * T, puddle: t.lv >= 2, from: t });
+    else S.shots.push({ k: t.k === 'elf' ? 'snow' : 'star', x: cx + (t.k === 'elf' ? 15 * (t.face || 1) : 0), y: cy - (t.k === 'elf' ? 21 : 46), from: t, e, dmg: stat(t, 'dmg') * (t.k === 'reindeer' && e.fly ? 2 : 1), v: t.k === 'elf' ? 420 : 620 });
   }
   sfx(t.k === 'elf' ? 'throw' : t.k === 'mortar' ? 'launch' : 'bell');
-  t.recoil = 0.15; return true;
+  t.shot = S.t; return true;
 }
 function damage(e, dmg) {
   if (e.hp <= 0) return; e.hp -= dmg; e.flash = 0.08;
   if (e.hp <= 0) {
     const D = EN[e.type], rw = D.rw + (has('bon3') ? 1 : 0); S.money += rw; const [x, y] = ePos(e);
-    floatText(x, y - 20, '+' + rw, '#ffd34d'); sfx('pop');
+    floatText(x, y - 30, '+' + rw, '#ffd34d'); sfx('pop');
     for (let i = 0; i < 6; i++) S.fx.push({ k: 'puff', x, y: y - 6, vx: (Math.random() - .5) * 90, vy: -Math.random() * 70, t: 0, life: 0.45 });
     if (D.split) { spawn(D.split, e.d + 8, e.p); spawn(D.split, Math.max(0, e.d - 12), e.p); floatText(x, y - 38, 'Elves bail out!', '#ffffff'); }
     if (e.back) { S.lives++; floatText(x, y - 38, 'Present saved!', '#6fe06a'); }
@@ -512,7 +521,7 @@ function update(dt) {
     for (const p of S.puddles) if (!e.fly && Math.hypot(px - p.x, py - p.y) < p.r) slow = Math.max(slow, 0.3);
     const onIce = !e.fly && iceSet.has(key(Math.floor((px - OX) / T), Math.floor((py - OY) / T)));
     e.ice = onIce;
-    e.d += (e.back ? -1.4 : 1) * EN[e.type].sp * T * (1 - slow) * (onIce ? 1.5 : 1) * dt; e.bob += dt * 8;
+    e.d += (e.back ? -1.4 : 1) * EN[e.type].sp * T * (1 - slow) * (onIce ? 1.5 : 1) * dt; e.walk += EN[e.type].sp * T * (1 - slow) * (e.back ? 1.4 : 1) * dt; e.bob += dt * 8;
     if (e.flash) e.flash -= dt;
     if (e.back && e.d <= -60) { e.hp = 0; e.gone = true; floatText(60, 70, 'Present stolen!', '#ff7b7b'); continue; }
     const D = EN[e.type];
@@ -531,7 +540,6 @@ function update(dt) {
   }
   S.enemies = S.enemies.filter(e => e.hp > 0 && !e.gone);
   for (const t of S.towers) {
-    t.recoil = Math.max(0, (t.recoil || 0) - dt);
     if (t.stun > 0) { t.stun -= dt; continue; }
     t.cd -= dt; if (t.cd <= 0) t.cd = fire(t) ? stat(t, 'rate') : 0.1;
   }
@@ -545,9 +553,9 @@ function update(dt) {
         if (s.puddle) S.puddles.push({ x: s.x1, y: s.y1, r: s.sp * 0.8, t: 0, life: 2.2 });
       }
     } else {
-      const e = s.e; if (e.hp > 0) { const [x, y] = ePos(e); s.tx = x; s.ty = y - (e.fly ? 30 : 10); }
+      const e = s.e; if (e.hp > 0) { const [x, y] = ePos(e); s.tx = x; s.ty = y - (e.fly ? 44 : EN[e.type].boss ? 34 : 18); }
       const tx = s.tx ?? s.x, ty = s.ty ?? s.y, dx = tx - s.x, dy = ty - s.y, L = Math.hypot(dx, dy);
-      if (L < 8) { s.done = true; if (e.hp > 0) damage(e, s.dmg); S.fx.push({ k: 'puff', x: s.x, y: s.y, vx: 0, vy: -20, t: 0, life: 0.25, col: s.k === 'star' ? '#fff1b8' : '#ffffff' }); }
+      if (L < 8) { s.done = true; if (e.hp > 0) { damage(e, s.dmg); if (e.hp <= 0) s.from.happy = S.t; } S.fx.push({ k: 'puff', x: s.x, y: s.y, vx: 0, vy: -20, t: 0, life: 0.25, col: s.k === 'star' ? '#fff1b8' : '#ffffff' }); }
       else { s.x += dx / L * s.v * dt; s.y += dy / L * s.v * dt; }
     }
   }
@@ -560,7 +568,20 @@ function update(dt) {
 }
 
 // ---------- draw ----------
-function spr(name, x, y, scale = 1, alpha = 1) { const c = sprite[name], [w, h] = SZ[name]; if (!c.complete) return; g.globalAlpha = alpha; g.drawImage(c, Math.round(x - w * scale / 2), Math.round(y - h * scale), Math.round(w * scale), Math.round(h * scale)); g.globalAlpha = 1; }
+// one frame of a sheet, standing on ground point x,y
+function cell(n, f, x, y, flip, alpha = 1, src = sheet[n], k = 1) {
+  const A = ART.sheets[n], i = A.f[f], sx = i % A.cols * A.fw, sy = Math.floor(i / A.cols) * A.fh;
+  g.save(); g.translate(x, y); if (flip) g.scale(-1, 1); g.globalAlpha = alpha;
+  g.drawImage(src, sx * k, sy * k, A.fw * k, A.fh * k, -A.ax * PXS, -A.ay * PXS, A.fw * PXS, A.fh * PXS); g.restore();
+}
+// the same frame laid on the snow, away from the low sun (same direction as the shadows in the background)
+function shade(n, f, x, y, flip, flat) {
+  if (!dark[n]) return; const A = ART.sheets[n], i = A.f[f], sx = i % A.cols * A.fw, sy = Math.floor(i / A.cols) * A.fh;
+  if (flat) { cell(n, f, x + 15, y - 9, flip, 0.32, dark[n], 0.5); return; }
+  g.save(); g.translate(x, y); g.transform(1, 0, -1.05, 0.7, 0, 0); if (flip) g.scale(-1, 1); g.globalAlpha = 0.3;
+  g.drawImage(dark[n], sx / 2, sy / 2, A.fw / 2, A.ay / 2, -A.ax * PXS, -A.ay * PXS, A.fw * PXS, A.ay * PXS); g.restore();
+}
+function icon(n, x, y, h) { const c = sheet[n], A = ART.sheets[n]; g.drawImage(c, x - h * A.fw / A.fh / 2, y - h / 2, h * A.fw / A.fh, h); }
 function blob(x, y, rx, ry, col) { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); }
 function draw() {
   g.clearRect(0, 0, W, H);
@@ -582,48 +603,68 @@ function draw() {
       g.strokeStyle = '#ffd34d'; g.lineWidth = 3; g.strokeRect(OX + t.x * T + 1.5, OY + t.y * T + 1.5, T - 3, T - 3); }
   }
   const items = [];
-  for (const t of S.towers) items.push({ y: OY + t.y * T + 46, f: () => drawTower(t) });
-  for (const e of S.enemies) { const [x, y] = ePos(e); items.push({ y: y + 20 + (e.fly ? 40 : 0), f: () => drawEnemy(e, x, y) }); }
+  for (const t of S.towers) { const [x, y] = tc(t), f = towerFrame(t); shade(t.k, f, x, y, t.face < 0); items.push({ y, f: () => drawTower(t, x, y, f) }); }
+  for (const e of S.enemies) { const p = pose(e); if (!e.fly) shade(e.type, p.f, p.x, p.y, p.flip, e.type === 'truck'); items.push({ y: p.y + (e.fly ? 30 : 0), f: () => drawEnemy(e, p) }); }
+  if (LV.occ && occImg.complete) for (const o of LV.occ) items.push({ y: o[6], f: () => g.drawImage(occImg, o[0], o[1], o[2], o[3], o[4] / 2, o[5] / 2, o[2] / 2, o[3] / 2) });
   items.sort((a, b) => a.y - b.y).forEach(i => i.f());
   for (const s of S.shots) {
     if (s.k === 'mortar') { const p = Math.min(1, s.t / s.life), x = s.x0 + (s.x1 - s.x0) * p, y = s.y0 + (s.y1 - s.y0) * p - Math.sin(p * Math.PI) * 60;
       blob(s.x1 + (s.x0 - s.x1) * (1 - p) + 8, s.y1 + (s.y0 - s.y1) * (1 - p) + 10, 6 - p * 2, 2, 'rgba(40,52,96,.25)');
-      g.fillStyle = '#1a1622'; g.beginPath(); g.arc(x, y, 6.5, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill();
-      g.fillStyle = '#d8333a'; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(x, y); g.arc(x, y, 4.5, i * 2.1 + s.t * 8, i * 2.1 + 1 + s.t * 8); g.fill(); } }
-    else if (s.k === 'snow') { blob(s.x + 5, s.y + 14, 4, 1.5, 'rgba(40,52,96,.25)'); blob(s.x, s.y, 5, 5, '#8fa6c8'); blob(s.x - .6, s.y - .6, 4.2, 4.2, '#e8f0fb'); blob(s.x - 1.6, s.y - 1.8, 2, 2, '#fff'); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(s.x + 4, s.y - 1, 4, 2); }
+      g.save(); g.translate(x, y); g.rotate(s.t * 9); icon('mintball', 0, 0, 20); g.restore(); }
+    else if (s.k === 'snow') { blob(s.x + 7, s.y + 16, 4, 1.6, 'rgba(38,50,104,.28)'); g.save(); g.translate(s.x, s.y); g.rotate(s.x * .05); icon('snowball', 0, 0, 13); g.restore(); }
     else { const r = g.createRadialGradient(s.x, s.y, 0, s.x, s.y, 12); r.addColorStop(0, 'rgba(255,241,184,.9)'); r.addColorStop(1, 'rgba(255,211,77,0)'); g.fillStyle = r; g.fillRect(s.x - 12, s.y - 12, 24, 24);
       g.fillStyle = '#fff1b8'; g.fillRect(s.x - 1, s.y - 7, 2, 14); g.fillRect(s.x - 7, s.y - 1, 14, 2); g.fillStyle = '#fff'; g.fillRect(s.x - 2, s.y - 2, 4, 4); }
   }
   for (const f of S.fx) {
     const p = f.t / f.life;
     if (f.k === 'ring') { g.strokeStyle = f.col || '#7a4a30'; g.globalAlpha = 1 - p; g.lineWidth = 4; g.beginPath(); g.arc(f.x, f.y, f.r * (0.3 + 0.7 * p), 0, 7); g.stroke(); g.globalAlpha = 1; }
-    else if (f.k === 'boom') { g.globalAlpha = 1 - p; g.fillStyle = '#fff'; g.beginPath(); g.arc(f.x, f.y, f.r * (0.4 + 0.6 * p), 0, 7); g.fill(); g.fillStyle = '#d8333a'; for (let i = 0; i < 8; i++) { const a = i * 0.785; g.fillRect(f.x + Math.cos(a) * f.r * p - 3, f.y + Math.sin(a) * f.r * p - 3, 6, 6); } g.globalAlpha = 1; }
+    else if (f.k === 'boom') { g.globalAlpha = 1 - p; g.fillStyle = '#fff'; g.beginPath(); g.arc(f.x, f.y, f.r * (0.4 + 0.6 * p), 0, 7); g.fill(); g.fillStyle = '#d8333a'; for (let i = 0; i < 8; i++) { const a = i * 0.785; g.beginPath(); g.arc(f.x + Math.cos(a) * f.r * p, f.y + Math.sin(a) * f.r * p, 3.6, 0, 7); g.fill(); } g.globalAlpha = 1; }
     else if (f.k === 'puff') { g.globalAlpha = 1 - p; blob(f.x, f.y, 3.5 + p * 3, 3.5 + p * 3, '#bccde6'); blob(f.x - 1, f.y - 1, 2.6 + p * 3, 2.6 + p * 3, f.col || '#fff'); g.globalAlpha = 1; }
     else if (f.k === 'txt') { g.globalAlpha = 1 - p * p; g.font = FONT; g.textAlign = 'center'; g.lineWidth = 4; g.lineJoin = 'round'; g.strokeStyle = '#1a1622'; g.strokeText(f.txt, f.x, f.y - p * 24); g.fillStyle = f.col; g.fillText(f.txt, f.x, f.y - p * 24); g.globalAlpha = 1; }
   }
 }
-function drawTower(t) {
-  const x = OX + t.x * T + 24, y = OY + t.y * T + 46;
-  blob(x + 7, y - 2, 22, 7, 'rgba(40,52,96,.28)');
-  blob(x, y - 4, 22, 8, '#9fb2d2'); blob(x, y - 6, 21, 7, '#e8eff9'); blob(x - 5, y - 8, 12, 3, '#ffffff');
-  spr(t.k, x, y - 3 + (t.recoil > 0 ? 2 : 0));
-  for (let i = 0; i < t.lv; i++) { g.fillStyle = '#1a1622'; g.fillRect(x - 15 + i * 11, y + 1, 9, 5); g.fillStyle = '#ffd34d'; g.fillRect(x - 14 + i * 11, y + 2, 7, 3); }
-  if (t.stun > 0 && t.frozen) { g.fillStyle = 'rgba(143,211,255,.45)'; g.fillRect(x - 22, y - 46, 44, 46); }
-  if (t.stun > 0 && !t.frozen) { g.font = FONT; g.textAlign = 'center'; g.fillStyle = '#ff7b7b'; g.fillText('zz', x + 14, y - 44 + Math.sin(S.t * 6) * 2); }
+function towerFrame(t) {
+  const q = S.t - (t.shot ?? -9), i = S.t + t.x * 1.7 + t.y; let f = 0;
+  if (t.stun > 0) f = 0;
+  else if (t.k === 'elf') { const st = t.lv === 3 ? 0.045 : 0.07; f = q < st * 3 ? 4 + Math.floor(q / st) : Math.floor(i * 5) % 4; }
+  else if (t.k === 'mortar') f = q < 0.1 ? 1 : q < 0.24 ? 2 : q < 0.5 ? 3 : q < 0.75 ? 4 : 0;
+  else if (t.k === 'cocoa') f = q < 0.16 ? 4 : q < 0.36 ? 5 : Math.floor(i * 9) % 4;
+  else { const m = i % 4.2; f = q < 0.09 ? 3 : q < 0.32 ? 4 : S.t - (t.happy ?? -9) < 0.7 || m < 0.16 ? 2 : m > 2.4 && m < 3.5 ? 1 : 0; }
+  return t.lv + '_' + f;
 }
-function drawEnemy(e, x, y) {
-  const D = EN[e.type], sc = D.scale || 1, [cw, chh] = SZ[e.type], c = { width: cw / 2, height: chh / 2 };
-  const by = e.fly ? y - 26 + Math.sin(e.bob) * 3 : y + 18 - Math.abs(Math.sin(e.bob)) * 2;
-  blob(x + (e.fly ? 14 : 6), y + 19, cw * sc * 0.3, cw * sc * 0.09, 'rgba(40,52,96,.26)');
-  if (e.slow > 0 && !e.fly) { g.fillStyle = 'rgba(122,74,48,.55)'; g.beginPath(); g.ellipse(x, y + 18, 16, 5, 0, 0, 7); g.fill(); }
-  if (e.ice) { g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(x - 14 - Math.random() * 6, y + 14, 6, 2); }
-  if (D.ghost) { g.fillStyle = 'rgba(255,241,184,.25)'; g.beginPath(); g.arc(x, by - chh * sc / 2, 26, 0, 7); g.fill(); }
-  spr(e.type, x, by, sc, e.flash > 0 ? 0.55 : D.ghost ? 0.85 : 1);
-  if (e.flash > 0) { g.globalCompositeOperation = 'lighter'; spr(e.type, x, by, sc, 0.35); g.globalCompositeOperation = 'source-over'; }
-  if (e.back) spr('present', x + 12, by - chh * sc + 16, 0.8);
-  const w = Math.max(18, cw * sc * 0.6), top = by - chh * sc - 6;
-  g.fillStyle = '#1a1622'; g.fillRect(x - w / 2, top, w, 5);
-  const f = Math.max(0, e.hp / e.max); g.fillStyle = f > 0.4 ? '#6fe06a' : '#ffb347'; g.fillRect(x - w / 2 + 1, top + 1, (w - 2) * f, 3);
+function drawTower(t, x, y, f) {
+  cell(t.k, f, x, y, t.face < 0);
+  if (t.k === 'cocoa' && t.lv === 3) for (let i = 0; i < 4; i++) { const p = (S.t * 0.7 + i / 4) % 1; blob(x + Math.sin(i * 2.4 + p * 4) * 9, y - 52 - p * 26, 3 + p * 7, 3 + p * 7, `rgba(255,255,255,${0.5 * (1 - p)})`); }
+  for (let i = 0; i < t.lv; i++) { blob(x - (t.lv - 1) * 5 + i * 10, y + 20, 4.2, 4.2, '#1a1622'); blob(x - (t.lv - 1) * 5 + i * 10, y + 20, 2.8, 2.8, '#ffd34d'); }
+  if (t.stun > 0 && t.frozen && icy[t.k]) cell(t.k, f, x, y, t.face < 0, 0.62, icy[t.k], 0.5);
+  if (t.stun > 0 && !t.frozen) { g.font = FONT; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#1a1622'; const zy = y - 56 + Math.sin(S.t * 6) * 2; g.strokeText('zz', x + 16, zy); g.fillStyle = '#ff7b7b'; g.fillText('zz', x + 16, zy); }
+}
+// walk-loop length in stage px (feet keep pace with the ground) and frames per loop
+const GAIT = { naughty: [42, 8], imp: [40, 8], bandit: [44, 8], ghost: [60, 8], yeti: [42, 16], krampus: [44, 16] };
+// where and how to draw a baddie: frame name, mirrored or not, ground point
+function pose(e) {
+  if (e.type === 'truck') { // front and back axles each follow the road, so the long trailer swings through corners
+    const [fx, fy] = posAt(e.d + 46, e.p), [bx, by] = posAt(e.d - 50, e.p), a = Math.atan2(fx - bx, (fy - by) * 1.269) * 12 / Math.PI;
+    return { x: (fx + bx) / 2, y: (fy + by) / 2 + 4, flip: a < -0.5, f: 'h' + String(Math.min(12, Math.round(Math.abs(a)))).padStart(2, '0') + '_' + Math.floor(e.walk / 5) % 2 };
+  }
+  const [x, y] = ePos(e), q = posAt(e.d + (e.back ? -7 : 7), e.p), o = posAt(e.d - (e.back ? -7 : 7), e.p), dx = q[0] - o[0], dy = q[1] - o[1];
+  const dir = Math.abs(dx) >= Math.abs(dy) ? 'e' : dy > 0 ? 's' : 'n', [len, n] = GAIT[e.type];
+  return { x, y: e.fly ? y - 14 + Math.sin(e.bob * 0.5) * 3 : y + 6, gy: y, flip: dir === 'e' && dx < 0, f: dir + Math.floor(e.walk / len * n) % n };
+}
+function drawEnemy(e, p) {
+  const { x, y, f, flip } = p, D = EN[e.type], top = ART.sheets[e.type].top * PXS;
+  if (e.slow > 0 && !e.fly) blob(x, y + 2, D.boss ? 26 : 17, D.boss ? 9 : 6, 'rgba(122,74,48,.55)');
+  if (e.ice) { g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(x - 14 - Math.random() * 6, y, 6, 2); }
+  if (D.ghost) { // cool halo and a ground shadow so the pale ghost stands out on snow
+    blob(x + 16, p.gy + 2, 15, 6, 'rgba(38,50,104,.3)');
+    const r = g.createRadialGradient(x, y - 36, 6, x, y - 36, 50); r.addColorStop(0, 'rgba(40,80,220,.62)'); r.addColorStop(.55, 'rgba(60,110,235,.34)'); r.addColorStop(1, 'rgba(80,130,240,0)'); g.fillStyle = r; g.fillRect(x - 50, y - 86, 100, 100);
+  }
+  cell(e.type, f, x, y, flip);
+  if (e.flash > 0) { g.globalCompositeOperation = 'lighter'; cell(e.type, f, x, y, flip, 0.55); g.globalCompositeOperation = 'source-over'; }
+  if (e.back) icon('present', x + (flip ? -14 : 14), y - 26, 24);
+  const w = D.boss ? 54 : e.type === 'truck' ? 44 : 28, ty = y - (e.type === 'truck' ? 50 : top) - 7;
+  g.fillStyle = '#1a1622'; g.beginPath(); g.roundRect ? g.roundRect(x - w / 2, ty, w, 6, 3) : g.rect(x - w / 2, ty, w, 6); g.fill();
+  const h = Math.max(0, e.hp / e.max); g.fillStyle = h > 0.4 ? '#6fe06a' : '#ffb347'; g.fillRect(x - w / 2 + 1.5, ty + 1.5, (w - 3) * h, 3);
 }
 
 // ---------- HUD & menus ----------
@@ -639,7 +680,7 @@ function ui() {
     $('nextT').textContent = S.wave === 0 ? 'Start wave 1' : busy ? 'Next wave' : 'Start wave ' + (S.wave + 1);
     $('nextS').textContent = S.wave === 0 ? "Tap when you're ready" : busy ? 'Send early for +25' : 'Tap to start';
     const sig = S.lvl + ':' + S.wave;
-    if (sig !== lastPrev) { lastPrev = sig; $('prev').innerHTML = nx.map(([k, n]) => { const B = EN[k].boss, w = Math.round(SZ[k][0] * (B ? 0.6 : 0.5)), h = Math.round(SZ[k][1] * (B ? 0.6 : 0.5)); return `<div class="e ${B ? 'boss' : ''}"><img class="sp" src="${url(k)}" width="${w}" height="${h}" alt="${EN[k].name}">${B ? 'Boss' : n}</div>`; }).join(''); }
+    if (sig !== lastPrev) { lastPrev = sig; $('prev').innerHTML = nx.map(([k, n]) => { const B = EN[k].boss, [w, h] = isz(k, B ? 40 : k === 'truck' ? 28 : 34); return `<div class="e ${B ? 'boss' : ''}"><img class="sp" src="${url(k)}" width="${w}" height="${h}" alt="${EN[k].name}">${B ? 'Boss' : n}</div>`; }).join(''); }
   }
   document.querySelectorAll('.opt').forEach(b => b.classList.toggle('no', !b.dataset.lock && S.money < TW[b.dataset.k].cost));
   if (S.placing && S.money < TW[S.placing].cost) endPlace();
@@ -650,12 +691,12 @@ function closePop() { if (S) S.sel = null; $('up').style.display = 'none'; close
 function openStore() { closePop(); endPlace(); drawStore(); $('store').style.display = 'flex'; $('storeBtn').setAttribute('aria-expanded', 'true'); ui(); }
 function startPlace(k) {
   if (S.money < TW[k].cost) { banner('NEED ' + TW[k].cost + ' COINS'); sfx('deny'); return; }
-  closeStore(); S.placing = k; $('pImg').src = url(k); $('pTxt').textContent = 'Place ' + TW[k].short + ' · ' + TW[k].cost; $('placeBar').style.display = 'flex';
+  closeStore(); closePop(); S.placing = k; $('pImg').src = url(k); $('pTxt').textContent = 'Place ' + TW[k].short + ' · ' + TW[k].cost; $('placeBar').style.display = 'flex';
 }
 function endPlace() { if (S) S.placing = null; $('placeBar').style.display = 'none'; }
 function refreshUp() {
   const t = towerAt(S.sel.x, S.sel.y); if (!t) return closePop();
-  const D = TW[t.k]; $('uImg').src = url(t.k); $('uName').textContent = D.lv[t.lv];
+  const D = TW[t.k]; $('uImg').src = url(t.k, t.lv); $('uName').textContent = D.lv[t.lv];
   $('pips').innerHTML = [0, 1, 2].map(i => `<i class="${i < t.lv ? 'f' : ''}"></i>`).join('');
   const go = $('uGo');
   if (S.mode === 'noup') { $('uNextT').textContent = 'No upgrades'; $('uNext').textContent = 'Not allowed in this challenge'; go.disabled = true; go.textContent = 'Locked'; }
@@ -748,6 +789,7 @@ const APP_VERSION = '__VERSION__';
  if(lastV&&lastV!==APP_VERSION){const t=note('Updated to version '+APP_VERSION);setTimeout(()=>t.remove(),3000);}
  if(location.search.includes('v='))history.replaceState(null,'',location.pathname);checkForUpdate();}
 requestAnimationFrame(loop);
+window.__wd = { get S() { return S; }, update, spawn, draw, startLevel, startWave, blocked: () => blocked }; // test hooks
 if (document.fonts) document.fonts.load(FONT).catch(() => {});
 }
 </script>

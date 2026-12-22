@@ -1,6 +1,6 @@
 # Workshop Defense in 3D: models and plan
 
-Will approved replacing the pixel art with these Blender models (Dec 21, 2026). Nothing here is used by the live game yet.
+Will approved replacing the pixel art with these Blender models (Dec 21, 2026). Used only by the level 1 preview on this branch; the live game is still pixel art.
 `cast.jpg` = the 11 approved characters. `level1-look.jpg` = the approved look for level 1 (older versions of the characters).
 
 ## Setup
@@ -15,14 +15,20 @@ Will approved replacing the pixel art with these Blender models (Dec 21, 2026). 
 
 `scene.py` matches the game grid exactly: 844x390 stage, 48 px tiles, origin 38,2, camera 52 degrees, ground stretched by `K` so tiles stay square. Characters are leaned back (`rotation_euler.x = -.36`) so faces read from above. `PATH` must match the level's `paths` in `../game.src.html`.
 
-## Level 1 to do
-1. Render the background without characters (2x), save as webp. Update blocked tiles for the new tree, pond, rock, lamp and workshop spots.
-2. Animate: walk loops for the baddies (toward viewer, away, side; mirror the side), ghost float, truck wheels; idle and attack frames for towers. Reindeer uses open eyes, with `happy=1` for blinks and kills.
-3. Visible differences for the 3 upgrades of each tower.
-4. Swap sprites in `game.src.html` / `build.py` (transparent webp sheets, 2x-3x). Keep the page one self-contained file and watch its size.
-5. Test in a browser at 844x390, then show Will a playable level 1 before doing levels 2 and 3.
+- `scene.py 1688 1 x masks`: one silhouette per tree, lamp, rock, present and the workshop in `out/masks/` (about 9 min).
+- `sprites3d.py <samples> <names|all> [test]`: every animation frame, rigged from the same models, plus the tower upgrade looks (about 25 min at 20 samples; `test` = a few poses).
+- `pack3d.py`: packs frames, background and cut-outs into `../art3d/` (webp + `meta.json`, committed, about 2.5 MB).
 
-Watch for: the truck is about three tiles long and may swing wide on corners; the pale ghost may be hard to see on snow (add glow); store menu can use larger renders.
+## Level 1: built, waiting for Will's OK
+Rebuild: `scene.py 1688 40 out/l1bg.png x`, `scene.py 1688 1 x masks`, `sprites3d.py 20 all`, `pack3d.py`, then `python3 ../build.py preview` -> `../out/preview3d.html` (the private artifact). The preview closes levels 2-3 and opens all four towers.
+- `../index.html` on this branch is still the pixel game on purpose. Don't run plain `build.py` until levels 2-3 have 3D maps, or they'd show 3D characters on the old painted maps.
+- Baddies: toward viewer / right / away, 8 frames (yeti, Krampus 16), left = mirrored; frames advance with distance walked. Truck: 13 headings, placed by its front and back axles so it swings through corners.
+- Towers: frames `<level>_<n>`; upgrade looks = garland, ice, gold with lights on the stand, plus a change to the tower itself.
+- Scenery is redrawn from cut-outs in depth order (`occ` in the level), so characters pass behind lamps and trees. Shadows are the sprite's silhouette laid along the sun direction.
+- Blocked tiles for level 1 are listed in `LEVELS[0].blocked` in `game.src.html`; keep them in step with `scene.py`.
+
+## Next (after Will approves level 1)
+Levels 2 and 3 as 3D scenes with their own `occ` cut-outs and blocked tiles, then the full build.
 
 ## Decided with Will
 - Yeti tall, truck long, naughty elf with blunt teeth and no pointy skirt, reindeer cute and friendly. No toys as baddies.

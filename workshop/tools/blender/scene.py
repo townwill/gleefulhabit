@@ -1,7 +1,7 @@
 from chars2 import *
-import sys, json
+import sys, json, os
 import numpy as np
-W=int(sys.argv[1]); S=int(sys.argv[2]); OUT=sys.argv[3]; CH=len(sys.argv)<5
+W=int(sys.argv[1]); S=int(sys.argv[2]); OUT=sys.argv[3]; CH=len(sys.argv)<5; MASKS=not CH and sys.argv[4]=='masks'
 reset(); world((.16,.26,.62),.62); random.seed(7)
 PATH=[(-1.6,1),(5,1),(5,5),(9,5),(9,2),(12,2),(12,6),(13.6,6)]
 def dpath(gx,gy):
@@ -149,6 +149,23 @@ if CH:
     truck=None
 for o in list(bpy.data.objects):
     if o.get('ch'): o.rotation_mode='ZYX'; o.rotation_euler=(-.36,0,o.rotation_euler.z)
+if MASKS:   # one flat white silhouette per tree, lamp, rock, present and the workshop; pack3d.py cuts them out of the background so characters can walk behind them
+    import json, contextlib
+    os.makedirs('out/masks',exist_ok=True); flat=mat('flatmask',(255,255,255),emit=1); M=[]
+    def fam(o): return [o]+[q for c in o.children for q in fam(c)]
+    for o in list(bpy.data.objects):
+        if o.parent is None and (o.type=='EMPTY' or (o.type=='MESH' and o.data.materials and o.data.materials[0].name=='rock')): M.append((o,[q for q in fam(o) if q.type in('MESH','CURVE')]))
+    keep=[]; bpy.context.view_layer.update()
+    for o in bpy.data.objects: o.hide_render=True
+    camera((0,0,0),844/48); world((0,0,0),0)
+    for i,(o,fs) in enumerate(M):
+        for q in fs: q.hide_render=False
+        for q in fs:
+            for sl in q.material_slots: sl.material=flat
+        render('out/masks/%d.png'%i,W,round(W*390/844),16,True)
+        for q in fs: q.hide_render=True
+        p=o.matrix_world.translation; keep.append([i,p.x+8-.5,-p.y/K+4.02-.5,o.type])
+    json.dump(keep,open('out/masks/list.json','w')); sys.exit()
 light('SUN',(0,0,5),2.3,(.98,.86,.86),.07,rot=(math.radians(52),0,math.radians(-46)))
 r=light('AREA',(-9,8,9),700,(.42,.58,1),6); aim(r,(0,0,0))
 camera((0,0,0),844/48); render(OUT,W,round(W*390/844),S)

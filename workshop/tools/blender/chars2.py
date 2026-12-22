@@ -141,7 +141,7 @@ def bandit(p,s=1,rot=0,hair=1):
         for l,m in((G,gh),(W,wh),(Kk,kh)):
             for o in l: fur(o,m,170,.04,kids=22,r=.005,down=.006)
     return e
-def ghost(p,s=1,rot=0):
+def ghost(p,s=1,rot=0,ph=0):
     e=empty(p,None,s,rot); e['ch']=1
     def gm(n,c,a,em):
         m=mat(n,c,.4,emit=em); b=next(x for x in m.node_tree.nodes if x.type=='BSDF_PRINCIPLED'); b.inputs['Alpha'].default_value=a; return m
@@ -151,8 +151,8 @@ def ghost(p,s=1,rot=0):
         def fn(bm):
             N=56; M=22; pr=None
             for j in range(M+1):
-                t=j/M; z=1.12-.98*t; rad=rr*(.13+.27*math.sin(math.pi*min(1,t*1.15+.12))**.8)*(1-t**3*.72); cx=.22*t*t*math.sin(t*3); cy=.12*t*t
-                rg=[bm.verts.new((cx+rad*(1+k*t*math.sin(7*a+t*4))*math.cos(a),cy+rad*.85*(1+k*t*math.sin(7*a+t*4))*math.sin(a),z+.07*t*math.sin(5*a))) for a in [i/N*6.2832 for i in range(N)]]
+                t=j/M; z=1.12-.98*t; rad=rr*(.13+.27*math.sin(math.pi*min(1,t*1.15+.12))**.8)*(1-t**3*.72); cx=.22*t*t*math.sin(t*3)+.05*t*t*math.sin(ph); cy=.12*t*t
+                rg=[bm.verts.new((cx+rad*(1+k*t*math.sin(7*a+t*4+ph))*math.cos(a),cy+rad*.85*(1+k*t*math.sin(7*a+t*4+ph))*math.sin(a),z+.07*t*math.sin(5*a+ph))) for a in [i/N*6.2832 for i in range(N)]]
                 if pr: [bm.faces.new((pr[i],pr[(i+1)%N],rg[(i+1)%N],rg[i])) for i in range(N)]
                 pr=rg
         return link(mkbm(fn),'robe',m,e)
