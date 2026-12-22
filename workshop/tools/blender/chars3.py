@@ -87,6 +87,14 @@ def disc(p,r,th,par,mats,twist,arms,rot=(0,0,0)):
     for m in mats: me.materials.append(m)
     for q in me.polygons: q.use_smooth=True
     o=bpy.data.objects.new('disc',me); bpy.context.scene.collection.objects.link(o); o.parent=par; o.location=p; o.scale=(r,r,th); o.rotation_euler=rot; return o
+def grip(par,r_,glove,tips,k=1,z=0,back=0):
+    """closed hand around a rod of radius r_ running along par's z axis: palm behind, four fingers wrapped over the front, thumb across"""
+    h=empty((0,0,z),par,k); h.rotation_euler.z=back; R=r_/k
+    ball((0,R+.030,0),(.062,.046,.070),glove,h)
+    for i in range(4):
+        zz=-.054+.036*i; P=[V((cos(a)*(R+.017),sin(a)*(R+.017),zz)) for a in [pi*(.36-.27*q) for q in range(6)]]
+        tube(P[:4],[.024,.0235,.022,.021],glove,h); tube(P[3:],[.018,.0175,.015],tips,h); ball(P[-1],.0155,tips,h,seg=12)
+    tube([V((-R-.02,R+.01,.045)),V((-R-.022,-R*.6,.070)),V((-.006,-R-.022,.080))],[.026,.024,.018],glove,h); return h
 def pal():
     felt=lambda n,c:mat(n,c,.9,bump=.2,bscale=85,sheen=.7,var=.06)
     return dict(gr=felt('fgreen',(34,122,58)),gr2=felt('fgreen2',(20,80,42)),red=mat('knit3',(196,26,36),.9,bump=.6,bscale=60,sheen=.6),cream=mat('cream3',(248,240,226),.85,bump=.3,bscale=60,sheen=.4),
@@ -353,11 +361,13 @@ def kin(kind,p=(0,0,0),s=1,rot=0,lv=0,act=0,sway=0,ammo=True,blink=False,look=0,
     for a in(-.95,.75): c=V((hx,hy,.0)); tube([c,c+V((sin(a)*.05,-.008,cos(a)*.036)),c+V((sin(a)*.105,.006,cos(a)*.07))],[.012,.030,.003],c_['lf'],H)
     for d,zq in((-.015,-.006),(.017,-.003),(0,.023)): ball((hx+d,hy-.022,zq),.0185,c_['br'],H,seg=14)
     sx,sz=.15*bw/.8,Z1-.115; ar=.052 if T_ else .057
-    def arm(x,el,hd):
+    def arm(x,el,hd,hand=True):
         P=[V((x*sx*.6,0,sz+.01)),V((x*sx,-.01,sz)),V(el),V(hd)]; tube([P[0],P[1],P[2],P[2].lerp(P[3],.55),P[3]],[ar,ar*1.08,ar*1.08,ar,ar*.95],gr,b)
         if bad: bpy.data.objects.remove(b.children[-1]); candy(densify(P,60),ar*1.04,b,gr,blk_,rings=.062)
         d=(P[3]-P[2]).normalized(); c=donut(P[3],ar*.85,.026,wool,b,n=24); c.rotation_mode='QUATERNION'; c.rotation_quaternion=d.to_track_quat('Z','Y')
-        mt=red if T_ else sc; m=P[3]+d*.062; ball(m,.062,mt,b); ball(m+V((-x*.044,-.024,.03)),.027,mt,b,seg=14); return m
+        mt=red if T_ else sc; m=P[3]+d*.062
+        if not hand: return P[3]+d*.04
+        ball(m,.062,mt,b); ball(m+V((-x*.044,-.024,.03)),.027,mt,b,seg=14); return m
     if bad:      # sack over one shoulder, a present under the other arm
         sk=mat('sack3',(150,108,66),.95,bump=.8,bscale=45,var=.2); m=arm(1,(.26,-.10,.66),(.17,-.20,.80)); arm(-1,(-.25,-.03,.60),(-.20,-.20,.585))
         ball((.19,.28,.64),(.29,.25,.33),sk,b,lump=.22,seg=40); tube([V((.17,.22,.90)),V((.18,.08,.965)),V((.17,-.09,.90)),V((.165,-.20,.815))],[.12,.055,.045,.05],sk,b); donut((.18,.06,.955),.052,.016,mat('rope',(206,176,120),.9),b,rot=(pi/2-.2,0,0),n=22)
@@ -367,7 +377,7 @@ def kin(kind,p=(0,0,0),s=1,rot=0,lv=0,act=0,sway=0,ammo=True,blink=False,look=0,
         gift((-.115,-.225,.665),.17,('r',(206,28,40)),('y',(250,210,80)),(.05,.12,.2)); gift((.30,.24,.99),.15,('b',(40,120,206)),('w',(246,246,250)),(.1,.35,.3)); gift((.44,.20,.90),.12,('g',(40,150,74)),('r',(206,28,40)),(-.1,.6,.2))
     elif T_:
         arm(-1,(-.25,.0,.60),(-.165,-.13,.52)) if act<.5 else arm(-1,(-.24,-.08,.66),(-.23,-.24,.74))
-        m=arm(1,(.27,-.03,.60),(.335,-.17,.68)) if act<.5 else arm(1,(.24,-.14,.64),(.24,-.33,.74)); W_=empty(m,b); W_.rotation_euler=(.04,.19,0) if act<.5 else (.55,.04,0)
+        m=arm(1,(.27,-.03,.60),(.335,-.17,.68),False) if act<.5 else arm(1,(.24,-.14,.64),(.24,-.33,.74),False); W_=empty(m+V((.01,-.03,0)),b); grip(W_,.028,red,red,1.05,z=-.02,back=.3); W_.rotation_euler=(.04,.19,0) if act<.5 else (.55,.04,0)
         ln_=(0,.62,.62,.62)[lv]; st=wood if lv<3 else mat('silv',(206,218,236),.2,metal=1)
         if lv: candy([V((0,0,-ln_+(ln_+(.36,.36,.40)[lv-1])*i/60)) for i in range(61)],.026,W_,mat('cblue',(60,140,220),.15,coat=1),cw,4) if lv<3 else tube([V((0,0,-ln_)),V((0,0,-.1)),V((0,0,.42))],.028,st,W_)
         if lv==0: cone((0,-.0,-.05),.034,.034,.14,wood,W_,seg=20); donut((0,0,.03),.038,.014,gold,W_,n=24); cone((0,0,.24),.052,.002,.42,ice,W_,seg=7,smooth=False); [cone((x*.035,-.01,.11),.026,.001,.17,ice,W_,rot=(0,x*.3,0),seg=6,smooth=False) for x in(-1,1)]
@@ -404,9 +414,9 @@ def fire(p,s,par,n=7,lean=0,seed=0,sway=0):
         a=i/n*2*pi+seed; r=.055 if i else 0; h=.24+.10*((i*3+seed)%4)/3; w=.03*sin(sway+i*1.7)
         tube([V((r*cos(a),r*sin(a),0)),V((r*1.7*cos(a)+lean*.03,r*1.7*sin(a),h*.35)),V((r*1.0*cos(a+.5)+lean*.09+w,r*sin(a+.5),h*.72)),V((r*.5*cos(a+1)+lean*.17+w*2,r*.4*sin(a+1),h))],[.045,.058,.03,.002],a_ if i%2 else b_,f)
     ball((0,0,.05),(.075,.075,.08),b_,f,seg=18); return f
-def rogue(kind,p=(0,0,0),s=1,rot=0,ph=None,sway=0):
+def rogue(kind,p=(0,0,0),s=1,rot=0,ph=None,sway=0,ride=False):
     """Elves gone bad: Mouthy's species, scruffy. ph = walk phase in radians (None = standing).
-    'naughty' Selfish, the Naughty-List Elf (Mouthy's shape): torn purple coat, crooked teeth, sharpened candy cane.  'coal' Burnie (Bowregard's shape): turned to living coal, ember eyes, hat on fire."""
+    'naughty' Badmouthy, the Naughty-List Elf (Mouthy's shape): torn purple coat, crooked teeth, sharpened candy cane.  'coal' Burnie (Bowregard's shape): turned to living coal, ember eyes, hat on fire."""
     N_=kind=='naughty'; e=empty(p,None,s); e['ch']=1; c_=pal(); lea,gold,cr,cw,wt,pu,hi,ln=[c_[k] for k in 'lea gold cr cw wt pu hi ln'.split()]
     felt=lambda n,c,v=.14:mat(n,c,.95,bump=.35,bscale=70,sheen=.35,var=v)
     if N_: gr,gr2,wool=felt('nb',(92,52,134)),felt('nb2',(46,36,58)),mat('nwool',(150,146,152),.95,bump=1,bscale=30,sheen=.4,var=.25); skin=mat('nskin3',(218,176,138),.6,sss=.2,var=.10,bscale=14); hr=mat('hairN',(40,36,42),.6,bump=.4,bscale=26); under=mat('nund',(120,112,96),.9,bump=.4,bscale=50,var=.2); s1,s2=mat('ns1',(196,186,70),.7),mat('ns2',(62,54,72),.7); mit=mat('nmit',(120,116,64),.9,bump=.6,bscale=60,var=.2)
@@ -416,7 +426,8 @@ def rogue(kind,p=(0,0,0),s=1,rot=0,ph=None,sway=0):
     st=0 if ph is None else sin(ph); up=0 if ph is None else abs(cos(ph))*(.045 if N_ else .07); n_=round((Z0+.04-.11)/.036)
     for x in(-1,1):
         L=empty((x*lx,0,Z0+.05),b); hz_=Z0+.05
-        if ph is not None: L.rotation_euler.x=-x*st*(.62 if N_ else .85); L.location.z+=.06*max(0,cos(ph)*x)
+        if ride: L.rotation_euler=(-1.15,-x*.55,0)
+        elif ph is not None: L.rotation_euler.x=-x*st*(.62 if N_ else .85); L.location.z+=.06*max(0,cos(ph)*x)
         for i in range(n_): cone((0,0,.115+.036*i-hz_),lr*(1.18 if N_ and x>0 and i==0 else 1),lr,.037,s1 if i%2 else s2,L,seg=24)     # one sock falling down
         Form([(0,.076,.125,2.6,-.05),(.03,.086,.14,2.6,-.055),(.07,.08,.125,2.5,-.045),(.105,.068,.085,2.3,-.01),(.13,.06,.062,2,0)]).mesh(gr2,L).location=(x*.006,0,-hz_)
         if N_ and x<0: [ball((-.036+.034*i-.006,-.185+.006*abs(i-1),.04-hz_),(.021,.026,.021),skin,L,seg=12) for i in range(3)]       # toes through the boot
@@ -473,15 +484,20 @@ def rogue(kind,p=(0,0,0),s=1,rot=0,ph=None,sway=0):
         tube([V((0,0,.02)),V((0,0,.11)),V((.0,.02,.21)),V((.04,.04,.29)),V((.10,.05,.335))],[rx,rx*.94,rx*.68,.105,.07],gr,H); fire((.095,.05,.27),1.2,H,lean=1.0+(2 if ph is not None else 0),sway=sway*2); 
         for x,z_,l in((-.07,.13,.06),(.05,.19,.05),(.11,.10,.05)): ya=-math.sqrt(max(.001,(rx*.93-(z_-.02)*.35)**2-x*x)); tube([V((x,ya-.004,z_)),V((x+.02,ya+.006,z_+l*.5)),V((x-.004,ya+.022,z_+l))],[.002,.008,.002],em,H)
     sx_,sz_=.19*bw,Z1-.11; ar=.062 if N_ else .05
-    def arm(x,el,hd):
+    def arm(x,el,hd,hand=True):
         P=[V((x*sx_*.6,0,sz_+.01)),V((x*sx_,-.01,sz_)),V(el),V(hd)]; tube([P[0],P[1],P[2],P[2].lerp(P[3],.55),P[3]],[ar,ar*1.08,ar*1.08,ar,ar*.98],gr,B)
-        d=(P[3]-P[2]).normalized(); c=donut(P[3],ar*.85,.022,wool,B,n=20); c.rotation_mode='QUATERNION'; c.rotation_quaternion=d.to_track_quat('Z','Y'); m=P[3]+d*.065; ball(m,.064,mit,B); ball(m+V((-x*.045,-.024,.03)),.027,mit,B,seg=14)
+        d=(P[3]-P[2]).normalized(); c=donut(P[3],ar*.85,.022,wool,B,n=20); c.rotation_mode='QUATERNION'; c.rotation_quaternion=d.to_track_quat('Z','Y'); m=P[3]+d*.065
+        if not hand: return P[3]+d*.045
+        ball(m,.064,mit,B); ball(m+V((-x*.045,-.024,.03)),.027,mit,B,seg=14)
         if N_: [ball(m+V((.022*(i-1),-.052,-.026)),(.014,.02,.014),skin,B,seg=10) for i in range(3)]      # fingerless gloves
         return m
     q=.10*st
     if N_:
-        arm(-1,(-.33,-.02+q,.42),(-.32,-.17+q,.36)); m=arm(1,(.33,-.03-q,.44),(.37,-.19-q,.53)); W_=empty(m,B); W_.rotation_euler=(.35,.22,0)
-        cane=[V((0,0,-.15)),V((0,0,.05)),V((0,0,.24))]; candy(densify([V((.12,0,-.13)),V((.11,0,-.20)),V((.055,0,-.235)),V((.005,0,-.19)),V((0,0,-.08)),V((0,0,.10)),V((0,0,.24))],110),.034,W_,cr,cw,3.4); cone((0,0,.29),.0325,.001,.17,cw,W_,seg=9,smooth=False)      # licked to a point
+        if ride:      # up on the yeti: both fists on the reins
+            for x in(-1,1): m=arm(x,(x*.31,-.10,.40),(x*.20,-.27,.47),False); W_=empty(m,B); W_.rotation_euler=(1.2,0,x*.25); grip(W_,.018,mit,skin,.95)
+        else:
+            arm(-1,(-.33,-.02+q,.42),(-.32,-.17+q,.36)); m=arm(1,(.33,-.03-q,.44),(.36,-.17-q,.52),False); W_=empty(m+V((.012,-.035,.012)),B); W_.rotation_euler=(.30,.20,0); grip(W_,.034,mit,skin,1.12,back=.35)
+            candy(densify([V((.12,0,-.16)),V((.11,0,-.23)),V((.055,0,-.265)),V((.005,0,-.22)),V((0,0,-.11)),V((0,0,.10)),V((0,0,.27))],110),.034,W_,cr,cw,3.4); cone((0,0,.32),.0325,.001,.17,cw,W_,seg=9,smooth=False)      # licked to a point
     else:
         arm(-1,(-.26,-.03+q,.34),(-.29,-.16+q,.30)); m=arm(1,(.27,-.02-q,.37),(.32,-.14-q,.47)); k=ball(m+V((.01,-.02,.115)),.095,coal,B,lump=.6,seg=9)
         for p_ in k.data.polygons: p_.use_smooth=False
@@ -505,24 +521,124 @@ def notsanta(p=(0,0,0),s=1,rot=0,ph=None,sway=0):
         L=empty((x*.13,0,.26),b); L.rotation_euler.x=-x*st*.45; L.location.z+=0 if ph is None else .05*max(0,ct*x)
         for i in range(4): cone((0,0,-.145+.036*i),.062,.062,.037,mat('ns1',(196,186,70),.7) if i%2 else mat('ns2',(62,54,72),.7),L,seg=24)
         Form([(0,.105,.17,2.8,-.05),(.04,.115,.18,2.8,-.055),(.10,.10,.15,2.6,-.04),(.16,.09,.10,2.3,0),(.20,.092,.095,2.2,0)]).mesh(LE,L).location=(x*.01,0,-.26); donut((x*.01,0,-.06),.088,.028,FR,L,n=28)
-    B=empty((0,0,0 if ph is None else .03*abs(ct)),b); B.rotation_euler=(.03,.05*ct,.05*st)
-    C=Form([(.20,.40,.34,2.4,0),(.27,.41,.35,2.4,0),(.45,.43,.375,2.4,-.005),(.66,.445,.39,2.4,-.01),(.86,.40,.35,2.4,-.005),(1.02,.34,.29,2.4,0),(1.14,.25,.21,2.3,0),(1.20,.14,.13,2.2,0)]); C.mesh(RD,B,M=80); g=lambda x,z,o=.004:V((x,C.y(x,z)-o,z))
-    Form([(.165,.40,.34,2.4,0),(.18,.44,.38,2.4,0),(.225,.455,.395,2.4,0),(.27,.44,.38,2.4,0),(.285,.40,.35,2.4,0)]).mesh(FR,B,N=120)
-    Form([(.545,.44,.385,2.4,-.007),(.555,.452,.397,2.4,-.007),(.625,.455,.40,2.4,-.008),(.635,.443,.388,2.4,-.008)]).mesh(LE,B); y=C.y(0,.59); box((-.03,y-.025,.59),(.17,.035,.135),GD,B,rot=(0,.10,0),bev=.016); box((-.03,y-.036,.59),(.105,.035,.075),LE,B,rot=(0,.10,0),bev=.006)
-    # the coat won't close: the middle elf looks out of the top gap, only the bottom one's eyes show in the lower one
-    oval=lambda cx,cz,rx,rz,sg:lambda x:cz+sg*rz*math.sqrt(max(0,1-((x-cx)/rx)**2))
-    patch(C,-.185,.175,oval(-.005,.88,.18,.165,-1),oval(-.005,.88,.18,.165,1),DK,B,off=.005,n=50,k=20); grab(.50,(-.005,-.325,.885),(-.05,.12,0))
-    tube([g(-.005+.185*cos(t),.88+.17*sin(t),.012) for t in [i/28*2*pi for i in range(29)]],.026,FR,B)
-    patch(C,-.13,.11,oval(-.01,.40,.12,.055,-1),oval(-.01,.40,.12,.055,1),DK,B,off=.006,n=40,k=10); tube([g(-.01+.122*cos(t),.40+.058*sin(t),.008) for t in [i/24*2*pi for i in range(25)]],.012,RD,B)
-    for x in(-.055,.035): ball(g(x,.400,.008),(.034,.014,.028),mat('neye',(248,240,196),.15,coat=1),B); ball(g(x+.006,.398,.020),(.014,.008,.018),mat('ep3',(14,16,18),.05,coat=1),B); tube([g(x-.036,.430-(.016 if x>0 else 0),.022),g(x+.036,.430-(.016 if x<0 else 0),.022)],.009,mat('hairN',(40,36,42),.6),B)
-    for z_,x in((.488,-.02),(.312,.0)): ball(g(x,z_,.008),(.026,.016,.026),GD,B,seg=18)
-    tube([V((.20,-.27,.80)),V((.31,-.38,.76)),V((.35,-.45,.83))],[.045,.047,.045],mat('nb',(92,52,134),.95,bump=.35,bscale=70,sheen=.35),B); m=V((.365,-.48,.89)); ball(m,.052,GL,B); [ball(m+V((-.02+.02*i,-.030,.042)),(.012,.014,.024),mat('nskin3',(218,176,138),.6),B,seg=10) for i in range(3)]      # an extra hand gives the game away
+    B=empty((0,0,0 if ph is None else .03*abs(ct)),b); B.rotation_euler=(.02,.035*ct,.05*st)
+    C=Form([(.20,.44,.37,2.4,0),(.28,.455,.385,2.4,0),(.55,.475,.41,2.4,-.005),(.85,.485,.42,2.4,-.01),(1.15,.485,.42,2.4,-.012),(1.45,.455,.39,2.4,-.008),(1.68,.38,.32,2.4,0),(1.83,.27,.23,2.3,0),(1.90,.15,.14,2.2,0)]); C.mesh(RD,B,M=110); g=lambda x,z,o=.004:V((x,C.y(x,z)-o,z))
+    Form([(.155,.44,.37,2.4,0),(.17,.485,.415,2.4,0),(.225,.50,.43,2.4,0),(.28,.485,.415,2.4,0),(.295,.44,.38,2.4,0)]).mesh(FR,B,N=130)
+    bz=.955; Form([(bz-.05,.482,.417,2.4,-.01),(bz-.04,.494,.429,2.4,-.01),(bz+.04,.494,.429,2.4,-.01),(bz+.05,.482,.417,2.4,-.01)]).mesh(LE,B); y=C.y(0,bz); box((-.03,y-.027,bz),(.20,.037,.155),GD,B,rot=(0,.10,0),bev=.017); box((-.03,y-.038,bz),(.125,.037,.09),LE,B,rot=(0,.10,0),bev=.006)
+    # the coat won't close: the middle elf looks out of the top gap, only the bottom one's eyes show in the lower one. All three are the same size.
+    oval=lambda cx,cz,rx,rz,sg:lambda x:cz+sg*rz*math.sqrt(max(0,1-((x-cx)/rx)**2)); mz,rx_,rz_=1.325,.315,.255
+    patch(C,-rx_,rx_,oval(0,mz,rx_+.001,rz_,-1),oval(0,mz,rx_+.001,rz_,1),DK,B,off=.005,n=60,k=24); hm=grab(.86,(0,-.275,mz+.045),(-.04,-.08,.05))
+    for o in list(hm.children):
+        if o.type=='CURVE' and max(abs(q.co.x) for q in o.data.splines[0].points)>.36: bpy.data.objects.remove(o)
+    [bpy.data.objects.remove(o) for o in list(hm.children) if o.name.startswith('donut')]
+    tube([g(rx_*cos(t),mz+rz_*sin(t),.012) for t in [i/36*2*pi for i in range(37)]],.034,FR,B)
+    ez_=.60; patch(C,-.215,.195,oval(-.01,ez_,.206,.092,-1),oval(-.01,ez_,.206,.092,1),DK,B,off=.006,n=46,k=12); tube([g(-.01+.208*cos(t),ez_+.096*sin(t),.008) for t in [i/28*2*pi for i in range(29)]],.016,RD,B)
+    for x in(-.095,.075): ball(g(x,ez_,.010),(.060,.022,.050),mat('neye',(248,240,196),.15,coat=1),B); ball(g(x+.008,ez_-.004,.029),(.028,.011,.031),mat('niris',(222,158,20),.15,coat=1),B); ball(g(x+.008,ez_-.004,.036),(.014,.009,.018),mat('ep3',(14,16,18),.05,coat=1),B); ball(g(x-.004,ez_+.012,.043),(.007,.004,.008),mat('eh3',(255,255,255),.2,emit=2.2),B,seg=10); tube([g(x-.062,ez_+.052-(.026 if x>0 else 0),.032),g(x+.062,ez_+.052-(.026 if x<0 else 0),.032)],.016,mat('hairN',(40,36,42),.6),B)
+    for z_,x in((.775,-.02),(.42,.0)): ball(g(x,z_,.008),(.034,.02,.034),GD,B,seg=20)
+    pu_=mat('nb',(92,52,134),.95,bump=.35,bscale=70,sheen=.35); sk_=mat('nskin3',(218,176,138),.6,sss=.2,var=.10,bscale=14)      # an extra hand gives the game away
+    tube([V((.33,-.24,1.17)),V((.43,-.38,1.12)),V((.45,-.46,1.20))],[.062,.064,.060],pu_,B); m=V((.455,-.485,1.275)); ball(m,.066,GL,B); [tube([m+V((-.036+.024*i,-.012,.045)),m+V((-.044+.029*i,-.022,.10+.012*(i in(1,2)))) ],[.0165,.013],sk_,B) for i in range(4)]; tube([m+V((-.05,-.02,.0)),m+V((-.09,-.03,.045))],[.019,.014],sk_,B)
     for x in(-1,1):      # sleeves far too long
-        q=.10*st*x; P=[V((x*.22,0,1.06)),V((x*.34,-.01,1.03)),V((x*.50,-.05-q,.86)),V((x*.545,-.13-q,.66)),V((x*.54,-.16-q,.54))]; tube(P,[.10,.125,.12,.115,.105],RD,B); donut(P[-1],.095,.042,FR,B,n=30).rotation_euler=(.25,0,0); tube([P[-1]+V((0,0,.02)),P[-1]+V((x*.01,-.02,-.10))],[.075,.05],GL,B)
-    donut((0,-.01,1.165),.20,.06,FR,B,ry=.175,rot=(.05,0,0))
-    h=grab(.98,(0,-.04,1.385),(-.04,.06,.0)); H=empty((0,.0,.135),h); H.rotation_euler=(-.10,-.10,0); w=.03*sin(sway)      # top elf: Santa hat, fake beard on elastic
+        q=.10*st*x; P=[V((x*.24,0,1.72)),V((x*.38,-.01,1.67)),V((x*.60,-.05-q,1.40)),V((x*.645,-.14-q,1.12)),V((x*.635,-.18-q,.97))]; tube(P,[.12,.145,.145,.135,.12],RD,B); donut(P[-1],.112,.048,FR,B,n=32).rotation_euler=(.25,0,0); c_=P[-1]+V((x*.005,-.02,-.075)); ball(c_,(.075,.07,.07),GL,B); [ball(c_+V((-.036+.024*i,-.045,-.05)),(.015,.022,.024),sk_,B,seg=12) for i in range(4)]
+    donut((0,-.01,1.855),.215,.065,FR,B,ry=.185,rot=(.05,0,0))
+    h=grab(.98,(0,-.04,2.08),(-.04,.06,.0)); H=empty((0,.0,.135),h); H.rotation_euler=(-.10,-.10,0); w=.03*sin(sway)      # top elf: Santa hat, fake beard on elastic
     Form([(-.055,.215,.21,2.4,0),(-.045,.245,.24,2.4,0),(0,.265,.26,2.4,0),(.045,.245,.24,2.4,0),(.055,.215,.21,2.4,0)]).mesh(FR,H,N=128); tube([V((0,0,.02)),V((0,0,.12)),V((.02,.01,.22)),V((.12,.02,.27)),V((.24+w,.01,.20)),V((.30+w,-.01,.08))],[.232,.222,.17,.11,.065,.035],RD,H); ball((.305+w,-.015,.03),.068,FR,H,lump=.1)
     bd=empty((.012,-.235,-.262),h,1.22); bd.rotation_euler=(-.05,.13,0)
-    for x,z_,r_ in((0,-.03,.11),(-.10,.0,.090),(.10,.0,.090),(-.175,.045,.062),(.175,.045,.062),(-.055,-.11,.092),(.055,-.11,.092),(0,-.19,.078),(0,-.255,.045)): ball((x,.02+abs(x)*.45,z_),(r_,r_*.72,r_),BD,bd,lump=.22,seg=26)
+    for x,z_,r_ in((0,-.03,.11),(-.10,.0,.090),(.10,.0,.090),(-.175,.045,.062),(.175,.045,.062),(-.055,-.11,.092),(.055,-.11,.092),(0,-.175,.082),(0,-.235,.058)): ball((x,.02+abs(x)*.45,z_),(r_,r_*.72,r_),BD,bd,lump=.22,seg=26)
     for x in(-1,1): tube([V((x*.195,-.09,-.18)),V((x*.315,-.03,-.13)),V((x*.268,.02,-.02))],.007,LE,h)
+    return e
+
+def yeti3(p=(0,0,0),s=1,rot=0,ph=None,sway=0,hair=1,rider=True):
+    """The yeti, with a bad elf up on his shoulders steering by the horns."""
+    e=empty(p,None,s); e['ch']=1; b=empty((0,0,0),e); b.rotation_euler.z=rot; st=0 if ph is None else sin(ph); ct=1 if ph is None else cos(ph)
+    f=mat('yf3',(214,230,246),.85,sheen=.5); hm=mat('yh3',(236,245,255),.6); sk=mat('ysk',(104,156,206),.55,sss=.2,bump=.25,bscale=26,var=.10); ice=mat('iceY',(140,212,250),.06,coat=1,emit=.22); cl=mat('claw',(40,48,66),.3,coat=1); th=mat('yth',(250,246,226),.3,coat=.4); c_=pal(); ln,pu,hi=c_['ln'],c_['pu'],c_['hi']; FU=[]
+    def F(o,n,l=.10): FU.append((o,n,l)); return o
+    for x in(-1,1):      # short legs, big blue feet
+        L=empty((x*.24,0,.50),b); L.rotation_euler.x=-x*st*.42; L.location.z+=0 if ph is None else .08*max(0,ct*x)
+        F(ball((0,0,-.18),(.20,.21,.25),f,L),420); Form([(0,.17,.24,2.7,-.08),(.05,.185,.255,2.7,-.085),(.11,.15,.19,2.5,-.06),(.15,.10,.10,2.2,0)]).mesh(sk,L).location=(0,0,-.50)
+        for i in(-1,0,1): ball((i*.095,-.315,-.445),(.055,.07,.052),sk,L,seg=18); cone((i*.095,-.385,-.45),.026,.003,.075,cl,L,rot=(1.6,0,0),seg=12)
+    B=empty((0,0,0 if ph is None else .05*abs(ct)),b); B.rotation_euler=(.06,.05*(0 if ph is None else ct),.07*st)
+    F(Form([(.30,.30,.27,2.3,0),(.42,.41,.35,2.3,0),(.70,.46,.39,2.3,-.02),(1.0,.52,.40,2.4,-.02),(1.25,.50,.37,2.4,0),(1.42,.36,.28,2.3,.02),(1.50,.18,.15,2.1,.02)]).mesh(f,B,N=64,M=30),1500,.11)
+    for x in(-1,1):      # gorilla arms
+        A=empty((x*.50,.0,1.24),B); A.rotation_euler.x=x*st*.38+(-.05); F(ball((x*.06,0,-.04),(.23,.23,.25),f,A),480); F(ball((x*.15,-.05,-.34),(.18,.19,.27),f,A,rot=(.1,-x*.12,0)),420); F(ball((x*.16,-.14,-.62),(.165,.17,.20),f,A),320)
+        Form([(-.11,.10,.09,2.6,0),(-.06,.135,.12,2.6,0),(.04,.13,.115,2.6,0),(.10,.09,.08,2.4,0)]).mesh(sk,A).location=(x*.16,-.20,-.82)
+        for i in range(3): tube([V((x*.16+(i-1)*.085,-.27,-.84)),V((x*.16+(i-1)*.095,-.31,-.93)),V((x*.16+(i-1)*.085,-.27,-1.00))],[.045,.043,.034],sk,A); cone((x*.16+(i-1)*.085,-.255,-1.045),.026,.002,.09,cl,A,rot=(pi+.2,0,0),seg=12)
+        [cone((x*(.02+.10*i),.10,.17-.05*i),.055,.003,.24-.04*i,ice,A,rot=(-.35,x*(.35+.3*i),0),seg=6,smooth=False) for i in range(3)]      # icicles on the shoulders
+    h=empty((0,-.20,1.43),B); h.rotation_euler=(-.05+.03*sin(sway),.03*sin(sway),0); HF=F(Form([(-.27,.20,.15,2.4,0),(-.20,.30,.22,2.5,0),(-.05,.33,.25,2.5,0),(.10,.30,.24,2.4,0),(.22,.22,.19,2.2,0),(.29,.08,.08,2.0,0)]).mesh(f,h,N=60,M=24),900,.10)
+    K=Form([(-.255,.13,.07,2.6,-.19),(-.235,.19,.10,2.8,-.19),(-.17,.245,.125,2.8,-.185),(-.05,.25,.13,2.6,-.175),(.05,.225,.12,2.5,-.165),(.13,.15,.09,2.3,-.15),(.17,.05,.04,2.0,-.14)]); K.mesh(sk,h,N=72); g=lambda x,z,o=.004:V((x,K.y(x,z)-o,z))
+    wt=mat('neye',(248,240,196),.15,coat=1); ir=mat('yiris',(255,176,20),.2,emit=.5,coat=1)
+    for x in(-1,1):
+        ex,ez=x*.102,.035; ball(g(ex,ez,-.006),(.066,.026,.056),wt,h,rot=(0,-x*.22,x*.25)); ball(g(ex-x*.008,ez-.004,.016),(.034,.013,.036),ir,h); ball(g(ex-x*.008,ez-.004,.023),(.016,.010,.021),pu,h); ball(g(ex-.014,ez+.012,.031),(.009,.004,.010),hi,h,seg=12)
+        tube([g(ex+d,ez+w,.020) for d,w in((-x*.068,.0),(-x*.02,.036),(x*.03,.056),(x*.072,.052))],[.007,.012,.012,.006],ln,h); bw=tube([g(x*.012,ez+.050,.03),g(x*.09,ez+.098,.035),g(x*.185,ez+.125,.02)],[.030,.034,.012],hm,h)
+        tube([V((x*.17,.0,.20)),V((x*.30,-.01,.27)),V((x*.40,-.03,.42)),V((x*.37,-.06,.60))],[.085,.075,.05,.006],ice,h); ball((x*.17,0,.20),(.10,.09,.06),hm,h,lump=.2)
+    ball(g(0,-.045,.012),(.062,.035,.042),mat('ynose3',(44,74,116),.3,coat=1),h); [ball(g(x*.022,-.052,.048),(.010,.006,.012),pu,h,seg=10) for x in(-1,1)]
+    X=.195; A_=lambda x:-.205+1.0*x*x if abs(x)<X else -.167; D_=lambda x:-.115+.9*x*x-(.0 if abs(x)<X*.96 else .05); patch(K,-X,X,A_,lambda x:max(A_(x),-.112+1.05*x*x if abs(x)<.17 else A_(x)+.045*(X-abs(x))/.025),mat('nmouth',(44,16,26),.7),h,off=.005); xs=[-X+2*X*i/28 for i in range(29)]; up=lambda x:max(A_(x),-.112+1.05*x*x if abs(x)<.17 else A_(x)+.045*(X-abs(x))/.025)
+    [tube([g(x,q(x),.008) for x in xs],.010,ln,h) for q in(A_,up)]
+    for x,H,W,a in((-.12,.026,.034,.2),(-.08,.032,.036,-.12),(-.035,.028,.038,.08),(.01,.034,.038,-.1),(.055,.026,.036,.15),(.10,.030,.034,-.15)): box(g(x,up(x)-H/2,.015),(W,.018,H),th,h,rot=(0,a,x),bev=.007)
+    for x in(-1,1): cone(g(x*.135,A_(.135)+.055,.022),.026,.002,.115,th,h,rot=(0,x*.12,0),seg=14)      # tusks
+    if hair:
+        for o,n,l in FU:
+            fur(o,hm,n,l,kids=44,r=.0052,clump=.6,rough=.015,down=.014)
+            if o is HF:      # no fur where the face is
+                vg=o.vertex_groups.new(name='hair'); vg.add([v.index for v in o.data.vertices if not(v.co.y<-.03 and abs(v.co.x)<.285 and v.co.z<.155)],1,'REPLACE'); o.particle_systems[0].vertex_group_density='hair'
+    if rider:
+        R_=rogue('naughty',(0,.15,1.45),.78,0,sway=sway,ride=True); R_.parent=B; R_['ch']=0
+        for x in(-1,1): candy(densify([V((x*.17,-.10,1.83)),V((x*.22,-.16,1.79)),V((x*.30,-.21,1.76))],40),.014,B,c_['cr'],c_['cw'],3)      # candy-cane reins
+    return e
+def krampus3(p=(0,0,0),s=1,rot=0,ph=None,sway=0,hair=1):
+    """Krampus, final boss: he stole the naughty list and is adding names to it."""
+    e=empty(p,None,s); e['ch']=1; b=empty((0,0,0),e); b.rotation_euler.z=rot; st=0 if ph is None else sin(ph); ct=1 if ph is None else cos(ph); c_=pal(); ln,pu,hi,gold,lea=[c_[k] for k in 'ln pu hi gold lea'.split()]; FU=[]
+    f=mat('kf3',(46,30,32),.85); hm=mat('kh3',(70,44,40),.55); sk=mat('ksk3',(166,40,38),.55,sss=.15,bump=.3,bscale=22,var=.14); hoof=mat('khoof',(30,28,36),.3,coat=.8); horn=mat('khorn',(204,178,134),.5,bump=.7,bscale=18,var=.3); rb=mat('krobe',(70,14,26),.9,bump=.3,bscale=60,sheen=.6,var=.12); wl=mat('kwool',(196,188,182),.95,bump=1,bscale=24,var=.2,sheen=.4); ir=mat('iron',(120,124,136),.35,metal=1); th=mat('yth',(250,246,226),.3,coat=.4)
+    def F(o,n,l=.07): FU.append((o,n,l)); return o
+    for x in(-1,1):      # goat legs
+        L=empty((x*.19,0,.68),b); L.rotation_euler.x=-x*st*.42; L.location.z+=0 if ph is None else .07*max(0,ct*x)
+        F(ball((0,-.03,-.10),(.17,.19,.23),f,L),380); F(ball((0,.05,-.34),(.105,.12,.17),f,L),240); F(ball((0,.02,-.50),(.09,.10,.10),f,L),150)
+        for q in(-1,1): Form([(0,.050,.105,2.5,-.02),(.06,.047,.085,2.4,-.01),(.13,.040,.06,2.2,0)]).mesh(hoof,L).location=(q*.045,-.02,-.68)
+    B=empty((0,0,0 if ph is None else .04*abs(ct)),b); B.rotation_euler=(.10,.04*(0 if ph is None else ct),.07*st)
+    C=Form([(.50,.36,.31,2.3,0),(.60,.37,.32,2.4,0),(.85,.33,.28,2.4,0),(1.10,.38,.29,2.5,0),(1.30,.42,.29,2.5,.01),(1.45,.33,.24,2.3,.02),(1.53,.15,.13,2.1,.02)]); C.mesh(rb,B,wave=.16,k=8); Form([(.47,.33,.28,2.3,0),(.9,.31,.26,2.4,0)]).mesh(f,B,wave=.10,k=13); g=lambda x,z,o=.004:V((x,C.y(x,z)-o,z))
+    F(patch(C,-.135,.135,lambda x:.93+2.2*abs(x),lambda x:1.42-.5*abs(x),f,B,off=.004),260,.05)      # hairy chest in the open robe
+    for x in(-1,1): tube([g(x*.15,1.42,.02),g(x*.145,1.22,.02),g(x*.03,.95,.02)],[.042,.044,.036],wl,B)
+    zb=.84; Form([(zb-.05,.34,.29,2.4,0),(zb-.04,.352,.302,2.4,0),(zb+.04,.352,.302,2.4,0),(zb+.05,.34,.29,2.4,0)]).mesh(lea,B); y=C.y(0,zb); box((0,y-.03,zb),(.15,.035,.13),gold,B,bev=.016); box((0,y-.042,zb),(.085,.035,.07),lea,B,bev=.006); [ball(g(x,.70,.014),.030,gold,B,seg=16) for x in(-.22,.22)]
+    # ragged collar
+    for i in range(16): a=i/16*2*pi; ball((.25*cos(a),.19*sin(a)+.01,1.455+.02*sin(a*3)),(.085,.08,.062),wl,B,lump=.3,seg=16)
+    h=empty((0,-.13,1.70),B); h.rotation_euler=(-.06+.03*sin(sway),.05+.03*sin(sway),0)
+    K=Form([(-.27,.045,.05,2.3,-.11),(-.24,.095,.09,2.5,-.10),(-.17,.17,.155,2.6,-.06),(-.08,.225,.195,2.6,-.02),(.02,.235,.21,2.5,0),(.12,.21,.20,2.4,0),(.21,.15,.15,2.2,0),(.25,.05,.05,2.0,0)]); K.mesh(sk,h,N=80); g=lambda x,z,o=.004:V((x,K.y(x,z)-o,z)); ey=mat('keye',(255,206,40),.2,emit=.75,coat=1)
+    F(ball((0,.07,.06),(.232,.19,.215),f,h),420,.08)
+    for x in(-1,1):
+        ex,ez=x*.098,.03; ball(g(ex,ez,-.004),(.062,.024,.046),mat('ksock',(70,14,18),.7),h,rot=(0,-x*.35,x*.3)); ball(g(ex,ez,.004),(.052,.024,.036),ey,h,rot=(0,-x*.35,x*.3)); box(g(ex-x*.006,ez,.029),(.054,.011,.021),pu,h,rot=(0,-x*.2,0),bev=.008); ball(g(ex-.012,ez+.014,.034),(.008,.004,.008),hi,h,seg=10)      # goat pupils
+        tube([g(x*.015,ez+.022,.03),g(x*.075,ez+.062,.034),g(x*.165,ez+.098,.02)],[.026,.028,.008],hm,h)
+        Q=[V((x*.20,.02,.02)),V((x*.30,.03,.0)),V((x*.40,.05,-.03)),V((x*.47,.06,-.09))]; tube(Q,[.045,.058,.040,.004],sk,h); tube([V((v.x,v.y-.040+.012*i,v.z)) for i,v in enumerate(Q[:3])],[.004,.027,.012],mat('kear',(96,20,26),.7),h)
+        candyh=densify([V((x*.12,.0,.19)),V((x*.22,.01,.38)),V((x*.42,.06,.46)),V((x*.58,.09,.32)),V((x*.55,.03,.12)),V((x*.43,-.05,.10)),V((x*.40,-.07,.20))],60); tube(candyh,[.095-.085*(i/60)**1.1 for i in range(61)],horn,h); [donut(candyh[i],.093-.085*(i/60)**1.1,.008,mat('khorn2',(150,118,78),.7),h,n=20) for i in ()]
+        ball((x*.12,.0,.19),(.10,.09,.05),hm,h,lump=.3)
+    y=K.y(0,-.03); tube([V((0,y+.02,.03)),V((0,y-.05,.01)),V((.0,y-.115,-.045)),V((0,y-.135,-.10))],[.03,.045,.046,.022],sk,h)      # hooked nose
+    X0,X1=-.150,.165; lo=lambda x:-.178+1.7*(x-.005)**2+.06*x; up=lambda x:-.125+1.3*(x-.005)**2+.06*x; en=lambda p_,q_:lambda x:(p_(x)+q_(x))/2+(p_(x)-q_(x))/2*min(1,min(x-X0,X1-x)/.05)**.6 if X0<x<X1 else (p_(x)+q_(x))/2; A_,D_=en(lo,up),en(up,lo)
+    patch(K,X0,X1,A_,D_,mat('nmouth',(44,16,26),.7),h,off=.004); xs=[X0+(X1-X0)*i/28 for i in range(29)]; [tube([g(x,q(x),.006) for x in xs],.009,ln,h) for q in(A_,D_)]
+    for i,x in enumerate((-.11,-.075,-.04,.045,.08,.115)): cone(g(x,D_(x)-.018,.012),.0165,.001,.042,th,h,rot=(pi,0,0),seg=10)
+    tg=mat('tong',(236,84,104),.25,coat=1,sss=.3); tube([g(.0,-.150,-.01),g(.0,-.165,.05),V((.01,y-.13,-.26)),V((.03,y-.11,-.40)),V((.07,y-.15,-.47))],[.035,.040,.038,.032,.006],tg,h)
+    [tube([V((q*.03,K.y(q*.03,-.25)+.02,-.24)),V((q*.05,-.20,-.34)),V((q*.02,-.21,-.45+.04*abs(q)))],[.045,.035,.003],hm,h) for q in(-1,0,1)]      # goatee
+    def arm(x,el,hd):
+        P=[V((x*.27,.01,1.34)),V((x*.40,.0,1.30)),V(el),V(hd)]; tube([P[0],P[1],P[2]],[.14,.155,.145],rb,B); c=donut(P[2].lerp(P[3],.02),.135,.04,wl,B,n=26); d=(P[3]-P[2]).normalized(); c.rotation_mode='QUATERNION'; c.rotation_quaternion=d.to_track_quat('Z','Y'); tube([P[2],P[2].lerp(P[3],.5),P[3]],[.085,.075,.062],sk,B); return P[3]+d*.05
+    q=.12*st
+    def claw(m,D):      # open hand with long nails
+        ball(m,(.075,.065,.075),sk,B)
+        for dx,dy,dz in D: a=m+V((dx,dy,dz))*.55; t=m+V((dx,dy,dz)); tube([m,a,t],[.034,.030,.022],sk,B); cone(t+V((dx,dy,dz))*.30,.018,.001,.085,hoof,B,seg=10).rotation_euler=V((dx,dy,dz)).to_track_quat('Z','Y').to_euler()
+    # left hand: the stolen naughty list, unrolling to the ground
+    m=arm(-1,(-.55,-.06+q,1.10),(-.56,-.30+q,1.12)); pp=mat('paper',(240,226,190),.85,bump=.2,bscale=20,var=.06); W_=empty(m+V((-.02,-.05,.02)),B); W_.rotation_euler=(.04,.06,.22)
+    for z_,rr in((.0,.034),): tube([V((-.20,0,z_)),V((.20,0,z_))],rr,pp,W_); [ball((x*.215,0,z_),.030,gold,W_,seg=16) for x in(-1,1)]
+    PT=[(0,-.034),(-.10,-.045),(-.30,-.03),(-.52,-.06),(-.72,-.035),(-.86,-.09),(-.93,-.17)]
+    def sheet(bm):
+        R=[[bm.verts.new((-.175+.35*j/8,y_+.012*sin(j*1.3+k),z_)) for j in range(9)] for k,(z_,y_) in enumerate(PT)]
+        for a_,b_ in zip(R,R[1:]): [bm.faces.new((a_[j],a_[j+1],b_[j+1],b_[j])) for j in range(8)]
+    o=link(mkbm(sheet),'sheet',pp,W_); o.modifiers.new('s','SUBSURF').levels=2; o.modifiers['s'].render_levels=2; o.modifiers.new('t','SOLIDIFY').thickness=.006; tube([V((-.18,-.17,-.945)),V((.18,-.17,-.945))],.035,pp,W_)
+    def word(t,z_,y_,sz,m_):
+        cu=bpy.data.curves.new('t','FONT'); cu.body=t; cu.size=sz; cu.align_x='CENTER'; cu.align_y='CENTER'; cu.extrude=.003; cu.offset=.0016; tx=bpy.data.objects.new('t',cu); bpy.context.scene.collection.objects.link(tx); cu.materials.append(m_); tx.parent=W_; tx.location=(0,y_-.028,z_); tx.rotation_euler=(pi/2,0,0)
+    ink=mat('ink',(60,24,20),.8); inkr=mat('inkr',(196,24,28),.7); word('NAUGHTY',-.115,-.045,.064,inkr); [word(t,-.215-.085*i,-.036-.012*(i==2),.062,ink) for i,t in enumerate(('Mouthy','Brrrnard','Bowregard','Robot 5000'))]; [tube([V((-.15,-.074,-.217-.085*i)),V((.15,-.074,-.213-.085*i))],.0045,inkr,W_) for i in ()]
+    ball(m,(.075,.065,.07),sk,B); [tube([m+V((-.05+.036*i,-.02,.05)),m+V((-.05+.036*i,-.09,.045)),m+V((-.05+.036*i,-.105,-.01))],[.026,.025,.018],sk,B) for i in range(4)]
+    # right hand: chain with a big rusty bell
+    m=arm(1,(.57,-.04-q,1.16),(.60,-.22-q,1.30)); k_=empty(m+V((0,-.02,0)),B); ball(m,(.075,.065,.075),sk,B); [tube([m+V((.05,-.05+.0*i,-.045+.032*i)),m+V((.0,-.095,-.048+.032*i)),m+V((-.05,-.06,-.045+.032*i))],[.024,.025,.018],sk,B) for i in range(4)]
+    def chain(P):
+        for i,(u,v) in enumerate(zip(P,P[1:])): o_=donut((u+v)/2,.034,.0125,ir,B,ry=.050,n=20); o_.rotation_mode='QUATERNION'; d_=(v-u).normalized(); o_.rotation_quaternion=d_.to_track_quat('Y','Z' if i%2 else 'X')
+    c0=m+V((0,-.03,-.07)); L_=[c0+V((.03*sin(i*.5+sway),0,-.068*i)) for i in range(7)]; chain(L_); bq=L_[-1]+V((0,0,-.10)); rust=mat('rust',(176,104,52),.5,metal=.75,bump=.4,bscale=14,var=.35)
+    Form([(-.11,.115,.115,2,0),(-.09,.118,.118,2,0),(-.05,.092,.092,2,0),(.03,.078,.078,2,0),(.07,.05,.05,2,0),(.09,.01,.01,2,0)]).mesh(rust,B).location=bq; ball(bq+V((0,0,-.12)),.034,ir,B,seg=16)
+    if hair:
+        for o,n,l in FU: fur(o,hm,n,l,kids=26,r=.006,down=.010)
     return e
