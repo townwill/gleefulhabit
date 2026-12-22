@@ -1,11 +1,11 @@
 """Renders the animation frames for the game (transparent PNGs in out/spr/<name>/), then pack3d.py makes the sheets.
   python3 sprites3d.py <samples> <name[,name...]|all> [test]
-Baddies: s (toward viewer), e (right), n (away), 8 walk frames each (16 for the slow bosses); the game mirrors e for left.
-Truck: 13 headings (0 = toward viewer, 6 = right, 12 = away), 2 wheel frames. Towers: see CREW.
+Baddies (naughty0..2 coal0..2 robin0..2 santa0..2 copter0..2, the digit is the rank; yeti, krampus): s (toward viewer), e (right), n (away),
+8 walk frames each (16 for the slow bosses); the game mirrors e for left. Towers: see CREW.
 [test] renders only a few poses of each."""
 import sys, os; os.chdir(os.path.dirname(os.path.abspath(__file__)))
 from chars2 import *
-import chars3
+import chars3, ranks3
 import lib, contextlib
 PX=120                         # pixels per tile (2.5x the 48 px stage tile)
 LEAN=-.36
@@ -55,66 +55,24 @@ def face(e,rot): e.rotation_mode='ZYX'; e.rotation_euler=(LEAN,0,rot)
 
 # ---------- baddies ----------
 DIRS=(('s',.12),('e',.95),('n',2.85))
-def gait(e,legs,arms,extra,A,lift,bob,armA=.5,roll=.03,N=8):
-    """legs/arms = {side: pivot}; everything else goes on one body pivot that bobs and rolls"""
-    lp=set(legs.values()); body=pivot(e,[o for o in e.children if o not in lp],(0,0,.3)); z0={k:p.location.z for k,p in legs.items()}
-    def pose(i):
-        t=i/N*2*pi
-        for s,p in legs.items(): p.rotation_euler.x=-A*sin(t)*s; p.location.z=z0[s]+lift*max(0,cos(t)*s)
-        for s,p in arms.items(): p.rotation_euler.x=armA*sin(t)*s
-        body.location.z=.3+bob*abs(cos(t)); body.rotation_euler=(.05,roll*cos(t),.06*sin(t))
-        if extra: extra(t)
-    pose.n=N; return pose
-def r_naughty():
-    e=naughty((0,0,0),1.08); L={s:pivot(e,pick(e,lambda x,y,z,o:z<.3 and .05<x*s<.2),(s*.1,0,.3)) for s in(-1,1)}
-    a={-1:pivot(e,pick(e,lambda x,y,z,o:x<-.18 and z>.38 and o.name[0]!='e'),(-.14,0,.58))}; k=pivot(e,pick(e,lambda x,y,z,o:x>.15 and z>.35),(.14,.05,.75))
-    h=[o for o in e.children if o.type=='EMPTY' and abs(o.location.z-.8)<.01][0]
-    def ex(t): k.rotation_euler=(.10*sin(t*2),.07*sin(t),0); h.rotation_euler=(.04*sin(2*t),.09*sin(t),0)
-    return e,gait(e,L,a,ex,.75,.06,.05,.3),(2.1,2.3,.95)
-def r_imp():
-    e=imp((0,0,0),1.1); L={s:pivot(e,pick(e,lambda x,y,z,o:z<.15 and x*s>0),(s*.13,0,.24)) for s in(-1,1)}
-    for p in L.values(): p.scale=(1.15,1.15,1.7); p.location.z=.31
-    a={s:pivot(e,pick(e,lambda x,y,z,o:x*s>.3 and z>.3),(s*.26,0,.44)) for s in(-1,1)}; f=pivot(e,pick(e,lambda x,y,z,o:o.type=='CURVE' and z>.76),(0,.03,.68))
-    def ex(t): f.scale=(1,1,1+.16*sin(2*t+1)); f.rotation_euler=(.10*sin(t),.16*cos(2*t),.5*sin(t))
-    return e,gait(e,L,a,ex,.6,.07,.05,.55,.08),(1.8,2.1,.8)
-def r_bandit():
-    e=bandit((0,0,0),1.12); L={s:pivot(e,pick(e,lambda x,y,z,o:z<.12 and x*s>.1 and y<.1),(s*.14,0,.24)) for s in(-1,1)}
-    a={s:pivot(e,pick(e,lambda x,y,z,o:abs(x*s-.24)<.012 and .4<z<.6),(s*.2,0,.62)) for s in(-1,1)}
-    T=pivot(e,pick(e,lambda x,y,z,o:x<-.1 and y>.13),(-.12,.2,.2)); K_=pivot(e,pick(e,lambda x,y,z,o:x>.15 and y>.05 and z>.4),(.25,.12,.6))
-    def ex(t): T.rotation_euler=(.08*sin(2*t),0,.28*sin(t)); K_.rotation_euler=(.07*sin(2*t),.08*sin(t),0)
-    return e,gait(e,L,a,ex,.8,.07,.05,.7),(2.3,2.4,1.0)
-def r_yeti():
-    e=yeti((0,0,0),1.08); L={s:pivot(e,pick(e,lambda x,y,z,o:z<.36 and .13<x*s<.36),(s*.23,0,.55)) for s in(-1,1)}
-    a={s:pivot(e,pick(e,lambda x,y,z,o:x*s>.48 and z<1.35),(s*.5,0,1.2)) for s in(-1,1)}
-    return e,gait(e,L,a,None,.5,.09,.05,.42,.06,16),(2.6,2.9,1.2)
-def r_krampus():
-    e=krampus((0,0,0),1.18); L={s:pivot(e,pick(e,lambda x,y,z,o:z<.5 and .1<x*s<.3),(s*.2,0,.62)) for s in(-1,1)}
-    a={s:pivot(e,pick(e,lambda x,y,z,o:x*s>.5 and z<1.4),(s*.45,0,1.1)) for s in(-1,1)}; h=[o for o in e.children if o.type=='EMPTY' and abs(o.location.z-1.42)<.01][0]
-    def ex(t): h.rotation_euler=(.05*sin(2*t),.07*sin(t),0)
-    return e,gait(e,L,a,ex,.6,.08,.05,.35,.05,16),(2.7,2.9,1.2)
-def do_walk(name,fn):
-    begin(); e,pose,fr=fn(); stick_textures(e); finish(*fr)
-    for d,r in DIRS:
-        face(e,r)
-        for i in ((0,2) if TEST else range(pose.n)): pose(i); shot(name,f'{d}{i}')
-def do_ghost():
-    for i in ((0,3) if TEST else range(8)):          # the robe itself ripples, so rebuild each frame
-        t=i/8*2*pi; begin(); e=ghost((0,0,0),.98,0,ph=t); b=pivot(e,list(e.children),(0,0,.9)); b.rotation_euler=(.06*sin(t),.07*sin(t),0); finish(1.9,2.6,1.05)
-        for q in pick(b,lambda x,y,z,o:abs(x)>.4 and z>0): q.location.z+=.04*sin(t+(1 if q.location.x>0 else 2.5))
-        for d,r in DIRS: face(e,r); shot('ghost',f'{d}{i}')
-def do_truck():
-    begin(); e=truck((0,0,0),.86); lug=mat('lug',(60,64,76),.4,metal=.6); W=[]
-    for y in(-.45,.5,.86,1.72,2.08):
-        for s in(-1,1):
-            w=pivot(e,pick(e,lambda x,y2,z,o:abs(y2-y)<.01 and abs(z-.2)<.01 and x*s>.2),(s*.34,y,.2)); W.append(w)
-            for k in range(5): box((s*.09,.065*cos(k*1.2566),.065*sin(k*1.2566)),(.03,.034,.034),lug,w,bev=0)
-    b=pivot(e,[o for o in e.children if o not in W],(0,.8,.3)); r=pivot(e,list(e.children),(0,.78,0)); r.location=(0,0,0)
-    stick_textures(e); finish(3.7,3.5,.35); e.rotation_mode='ZYX'
-    for h in ((0,3,6,12) if TEST else range(13)):
-        for i in ((0,) if TEST else range(2)):
-            e.rotation_euler=(-.10,0,h/12*pi); b.location.z=.3+.022*i; b.rotation_euler=(.006*(1-2*i),.014*(1-2*i),0)
-            for w in W: w.rotation_euler.x=i*.628
-            shot('truck',f'h{h:02d}_{i}')
+BAD={ # name: (builder(walk phase), scale, frame size w h centre). Every rank gets its own folder, <name><rank>: 0 plain, 1 armored, 2 golden
+ 'naughty':(lambda s,t:chars3.rogue('naughty',(0,0,0),s,0,ph=t,sway=t),1.02,2.6,2.5,.8),
+ 'coal':   (lambda s,t:chars3.rogue('coal',(0,0,0),s,0,ph=t,sway=t),1.05,2.5,2.6,.85),
+ 'robin':  (lambda s,t:chars3.kin('tall',(0,0,0),s,0,sway=t,bad=True,ph=t),.92,2.7,2.8,1.05),
+ 'santa':  (lambda s,t:chars3.notsanta((0,0,0),s,0,ph=t,sway=t),.88,2.9,3.3,1.25),
+ 'copter': (lambda s,t:chars3.robot((0,0,0),s,0,sway=t,bad=True,spin=.4+t*3/8*2*pi/3/(2*pi/8)),.95,2.8,2.9,.9)}
+def do_bad(name,rk):
+    f,sc,*fr=BAD[name]
+    for i in ((0,2) if TEST else range(8)):
+        t=i/8*2*pi; begin(); e=ranks3.rank(f(sc,t),name,rk)
+        if name=='copter': b=[o for o in e.children if o.type=='EMPTY'][0]; b.rotation_euler=(.12+.04*sin(t),.05*cos(t),0)
+        stick_textures(e); finish(*fr)
+        for d,r in DIRS: face(e,(.62 if name=='santa' else .85) if d=='e' else r); shot(f'{name}{rk}',f'{d}{i}')
+def do_boss(name):
+    f,sc,*fr={'yeti':(chars3.yeti3,.98,3.0,3.5,1.35),'krampus':(chars3.krampus3,1.06,3.2,3.2,1.2)}[name]
+    for i in ((0,4) if TEST else range(16)):
+        t=i/16*2*pi; begin(); e=f((0,0,0),sc,0,ph=t,sway=t); stick_textures(e); finish(*fr)
+        for d,r in DIRS: face(e,.8 if d=='e' else r); shot(name,f'{d}{i}')
 
 # ---------- towers ----------
 # <level>_<heading>_<frame>: heading 0 toward viewer, 2 right, 4 away (the game mirrors for left); frames 0-2 idle, 4 attack, 5 recovering / mid-swing, 6 blink (front headings only)
@@ -146,8 +104,11 @@ def do_props():
     for x in(-1,1): tube([V((0,0,s)),V((x*s*.3,0,s*1.5)),V((x*s*.55,0,s*1.2)),V((0,0,s))],s*.075,m2,e)
     finish(1.3,1.5,.4); shot('present','0')
     begin(); e=empty((0,0,.5)); ball((0,0,0),.4,mat('fluff',(245,248,255),.9,bump=.7,bscale=8,emit=.12),e,lump=.12); finish(.95,.95,.5); shot('snowball','0')
+    begin(); e=empty((0,0,.35)); ranks3.pot(e,.30,.30,.30); finish(1.7,1.4,.5); shot('pot','0')      # knocked off at half health
 
-JOBS={'naughty':lambda:do_walk('naughty',r_naughty),'imp':lambda:do_walk('imp',r_imp),'bandit':lambda:do_walk('bandit',r_bandit),'yeti':lambda:do_walk('yeti',r_yeti),'krampus':lambda:do_walk('krampus',r_krampus),'ghost':do_ghost,'truck':do_truck,'props':do_props}
+JOBS={'yeti':lambda:do_boss('yeti'),'krampus':lambda:do_boss('krampus'),'props':do_props}
+for n in BAD:
+    for rk in range(3): JOBS[f'{n}{rk}']=lambda n=n,rk=rk:do_bad(n,rk)
 for n in CREW:
     for lv in range(4): JOBS[f'{n}{lv}']=lambda n=n,lv=lv:do_crew(n,lv)
 import time

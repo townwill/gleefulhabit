@@ -22,14 +22,14 @@ Will approved replacing the pixel art with these Blender models (Dec 21, 2026). 
 ## Level 1: built, waiting for Will's OK
 Rebuild: `scene.py 1688 40 out/l1bg.png x`, `scene.py 1688 1 x masks`, `sprites3d.py 20 all`, `pack3d.py`, then `python3 ../build.py preview` -> `../out/preview3d.html` (the private artifact). The preview closes levels 2-3 and opens all four towers.
 - `../index.html` on this branch is still the pixel game on purpose. Don't run plain `build.py` until levels 2-3 have 3D maps, or they'd show 3D characters on the old painted maps.
-- Baddies: toward viewer / right / away, 8 frames (yeti, Krampus 16), left = mirrored; frames advance with distance walked. Truck: 13 headings, placed by its front and back axles so it swings through corners.
+- Baddies: toward viewer / right / away, 8 frames (yeti, Krampus 16), left = mirrored; frames advance with distance walked. `chars3.py` builds them (Badmouthy `naughty`, Burnie `coal`, Robin Presents `robin`, Not Santa `santa`, Elf Robot 5001 `copter`, `yeti3`, `krampus3`; `ph` = walk phase), `ranks3.py` dresses them. Sheets are `<name><rank>`: 0 plain (waves 1-5), 1 armored (6-10, the pot flies off at half health and the plain sheet takes over), 2 golden (11-15, more coins). The old baddie rigs in chars.py / chars2.py are no longer used in the game.
 - Towers are the crew Will designed one by one (Dec 21, 2026), in `chars3.py`: **Mouthy** (`elf`, wide jaw, snowballs: hand, slingshot, launcher, gatling), **Elf Robot 5000** (`robot`, replaces the mortar; slams mint, peppermint stick, lollipop, candy cane), **Brrrnard** (`frost`, tall, replaces the cocoa fountain; slows, every 4th pulse freezes 1 s, bosses only slow) and **Bowregard** (`archer`, pointy, replaces the reindeer). No stands. They turn in 8 directions (`CREW` in `sprites3d.py`). `chars.py`/`chars2.py` towers are the old designs.
 - Sheets hold trimmed frames: `f[name] = [x, y, w, h, left, top]` from the ground point.
 - Scenery is redrawn from cut-outs in depth order (`occ` in the level), so characters pass behind lamps and trees. Shadows are the sprite's silhouette laid along the sun direction.
 - Blocked tiles for level 1 are listed in `LEVELS[0].blocked` in `game.src.html`; keep them in step with `scene.py`.
 
 ## Next (after Will approves level 1)
-Redesign the baddies one by one with Will (big picture first, then edits), starting with the Naughty-List Elf. Levels 2 and 3 as 3D scenes with their own `occ` cut-outs and blocked tiles, then the full build.
+Baddies are done and in the level 1 preview (Dec 22); wait for Will's play test and his slider numbers. Then levels 2 and 3 as 3D scenes with their own `occ` cut-outs and blocked tiles, then the full build.
 
 ## Decided with Will
 - Yeti tall, truck long, naughty elf with blunt teeth and no pointy skirt, reindeer cute and friendly. No toys as baddies.

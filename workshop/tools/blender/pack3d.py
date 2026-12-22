@@ -11,6 +11,9 @@ def save(im,name,q=Q): im.save(f'{A}/{name}.webp','WEBP',quality=q,alpha_quality
 def group(name,files,icons):
     w,h,cz,px=map(float,open(os.path.dirname(files[0])+'/frame.txt').read().split()); ims=[Image.open(f).convert('RGBA') for f in files]
     ax=w/2*px; ay=h/2*px+cz*math.cos(math.radians(52))*px; F={}; x=y=rh=0; P=[]     # anchor = ground point under the character
+    if name=='yeti':      # white fur vanishes on snow: push the cool, pale pixels toward ice blue
+        for k,im in enumerate(ims):
+            v=np.asarray(im).astype(np.float32); c=v[...,:3]; m=np.clip((c[...,2]-c[...,0]+14)/14,0,1)*np.clip(1.6-(c.max(-1)-c.min(-1))/75,0,1); c*=1-m[...,None]*np.array([.25,.11,.0]); ims[k]=Image.fromarray(v.clip(0,255).astype(np.uint8),'RGBA')
     cut=[(f,im,box(np.asarray(im)[...,3])) for f,im in zip(files,ims)]
     for f,im,(x0,y0,x1,y1) in sorted(cut,key=lambda c:c[2][1]-c[2][3]):                # tallest first, packed in rows, each frame trimmed
         x0,y0,x1,y1=max(0,x0-1),max(0,y0-1),min(im.width,x1+1),min(im.height,y1+1); w_,h_=int(x1-x0),int(y1-y0)
@@ -20,15 +23,13 @@ def group(name,files,icons):
     meta['sheets'][name]={'top':-F[os.path.basename(files[0])[:-4]][5],'f':F}
     for f,out in icons:
         im=ims[[os.path.basename(q)[:-4] for q in files].index(f)]; im=im.crop(box(np.asarray(im)[...,3])); im.thumbnail((190,190),Image.LANCZOS); save(im,'icon_'+out,84); meta.setdefault('icons',{})[out]=[im.width,im.height]
-for n in('naughty','imp','bandit','ghost','yeti','krampus'):
+for n in [f'{b}{r}' for b in('naughty','coal','robin','santa','copter') for r in range(3)]+['yeti','krampus']:
     fs=sorted(glob.glob(f'out/spr/{n}/*.png'),key=key)
     if fs: group(n,fs,[('s1',n)])
-fs=sorted(glob.glob('out/spr/truck/*.png'),key=key)
-if fs: group('truck',fs,[('h03_0','truck')])
 for n in('elf','robot','frost','archer'):
     fs=sorted(glob.glob(f'out/spr/{n}/*.png'),key=key)
     if fs: group(n,fs,[(f'{l}_0_0',f'{n}{l}') for l in range(4)])
-for n in('coin','present','snowball'): group(n,[f'out/spr/{n}/0.png'],[('0',n)])
+for n in('coin','present','snowball','pot'): group(n,[f'out/spr/{n}/0.png'],[('0',n)])
 # background + things characters can walk behind
 bg=Image.open('out/l1bg.png').convert('RGB'); save(bg,'bg_workshop',86); B=np.asarray(bg); cells=[]
 for i,gx,gy,t in json.load(open('out/masks/list.json')):
