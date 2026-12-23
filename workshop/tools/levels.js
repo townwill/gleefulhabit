@@ -124,7 +124,7 @@ const LEVELS = [
       [['coal', 16, 0.75]], [['coal', 14, 0.6], ['naughty', 10, 0.8]], [['coal', 26, 0.42]], [['santa', 6, 2], ['coal', 14, 0.55]], [['copter', 14, 0.75], ['coal', 18, 0.45]],
       [['shel', 3, 3.2], ['coal', 22, 0.42]], [['santa', 9, 1.6], ['naughty', 20, 0.5]], [['coal', 40, 0.28], ['cash', 5, 2]], [['yeti', 1, 1], ['copter', 16, 0.65], ['shel', 4, 2.6]], [['santa', 11, 1.3], ['coal', 24, 0.4]],
       [['copter', 22, 0.5], ['cash', 9, 1.3]], [['coal', 50, 0.24], ['shel', 6, 2.2]], [['bigburn', 1, 1], ['coal', 36, 0.35], ['shel', 5, 2.6], ['naughty', 16, 0.55]]],
-    say: { 1: ['burnie', "Welcome to my house. It's a bit warm."], 6: ['shel', "Can't hit me! I've got a cookie sheet! Everybody get behind me!"], 8: ['burnie', "Everybody out! And I mean EVERYBODY!"], 13: ['burnie', "Bo? Is that you? ...Doesn't matter. BURN IT ALL!"] },
+    say: { 1: ['burnie', "Welcome to my house. It's a bit warm."], 6: ['sheldon', "Can't hit me! I've got a cookie sheet! Everybody get behind me!"], 8: ['burnie', "Everybody out! And I mean EVERYBODY!"], 13: ['burnie', "Bo? Is that you? ...Doesn't matter. BURN IT ALL!"] },
     intro: [
       ['bowregard', "Burnie! It's me, Bo! We built a treehouse! You burned it down, but we laughed about it!"],
       ['burnie', "I don't know any Bo. I'm on the Naughty List. It says so in ink."],
@@ -132,9 +132,9 @@ const LEVELS = [
       ['burnie', "This mine is full of tunnels. You can't throw a snowball at what you can't see."],
       ['robot', "He is correct. They are safe in the tunnel. They are not safe when they come out."],
       ['fred', "'Scuse me! Ginger Fred, baker. Somebody took my cookie sheets. All of them! And the coal for my oven!"],
-      ['shel', "Hi, Fred."],
+      ['sheldon', "Hi, Fred."],
       ['fred', "Sheldon? My own little brother?"],
-      ['shel', "I'm not little! I'm on the Naughty List now. And these are SHIELDS."],
+      ['sheldon', "I'm not little! I'm on the Naughty List now. And these are SHIELDS."],
       ['fred', "Well. He never could walk past a gingerbread man. Watch this."],
       ['bowregard', "Then we'll be waiting. I'm sorry about this, old friend."] ],
     outro: [
@@ -194,7 +194,7 @@ const LEVELS = [
       [['naughty', 18, 0.7]], [['coal', 24, 0.45]], [['santa', 8, 1.6], ['naughty', 14, 0.6]], [['copter', 12, 0.8], ['coal', 14, 0.55]], [['shel', 4, 2.4], ['robin', 6, 1.6]],
       [['yeti', 1, 1], ['naughty', 24, 0.45]], [['copter', 18, 0.6], ['cash', 10, 1.2]], [['santa', 14, 1.05], ['coal', 24, 0.4]], [['naughty', 48, 0.28]], [['yeti', 2, 6], ['copter', 20, 0.55]],
       [['santa', 12, 1.2], ['shel', 8, 1.7]], [['coal', 56, 0.22], ['copter', 18, 0.6]], [['santa', 18, 0.85], ['naughty', 30, 0.4]], [['yeti', 4, 5], ['shel', 6, 2.2], ['coal', 30, 0.4], ['cash', 10, 1.5]]],
-    say: { 1: ['brrrnard', "They're coming from both sides."], 5: ['shel', "It's cold. Has anybody got a warm cookie? No reason."], 6: ['yeti', "Now THIS is weather!"], 14: ['yeti', "Whole family's here! Say hi to Grandma!"] },
+    say: { 1: ['brrrnard', "They're coming from both sides."], 5: ['sheldon', "It's cold. Has anybody got a warm cookie? No reason."], 6: ['yeti', "Now THIS is weather!"], 14: ['yeti', "Whole family's here! Say hi to Grandma!"] },
     intro: [
       ['mouthy', "............"],
       ['bowregard', "Mouthy? You all right? You ain't said a word in an hour."],
@@ -219,7 +219,7 @@ const LEVELS = [
       [['bigrobin', 1, 1], ['robin', 16, 0.8], ['naughty', 20, 0.5]], [['santa', 12, 1.2], ['shel', 8, 1.6]], [['bigburn', 1, 1], ['coal', 50, 0.25]], [['naughty', 50, 0.26], ['copter', 20, 0.55]], [['mega', 1, 1], ['copter', 30, 0.42], ['robin', 10, 1.2]],
       [['cash', 16, 0.9], ['naughty', 30, 0.4]], [['bigsanta', 1, 1], ['santa', 12, 1.2], ['coal', 30, 0.38]], [['yeti', 4, 4], ['copter', 30, 0.42], ['naughty', 30, 0.4]], [['coal', 60, 0.2], ['shel', 10, 1.5], ['robin', 14, 1]],
       [['king', 1, 1], ['yeti', 2, 12], ['shel', 8, 2.2], ['cash', 10, 1.8], ['naughty', 36, 0.5], ['copter', 20, 0.8]]],
-    say: { 1: ['krampus', "You walked through a blizzard for a piece of PAPER?"], 3: ['shel', "I got a bigger cookie sheet. It used to be an oven."], 6: ['robin', "I'm back! Did you miss me? Rhetorical!"], 8: ['burnie', "Sorry, Bo. The ink makes me do it!"], 11: ['cash', "Everything must go! Especially your coins!"], 12: ['notsanta', "It is I! A different regular Santa!"], 15: ['krampus', "Then I will cross you off MYSELF!"] },
+    say: { 1: ['krampus', "You walked through a blizzard for a piece of PAPER?"], 3: ['sheldon', "I got a bigger cookie sheet. It used to be an oven."], 6: ['robin', "I'm back! Did you miss me? Rhetorical!"], 8: ['burnie', "Sorry, Bo. The ink makes me do it!"], 11: ['cash', "Everything must go! Especially your coins!"], 12: ['notsanta', "It is I! A different regular Santa!"], 15: ['krampus', "Then I will cross you off MYSELF!"] },
     intro: [
       ['krampus', "So. The loud one, the cold one, the pointy one, the lamp, the baker and the toaster."],
       ['robot', "I am not a toaster. I have a toaster."],
@@ -240,7 +240,7 @@ const LEVELS = [
       ['badmouthy', "Ugh. Fine. But I'm still not sharing my cocoa."],
       ['cash', "Wattson, old pal. I bought back the shop. With my own coins! Mostly."],
       ['wattson', "Cash. You're glowing."],
-      ['shel', "Fred? Can I come home? I brought your cookie sheets. They're a little dented."],
+      ['sheldon', "Fred? Can I come home? I brought your cookie sheets. They're a little dented."],
       ['fred', "Dented's fine, little brother. Grab an apron."],
       ['brrrnard', "There's soup."],
       ['mouthy', "MERRY CHRISTMAS, EVERYBODY! Hey, did I ever tell you about the time I saved Christmas?"],
@@ -249,7 +249,7 @@ const LEVELS = [
 // who can speak: name on the box, portrait, side of the screen, colour, voice (pitch, wave shape)
 const CAST = {
   mouthy: ['Mouthy', 'l', '#6fe06a', 520, 'square'], robot: ['Elf Robot 5000', 'l', '#9be7c0', 210, 'square'], brrrnard: ['Brrrnard', 'l', '#9fd8ff', 170, 'triangle'], bowregard: ['Bowregard', 'l', '#ff9d8a', 300, 'triangle'],
-  badmouthy: ['Badmouthy', 'r', '#c79bff', 440, 'sawtooth'], burnie: ['Burnie', 'r', '#ffae5c', 260, 'sawtooth'], wattson: ['Wattson', 'l', '#ffe27a', 640, 'square'], fred: ['Ginger Fred', 'l', '#ffb27a', 240, 'triangle'], cash: ['Cash Kringle', 'r', '#8ee08a', 560, 'sawtooth'], shel: ['Sheldon', 'r', '#d9b48a', 330, 'triangle'],
+  badmouthy: ['Badmouthy', 'r', '#c79bff', 440, 'sawtooth'], burnie: ['Burnie', 'r', '#ffae5c', 260, 'sawtooth'], wattson: ['Wattson', 'l', '#ffe27a', 640, 'square'], fred: ['Ginger Fred', 'l', '#ffb27a', 240, 'triangle'], cash: ['Cash Kringle', 'r', '#8ee08a', 560, 'sawtooth'], sheldon: ['Sheldon', 'r', '#d9b48a', 330, 'triangle'],
   robin: ['Robin Presents', 'r', '#ffd34d', 600, 'triangle'], notsanta: ['Not Santa', 'r', '#ff8d8d', 360, 'square'],
   robot5001: ['Elf Robot 5001', 'r', '#c79bff', 240, 'square'], yeti: ['Yeti Rider', 'r', '#9fd8ff', 480, 'sawtooth'], krampus: ['Krampus', 'r', '#ff7b7b', 90, 'sawtooth']
 };

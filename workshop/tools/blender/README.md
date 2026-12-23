@@ -25,7 +25,7 @@ Will approved replacing the pixel art with these Blender models (Dec 21, 2026). 
 - `stories3d.py <what> 40`: `p_<name>` talking portraits, `1`-`10`, `end`, `title` story pictures, `train` the train sprite. Trees in front of a face are removed automatically.
 - `pack3d.py` packs everything into `../art3d/`; `pack3d.py scenes` skips the characters.
 - `../levels.js` = levels, waves, balance and all story text. `../game.src.html` = the engine. `../build.py preview` = one file, `../build.py pages` = `out/pages/` with an `art/` folder (pictures load per level).
-- Two-tile roads: waypoints sit on half tiles, the level has `wide: 2` and `reach: 0.5`. `late` = extra baddie health building toward the last waves; tuned with a bot so a mixed crew wins and all-Mouthy fails from about level 4 on.
+- Two-tile roads: waypoints sit on half tiles, the level has `wide: 2` and `reach: 0.5`. `tough` = extra baddie health per wave; tuned with a bot so a mixed crew wins and all-Mouthy fails from about level 4 on.
 - Giant bosses (`bigmouth bigrobin bigburn mega bigsanta king` in `EN`) are scaled-up golden or armored sheets.
 - `../index.html` on this branch is still the pixel game on purpose.
 - Will chose to keep this look (Dec 22); `clay.py` / `scene_clay.py` are a claymation test only.
