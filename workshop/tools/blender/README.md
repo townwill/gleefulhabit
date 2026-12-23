@@ -51,3 +51,7 @@ Will approved replacing the pixel art with these Blender models (Dec 21, 2026). 
   - Wattson (`watt`, from level 5): `shock()` jumps from baddie to baddie, goes through Sheldon's shield, double damage to Cash. Ginger Fred (`fred`, from level 6): `bake()` puts gingerbread men (`S.men`) on the road; `snack()` stops whoever walks into one, then they're `full` for 5 s so nobody can be held forever; bosses stomp through.
   - Cash (`cash`): takes 4% of unspent coins a second (`e.loot`), gives it all back when beaten (`dropLoot`), keeps it if he escapes. Sheldon (`shel`): `shielded()` = him and everyone up to 74 px behind him on the same road; snowballs and arrows do 12% (60% in Only Mouthy, or it can't be won). Robot 5000's slam breaks the shield for good, eating lowers it, frost ignores it. Frames `sb eb nb` = without the shield.
   - `UPG` grew to 16, so move-codes are 15 characters; 14-character codes still read. Add upgrades only at the end of the list.
+
+## Intro film (Dec 23, 2026)
+- 45 seconds, 10 shots. Full 3D frames would take 6-8 hours (Will: way too much), so it's built in layers: `film_layers.py <shot> 6` renders each background once and every character pose once (about 25 min for all: 1 2 3 4 5a 5b 5c 6 7 8), `film_cut.py [shots]` moves the layers and films them (about a minute; `film_cut.py still <shot> <t,t>` for a look), `film_sound.py` makes the music and effects and writes `out/film/film.mp4`. `film3d.py` = sets and the storyboard frames.
+- Captions and shots are Claude's draft. Not in the game yet.

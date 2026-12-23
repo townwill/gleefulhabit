@@ -101,7 +101,7 @@ def pal():
       hr=mat('hair3',(176,84,34),.5,bump=.3,bscale=26,var=.15),wool=mat('wool3',(247,248,252),.95,bump=1,bscale=34,sheen=.6),lea=mat('lea3',(70,40,26),.45,bump=.3,bscale=40),gold=mat('gold',(245,190,60),.22,metal=1),
       wood=mat('wd3',(150,92,48),.55,bump=.4,bscale=22,var=.25),snow=mat('sb3',(246,250,255),.8,bump=.4,bscale=22,sss=.2,emit=.05),cr=mat('cred',(214,24,34),.15,coat=1),cw=mat('cwhite',(248,244,240),.15,coat=1),
       wt=mat('ew3',(252,252,250),.12,coat=1),pu=mat('ep3',(14,16,18),.05,coat=1),hi=mat('eh3',(255,255,255),.2,emit=2.2),ln=mat('el3',(74,38,24),.6),lf=mat('holly',(26,104,50),.35,coat=.6),br=mat('berry',(214,20,32),.12,coat=1))
-def elf3(p=(0,0,0),s=1,rot=0,lv=0,act=0,sway=0,ammo=True,blink=False,spin=0,hair=1):
+def elf3(p=(0,0,0),s=1,rot=0,lv=0,act=0,sway=0,ammo=True,blink=False,spin=0,hair=1,mouth=None):
     """Mouthy, the snowball elf: wide jaw, hat pulled low, cocky grin. lv 0 throws by hand, 1 slingshot, 2 launcher, 3 gatling. act 0 = ready, 1 = just fired. No stand: he stands right on the snow (Will)."""
     e=empty(p,None,s); e['ch']=1; c_=pal(); gr,gr2,red,cream,hr,wool,lea,gold,wood,snow,cr,cw,wt,pu,hi,ln=[c_[k] for k in 'gr gr2 red cream hr wool lea gold wood snow cr cw wt pu hi ln'.split()]
     skin=mat('skin3',(244,188,152),.5,sss=.3); b=empty((0,0,0),e); b.rotation_euler.z=rot
@@ -130,12 +130,15 @@ def elf3(p=(0,0,0),s=1,rot=0,lv=0,act=0,sway=0,ammo=True,blink=False,spin=0,hair
         for fx,fz in((.175,-.045),(.205,-.052),(.187,-.068)): ball((x*fx,F.y(x*fx,fz)-.001,fz),(.0075,.004,.0075),mat('fr3',(206,126,90),.8),h,seg=8)
     ball((.004,F.y(0,-.015)-.025,-.018),(.074,.062,.056),mat('ns3',(236,148,118),.42,sss=.35),h)
     # lopsided toothy grin
-    lo=lambda x:-.160+1.9*(x-.02)**2+.10*x*(x>0); hi_=lambda x:-.096+.9*(x-.02)**2+.14*x; X0,X1=-.112,.150
-    end=lambda f,g:lambda x:(f(x)+g(x))/2+(f(x)-g(x))/2*min(1,(min(x-X0,X1-x)/.05+.0))**.6 if X0<x<X1 else (f(x)+g(x))/2
-    A,B=end(lo,hi_),end(hi_,lo); patch(F,X0,X1,A,B,mat('th3',(252,249,240),.2,coat=1),h,off=.007)
-    xs=[X0+(X1-X0)*i/24 for i in range(25)]; tube([V((x,F.y(x,B(x))-.007,B(x))) for x in xs],.008,ln,h); tube([V((x,F.y(x,A(x))-.007,A(x))) for x in xs],.008,ln,h)
-    for x in(-.052,-.004,.046,.095): tube([V((x,F.y(x,A(x))-.0085,A(x))),V((x,F.y(x,B(x))-.0085,B(x)))],.0042,ln,h)
-    tube([V((X1-.004,F.y(X1-.004,B(X1)+.02)-.003,B(X1)-.02)),V((X1+.012,F.y(X1+.012,B(X1))-.003,B(X1)+.004)),V((X1+.01,F.y(X1+.01,B(X1)+.03)-.003,B(X1)+.03))],[.004,.008,.004],ln,h)
+    if mouth=='o':        # shocked: a big round open mouth
+        c0,rx,rz=.0,.092,.082; cm=-.135; q=lambda x:max(0,1-((x-c0)/rx)**2)**.5*rz; patch(F,c0-rx,c0+rx,lambda x:cm-q(x),lambda x:cm+q(x),mat('mo3',(74,18,24),.6),h,off=.006); r2=.055; q2=lambda x:max(0,1-(x/r2)**2)**.5*.03; patch(F,-r2,r2,lambda x:cm-.045-q2(x),lambda x:cm-.045+q2(x),mat('tg3',(214,84,92),.45),h,off=.012); tube([V((c0+rx*cos(a),F.y(c0+rx*cos(a),cm+rz*sin(a))-.008,cm+rz*sin(a))) for a in [i*pi/12 for i in range(24)]],.010,mat('lp3',(206,110,92),.5),h,cyc=True)
+    else:
+        lo=lambda x:-.160+1.9*(x-.02)**2+.10*x*(x>0); hi_=lambda x:-.096+.9*(x-.02)**2+.14*x; X0,X1=-.112,.150
+        end=lambda f,g:lambda x:(f(x)+g(x))/2+(f(x)-g(x))/2*min(1,(min(x-X0,X1-x)/.05+.0))**.6 if X0<x<X1 else (f(x)+g(x))/2
+        A,B=end(lo,hi_),end(hi_,lo); patch(F,X0,X1,A,B,mat('th3',(252,249,240),.2,coat=1),h,off=.007)
+        xs=[X0+(X1-X0)*i/24 for i in range(25)]; tube([V((x,F.y(x,B(x))-.007,B(x))) for x in xs],.008,ln,h); tube([V((x,F.y(x,A(x))-.007,A(x))) for x in xs],.008,ln,h)
+        for x in(-.052,-.004,.046,.095): tube([V((x,F.y(x,A(x))-.0085,A(x))),V((x,F.y(x,B(x))-.0085,B(x)))],.0042,ln,h)
+        tube([V((X1-.004,F.y(X1-.004,B(X1)+.02)-.003,B(X1)-.02)),V((X1+.012,F.y(X1+.012,B(X1))-.003,B(X1)+.004)),V((X1+.01,F.y(X1+.01,B(X1)+.03)-.003,B(X1)+.03))],[.004,.008,.004],ln,h)
     Form([(-.12,.17,.10,2.4,0),(.06,.21,.13,2.4,0),(.15,.2,.13,2.3,0)]).mesh(hr,h).location=(0,.10,0)
     # hat pulled down to the brows
     H=empty((0,.0,.155),h); H.rotation_euler=(-.10,.04,0); w=.03*sin(sway+1)
