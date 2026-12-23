@@ -120,7 +120,7 @@ img.sp{object-fit:contain;display:block;flex:none}
 #title .in{position:absolute;left:46px;right:46px;bottom:22px;display:flex;gap:10px;align-items:flex-end}#title h1{position:absolute;left:46px;top:26px;margin:0;font-size:46px;line-height:.98;font-weight:900;color:#fff;text-shadow:0 3px 0 #0e1712,0 0 22px rgba(8,16,30,.75);letter-spacing:-.01em}#title h1 b{color:var(--gold)}
 #title .big{height:54px;padding:0 22px;font-size:18px;border-radius:14px}#title .tog{margin-left:auto}#title .tog button{background:rgba(22,34,28,.8);border-radius:10px;min-height:44px}
 #scene{background:#0e1a2c;z-index:12;cursor:pointer;overflow:hidden}#scene::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(8,14,26,.72));pointer-events:none}
-#scene .bg{transition:filter .5s,transform .5s}#scene.talk .bg{filter:blur(3px) brightness(.82);transform:scale(1.03)}#scene:not(.talk) .who,#scene:not(.talk) .box{opacity:0}
+#scene .bg{transition:filter .5s,transform .5s}#scene.talk .bg{filter:blur(2px) brightness(.85);transform:scale(1.03)}#scene:not(.talk) .who,#scene:not(.talk) .box{opacity:0}
 #scene .who{position:absolute;bottom:62px;height:252px;z-index:1;filter:drop-shadow(0 4px 10px rgba(8,14,30,.55));transform-origin:50% 100%}
 #scene .who.l{left:38px}#scene .who.r{right:38px}#scene .who.hop{animation:hop .28s ease-out}@keyframes hop{0%{transform:translateY(16px) scale(.97)}60%{transform:translateY(-5px) scale(1.01)}100%{transform:none}}
 #scene .box{position:absolute;left:46px;right:46px;bottom:14px;min-height:96px;padding:12px 56px 12px 18px;z-index:2;text-align:left;background:rgba(18,28,24,.94)}
@@ -324,7 +324,7 @@ const ePos = e => posAt(e.d, e.p, e.off);
 // ---------- save data ----------
 let stars = [], seen = {}, openAll = false, chal = {}, ups = {}, snd = { music: true, sfx: true };
 try {
-  (JSON.parse(localStorage.getItem('wd-stars')) || []).forEach((v, i) => { if (i < stars.length) stars[i] = v || 0; }); seen = JSON.parse(localStorage.getItem('wd-seen')) || {}; openAll = LABON && localStorage.getItem('wd-open') === '1';
+  stars = JSON.parse(localStorage.getItem('wd-stars')) || stars; seen = JSON.parse(localStorage.getItem('wd-seen')) || {}; openAll = LABON && localStorage.getItem('wd-open') === '1';
   chal = JSON.parse(localStorage.getItem('wd-chal')) || {}; ups = JSON.parse(localStorage.getItem('wd-ups')) || {};
   snd = Object.assign(snd, JSON.parse(localStorage.getItem('wd-sound')) || {});
 } catch (e) {}
@@ -349,7 +349,7 @@ const UPG = [
 const CH = [
   { id: 'elves', chip: 'Mouthy', name: 'Only Mouthy', d: 'Mouthy is the only tower allowed' },
   { id: 'onelife', chip: '1 Life', name: 'One Present', d: 'Lose a single present and Christmas is over' },
-  { id: 'noup', chip: 'No Ups', name: 'No Upgrades', d: 'Towers stay at level 1 all game' }
+  { id: 'noup', chip: 'No Ups', name: 'No Upgrades', d: 'Towers stay at level 1. Later levels go easier' }
 ];
 const JOIN = { elf: 0, robot: 0, frost: 1, archer: 2 }; // the level where each tower joins the crew
 const levelOpen = i => i === 0 || openAll || stars[i - 1] > 0;
@@ -591,7 +591,7 @@ function startWave() {
 function spawn(type, d = 0, p, rank = rankAt(S.wave), off, lane) {
   const e = EN[type]; if (e.boss) rank = 0; if (e.boss && d === 0) d = -30;
   if (p === undefined) { p = S.lane % routes.length; S.lane++; }
-  const late = 1 + (LV.late || 0) * (S.wave - 1) ** 2 / 100, hp = Math.max(1, Math.round(e.hp * late * TUNE.hp / 100 * (e.boss ? LV.bossMul * TUNE.boss / 100 : (1 + LV.grow * TUNE.grow / 13 * (S.wave - 1)) * (1 + RANK.hp[rank] * TUNE.rank / 100))));
+  const late = 1 + (LV.late || 0) * (S.wave - 1) ** 2 / 100, easy = S.mode === 'noup' && LV.late ? [.65, .65, .65, .65, .65, .65, .65, .65, .48, .34][S.lvl] : 1, hp = Math.max(1, Math.round(e.hp * late * easy * TUNE.hp / 100 * (e.boss ? LV.bossMul * TUNE.boss / 100 : (1 + LV.grow * TUNE.grow / 13 * (S.wave - 1)) * (1 + RANK.hp[rank] * TUNE.rank / 100))));
   const L = lanes(), jit = e.boss ? 0 : (Math.random() - 0.5) * (LV.wide === 2 ? 9 : LV.wide ? 6 : 4), want = e.boss ? 0 : L[(lane ?? (S.step = (S.step || 0) + 1)) % L.length] + jit;
   S.enemies.push({ jit, want, off: off ?? want, think: Math.random() * 0.3, type, rank, hp, max: hp, d, p, slow: 0, slowT: 0, bob: Math.random() * 6, walk: Math.random() * 40, fly: !!e.fly, stunT: 0 });
 }
