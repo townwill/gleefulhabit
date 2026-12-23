@@ -180,7 +180,7 @@ img.sp{object-fit:contain;display:block;flex:none}
 const BGS = __BGS__;
 const ART = __ART__;      // sheet layout from tools/art3d/meta.json
 const IMG = __IMAGES__;   // sheets and icons as data URIs
-const PREVIEW = __PREVIEW__; // level 1 only, every tower open
+const PREVIEW = __PREVIEW__; // only the 3D levels, every tower open
 const MAPS = __MAPS__;
 const W = 844, H = 390, T = 48, OX = 38, OY = 2, COLS = 16, ROWS = 8;
 const $ = id => document.getElementById(id);
@@ -190,7 +190,7 @@ const sheet = {}, dark = {}, icy = {}; // dark/icy = half-size silhouettes for c
 const tint = (im, col) => { const c = document.createElement('canvas'); c.width = im.width >> 1; c.height = im.height >> 1; const q = c.getContext('2d'); q.drawImage(im, 0, 0, c.width, c.height); q.globalCompositeOperation = 'source-in'; q.fillStyle = col; q.fillRect(0, 0, c.width, c.height); return c; };
 for (const n in ART.sheets) { const i = new Image(); i.onload = () => { dark[n] = tint(i, 'rgb(38,50,104)'); }; i.src = IMG[n]; sheet[n] = i; }
 const ice = n => icy[n] || (sheet[n].complete ? icy[n] = tint(sheet[n], 'rgb(150,215,255)') : null);
-const occImg = new Image(); occImg.src = IMG.occ_workshop;
+const occImgs = [IMG.occ_workshop, IMG.occ_lake].map(u => { const i = new Image(); i.src = u; return i; });
 const url = (n, lv = 0) => IMG['icon_' + (n in TW ? n + lv : n)];
 const isz = (n, h) => { const [w, hh] = ART.icons[n]; return [Math.round(h * w / hh), h]; };
 const PXS = 48 / ART.px; // sheet pixel -> stage pixel
@@ -246,7 +246,8 @@ const LAB = [ // key, label, min, max, step, starting value, unit, "Tougher" pre
   ['robot', 'Robot 5000 damage', 25, 200, 5, 100, '%', 110],
   ['frost', 'Brrrnard slow', 25, 130, 5, 100, '%', 100],
   ['frz', 'Brrrnard freeze time', 0, 3, 0.1, 1, ' s', 1],
-  ['archer', 'Bowregard damage', 25, 200, 5, 100, '%', 100]
+  ['archer', 'Bowregard damage', 25, 200, 5, 100, '%', 100],
+  ['range', 'Elf range', 60, 160, 5, 100, '%', 100]
 ];
 const TUNE = Object.fromEntries(LAB.map(l => [l[0], l[5]]));
 if (PREVIEW) try { const v = JSON.parse(localStorage.getItem('wd-lab')) || {}; for (const k in TUNE) if (typeof v[k] === 'number') TUNE[k] = v[k]; } catch (e) {}
@@ -265,8 +266,10 @@ const LEVELS = [
       [['naughty', 20, 0.55], ['copter', 8, 1.1], ['robin', 3, 2.5]], [['santa', 6, 2.2], ['coal', 14, 0.55]], [['yeti', 1, 1], ['naughty', 16, 0.6], ['copter', 6, 1.2]],
       [['santa', 8, 1.8], ['copter', 12, 0.8], ['robin', 4, 2]], [['coal', 30, 0.35], ['santa', 5, 2]], [['naughty', 28, 0.4], ['copter', 14, 0.7], ['santa', 7, 1.7], ['robin', 5, 1.8]],
       [['santa', 12, 1.3], ['coal', 24, 0.4], ['copter', 16, 0.65]], [['krampus', 1, 1], ['naughty', 20, 0.6], ['coal', 16, 0.5], ['robin', 6, 2]]] },
-  { name: 'Frozen Lake', tag: 'Baddies slide fast across the ice', money: 140, grow: 0.15, bossMul: 1.3, song: 'deck',
-    paths: [[[-1.6,1],[3,1],[3,6],[8,6],[8,1],[13,1],[13,5],[14.1,5]]], ice: (MAPS.lake || {}).ice || [], blocked: (MAPS.lake || {}).blocked || [],
+  { name: 'Frozen Lake', tag: 'A wide road and slippery ice', wide: 2, reach: 0.5, money: 140, grow: 0.15, bossMul: 1.3, song: 'deck',
+    paths: [[[-1.6,1.5],[4.5,1.5],[4.5,5.5],[9.5,5.5],[9.5,1.5],[13.4,1.5]]], occ: ART.occ_lake, occAt: 1, // road two tiles wide; reach = extra elf range so one beside the road covers its far lane
+    ice: [[6,5],[7,5],[8,5],[6,6],[7,6],[8,6]],
+    blocked: [[0,3],[0,4],[0,5],[0,6],[0,7],[1,4],[1,6],[1,7],[2,3],[2,5],[2,7],[3,7],[5,5],[5,6],[6,0],[6,4],[6,5],[6,6],[6,7],[7,4],[7,5],[7,6],[7,7],[8,0],[8,3],[8,4],[8,5],[8,6],[8,7],[9,0],[9,5],[9,6],[11,3],[11,6],[12,0],[12,7],[13,0],[13,1],[13,2],[13,5],[13,7],[14,0],[14,1],[14,2],[14,3],[14,7],[15,0],[15,1],[15,2],[15,3],[15,4],[15,6],[15,7]],
     waves: [
       [['naughty', 10, 1.1]], [['coal', 10, 0.8], ['naughty', 6, 1]], [['naughty', 12, 0.9], ['copter', 4, 1.5]], [['coal', 16, 0.6], ['robin', 2, 3]],
       [['santa', 4, 2.8], ['naughty', 12, 0.8]], [['copter', 10, 1], ['coal', 12, 0.6]], [['santa', 5, 2.4], ['robin', 4, 2.2], ['naughty', 12, 0.7]],
@@ -293,12 +296,26 @@ function setupLevel(i) {
   routes = LV.paths.map(wps => {
     const pts = wps.map(([x, y]) => [OX + x * T + 24, OY + y * T + 24]); const segs = []; let len = 0;
     for (let k = 0; k < pts.length - 1; k++) { const a = pts[k], b = pts[k + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); segs.push({ a, b, L, s: len }); len += L; }
-    for (let k = 0; k < wps.length - 1; k++) { let [x1, y1] = wps[k], [x2, y2] = wps[k + 1]; x1 = Math.max(0, Math.round(x1)); x2 = Math.min(15, Math.round(x2)); const dx = Math.sign(x2 - x1), dy = Math.sign(y2 - y1); let x = x1, y = y1; blocked.add(key(x, y)); while (x !== x2 || y !== y2) { x += dx; y += dy; blocked.add(key(x, y)); } }
+    for (let x = 0; x < 16; x++) for (let y = 0; y < 8; y++) for (let k = 0; k < wps.length - 1; k++) { // tiles under the road
+      const [x1, y1] = wps[k], [x2, y2] = wps[k + 1], off = (v, a, b) => Math.max(0, Math.min(a, b) - v, v - Math.max(a, b));
+      if (Math.max(off(x, x1, x2), off(y, y1, y2)) <= ((LV.wide || 1) - 1) / 2 + 0.01) blocked.add(key(x, y));
+    }
+    const N = segs.map(q => [-(q.b[1] - q.a[1]) / q.L, (q.b[0] - q.a[0]) / q.L]); // sideways direction of each stretch, and of each corner
+    segs.forEach((q, k) => { const c = (m, n) => { const w = 1 + m[0] * n[0] + m[1] * n[1]; return [(m[0] + n[0]) / w, (m[1] + n[1]) / w]; }; q.na = c(N[k - 1] || N[k], N[k]); q.nb = c(N[k], N[k + 1] || N[k]); });
     return { segs, len, end: pts[pts.length - 1] };
   });
 }
-function posAt(d, p = 0) { const r = routes[p]; for (const s of r.segs) if (d <= s.s + s.L) { const t = (d - s.s) / s.L; return [s.a[0] + (s.b[0] - s.a[0]) * t, s.a[1] + (s.b[1] - s.a[1]) * t]; } return r.end.slice(); }
-const ePos = e => posAt(e.d, e.p);
+function posAt(d, p = 0, off = 0) { // off = pixels to the side of the middle of the road
+  const r = routes[p]; let q = r.segs[r.segs.length - 1]; for (const s of r.segs) if (d <= s.s + s.L) { q = s; break; }
+  const t = Math.min(1, (d - q.s) / q.L), ax = q.a[0] + q.na[0] * off, ay = q.a[1] + q.na[1] * off; return [ax + (q.b[0] + q.nb[0] * off - ax) * t, ay + (q.b[1] + q.nb[1] * off - ay) * t];
+}
+const lanes = () => LV.wide === 2 ? [0, -28, 28] : [-8, 8]; // walking lanes
+function steer(e) { // walk around whoever is in the way instead of through them
+  const L = lanes(), near = (l, a, b) => S.enemies.reduce((n, o) => n + (o !== e && o.hp > 0 && o.p === e.p && !EN[o.type].fly === !e.fly && !!o.back === !!e.back && o.d - e.d > a && o.d - e.d < b && Math.abs(o.want - l) < (LV.wide === 2 ? 20 : 8) ? 1 : 0), 0);
+  if (!near(e.want, 0, 36)) return;
+  let best = e.want, n = near(e.want, -16, 44); for (const l of L) { const k = near(l, -16, 44); if (k < n) { n = k; best = l + e.jit; } } e.want = best;
+}
+const ePos = e => posAt(e.d, e.p, e.off);
 
 // ---------- save data ----------
 let stars = [0, 0, 0], chal = {}, ups = {}, snd = { music: true, sfx: true };
@@ -331,7 +348,7 @@ const CH = [
 ];
 const UNLOCK = { elf: -1, robot: -1, frost: 0, archer: 1 };
 const towerOpen = k => PREVIEW || UNLOCK[k] < 0 || stars[UNLOCK[k]] > 0;
-const levelOpen = i => i === 0 || (!PREVIEW && stars[i - 1] > 0);
+const levelOpen = i => i === 0 || (PREVIEW ? !!BGS[i] : stars[i - 1] > 0);
 const totalStars = () => stars.reduce((a, b) => a + b, 0) + Object.values(chal).filter(Boolean).length;
 const spentStars = () => UPG.filter(u => ups[u.id]).reduce((a, u) => a + u.c, 0);
 const bank = () => totalStars() - spentStars();
@@ -494,11 +511,12 @@ function startWave() {
   banner(boss ? EN[boss[0]].name.toUpperCase() + ' IS COMING!' : S.wave % 5 === 1 && RANK.say[rankAt(S.wave)] ? 'WAVE ' + S.wave + ': ' + RANK.say[rankAt(S.wave)] : 'WAVE ' + S.wave); sfx(boss ? 'boss' : 'wave');
   ui();
 }
-function spawn(type, d = 0, p, rank = rankAt(S.wave)) {
+function spawn(type, d = 0, p, rank = rankAt(S.wave), off, lane) {
   const e = EN[type]; if (e.boss) rank = 0;
   if (p === undefined) { p = S.lane % routes.length; S.lane++; }
   const hp = Math.max(1, Math.round(e.hp * TUNE.hp / 100 * (e.boss ? LV.bossMul * TUNE.boss / 100 : (1 + LV.grow * TUNE.grow / 13 * (S.wave - 1)) * (1 + RANK.hp[rank] * TUNE.rank / 100))));
-  S.enemies.push({ type, rank, hp, max: hp, d, p, slow: 0, slowT: 0, bob: Math.random() * 6, walk: Math.random() * 40, fly: !!e.fly, stunT: 0 });
+  const L = lanes(), jit = e.boss ? 0 : (Math.random() - 0.5) * (LV.wide === 2 ? 9 : 4), want = e.boss ? 0 : L[(lane ?? (S.step = (S.step || 0) + 1)) % L.length] + jit;
+  S.enemies.push({ jit, want, off: off ?? want, think: Math.random() * 0.3, type, rank, hp, max: hp, d, p, slow: 0, slowT: 0, bob: Math.random() * 6, walk: Math.random() * 40, fly: !!e.fly, stunT: 0 });
 }
 function banner(txt) { const b = $('banner'); b.textContent = txt; b.style.display = 'block'; clearTimeout(banner.t); banner.t = setTimeout(() => b.style.display = 'none', 1800); }
 function floatText(x, y, txt, col) { S.fx.push({ k: 'txt', x, y, txt, col, t: 0, life: 0.9 }); }
@@ -510,6 +528,7 @@ const stat = (t, f) => {
   if (f === 'dmg' && t.k !== 'frost') v *= TUNE[t.k] / 100;
   if (f === 'slow') v *= TUNE.frost / 100;
   const m = MULT[t.k] && MULT[t.k][f]; if (m) v *= m();
+  if (f === 'rng') v = v * TUNE.range / 100 + (LV.reach || 0);
   if (f === 'slow' && has('coc2')) v = Math.min(0.8, v + 0.1);
   return v;
 };
@@ -565,7 +584,7 @@ function damage(e, dmg) {
     floatText(x, y - 30, '+' + rw, '#ffd34d'); sfx('pop');
     for (let i = 0; i < 6; i++) S.fx.push({ k: 'puff', x, y: y - 6, vx: (Math.random() - .5) * 90, vy: -Math.random() * 70, t: 0, life: 0.45 });
     if (e.rank === 2) for (let i = 0; i < 3; i++) S.fx.push({ k: 'coin', x, y: y - 20, vx: (i - 1) * 55 + Math.random() * 20, vy: -110 - Math.random() * 40, t: 0, life: 0.8 });
-    if (D.split) { for (const o of [24, -6, -36]) spawn(D.split, Math.max(0, e.d + o), e.p, e.rank); floatText(x, y - 38, 'Elves bail out!', '#ffffff'); }
+    if (D.split) { [24, -6, -36].forEach((o, i) => spawn(D.split, Math.max(0, e.d + o), e.p, e.rank, e.off, i)); floatText(x, y - 38, 'Elves bail out!', '#ffffff'); }
     if (e.back) { S.lives++; floatText(x, y - 38, 'Present saved!', '#6fe06a'); }
     if (D.boss) banner(D.name.toUpperCase() + ' DEFEATED!');
     ui();
@@ -580,6 +599,8 @@ function update(dt) {
   for (const e of S.enemies) {
     if (e.hp <= 0) continue;
     e.slowT -= dt; if (e.slowT <= 0) e.slow = 0;
+    if (!EN[e.type].boss) { e.think -= dt; if (e.think <= 0) { e.think = 0.3; steer(e); } }
+    if (e.off !== e.want && !(e.frz > 0)) { const g = 34 * dt, v = e.want - e.off; e.off = Math.abs(v) <= g ? e.want : e.off + Math.sign(v) * g; }
     if (e.warm > 0) e.warm -= dt; if (e.frz > 0) e.frz -= dt;
     let slow = e.frz > 0 ? 1 : e.slow; const [px, py] = ePos(e);
     for (const p of S.puddles) if (!e.fly && Math.hypot(px - p.x, py - p.y) < p.r) slow = Math.max(slow, 0.3);
@@ -673,7 +694,7 @@ function draw() {
   const items = [];
   for (const t of S.towers) { const [x, y] = tc(t), f = towerFrame(t), hd = t.lv + '_' + (t.h || 0) + '_'; for (const [p, w] of towerMix(t)) if (p !== 'b' && w > 0.03) shade(t.k, hd + p, x, y, t.face < 0, 0.3 * w); items.push({ y, f: () => drawTower(t, x, y, f) }); }
   for (const e of S.enemies) { const p = pose(e); if (!e.fly) shade(art(e), p.f, p.x, p.y, p.flip); items.push({ y: p.y + (e.fly ? 30 : 0), f: () => drawEnemy(e, p) }); }
-  if (LV.occ && occImg.complete) for (const o of LV.occ) items.push({ y: o[6], f: () => g.drawImage(occImg, o[0], o[1], o[2], o[3], o[4] / 2, o[5] / 2, o[2] / 2, o[3] / 2) });
+  const occImg = occImgs[LV.occAt || 0]; if (LV.occ && occImg.complete) for (const o of LV.occ) items.push({ y: o[6], f: () => g.drawImage(occImg, o[0], o[1], o[2], o[3], o[4] / 2, o[5] / 2, o[2] / 2, o[3] / 2) });
   items.sort((a, b) => a.y - b.y).forEach(i => i.f());
   for (const s of S.shots) {
     if (s.k === 'arrow') { blob(s.x + 7, s.y + 18, 7, 1.6, 'rgba(38,50,104,.25)'); g.save(); g.translate(s.x, s.y); g.rotate(s.a); g.lineCap = 'round'; g.lineWidth = 3; g.strokeStyle = '#fff'; g.beginPath(); g.moveTo(-20, 0); g.lineTo(4, 0); g.stroke(); g.fillStyle = '#d8242e'; g.beginPath(); g.moveTo(11, 0); g.lineTo(2, -4.5); g.lineTo(2, 4.5); g.fill(); g.fillRect(-21, -3.5, 7, 7); g.lineCap = 'butt'; g.restore(); }
@@ -736,7 +757,7 @@ function drawTower(t, x, y, f) {
 const GAIT = { naughty: [34, 8], coal: [40, 8], robin: [35, 8], santa: [24, 8], copter: [28, 8], yeti: [38, 16], krampus: [50, 16] };
 // where and how to draw a baddie: frame name, mirrored or not, ground point
 function pose(e) {
-  const [x, y] = ePos(e), q = posAt(e.d + (e.back ? -7 : 7), e.p), o = posAt(e.d - (e.back ? -7 : 7), e.p), dx = q[0] - o[0], dy = q[1] - o[1];
+  const [x, y] = ePos(e), q = posAt(e.d + (e.back ? -7 : 7), e.p, e.off), o = posAt(e.d - (e.back ? -7 : 7), e.p, e.off), dx = q[0] - o[0], dy = q[1] - o[1];
   const dir = Math.abs(dx) >= Math.abs(dy) ? 'e' : dy > 0 ? 's' : 'n', [len, n] = GAIT[e.type];
   return { x, y: e.fly ? y - 20 + Math.sin(e.bob * 0.5) * 3 : y + 6, gy: y, flip: dir === 'e' && dx < 0, f: dir + Math.floor(e.walk / len * n) % n };
 }
@@ -872,7 +893,7 @@ if (PREVIEW) {
   $('labBtn').style.display = 'flex';
   const show = (k, v) => (LAB.find(l => l[0] === k)[4] < 1 ? (+v).toFixed(1) : v) + LAB.find(l => l[0] === k)[6];
   const keep = () => { try { localStorage.setItem('wd-lab', JSON.stringify(TUNE)); } catch (e) {} ui(); };
-  const PAGE = { towers: ['up', 'cost', 'elf', 'robot', 'archer', 'frost', 'frz'], baddies: ['hp', 'grow', 'rank', 'boss', 'sp', 'coin'] };
+  const PAGE = { towers: ['up', 'cost', 'elf', 'robot', 'archer', 'frost', 'frz', 'range'], baddies: ['hp', 'grow', 'rank', 'boss', 'sp', 'coin'] };
   const TOOLS = [['soft', 'Normal settings'], ['hard', 'Tougher settings'], ['coins', '+500 coins'], ['skip', 'Skip 1 wave'], ['max', 'Max all towers'], ['copy', 'Copy for Claude']];
   let tab = 'towers';
   const drawLab = () => { // one short page per tab: nothing in here scrolls

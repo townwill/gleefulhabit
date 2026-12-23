@@ -22,6 +22,8 @@ Will approved replacing the pixel art with these Blender models (Dec 21, 2026). 
 ## Level 1: built, waiting for Will's OK
 Rebuild: `scene.py 1688 40 out/l1bg.png x`, `scene.py 1688 1 x masks`, `sprites3d.py 20 all`, `pack3d.py`, then `python3 ../build.py preview` -> `../out/preview3d.html` (the private artifact). The preview closes levels 2-3 and opens all four towers.
 - `../index.html` on this branch is still the pixel game on purpose. Don't run plain `build.py` until levels 2-3 have 3D maps, or they'd show 3D characters on the old painted maps.
+- Level 2 (Frozen Lake) is `LEVEL=2 scene.py ...` -> `out/l2bg.png`, `out/masks2`; `pack3d.py` makes `bg_lake`, `occ_lake`. Its road is two tiles wide: waypoints sit on half tiles, the level has `wide: 2` (three walking lanes, `steer()` moves baddies around slower ones) and `reach: 0.5` (extra range so an elf beside the road covers the far lane). One-tile roads get a small side offset per baddie.
+- Will chose to keep this look (Dec 22); `clay.py` / `scene_clay.py` are a claymation test only, maybe for title or story scenes.
 - Good elves: per level and heading `a0`-`a3` (idle sway, played back and forth), `p1`-`p4` (25-100% of the attack pose), `b` (blink). The game never snaps between them: `towerMix()` gives pose weights and `towerPic()` adds them up on a small canvas per tower. Arms must move continuously with `act` in chars3.py (no `if act<.5` poses).
 - Baddies: toward viewer / right / away, 8 frames (yeti, Krampus 16), left = mirrored; frames advance with distance walked. `chars3.py` builds them (Badmouthy `naughty`, Burnie `coal`, Robin Presents `robin`, Not Santa `santa`, Elf Robot 5001 `copter`, `yeti3`, `krampus3`; `ph` = walk phase), `ranks3.py` dresses them. Sheets are `<name><rank>`: 0 plain (waves 1-5), 1 armored (6-10, the pot flies off at half health and the plain sheet takes over), 2 golden (11-15, more coins). The old baddie rigs in chars.py / chars2.py are no longer used in the game.
 - Towers are the crew Will designed one by one (Dec 21, 2026), in `chars3.py`: **Mouthy** (`elf`, wide jaw, snowballs: hand, slingshot, launcher, gatling), **Elf Robot 5000** (`robot`, replaces the mortar; slams mint, peppermint stick, lollipop, candy cane), **Brrrnard** (`frost`, tall, replaces the cocoa fountain; slows, every 4th pulse freezes 1 s, bosses only slow) and **Bowregard** (`archer`, pointy, replaces the reindeer). No stands. They turn in 8 directions (`CREW` in `sprites3d.py`). `chars.py`/`chars2.py` towers are the old designs.
@@ -30,7 +32,7 @@ Rebuild: `scene.py 1688 40 out/l1bg.png x`, `scene.py 1688 1 x masks`, `sprites3
 - Blocked tiles for level 1 are listed in `LEVELS[0].blocked` in `game.src.html`; keep them in step with `scene.py`.
 
 ## Next (after Will approves level 1)
-Baddies are done and in the level 1 preview (Dec 22); wait for Will's play test and his slider numbers. Then levels 2 and 3 as 3D scenes with their own `occ` cut-outs and blocked tiles, then the full build.
+Baddies are done and in the level 1 preview (Dec 22); wait for Will's play test and his slider numbers. Then level 3 as a 3D scene with their own `occ` cut-outs and blocked tiles, then the full build.
 
 ## Decided with Will
 - Yeti tall, truck long, naughty elf with blunt teeth and no pointy skirt, reindeer cute and friendly. No toys as baddies.

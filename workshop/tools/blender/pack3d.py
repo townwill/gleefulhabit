@@ -30,19 +30,22 @@ for n in('elf','robot','frost','archer'):
     fs=sorted(glob.glob(f'out/spr/{n}/*.png'),key=key)
     if fs: group(n,fs,[(f'{l}_0_a1',f'{n}{l}') for l in range(4)])
 for n in('coin','present','snowball','pot'): group(n,[f'out/spr/{n}/0.png'],[('0',n)])
-# background + things characters can walk behind
-bg=Image.open('out/l1bg.png').convert('RGB'); save(bg,'bg_workshop',86); B=np.asarray(bg); cells=[]
-for i,gx,gy,t in json.load(open('out/masks/list.json')):
-    if gy<.5: continue
-    a=np.asarray(Image.open(f'out/masks/{i}.png'))[...,3]
-    if a.max()<20: continue
-    base=gy+.6 if abs(gx-14.55)<.05 and t=='EMPTY' and abs(gy-5.35)<.05 else gy     # the workshop's front wall
-    x0,y0,x1,y1=box(a); cells.append((Image.fromarray(np.dstack([B[y0:y1,x0:x1],a[y0:y1,x0:x1]])),int(x0),int(y0),round(2+(base+.5)*48,1)))
-cells.sort(key=lambda c:-c[0].height); x=y=rh=0; W=1024; P=[]
-for im,dx,dy,by in cells:
-    if x+im.width>W: x=0; y+=rh+2; rh=0
-    P.append((im,x,y,dx,dy,by)); x+=im.width+2; rh=max(rh,im.height)
-S=Image.new('RGBA',(W,y+rh))
-for im,x,y,dx,dy,by in P: S.paste(im,(x,y)); meta['occ'].append([x,y,im.width,im.height,dx,dy,by])
-save(S,'occ_workshop',84); json.dump(meta,open(f'{A}/meta.json','w'),separators=(',',':'))
+# backgrounds + things characters can walk behind
+def level(src,masks,name,key_):
+    bg=Image.open(src).convert('RGB'); save(bg,'bg_'+name,86); B=np.asarray(bg); cells=[]
+    for i,gx,gy,t in json.load(open(masks+'/list.json')):
+        if gy<.5: continue
+        a=np.asarray(Image.open(f'{masks}/{i}.png'))[...,3]
+        if a.max()<20: continue
+        base=gy+.6 if name=='workshop' and abs(gx-14.55)<.05 and t=='EMPTY' and abs(gy-5.35)<.05 else gy     # the workshop's front wall
+        x0,y0,x1,y1=box(a); cells.append((Image.fromarray(np.dstack([B[y0:y1,x0:x1],a[y0:y1,x0:x1]])),int(x0),int(y0),round(2+(base+.5)*48,1)))
+    cells.sort(key=lambda c:-c[0].height); x=y=rh=0; W=1024; P=[]
+    for im,dx,dy,by in cells:
+        if x+im.width>W: x=0; y+=rh+2; rh=0
+        P.append((im,x,y,dx,dy,by)); x+=im.width+2; rh=max(rh,im.height)
+    S=Image.new('RGBA',(W,y+rh)); meta[key_]=[]
+    for im,x,y,dx,dy,by in P: S.paste(im,(x,y)); meta[key_].append([x,y,im.width,im.height,dx,dy,by])
+    save(S,'occ_'+name,84)
+level('out/l1bg.png','out/masks','workshop','occ'); level('out/l2bg.png','out/masks2','lake','occ_lake')
+json.dump(meta,open(f'{A}/meta.json','w'),separators=(',',':'))
 print({f:os.path.getsize(f'{A}/{f}')//1024 for f in sorted(os.listdir(A))}, sum(os.path.getsize(f'{A}/{f}') for f in os.listdir(A))//1024,'KB')

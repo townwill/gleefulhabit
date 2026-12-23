@@ -1,8 +1,8 @@
 """Builds the game from game.src.html.
 
-  python3 build.py preview   # level 1 in 3D -> out/preview3d.html (for a private Claude artifact; levels 2-3 closed, all towers open)
+  python3 build.py preview   # the 3D levels (1-2) -> out/preview3d.html (level 3 closed, all towers open)
   python3 build.py pages     # the same level 1 preview for GitHub Pages -> out/pages/ (goes in /workshop3d/ on main; own saves 'wd3-*', own icon)
-  python3 build.py           # full game -> ../index.html (levels 2-3 still use the old painted maps from world.py)
+  python3 build.py           # full game -> ../index.html (level 3 still uses the old painted map from world.py)
 
 Art: blender/sprites3d.py and blender/scene.py render it, blender/pack3d.py packs it into art3d/ (committed), this file inlines it.
 The output is one self-contained file (pictures are data URIs), so the same file
@@ -17,12 +17,12 @@ def uri(path): return "data:image/webp;base64," + base64.b64encode(open(path, "r
 if __name__ == "__main__":
     pages = "pages" in sys.argv[1:]; preview = pages or "preview" in sys.argv[1:]
     art = json.load(open("art3d/meta.json"))
-    imgs = {n: uri(f"art3d/{n}.webp") for n in [*art["sheets"], *("icon_" + i for i in art["icons"]), "occ_workshop"]}
-    bgs, maps = [uri("art3d/bg_workshop.webp")], {}
+    imgs = {n: uri(f"art3d/{n}.webp") for n in [*art["sheets"], *("icon_" + i for i in art["icons"]), "occ_workshop", "occ_lake"]}
+    bgs, maps = [uri("art3d/bg_workshop.webp"), uri("art3d/bg_lake.webp")], {}
     if not preview:
         if not os.path.exists("out/maps.json"):
             import runpy; runpy.run_path("world.py", run_name="__main__")
-        bgs += [uri(f"out/{n}.webp") for n in ("lake", "forest")]; maps = json.load(open("out/maps.json"))
+        bgs += [uri(f"out/{n}.webp") for n in ("forest",)]; maps = json.load(open("out/maps.json"))
     ver = datetime.datetime.now(ZoneInfo("America/Los_Angeles")).strftime("%Y-%m-%d.%H%M")
     html = open("game.src.html").read()
     for a, b in [("__BGS__", json.dumps(bgs)), ("__ART__", json.dumps(art, separators=(",", ":"))), ("__IMAGES__", json.dumps(imgs)), ("__MAPS__", json.dumps(maps)), ("__PREVIEW__", json.dumps(preview)), ("__VERSION__", ver)]:
