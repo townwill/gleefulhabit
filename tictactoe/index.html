@@ -322,7 +322,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-line
 </script>
 <script>
 {
-const APP_VERSION = '2026-12-23.1200';
+const APP_VERSION = '2026-12-23.1051';
 const $=id=>document.getElementById(id),T=THREE,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('ttt_'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ttt_'+k,JSON.stringify(v))}catch{}}};
 const pick=a=>a[Math.random()*a.length|0];
@@ -333,6 +333,24 @@ const winLine=b=>LINES.find(l=>b[l[0]]&&b[l[0]]===b[l[1]]&&b[l[0]]===b[l[2]]);
 const free=b=>b.flatMap((v,i)=>v?[]:[i]);
 /* The computer plays for a 4-year-old: random squares, never blocks, and only makes three in a row when every square left would. */
 function computerMove(b){const f=free(b),kind=f.filter(i=>{const c=[...b];c[i]='O';return !winLine(c)});return pick(kind.length?kind:f)}
+
+/* ---------- sounds: made by the browser, no files ---------- */
+let AC;
+const wakeSound=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume().catch(()=>{})}catch{}};
+for(const n of['pointerdown','pointerup','touchend','click','keydown'])addEventListener(n,wakeSound,{capture:true,passive:true}); /* iPads only start sound from a touch */
+const note=(f,at=0,len=.15,vol=.15,type='triangle',to)=>{if(!AC||AC.state!=='running')return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+len);
+  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+len+.02);playing.add(o);o.onended=()=>playing.delete(o)};
+const playing=new Set(),hush=()=>{for(const o of playing)try{o.stop()}catch{}playing.clear()};
+const S={
+  pick(){note(420,0,.12,.12,'sine',760)},
+  plop(who){note(who==='X'?300:230,0,.16,.22,'sine',110);note(who==='X'?660:520,.05,.12,.07)},
+  drawer(open){note(open?180:300,0,.18,.07,'triangle',open?300:180)},
+  win(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>{note(f,i*.13,.26,.16);note(f/2,i*.13,.22,.07,'square')});
+    [523,659,784,1047].forEach(f=>note(f,.95,1,.09));
+    [0,.22,.44].forEach((d,i)=>note(260+i*90,1.45+d,.2,.14,'sine',760+i*200)); /* boing boing boing */
+    for(let i=0;i<9;i++)note(1500+Math.random()*1500,2.1+i*.09,.16,.05,'sine')}, /* sparkles */
+  lose(){note(392,0,.22,.1,'sine');note(330,.2,.32,.1,'sine')},
+  tie(){[392,494,392,494].forEach((f,i)=>note(f,i*.14,.14,.11))}};
 
 /* ---------- renderer ---------- */
 const cv=$('view');let R;
@@ -396,12 +414,14 @@ for(const who of['X','O']){const g=new T.Group();g.position.set((who==='X'?-1:1)
 const tw=new Set();let live=0;const wake=(ms=400)=>{live=Math.max(live,performance.now()+ms)};
 const ease=x=>1-(1-x)**3,anim=(ms,fn)=>new Promise(res=>{tw.add({t0:performance.now(),ms:calm?Math.min(ms,120):ms,fn,res})}),wait=ms=>anim(ms,()=>{});
 const setDrawer=(who,v)=>{D[who].open=v;D[who].g.position.z=v*OPEN};
-async function slide(who,to){const d=D[who],a=d.open;d.goal=to;if(Math.abs(a-to)<.01){setDrawer(who,to);return}await anim(130+320*Math.abs(to-a),k=>{if(d.goal===to&&drag?.drawer!==who)setDrawer(who,a+(to-a)*ease(k))})}
+async function slide(who,to){const d=D[who],a=d.open;d.goal=to;if(Math.abs(a-to)<.01){setDrawer(who,to);return}if(Math.abs(a-to)>.3)S.drawer(to>a);await anim(130+320*Math.abs(to-a),k=>{if(d.goal===to&&drag?.drawer!==who)setDrawer(who,a+(to-a)*ease(k))})}
 async function fly(m,parent,pos,ry,sc,ms,lift){parent.attach(m);const a=m.position.clone(),q=m.quaternion.clone(),q2=new T.Quaternion().setFromEuler(new T.Euler(0,ry,0)),s=m.scale.x;
   await anim(ms,k=>{const e=k<.5?2*k*k:1-(2-2*k)**2/2;m.position.lerpVectors(a,pos,e);m.position.y+=Math.sin(Math.PI*k)*lift;m.quaternion.slerpQuaternions(q,q2,e);m.scale.setScalar(s+(sc-s)*e)})}
-const CN=170,conf=new T.InstancedMesh(new T.BoxGeometry(.2,.02,.13),new T.MeshStandardMaterial({roughness:.5}),CN),cd=[],dm=new T.Object3D();conf.visible=false;conf.frustumCulled=false;scene.add(conf);
+const CN=480,conf=new T.InstancedMesh(new T.BoxGeometry(.2,.02,.13),new T.MeshStandardMaterial({roughness:.5}),CN),cd=[],dm=new T.Object3D();conf.visible=false;conf.frustumCulled=false;scene.add(conf);
 for(let i=0;i<CN;i++){conf.setColorAt(i,col(pick(['#ff5a3c','#ffd02e','#fff8ea','#35c3c9','#4c7dff'])));cd.push({p:new T.Vector3(),v:new T.Vector3(),r:Math.random()*6})}
-let cT=0;const boom=()=>{if(calm)return;cT=3.4;conf.visible=true;cd.forEach(c=>{c.p.set((Math.random()-.5)*3,TOP+.5,(Math.random()-.5)*3);const a=Math.random()*7,s=1+Math.random()*4;c.v.set(Math.cos(a)*s,8+Math.random()*6,Math.sin(a)*s)})};
+/* four bursts: the middle of the board, then a popper on each side, then the middle again */
+let cT=0;const boom=()=>{if(calm)return;cT=5.6;conf.visible=true;cd.forEach((c,i)=>{const b=i%4,side=b===1?-1:b===2?1:0,a=Math.random()*7,s=1+Math.random()*4.5;c.wait=[0,.5,.95,1.6][b];
+  c.p.set(side*4.4+(Math.random()-.5)*(side?.6:3),side?.6:TOP+.5,(Math.random()-.5)*3);c.v.set(-side*(3+Math.random()*5)+Math.cos(a)*(side?1:s),9+Math.random()*7,Math.sin(a)*s)})};
 
 /* ---------- game ---------- */
 let mode=store.get('mode','cpu'),board=Array(9).fill(null),turn='X',first='X',phase='play',round=0,drag=null,held=null,hover=-1,idle=performance.now();
@@ -416,11 +436,13 @@ function ui(){
 async function place(p,i){
   const r=round,near=p.m.parent===scene;held=null;board[i]=p.who;p.at=i;phase='move';light(-1);const c=cells[i];
   await fly(p.m,box,new T.Vector3(c.x,REST,c.z),0,1.08,near?200:620,near?.15:2.1);
-  if(r!==round)return;anim(240,k=>{if(r===round)p.m.scale.y=1.08*(1-Math.sin(k*Math.PI)*.35)});
+  if(r!==round)return;S.plop(p.who);anim(240,k=>{if(r===round)p.m.scale.y=1.08*(1-Math.sin(k*Math.PI)*.35)});
   const line=winLine(board);
-  if(line){phase='over';ui();say(p.who+' wins!');boom();
+  if(line){phase='over';ui();say(p.who+' wins!');
+    /* the party is for people: when the computer wins it's just two soft notes */
+    if(mode==='cpu'&&p.who==='O')S.lose();else{S.win();boom()}
     line.forEach((n,j)=>{const q=pieces.find(p=>p.at===n);anim(1500,k=>{if(r!==round)return;const t=Math.max(0,Math.min(1,(k*1500-j*130)/1100));q.m.position.y=REST+Math.sin(t*Math.PI)*1.7;q.m.rotation.y=ease(t)*Math.PI*4;cells[n].gl.material.opacity=.6*ease(k)})});return}
-  if(!free(board).length){phase='over';ui();say("It's a tie!");
+  if(!free(board).length){phase='over';ui();say("It's a tie!");S.tie();
     pieces.filter(q=>typeof q.at==='number').forEach(q=>anim(900,k=>{if(r!==round)return;const t=Math.max(0,Math.min(1,(k*900-q.at*40)/500));q.m.position.y=REST+Math.sin(t*Math.PI)*.8}));return}
   turn=turn==='X'?'O':'X';phase='play';ui();if(cpu())think()}
 /* open the drawer and fly a piece to a square, used by the computer, the number keys and tapping a square */
@@ -428,7 +450,7 @@ async function autoPlay(i){const r=round,who=turn;phase='move';await slide(who,1
   place(pieces.find(p=>p.who===who&&p.at==='drawer'&&p.home.y>.5)||pieces.find(p=>p.who===who&&p.at==='drawer'),i)}
 async function think(){const r=round;await wait(500);if(r===round&&phase==='play')autoPlay(computerMove(board))}
 async function fresh(){
-  const r=++round;phase='wait';drag=held=null;light(-1);cT=0;conf.visible=false;cells.forEach(c=>c.gl.material.opacity=0);$('again').classList.remove('go');
+  const r=++round;hush();phase='wait';drag=held=null;light(-1);cT=0;conf.visible=false;cells.forEach(c=>c.gl.material.opacity=0);$('again').classList.remove('go');
   const out=pieces.filter(p=>p.m.parent!==D[p.who].g||p.at!=='drawer');
   if(out.length){await Promise.all(['X','O'].map(w=>slide(w,1)));if(r!==round)return;
     await Promise.all(out.map(async(p,i)=>{await wait(i*45);if(r===round)await fly(p.m,D[p.who].g,p.home,p.turn,DS,480,2.4)}));if(r!==round)return}
@@ -456,7 +478,7 @@ cv.addEventListener('pointerdown',e=>{
   const t=target(e);
   if((t.piece||t.drawer)&&(t.piece?.who||t.drawer)!==turn){nudge(turn);return}
   const grab=()=>{try{cv.setPointerCapture(e.pointerId)}catch{}};
-  if(t.piece&&D[turn].open>.5){const p=t.piece;grab();held=p;p.at='held';scene.attach(p.m);drag={piece:p,id:e.pointerId,x:e.clientX,y:e.clientY,up:e.pointerType==='touch'?46:0,to:p.m.position.clone().setY(TOP+1.3),moved:false};wake();return}
+  if(t.piece&&D[turn].open>.5){const p=t.piece;grab();held=p;p.at='held';scene.attach(p.m);S.pick();drag={piece:p,id:e.pointerId,x:e.clientX,y:e.clientY,up:e.pointerType==='touch'?46:0,to:p.m.position.clone().setY(TOP+1.3),moved:false};wake();return}
   if(t.piece||t.drawer){grab();at(1);drag={drawer:turn,id:e.pointerId,z:hit.z,o:D[turn].open,x:e.clientX,y:e.clientY,moved:false};return}
   if(t.board){const i=cellAt(1.2);if(i>=0)autoPlay(i)}
 });
@@ -499,7 +521,7 @@ R.setAnimationLoop(now=>{
   if(held){const m=held.m,to=drag?.piece?drag.to:m.position.clone().setY(TOP+1.3+Math.sin(now/300)*.06),f=1-Math.exp(-dt*16),dx=to.x-m.position.x,dz=to.z-m.position.z;m.position.lerp(to,f);
     m.rotation.set(T.MathUtils.clamp(dz*.35,-.5,.5),m.rotation.y*(1-f),T.MathUtils.clamp(-dx*.35,-.5,.5));m.scale.setScalar(m.scale.x+(1.15-m.scale.x)*f);wake()}
   if(phase==='play'&&!cpu()&&!held&&!drag&&!calm&&D[turn].open<.02&&now-idle>3000){idle=now;nudge(turn)}
-  if(cT>0){cT-=dt;cd.forEach((c,i)=>{c.v.y-=11*dt;c.v.multiplyScalar(1-1.1*dt);c.p.addScaledVector(c.v,dt);if(c.p.y<.05){c.p.y=.05;c.v.set(0,0,0)}else c.r+=dt*7;dm.position.copy(c.p);dm.rotation.set(c.r,c.r*1.3+i,c.r*.6);dm.scale.setScalar(Math.min(1,Math.max(0,cT)*2));dm.updateMatrix();conf.setMatrixAt(i,dm.matrix)});conf.instanceMatrix.needsUpdate=true;if(cT<=0)conf.visible=false;wake()}
+  if(cT>0){cT-=dt;cd.forEach((c,i)=>{if(c.wait>0){c.wait-=dt;dm.scale.setScalar(0);dm.updateMatrix();conf.setMatrixAt(i,dm.matrix);return}c.v.y-=11*dt;c.v.multiplyScalar(1-1.1*dt);c.p.addScaledVector(c.v,dt);if(c.p.y<.05){c.p.y=.05;c.v.set(0,0,0)}else c.r+=dt*7;dm.position.copy(c.p);dm.rotation.set(c.r,c.r*1.3+i,c.r*.6);dm.scale.setScalar(Math.min(1,Math.max(0,cT)*2));dm.updateMatrix();conf.setMatrixAt(i,dm.matrix)});conf.instanceMatrix.needsUpdate=true;if(cT<=0)conf.visible=false;wake()}
   if(now<live)R.render(scene,cam)});
 
 /* ---------- updates: no pop-up to tap, it reloads itself between games ---------- */
