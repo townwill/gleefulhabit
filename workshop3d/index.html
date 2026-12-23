@@ -85,6 +85,7 @@ img.sp{object-fit:contain;display:block;flex:none}
 #lab button:active{background:var(--gold);color:#1a1622}
 #labTxt{grid-column:span 2;height:96px;resize:none;font:13px/1.35 'Nunito',sans-serif;background:#0e1712;color:#fff;border:0;border-radius:8px;padding:8px;user-select:text;-webkit-user-select:text}
 #levels .card{width:760px}
+.mvl{font-size:15px;font-weight:700;color:var(--soft)}#mvCode,#mvIn{flex:1;min-width:0;height:48px;box-sizing:border-box;border-radius:10px;border:2px solid var(--edge);background:#0f1a17;color:#fff;font:800 21px Inter,system-ui,sans-serif;letter-spacing:1.5px;display:flex;align-items:center;justify-content:center;text-align:center}#mvCode{color:var(--gold,#ffd34d);-webkit-user-select:text;user-select:text}#mvIn{text-transform:uppercase;-webkit-user-select:text;user-select:text}#mvIn::placeholder{text-transform:none;letter-spacing:0;font-weight:600;font-size:16px;color:#8fa39a}
 .topbar{display:flex;align-items:center;justify-content:space-between;width:100%;gap:12px}
 .topbar h1{font-size:24px!important}
 .starBank{display:flex;align-items:center;gap:8px;font-family:'Nunito',ui-rounded,system-ui,sans-serif;font-weight:900;font-size:14px;color:var(--gold)}
@@ -166,8 +167,16 @@ img.sp{object-fit:contain;display:block;flex:none}
 <div id="shout" class="panel"><img alt=""><div><b></b><span></span></div></div>
 <div id="title" class="over"><img id="tPic" alt=""><h1>WORKSHOP<br><b>DEFENSE</b></h1><div class="in"><button class="big" id="tPlay">Play the story</button><button class="big alt" id="tMap">Levels</button><div class="tog"><button class="tMusic" aria-pressed="true">Music</button><button class="tSfx" aria-pressed="true">Sound</button></div></div></div>
 <div id="levels" class="over" style="display:none"><img class="mbg" alt=""><div class="card panel" style="padding:12px 14px;gap:10px;width:770px">
-<div class="topbar"><button class="big alt" id="toTitle">Back</button><h1>THE NICE LIST</h1><div class="starBank"><button class="big alt" id="openAll" style="display:none"></button><span id="bank"></span><button class="big alt" id="openUp">Upgrades</button></div></div>
+<div class="topbar"><button class="big alt" id="toTitle">Back</button><button class="big alt" id="openMove">Move save</button><h1>THE NICE LIST</h1><div class="starBank"><button class="big alt" id="openAll" style="display:none"></button><span id="bank"></span><button class="big alt" id="openUp">Upgrades</button></div></div>
 <div id="lvlList"></div>
+</div></div>
+<div id="move" class="over" style="display:none"><img class="mbg" alt=""><div class="card panel" style="width:600px;align-items:stretch;text-align:left">
+<div class="topbar"><h1>MOVE YOUR SAVE</h1><button class="big alt" id="mvBack">Back</button></div>
+<div class="mvl">This device’s code. Type it in on the other one.</div>
+<div style="display:flex;gap:10px"><div id="mvCode"></div><button class="big alt" id="mvCopy" style="flex:0 0 100px">Copy</button></div>
+<div class="mvl">Got a code from another device?</div>
+<div style="display:flex;gap:10px"><input id="mvIn" placeholder="Type the code here" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" maxlength="24" aria-label="Code from the other device"><button class="big" id="mvGo" style="flex:0 0 100px">Add</button></div>
+<div class="mvl" id="mvMsg" role="status">Adding a code never removes stars you already have.</div>
 </div></div>
 <div id="detail" class="over" style="display:none"><img class="mbg" alt=""><div class="card panel">
 <div class="head"><img id="dImg" alt=""><div style="display:flex;flex-direction:column;gap:6px;flex:1"><div class="n" id="dName"></div><div class="t" id="dTag"></div><div class="stars" id="dStars"></div></div></div>
@@ -731,8 +740,8 @@ async function fetchAll(jobs, label) { // shows a progress bar only when it take
   catch (e) { clearTimeout(slow); $('load').style.display = 'flex'; $('loadT').textContent = "Couldn't load. Check your connection, then tap to try again."; await new Promise(ok => $('load').addEventListener('click', ok, { once: true })); return false; }
   finally { clearTimeout(slow); $('load').style.display = 'none'; }
 }
-const SCREENS = ['title', 'levels', 'end', 'pauseMenu', 'detail', 'upgrades', 'scene'];
-const MENUS = ['title', 'levels', 'detail', 'upgrades']; // these sit on the title picture, with the game's own buttons put away
+const SCREENS = ['title', 'levels', 'end', 'pauseMenu', 'detail', 'upgrades', 'move', 'scene'];
+const MENUS = ['title', 'levels', 'detail', 'upgrades', 'move']; // these sit on the title picture, with the game's own buttons put away
 const only = id => { SCREENS.forEach(k => $(k).style.display = k === id ? 'flex' : 'none'); document.body.classList.toggle('menu', MENUS.includes(id)); if (MENUS.includes(id) && !only.bg) { only.bg = 1; document.querySelectorAll('.mbg').forEach(i => i.src = IMG.story_title); } };
 async function startLevel(i, mode = null) {
   audioInit(); if (S) S.started = false; musicStop(); const need = sheetsFor(i), art = LEVELS[i].art;
@@ -776,6 +785,33 @@ function showTitle() { leaveLevel(); $('tPic').src = IMG.story_title; const n = 
 $('tPlay').addEventListener('click', () => { audioInit(); sfx('build'); goLevel(nextUp()); });
 $('tMap').addEventListener('click', () => { audioInit(); sfx('build'); showLevels(); });
 $('toTitle').addEventListener('click', showTitle);
+// ---------- move a save: 14 letters and digits hold stars (2 bits a level), challenges (3 a level), upgrades (1 each) and an 8-bit check. Keep the order of LEVELS, CH and UPG. ----------
+const ABC = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', B0 = BigInt(0), B1 = BigInt(1), nB = n => BigInt(n);
+const mvCheck = v => { let c = 7; for (; v > B0; v >>= nB(8)) c = (c * 31 + Number(v & nB(255))) & 255; return c; };
+function saveCode() {
+  let v = B0; const put = (n, bits) => { v = (v << nB(bits)) | nB(n); };
+  LEVELS.forEach((L, i) => put(Math.min(3, stars[i] || 0), 2)); LEVELS.forEach((L, i) => CH.forEach(c => put(chal[i + '-' + c.id] ? 1 : 0, 1))); UPG.forEach(u => put(ups[u.id] ? 1 : 0, 1));
+  v = (v << nB(8)) | nB(mvCheck(v)); let t = ''; for (let i = 0; i < 14; i++) { t = ABC[Number(v & nB(31))] + t; v >>= nB(5); }
+  return t.replace(/(.{5})(.{5})(.{4})/, '$1-$2-$3');
+}
+function readCode(txt) {
+  const t = txt.toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1'); if (t.length !== 14 || [...t].some(c => !ABC.includes(c))) return null;
+  let v = [...t].reduce((a, c) => (a << nB(5)) | nB(ABC.indexOf(c)), B0); const chk = Number(v & nB(255)); v >>= nB(8); if (chk !== mvCheck(v)) return null;
+  const take = bits => { const n = Number(v & ((B1 << nB(bits)) - B1)); v >>= nB(bits); return n; }, o = { stars: [], chal: {}, ups: {} };
+  [...UPG].reverse().forEach(u => { if (take(1)) o.ups[u.id] = true; }); for (let i = LEVELS.length - 1; i >= 0; i--) [...CH].reverse().forEach(c => { if (take(1)) o.chal[i + '-' + c.id] = true; }); for (let i = LEVELS.length - 1; i >= 0; i--) o.stars[i] = take(2);
+  return v === B0 ? o : null;
+}
+function addCode(txt) { // best of both devices
+  const o = readCode(txt); if (!o) return 'That code doesn’t look right. Check each letter and try again.';
+  const before = totalStars(), mine = ups; LEVELS.forEach((L, i) => { stars[i] = Math.max(stars[i] || 0, o.stars[i]); if (stars[i]) seen['i' + i] = seen['o' + i] = 1; }); Object.assign(chal, o.chal);
+  ups = { ...mine, ...o.ups }; if (bank() < 0) { const cost = q => UPG.reduce((a, u) => a + (q[u.id] ? u.c : 0), 0); ups = cost(o.ups) > cost(mine) ? o.ups : mine; } // both devices spent the same stars: keep the bigger set
+  save(); const got = totalStars() - before; return got ? `Done! ${got} new star${got > 1 ? 's' : ''}. Tap Back to keep playing.` : 'This device already has everything in that code.';
+}
+$('openMove').addEventListener('click', () => { sfx('build'); $('mvCode').textContent = saveCode(); $('mvIn').value = ''; $('mvMsg').textContent = 'Adding a code never removes stars you already have.'; only('move'); });
+$('mvBack').addEventListener('click', showLevels);
+$('mvCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('mvCode').textContent); $('mvMsg').textContent = 'Copied.'; } catch (e) { $('mvMsg').textContent = 'Couldn’t copy. Type it in by hand.'; } });
+const mvAdd = () => { $('mvIn').blur(); window.scrollTo(0, 0); $('mvMsg').textContent = addCode($('mvIn').value); $('mvCode').textContent = saveCode(); };
+$('mvGo').addEventListener('click', mvAdd); $('mvIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') mvAdd(); });
 $('openAll').addEventListener('click', () => { openAll = !openAll; save(); drawLevels(); sfx('build'); });
 let dLvl = 0;
 function showDetail(i) {
@@ -1296,7 +1332,7 @@ function loop(now) {
 }
 
 /* ---------- version + update check (GitHub Pages) ---------- */
-const APP_VERSION = '2026-12-23.0213';
+const APP_VERSION = '2026-12-23.0653';
 {let updateShown=false;const onPages=/github\.io$|townwill\.com$/.test(location.hostname);
  const note=(t,btn)=>{const b=document.createElement(btn?'button':'div');b.textContent=t;b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translateX(-50%);z-index:200;background:#ffd34d;color:#14161a;border:2px solid #0e1712;padding:10px 16px;font:800 14px 'Nunito',system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.4)";document.body.appendChild(b);return b;};
  async function checkForUpdate(){if(updateShown||!onPages)return;
