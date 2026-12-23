@@ -85,6 +85,13 @@ def roadmesh(bands,st=.04):
             for i in range(int(-2.4/st),int(17.6/st)):
                 for j in range(int(-2.4/st),int(9.4/st)):
                     if d0<=dpath((i+.5)*st,(j+.5)*st)<d1: bm.faces.new((v(i,j+1),v(i+1,j+1),v(i+1,j),v(i,j)))
+            for (i,j),w in V_.items():      # pull the stair-stepped rim onto the true curve
+                if not w.is_boundary: continue
+                x,y=i*st,j*st
+                for _ in range(3):
+                    d=dpath(x,y); t=d0 if d0>0 and abs(d-d0)<abs(d-d1) else d1; e_=st*.25; gx,gy=(dpath(x+e_,y)-dpath(x-e_,y))/(2*e_),(dpath(x,y+e_)-dpath(x,y-e_))/(2*e_); n=gx*gx+gy*gy
+                    if n>.2 and abs(t-d)<st*1.6: x+=gx/n*(t-d); y+=gy/n*(t-d)
+                w.co=G(x,y,z)
             r=bmesh.ops.extrude_face_region(bm,geom=bm.faces[:]); [setattr(q.co,'z',q.co.z-.05) for q in r['geom'] if isinstance(q,bmesh.types.BMVert)]; bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
         link(mkbm(f),'road',m,smooth=False)
 def tiles(name,c1,c2,mortar,scale=1,bw=.5,rh=.25,off=.5,ms=.02,rough=.6,rotz=0,coat=0,bump=.3,axis='z'):

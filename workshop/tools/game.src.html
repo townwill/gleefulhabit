@@ -88,7 +88,8 @@ img.sp{object-fit:contain;display:block;flex:none}
 .topbar{display:flex;align-items:center;justify-content:space-between;width:100%;gap:12px}
 .topbar h1{font-size:24px!important}
 .starBank{display:flex;align-items:center;gap:8px;font-family:'Nunito',ui-rounded,system-ui,sans-serif;font-weight:900;font-size:14px;color:var(--gold)}
-.lvl.locked{opacity:.55}.lvl .lk{font-size:13px;color:#ffb0b0}
+.menu #hud,.menu #next,.menu #storeBtn,.menu #pause,.menu #speed,.menu #labBtn,.menu #shout,.menu #banner{visibility:hidden}.mbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(5px) brightness(.55);transform:scale(1.05)}.over>.card{position:relative}
+.lvl.locked .no{display:none}.lvl.locked{opacity:.6}.lvl .lk{font-size:13px;color:#ffb0b0}
 .chips{display:flex;gap:4px}.chips i{font-style:normal;font-family:'Nunito',ui-rounded,system-ui,sans-serif;font-weight:900;font-size:10px;padding:2px 5px;border:2px solid #3c5a46;color:#9fb3a6}.chips i.on{border-color:var(--gold);color:var(--gold)}
 #detail .card{width:600px;align-items:stretch;text-align:left}
 #detail .head{display:flex;gap:14px;align-items:center}
@@ -119,13 +120,14 @@ img.sp{object-fit:contain;display:block;flex:none}
 #title .in{position:absolute;left:46px;right:46px;bottom:22px;display:flex;gap:10px;align-items:flex-end}#title h1{position:absolute;left:46px;top:26px;margin:0;font-size:46px;line-height:.98;font-weight:900;color:#fff;text-shadow:0 3px 0 #0e1712,0 0 22px rgba(8,16,30,.75);letter-spacing:-.01em}#title h1 b{color:var(--gold)}
 #title .big{height:54px;padding:0 22px;font-size:18px;border-radius:14px}#title .tog{margin-left:auto}#title .tog button{background:rgba(22,34,28,.8);border-radius:10px;min-height:44px}
 #scene{background:#0e1a2c;z-index:12;cursor:pointer;overflow:hidden}#scene::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(8,14,26,.72));pointer-events:none}
+#scene .bg{transition:filter .5s,transform .5s}#scene.talk .bg{filter:blur(3px) brightness(.82);transform:scale(1.03)}#scene:not(.talk) .who,#scene:not(.talk) .box{opacity:0}
 #scene .who{position:absolute;bottom:62px;height:252px;z-index:1;filter:drop-shadow(0 4px 10px rgba(8,14,30,.55));transform-origin:50% 100%}
 #scene .who.l{left:38px}#scene .who.r{right:38px}#scene .who.hop{animation:hop .28s ease-out}@keyframes hop{0%{transform:translateY(16px) scale(.97)}60%{transform:translateY(-5px) scale(1.01)}100%{transform:none}}
 #scene .box{position:absolute;left:46px;right:46px;bottom:14px;min-height:96px;padding:12px 56px 12px 18px;z-index:2;text-align:left;background:rgba(18,28,24,.94)}
 #scene .nm{font-size:15px;font-weight:900;margin-bottom:2px}#scene .tx{font-size:19px;line-height:1.28;font-weight:700;color:#fff}#scene .go{position:absolute;right:16px;bottom:12px;font-size:20px;color:var(--gold)}
 #skip{position:absolute;right:46px;top:12px;z-index:3;height:44px;padding:0 16px;background:rgba(22,34,28,.85);border:2px solid var(--edge);border-radius:12px;font-weight:800;font-size:15px}
 #load{z-index:15;background:#10202c;flex-direction:column;gap:14px;font-size:18px;font-weight:800}#load .bar{width:260px;height:12px;border-radius:8px;background:#0a141c;overflow:hidden}#load .bar i{display:block;height:100%;width:0;background:var(--gold)}
-#shout{position:absolute;left:50%;top:86px;transform:translateX(-50%);display:none;align-items:center;gap:8px;max-width:470px;padding:5px 14px 5px 6px;z-index:4;pointer-events:none;background:rgba(18,28,24,.9)}#shout img{width:46px;height:46px;object-fit:contain}#shout b{display:block;font-size:12px;line-height:1.1}#shout span{font-size:15px;font-weight:700;line-height:1.2}
+#shout{position:absolute;left:52%;bottom:12px;transform:translateX(-50%);display:none;align-items:center;gap:8px;width:max-content;max-width:352px;padding:5px 14px 5px 6px;z-index:4;pointer-events:none;background:rgba(18,28,24,.9)}#shout img{width:46px;height:46px;object-fit:contain}#shout b{display:block;font-size:12px;line-height:1.1}#shout span{font-size:15px;font-weight:700;line-height:1.2}
 .stars{display:flex;gap:3px;font-size:20px;line-height:1;color:#3c5a46}.stars .on{color:var(--gold)}
 .endStars{font-size:40px;gap:8px}
 .tog{display:flex;gap:8px}
@@ -163,17 +165,17 @@ img.sp{object-fit:contain;display:block;flex:none}
 <div id="lab" class="panel"><div class="hd"><div class="tabs"><button data-t="towers">Towers</button><button data-t="baddies">Baddies</button><button data-t="tools">Tools</button></div><button id="labX" aria-label="Close">✕</button></div><div id="labRows"></div></div>
 <div id="shout" class="panel"><img alt=""><div><b></b><span></span></div></div>
 <div id="title" class="over"><img id="tPic" alt=""><h1>WORKSHOP<br><b>DEFENSE</b></h1><div class="in"><button class="big" id="tPlay">Play the story</button><button class="big alt" id="tMap">Levels</button><div class="tog"><button class="tMusic" aria-pressed="true">Music</button><button class="tSfx" aria-pressed="true">Sound</button></div></div></div>
-<div id="levels" class="over" style="display:none"><div class="card panel" style="padding:12px 14px;gap:10px;width:770px">
+<div id="levels" class="over" style="display:none"><img class="mbg" alt=""><div class="card panel" style="padding:12px 14px;gap:10px;width:770px">
 <div class="topbar"><button class="big alt" id="toTitle">Back</button><h1>THE NICE LIST</h1><div class="starBank"><button class="big alt" id="openAll" style="display:none"></button><span id="bank"></span><button class="big alt" id="openUp">Upgrades</button></div></div>
 <div id="lvlList"></div>
 </div></div>
-<div id="detail" class="over" style="display:none"><div class="card panel">
+<div id="detail" class="over" style="display:none"><img class="mbg" alt=""><div class="card panel">
 <div class="head"><img id="dImg" alt=""><div style="display:flex;flex-direction:column;gap:6px;flex:1"><div class="n" id="dName"></div><div class="t" id="dTag"></div><div class="stars" id="dStars"></div></div></div>
 <div class="btns"><button class="big" id="dPlay">Play</button><button class="big alt" id="dStory" style="flex:0 0 130px">Story</button><button class="big alt" id="dBack" style="flex:0 0 110px">Back</button></div>
 <div style="font-size:15px;font-weight:700;color:var(--soft)">Challenges · win each for an extra star</div>
 <div class="chal" id="dChal"></div>
 </div></div>
-<div id="upgrades" class="over" style="display:none"><div class="card panel">
+<div id="upgrades" class="over" style="display:none"><img class="mbg" alt=""><div class="card panel">
 <div class="topbar"><h1>SANTA'S UPGRADES</h1><div class="starBank"><span id="bank2"></span><button class="big alt" id="uReset">Reset</button><button class="big alt" id="uBack">Back</button></div></div>
 <div class="ugrid" id="ugrid"></div>
 </div></div>
@@ -245,11 +247,11 @@ const EN = {
   yeti: { hp: 950, sp: 0.42, rw: 60, lose: 8, boss: true, freeze: true, name: 'Icicle Yeti' },
   krampus: { hp: 2600, sp: 0.36, rw: 150, lose: 20, boss: true, chains: true, name: 'Krampus' },
   // story bosses: a giant version (sc = size) of someone we know, base = whose pictures, rk = which outfit
-  bigmouth: { hp: 1700, sp: 0.5, rw: 120, lose: 20, boss: true, base: 'naughty', rk: 2, sc: 1.75, calls: ['naughty', 3, 7], name: 'Mega Badmouthy' },
+  bigmouth: { hp: 1700, sp: 0.5, rw: 120, lose: 8, boss: true, base: 'naughty', rk: 2, sc: 1.75, calls: ['naughty', 3, 7], name: 'Mega Badmouthy' },
   bigrobin: { hp: 1500, sp: 0.75, rw: 120, lose: 5, boss: true, base: 'robin', rk: 2, sc: 1.55, calls: ['robin', 1, 6], name: 'Robin the Magnificent' },
-  bigburn: { hp: 1900, sp: 0.62, rw: 130, lose: 20, boss: true, base: 'coal', rk: 1, sc: 1.8, calls: ['coal', 3, 6], name: 'Big Burnie' },
-  mega: { hp: 1500, sp: 0.5, rw: 140, lose: 20, boss: true, fly: true, base: 'copter', rk: 2, sc: 1.7, calls: ['copter', 2, 7], name: 'Elf Robot 5001.2' },
-  bigsanta: { hp: 2200, sp: 0.4, rw: 140, lose: 20, boss: true, big: true, base: 'santa', rk: 2, sc: 1.4, split: 'santa', name: 'Really Not Santa' },
+  bigburn: { hp: 1900, sp: 0.62, rw: 130, lose: 8, boss: true, base: 'coal', rk: 1, sc: 1.8, calls: ['coal', 3, 6], name: 'Big Burnie' },
+  mega: { hp: 1500, sp: 0.5, rw: 140, lose: 8, boss: true, fly: true, base: 'copter', rk: 2, sc: 1.7, calls: ['copter', 2, 7], name: 'Elf Robot 5001.2' },
+  bigsanta: { hp: 2200, sp: 0.4, rw: 140, lose: 8, boss: true, big: true, base: 'santa', rk: 2, sc: 1.4, split: 'santa', name: 'Really Not Santa' },
   king: { hp: 5200, sp: 0.32, rw: 300, lose: 23, boss: true, chains: true, base: 'krampus', rk: '', sc: 1.25, calls: ['naughty', 4, 9], name: 'Krampus' }
 };
 // ranks: 0 plain (waves 1-5), 1 armored in kitchen gear (6-10, the armor flies off at half health), 2 golden (11-15). Bosses have none.
@@ -322,7 +324,7 @@ const ePos = e => posAt(e.d, e.p, e.off);
 // ---------- save data ----------
 let stars = [], seen = {}, openAll = false, chal = {}, ups = {}, snd = { music: true, sfx: true };
 try {
-  stars = JSON.parse(localStorage.getItem('wd-stars')) || stars; seen = JSON.parse(localStorage.getItem('wd-seen')) || {}; openAll = LABON && localStorage.getItem('wd-open') === '1';
+  (JSON.parse(localStorage.getItem('wd-stars')) || []).forEach((v, i) => { if (i < stars.length) stars[i] = v || 0; }); seen = JSON.parse(localStorage.getItem('wd-seen')) || {}; openAll = LABON && localStorage.getItem('wd-open') === '1';
   chal = JSON.parse(localStorage.getItem('wd-chal')) || {}; ups = JSON.parse(localStorage.getItem('wd-ups')) || {};
   snd = Object.assign(snd, JSON.parse(localStorage.getItem('wd-sound')) || {});
 } catch (e) {}
@@ -506,7 +508,8 @@ async function fetchAll(jobs, label) { // shows a progress bar only when it take
   finally { clearTimeout(slow); $('load').style.display = 'none'; }
 }
 const SCREENS = ['title', 'levels', 'end', 'pauseMenu', 'detail', 'upgrades', 'scene'];
-const only = id => SCREENS.forEach(k => $(k).style.display = k === id ? 'flex' : 'none');
+const MENUS = ['title', 'levels', 'detail', 'upgrades']; // these sit on the title picture, with the game's own buttons put away
+const only = id => { SCREENS.forEach(k => $(k).style.display = k === id ? 'flex' : 'none'); document.body.classList.toggle('menu', MENUS.includes(id)); if (MENUS.includes(id) && !only.bg) { only.bg = 1; document.querySelectorAll('.mbg').forEach(i => i.src = IMG.story_title); } };
 async function startLevel(i, mode = null) {
   audioInit(); if (S) S.started = false; musicStop(); const need = sheetsFor(i), art = LEVELS[i].art;
   for (const n in sheet) if (!need.includes(n)) { delete sheet[n]; delete dark[n]; delete icy[n]; } // keep the phone's memory free
@@ -525,18 +528,19 @@ const SC = {};
 async function playScene(i, part, done) {
   audioInit(); const lines = LEVELS[i][part], names = [...new Set(lines.map(l => l[0]))], bg = 'story_' + (part === 'outro' && i === LEVELS.length - 1 ? 'end' : LEVELS[i].art);
   while (!await fetchAll([pic(bg), ...names.map(n => pic('p_' + n))], 'Once upon a time...'));
-  Object.assign(SC, { lines, n: -1, done, on: true }); $('scene').querySelector('.bg').src = IMG[bg]; only('scene'); sceneNext();
+  Object.assign(SC, { lines, n: -1, done, on: true }); $('scene').querySelector('.bg').src = IMG[bg]; $('scene').className = $('scene').className.replace(' talk', ''); $('scene').querySelector('.who').dataset.k = ''; only('scene');
+  clearTimeout(SC.open); SC.open = setTimeout(() => SC.on && SC.n < 0 && sceneNext(), 1500); // a moment to look at the picture first
 }
 function sceneNext() {
   if (!SC.on) return; const box = $('scene').querySelector('.tx');
   if (SC.typing) { clearInterval(SC.typing); SC.typing = null; box.textContent = SC.text; $('scene').querySelector('.go').style.visibility = 'visible'; return; } // first tap finishes the line
-  if (++SC.n >= SC.lines.length) return sceneEnd();
+  if (++SC.n >= SC.lines.length) return sceneEnd(); clearTimeout(SC.open); $('scene').classList.add('talk');
   const [who, text] = SC.lines[SC.n], [name, side, col, pitch, wave] = CAST[who], w = $('scene').querySelector('.who'), nm = $('scene').querySelector('.nm');
   if (w.dataset.k !== who) { w.src = IMG['p_' + who]; w.alt = name; w.dataset.k = who; } w.className = 'who ' + side; void w.offsetWidth; w.classList.add('hop');
   nm.textContent = name; nm.style.color = col; SC.text = text; box.textContent = ''; $('scene').querySelector('.go').style.visibility = 'hidden'; let c = 0;
   SC.typing = setInterval(() => { c = Math.min(text.length, c + 1); box.textContent = text.slice(0, c); if (c % 3 === 1 && /[a-z]/i.test(text[c - 1]) && AU.ctx && snd.sfx) tone(pitch * (0.92 + Math.random() * 0.2), AU.ctx.currentTime, 0.055, wave, 0.035, AU.sg); if (c >= text.length) { clearInterval(SC.typing); SC.typing = null; $('scene').querySelector('.go').style.visibility = 'visible'; } }, 24);
 }
-function sceneEnd() { if (!SC.on) return; clearInterval(SC.typing); SC.typing = null; SC.on = false; $('scene').querySelector('.who').dataset.k = ''; only(null); SC.done(); }
+function sceneEnd() { if (!SC.on) return; clearInterval(SC.typing); clearTimeout(SC.open); SC.typing = null; SC.on = false; $('scene').querySelector('.who').dataset.k = ''; only(null); SC.done(); }
 $('scene').addEventListener('click', e => { if (e.target.id === 'skip') return sceneEnd(); sceneNext(); });
 function shout(who, text) { // a line called out in the middle of a level
   const el = $('shout'), [name, , col] = CAST[who]; el.querySelector('img').src = IMG['p_' + who]; const b = el.querySelector('b'); b.textContent = name; b.style.color = col; el.querySelector('span').textContent = text;
@@ -587,7 +591,7 @@ function startWave() {
 function spawn(type, d = 0, p, rank = rankAt(S.wave), off, lane) {
   const e = EN[type]; if (e.boss) rank = 0; if (e.boss && d === 0) d = -30;
   if (p === undefined) { p = S.lane % routes.length; S.lane++; }
-  const hp = Math.max(1, Math.round(e.hp * TUNE.hp / 100 * (e.boss ? LV.bossMul * TUNE.boss / 100 : (1 + LV.grow * TUNE.grow / 13 * (S.wave - 1)) * (1 + RANK.hp[rank] * TUNE.rank / 100))));
+  const late = 1 + (LV.late || 0) * (S.wave - 1) ** 2 / 100, hp = Math.max(1, Math.round(e.hp * late * TUNE.hp / 100 * (e.boss ? LV.bossMul * TUNE.boss / 100 : (1 + LV.grow * TUNE.grow / 13 * (S.wave - 1)) * (1 + RANK.hp[rank] * TUNE.rank / 100))));
   const L = lanes(), jit = e.boss ? 0 : (Math.random() - 0.5) * (LV.wide === 2 ? 9 : LV.wide ? 6 : 4), want = e.boss ? 0 : L[(lane ?? (S.step = (S.step || 0) + 1)) % L.length] + jit;
   S.enemies.push({ jit, want, off: off ?? want, think: Math.random() * 0.3, type, rank, hp, max: hp, d, p, slow: 0, slowT: 0, bob: Math.random() * 6, walk: Math.random() * 40, fly: !!e.fly, stunT: 0 });
 }
@@ -985,6 +989,17 @@ $('nextLvl').addEventListener('click', () => goLevel(Math.min(LEVELS.length - 1,
 $('toLevels').addEventListener('click', showLevels);
 addEventListener('keydown', e => { if (e.key === 'Escape') { endPlace(); closePop(); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (S && S.started && !S.over && !S.paused) setPause(true); if (AU.ctx) AU.ctx.suspend(); } else if (AU.ctx) AU.ctx.resume(); });
+function loseTip() { // one useful idea, picked from what the player built
+  const n = k => S.towers.filter(t => t.k === k).length, tot = S.towers.length, has_ = k => S.lvl >= (JOIN[k] || 0);
+  if (S.mode) return 'So close. Try again!';
+  if (tot < 5) return 'Tip: spend your coins early. More elves beat more coins.';
+  if (tot && n('elf') === tot) return 'Tip: Mouthy can’t do it alone. Robot 5000 flattens crowds' + (has_('frost') ? ' and Brrrnard slows them down.' : '.');
+  if (n('robot') > tot * 0.6) return 'Tip: Robot 5000 can’t reach flyers. Add a Mouthy or two.';
+  if (has_('frost') && !n('frost')) return 'Tip: put Brrrnard at a corner. Slow baddies get hit twice as much.';
+  if (has_('archer') && !n('archer')) return 'Tip: Bowregard hits hard from far away. Great against bosses.';
+  if (S.towers.every(t => t.lv < 2)) return 'Tip: upgrade your best spots. A few strong elves beat many small ones.';
+  return 'Tip: stars from other levels buy upgrades that last.';
+}
 function gameOver(win) {
   S.over = true; closePop(); endPlace(); musicStop(); sfx(win ? 'win' : 'lose');
   const need3 = S.maxLives - 2, need2 = Math.ceil(S.maxLives / 2);
@@ -1004,7 +1019,7 @@ function gameOver(win) {
   if (win && !S.mode && prevStars === 0) msg.push('Challenges unlocked for ' + LV.name + '.');
   $('endU').textContent = msg.join(' ');
   $('endT').textContent = win ? (S.mode ? 'CHALLENGE BEATEN!' : S.lvl === LEVELS.length - 1 ? 'CHRISTMAS IS SAVED!' : 'LEVEL ' + (S.lvl + 1) + ' DONE!') : 'CHRISTMAS IS CANCELLED';
-  $('endP').textContent = win ? (S.mode ? `${CH.find(c => c.id === S.mode).name} on ${LV.name}, done.` : `You held off all ${LV.waves.length} waves with ${S.lives} presents left.${st < 3 ? ` Keep ${need3} or more for three stars.` : ''}`) : `The naughty list broke through on wave ${S.wave}.`;
+  $('endP').textContent = win ? (S.mode ? `${CH.find(c => c.id === S.mode).name} on ${LV.name}, done.` : `You held off all ${LV.waves.length} waves with ${S.lives} presents left.${st < 3 ? ` Keep ${need3} or more for three stars.` : ''}`) : `The naughty list broke through on wave ${S.wave} of ${LV.waves.length}. ` + loseTip();
   $('nextLvl').style.display = win && !S.mode && nx < LEVELS.length ? 'flex' : 'none';
   const at = S, card = () => { if (S === at) only('end'); }; $('shout').style.display = 'none'; ui();
   setTimeout(() => { if (S !== at) return; if (win && !S.mode && !seen['o' + S.lvl]) playScene(S.lvl, 'outro', () => { seen['o' + at.lvl] = 1; save(); card(); }); else card(); }, 900);

@@ -1,5 +1,6 @@
 // The 10 story levels and every line of dialogue. build.py puts this file into the game; blender/maps3d.py makes the maps for levels 3-10.
 // STORY TEXT IS CLAUDE'S FIRST DRAFT (Dec 23, 2026). Will hasn't approved it: change any line here, then run build.py.
+// late: extra baddie health that builds toward the last waves.
 // waves: [who, how many, seconds between them]. ranks: first armored wave, first golden wave. say: a line shouted at the start of a wave.
 const LEVELS = [
   { name: "Santa's Workshop", tag: 'The Nice List is gone', money: 120, grow: 0.13, bossMul: 1, song: 'jingle', art: 'workshop',
@@ -49,7 +50,7 @@ const LEVELS = [
       ['brrrnard', "...That one was all right."],
       ['robot', "New clue. A trail of ink. It goes into Candy Cane Forest."] ] },
 
-  { name: 'Candy Cane Forest', tag: 'Two roads become one', money: 170, grow: 0.13, bossMul: 1, song: 'wish', art: 'l3', ranks: [5, 9],
+  { name: 'Candy Cane Forest', tag: 'Two roads become one', money: 200, grow: 0.13, late: .4, bossMul: 1, song: 'wish', art: 'l3', ranks: [5, 9],
     waves: [
       [['naughty', 12, 1]], [['naughty', 12, 0.8], ['coal', 8, 0.8]], [['copter', 6, 1.3], ['naughty', 14, 0.8]], [['santa', 4, 2.6], ['coal', 12, 0.6]],
       [['naughty', 18, 0.6], ['robin', 3, 2.5]], [['copter', 12, 0.8], ['coal', 14, 0.55]], [['santa', 6, 2.1], ['naughty', 18, 0.6]], [['yeti', 1, 1], ['coal', 18, 0.5], ['copter', 8, 1]],
@@ -69,7 +70,7 @@ const LEVELS = [
       ['brrrnard', "No."],
       ['robot', "Alert. Somebody is at the Reindeer Stables. Somebody in tights."] ] },
 
-  { name: 'Reindeer Stables', tag: 'Robin wants every present', wide: 2, reach: 0.5, money: 170, grow: 0.14, bossMul: 1, song: 'king', art: 'l4', ranks: [5, 9],
+  { name: 'Reindeer Stables', tag: 'Robin wants every present', wide: 2, reach: 0.5, money: 220, grow: 0.14, late: .5, bossMul: 1, song: 'king', art: 'l4', ranks: [5, 9],
     waves: [
       [['robin', 4, 2.2], ['naughty', 8, 1]], [['robin', 6, 1.7], ['coal', 8, 0.8]], [['naughty', 18, 0.65], ['robin', 4, 2]], [['copter', 10, 0.9], ['robin', 5, 1.8]],
       [['santa', 5, 2.2], ['robin', 6, 1.6]], [['coal', 24, 0.42], ['robin', 6, 1.6]], [['robin', 14, 0.95]], [['yeti', 1, 1], ['robin', 8, 1.4], ['naughty', 14, 0.7]],
@@ -88,12 +89,12 @@ const LEVELS = [
       ['robin', "...I have said too much. Farewell!"],
       ['robot', "To the Train Yard. I like trains. They are my cousins."] ] },
 
-  { name: 'Train Yard', tag: 'Look both ways: the train squashes baddies', money: 180, grow: 0.15, bossMul: 1.2, song: 'joy', art: 'l5', ranks: [5, 9],
+  { name: 'Train Yard', tag: 'Look both ways: the train squashes baddies', money: 250, grow: 0.15, late: .8, bossMul: 1.2, song: 'joy', art: 'l5', ranks: [5, 9],
     waves: [
       [['naughty', 14, 0.8]], [['coal', 16, 0.6], ['naughty', 8, 0.9]], [['santa', 5, 2.2], ['naughty', 12, 0.7]], [['copter', 12, 0.8], ['coal', 12, 0.6]],
       [['robin', 6, 1.6], ['naughty', 20, 0.55]], [['santa', 8, 1.7], ['coal', 16, 0.5]], [['copter', 16, 0.65], ['robin', 6, 1.6]], [['yeti', 1, 1], ['naughty', 26, 0.45]],
       [['santa', 10, 1.4], ['copter', 12, 0.8]], [['coal', 38, 0.3], ['robin', 6, 1.5]], [['santa', 12, 1.2], ['naughty', 24, 0.45]], [['yeti', 2, 8], ['coal', 26, 0.4], ['copter', 16, 0.65], ['robin', 6, 1.8]]],
-    say: { 1: ['robot', "Train every few minutes. Please keep arms, legs and baddies off the track."], 4: ['badmouthy', "Who parked a TRAIN here?!"], 12: ['yeti', "All aboard the snow express!"] },
+    say: { 1: ['robot', "Trains run all day. Please keep arms, legs and elves off the track."], 4: ['badmouthy', "Who parked a TRAIN here?!"], 12: ['yeti', "All aboard the snow express!"] },
     intro: [
       ['mouthy', "There! The presents are on that train! Quick, everybody, look tough!"],
       ['yeti', "Tickets, please! Just kidding. No tickets. Only stomping."],
@@ -107,7 +108,7 @@ const LEVELS = [
       ['robot', "Cargo log: forty boxes of coal. From the Coal Mine. To: Krampus's Castle."],
       ['bowregard', "The Coal Mine. That's where they took Burnie."] ] },
 
-  { name: 'Coal Mine', tag: 'You can’t hit what’s in the tunnel', money: 200, grow: 0.15, bossMul: 1.2, song: 'three', art: 'l6', ranks: [5, 10],
+  { name: 'Coal Mine', tag: 'You can’t hit what’s in the tunnel', money: 380, grow: 0.15, late: .9, bossMul: 1.2, song: 'three', art: 'l6', ranks: [5, 10],
     waves: [
       [['coal', 16, 0.75]], [['coal', 14, 0.6], ['naughty', 10, 0.8]], [['coal', 26, 0.42]], [['santa', 6, 2], ['coal', 14, 0.55]], [['copter', 14, 0.75], ['coal', 18, 0.45]],
       [['robin', 7, 1.5], ['coal', 22, 0.42]], [['santa', 9, 1.6], ['naughty', 20, 0.5]], [['coal', 40, 0.28]], [['yeti', 1, 1], ['copter', 16, 0.65], ['coal', 18, 0.45]], [['santa', 11, 1.3], ['coal', 24, 0.4]],
@@ -126,7 +127,7 @@ const LEVELS = [
       ['burnie', "Huh. I remember that. I'm still on the list, Bo. But I'll tell you this: Krampus is building something at the Toy Factory."],
       ['robot', "The Toy Factory is where I was born. I have a bad feeling. I did not know I had those."] ] },
 
-  { name: 'Toy Factory', tag: 'Some belts go fast. Some go backward.', wide: 2, reach: 0.5, money: 210, grow: 0.16, bossMul: 1.2, song: 'jingle', art: 'l7', ranks: [5, 10],
+  { name: 'Toy Factory', tag: 'Some belts go fast. Some go backward.', wide: 2, reach: 0.5, money: 400, grow: 0.16, late: .6, bossMul: 1.2, song: 'jingle', art: 'l7', ranks: [5, 10],
     waves: [
       [['copter', 10, 1]], [['naughty', 20, 0.6], ['copter', 6, 1.2]], [['coal', 22, 0.45], ['copter', 8, 1]], [['santa', 7, 1.8], ['naughty', 14, 0.65]], [['copter', 20, 0.6]],
       [['robin', 8, 1.4], ['coal', 24, 0.4]], [['santa', 10, 1.4], ['copter', 12, 0.8]], [['naughty', 40, 0.32]], [['yeti', 1, 1], ['copter', 20, 0.55], ['robin', 6, 1.6]], [['santa', 13, 1.15], ['coal', 22, 0.4]],
@@ -147,7 +148,7 @@ const LEVELS = [
       ['robot', "It is all right. I will save you a charging spot, little brother."],
       ['mouthy', "I'm not crying, YOU'RE crying! Okay, he says Krampus sent a fake Santa to the North Pole Mall. Let's go!"] ] },
 
-  { name: 'North Pole Mall', tag: 'Three doors, too many Santas', money: 230, grow: 0.16, bossMul: 1.2, song: 'king', art: 'l8', ranks: [6, 11],
+  { name: 'North Pole Mall', tag: 'Three doors, too many Santas', money: 380, grow: 0.16, late: 1.1, bossMul: 1.2, song: 'king', art: 'l8', ranks: [6, 11],
     waves: [
       [['santa', 4, 2.4], ['naughty', 9, 0.9]], [['naughty', 24, 0.5]], [['santa', 6, 1.9], ['coal', 12, 0.6]], [['copter', 15, 0.7], ['robin', 6, 1.6]], [['santa', 9, 1.5], ['naughty', 15, 0.6]],
       [['coal', 36, 0.32]], [['santa', 12, 1.2], ['copter', 12, 0.8]], [['robin', 12, 1.1], ['naughty', 24, 0.45]], [['yeti', 1, 1], ['santa', 9, 1.5], ['coal', 18, 0.45]], [['santa', 16, 1]],
@@ -167,10 +168,10 @@ const LEVELS = [
       ['mouthy', "...Can't hear myself TALK?"],
       ['brrrnard', "I'm starting to like this plan."] ] },
 
-  { name: 'The Blizzard', tag: 'When the wind howls, elves can’t see far', money: 260, grow: 0.17, bossMul: 1.3, song: 'bells', art: 'l9', ranks: [5, 10], gust: true,
+  { name: 'The Blizzard', tag: 'When the wind howls, elves can’t see far', money: 700, grow: 0.11, late: .5, bossMul: 0.9, song: 'bells', art: 'l9', ranks: [5, 10], gust: true,
     waves: [
-      [['naughty', 18, 0.7]], [['coal', 24, 0.45]], [['santa', 8, 1.6], ['naughty', 14, 0.6]], [['copter', 18, 0.6], ['coal', 16, 0.5]], [['robin', 10, 1.2], ['santa', 6, 1.9]],
-      [['yeti', 1, 1], ['naughty', 24, 0.45]], [['copter', 24, 0.5], ['robin', 8, 1.4]], [['santa', 14, 1.05], ['coal', 24, 0.4]], [['naughty', 48, 0.28]], [['yeti', 2, 6], ['copter', 20, 0.55]],
+      [['naughty', 18, 0.7]], [['coal', 24, 0.45]], [['santa', 8, 1.6], ['naughty', 14, 0.6]], [['copter', 12, 0.8], ['coal', 14, 0.55]], [['robin', 10, 1.2], ['santa', 6, 1.9]],
+      [['yeti', 1, 1], ['naughty', 24, 0.45]], [['copter', 18, 0.6], ['robin', 8, 1.4]], [['santa', 14, 1.05], ['coal', 24, 0.4]], [['naughty', 48, 0.28]], [['yeti', 2, 6], ['copter', 20, 0.55]],
       [['santa', 16, 0.95], ['robin', 12, 1.1]], [['coal', 56, 0.22], ['copter', 18, 0.6]], [['santa', 18, 0.85], ['naughty', 30, 0.4]], [['yeti', 4, 5], ['santa', 10, 1.5], ['coal', 30, 0.4], ['robin', 8, 1.6]]],
     say: { 1: ['brrrnard', "They're coming from both sides."], 6: ['yeti', "Now THIS is weather!"], 14: ['yeti', "Whole family's here! Say hi to Grandma!"] },
     intro: [
@@ -187,7 +188,7 @@ const LEVELS = [
       ['brrrnard', "Don't get used to it."],
       ['bowregard', "Checked your arrows? Snowballs? Heavy candy? Then let's go knock on that door."] ] },
 
-  { name: 'Krampus’s Castle', tag: 'Get the list. Check it twice.', wide: 2, reach: 0.5, money: 300, grow: 0.17, bossMul: 1.3, song: 'rest', art: 'l10', ranks: [5, 10], embers: true,
+  { name: 'Krampus’s Castle', tag: 'Get the list. Check it twice.', wide: 2, reach: 0.5, money: 500, grow: 0.17, late: .4, bossMul: 1.3, song: 'rest', art: 'l10', ranks: [5, 10], embers: true,
     waves: [
       [['naughty', 24, 0.55]], [['coal', 30, 0.38], ['copter', 8, 1]], [['santa', 10, 1.4], ['robin', 8, 1.4]], [['copter', 26, 0.45], ['naughty', 20, 0.5]], [['yeti', 2, 6], ['coal', 24, 0.4]],
       [['bigrobin', 1, 1], ['robin', 16, 0.8], ['naughty', 20, 0.5]], [['santa', 16, 0.95], ['coal', 24, 0.4]], [['bigburn', 1, 1], ['coal', 50, 0.25]], [['naughty', 50, 0.26], ['copter', 20, 0.55]], [['mega', 1, 1], ['copter', 30, 0.42], ['robin', 10, 1.2]],

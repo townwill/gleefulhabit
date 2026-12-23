@@ -1,10 +1,12 @@
-"""Packs out/spr/*, out/l1bg.png and out/masks into ../art3d/ (committed; build.py inlines them).
+"""Packs everything rendered into ../art3d/ (committed; build.py reads it).   python3 pack3d.py           all of it
+   python3 pack3d.py scenes    only maps, story pictures, portraits, thumbnails and the train (characters stay as they are)
 Each frame is trimmed: f[name] = [sheet x, y, w, h, left, top], left/top measured from the ground point under the character."""
-import json, math, os, glob, io
+import json, math, os, glob, io, sys
 import numpy as np
 from PIL import Image
-os.chdir(os.path.dirname(os.path.abspath(__file__))); A='../art3d'; os.makedirs(A,exist_ok=True); [os.remove(f) for f in glob.glob(A+'/*')]
-Q=80; meta={'px':120,'sheets':{},'occ':[]}
+os.chdir(os.path.dirname(os.path.abspath(__file__))); A='../art3d'; os.makedirs(A,exist_ok=True); ALL='scenes' not in sys.argv
+if ALL: [os.remove(f) for f in glob.glob(A+'/*')]
+Q=80; meta={'px':120,'sheets':{}} if ALL else json.load(open(A+'/meta.json')); meta.pop('occ',None)
 key=lambda f:[int(t) if t.isdigit() else t for t in __import__('re').split(r'(\d+)',os.path.basename(f)[:-4])]
 def box(a): ys,xs=np.where(a>10); return xs.min(),ys.min(),xs.max()+1,ys.max()+1
 def save(im,name,q=Q): im.save(f'{A}/{name}.webp','WEBP',quality=q,alpha_quality=85,method=6)
@@ -23,17 +25,19 @@ def group(name,files,icons):
     meta['sheets'][name]={'top':-F[os.path.basename(files[0])[:-4]][5],'f':F}
     for f,out in icons:
         im=ims[[os.path.basename(q)[:-4] for q in files].index(f)]; im=im.crop(box(np.asarray(im)[...,3])); im.thumbnail((190,190),Image.LANCZOS); save(im,'icon_'+out,84); meta.setdefault('icons',{})[out]=[im.width,im.height]
-for n in [f'{b}{r}' for b in('naughty','coal','robin','santa','copter') for r in range(3)]+['yeti','krampus']:
-    fs=sorted(glob.glob(f'out/spr/{n}/*.png'),key=key)
-    if fs: group(n,fs,[('s1',n)])
-for n in('elf','robot','frost','archer'):
-    fs=sorted(glob.glob(f'out/spr/{n}/*.png'),key=key)
-    if fs: group(n,fs,[(f'{l}_0_a1',f'{n}{l}') for l in range(4)])
-for n in('coin','present','snowball','pot'): group(n,[f'out/spr/{n}/0.png'],[('0',n)])
+if ALL:
+    for n in [f'{b}{r}' for b in('naughty','coal','robin','santa','copter') for r in range(3)]+['yeti','krampus']:
+        fs=sorted(glob.glob(f'out/spr/{n}/*.png'),key=key)
+        if fs: group(n,fs,[('s1',n)])
+    for n in('elf','robot','frost','archer'):
+        fs=sorted(glob.glob(f'out/spr/{n}/*.png'),key=key)
+        if fs: group(n,fs,[(f'{l}_0_a1',f'{n}{l}') for l in range(4)])
+    for n in('coin','present','snowball','pot'): group(n,[f'out/spr/{n}/0.png'],[('0',n)])
+group('train',['out/spr/train/0.png'],[])
 # backgrounds + things characters can walk behind
 def level(src,masks,name,key_):
     bg=Image.open(src).convert('RGB'); save(bg,'bg_'+name,86); B=np.asarray(bg); cells=[]
-    for i,gx,gy,t in json.load(open(masks+'/list.json')):
+    for i,gx,gy,t in (json.load(open(masks+'/list.json')) if os.path.exists(masks+'/list.json') else print('NO MASKS',name) or []):
         if gy<.5: continue
         a=np.asarray(Image.open(f'{masks}/{i}.png'))[...,3]
         if a.max()<20: continue
@@ -43,9 +47,17 @@ def level(src,masks,name,key_):
     for im,dx,dy,by in cells:
         if x+im.width>W: x=0; y+=rh+2; rh=0
         P.append((im,x,y,dx,dy,by)); x+=im.width+2; rh=max(rh,im.height)
-    S=Image.new('RGBA',(W,y+rh)); meta[key_]=[]
+    S=Image.new('RGBA',(W,max(2,y+rh))); meta[key_]=[]
     for im,x,y,dx,dy,by in P: S.paste(im,(x,y)); meta[key_].append([x,y,im.width,im.height,dx,dy,by])
     save(S,'occ_'+name,84)
-level('out/l1bg.png','out/masks','workshop','occ'); level('out/l2bg.png','out/masks2','lake','occ_lake')
+ARTS=['workshop','lake']+[f'l{n}' for n in range(3,11)]; maps={}
+for n,art in enumerate(ARTS,1):
+    level(f'out/l{n}bg.png','out/masks'+(str(n) if n>1 else ''),art,'occ_'+art)
+    im=Image.open(f'out/l{n}bg.png').convert('RGB'); save(im.resize((300,round(300*im.height/im.width)),Image.LANCZOS),'th_'+art,80)
+    if n>2: maps[art]=json.load(open(f'out/map{n}.json'))
+    save(Image.open(f'out/story/s{n}.png').convert('RGB'),'story_'+art,82)
+for k in('end','title'): save(Image.open(f'out/story/{k}.png').convert('RGB'),'story_'+k,82)
+for f in glob.glob('out/story/p_*.png'): im=Image.open(f).convert('RGBA'); save(im.crop(box(np.asarray(im)[...,3])),os.path.basename(f)[:-4],84)
+json.dump(maps,open(A+'/maps.json','w'),separators=(',',':'))
 json.dump(meta,open(f'{A}/meta.json','w'),separators=(',',':'))
 print({f:os.path.getsize(f'{A}/{f}')//1024 for f in sorted(os.listdir(A))}, sum(os.path.getsize(f'{A}/{f}') for f in os.listdir(A))//1024,'KB')

@@ -1,17 +1,14 @@
-# Story mode: first draft (for later)
-Will asked for a story about the elves that carries through 10 levels (Dec 21, 2026). Everything below is Claude's draft; Will hasn't approved any of it.
+# Story mode (built Dec 23, 2026)
+All ten levels, every line of dialogue and every shouted line live in `levels.js`. **The plot and the words are Claude's first draft. Will asked for a story about the elves over 10 levels but has not approved any of this text.** Character names are his picks.
 
-Crew: Mouthy, Elf Robot 5000, Brrrnard, Bowregard. Bad elves: Selfish, Burnie, Robin Presents, Elf Robot 5001 (the Elfcopter), Not Santa. Bosses: yeti with an elf rider, Krampus.
-
-1. Santa's Workshop: the naughty list goes missing, and some of the workshop's own elves come back mean.
-2. Frozen Lake: they chase the crew across the ice. Brrrnard, who lives there, joins up.
-3. Candy Cane Forest: Bowregard has been guarding it alone. The crew is complete.
-4. Reindeer Stables: Robin Presents is after the sleigh.
-5. Train Yard: the presents are leaving by train. Boss: the yeti and his rider.
-6. Coal Mine: where bad elves are made. Burnie used to be Bowregard's best friend.
-7. Toy Factory: Elf Robot 5001 against 5000, who finds out he has a copy.
-8. The North Pole Mall: hundreds of Santas, and one is three elves in a suit.
-9. The Blizzard: lights out, the crew is split up, Mouthy finally stops talking.
-10. Krampus's Castle: Krampus wrote himself onto the list first. Beat him, and the bad elves get a second chance.
-
-Baddie ranks (idea, not approved): plain in waves 1-5, armored in 6-10 (pots, baking-tray shields), golden in 11-15 (faster, drop more coins).
+Krampus steals the Nice List and crosses names off. Whoever is crossed off turns naughty (that is how Mouthy's friend became Badmouthy).
+1. Santa's Workshop: the list is gone, old friends turn up mean.
+2. Frozen Lake: Brrrnard joins (unlocks him).
+3. Candy Cane Forest: Bowregard joins (unlocks him); his best friend was Burnie. Two roads. Boss: Mega Badmouthy.
+4. Reindeer Stables: Robin Presents steals from everybody. Boss: Robin the Magnificent.
+5. Train Yard: a train runs over baddies on the track. Boss: two yetis.
+6. Coal Mine: baddies are safe inside the tunnel. Boss: Big Burnie, who starts to remember.
+7. Toy Factory: conveyor belts. Elf Robot 5000 meets 5001. Boss: 5001.2.
+8. North Pole Mall: three doors. Boss: Really Not Santa.
+9. The Blizzard: gusts shorten everyone's reach, two roads from both sides. Mouthy goes quiet; Brrrnard tells a joke.
+10. Krampus's Castle: Krampus himself was crossed off as a child and nobody checked twice. Mouthy writes him back on, and everybody gets a second chance.
