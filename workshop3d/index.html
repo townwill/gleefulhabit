@@ -130,7 +130,8 @@ img.sp{object-fit:contain;display:block;flex:none}
 #scene .who.l{left:38px}#scene .who.r{right:38px}#scene .who.hop{animation:hop .28s ease-out}@keyframes hop{0%{transform:translateY(16px) scale(.97)}60%{transform:translateY(-5px) scale(1.01)}100%{transform:none}}
 #scene .box{position:absolute;left:46px;right:46px;bottom:14px;min-height:96px;padding:12px 56px 12px 18px;z-index:2;text-align:left;background:rgba(18,28,24,.94)}
 #scene .nm{font-size:15px;font-weight:900;margin-bottom:2px}#scene .tx{font-size:19px;line-height:1.28;font-weight:700;color:#fff}#scene .go{position:absolute;right:16px;bottom:12px;font-size:20px;color:var(--gold)}
-#skip{position:absolute;right:46px;top:12px;z-index:3;height:44px;padding:0 16px;background:rgba(22,34,28,.85);border:2px solid var(--edge);border-radius:12px;font-weight:800;font-size:15px}
+#film{background:#000;z-index:12}#film video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#filmMsg{position:relative;font-weight:800;font-size:18px;color:#fff;text-shadow:0 2px 6px #000}#tFilm{position:absolute;right:46px;top:26px;height:46px;padding:0 16px;font-weight:800;font-size:15px;background:rgba(22,34,28,.85);border:2px solid var(--edge);border-radius:12px}
+#skip,#fSkip{position:absolute;right:46px;top:12px;z-index:3;height:44px;padding:0 16px;background:rgba(22,34,28,.85);border:2px solid var(--edge);border-radius:12px;font-weight:800;font-size:15px}
 #load{z-index:15;background:#10202c;flex-direction:column;gap:14px;font-size:18px;font-weight:800}#load .bar{width:260px;height:12px;border-radius:8px;background:#0a141c;overflow:hidden}#load .bar i{display:block;height:100%;width:0;background:var(--gold)}
 #shout{position:absolute;left:52%;bottom:12px;transform:translateX(-50%);display:none;align-items:center;gap:8px;width:max-content;max-width:352px;padding:5px 14px 5px 6px;z-index:4;pointer-events:none;background:rgba(18,28,24,.9)}#shout img{width:46px;height:46px;object-fit:contain}#shout b{display:block;font-size:12px;line-height:1.1}#shout span{font-size:15px;font-weight:700;line-height:1.2}
 .stars{display:flex;gap:3px;font-size:20px;line-height:1;color:#3c5a46}.stars .on{color:var(--gold)}
@@ -169,7 +170,7 @@ img.sp{object-fit:contain;display:block;flex:none}
 <div id="banner" class="panel"></div>
 <div id="lab" class="panel"><div class="hd"><div class="tabs"><button data-t="towers">Towers</button><button data-t="baddies">Baddies</button><button data-t="tools">Tools</button></div><button id="labX" aria-label="Close">✕</button></div><div id="labRows"></div></div>
 <div id="shout" class="panel"><img alt=""><div><b></b><span></span></div></div>
-<div id="title" class="over"><img id="tPic" alt=""><h1>WORKSHOP<br><b>DEFENSE</b></h1><div class="in"><button class="big" id="tPlay">Play the story</button><button class="big alt" id="tMap">Levels</button><button class="big alt" id="tWho" aria-label="Change player"></button><div class="tog"><button class="tMusic" aria-pressed="true">Music</button><button class="tSfx" aria-pressed="true">Sound</button></div></div></div>
+<div id="title" class="over"><img id="tPic" alt=""><h1>WORKSHOP<br><b>DEFENSE</b></h1><button id="tFilm">▶ Watch the movie</button><div class="in"><button class="big" id="tPlay">Play the story</button><button class="big alt" id="tMap">Levels</button><button class="big alt" id="tWho" aria-label="Change player"></button><div class="tog"><button class="tMusic" aria-pressed="true">Music</button><button class="tSfx" aria-pressed="true">Sound</button></div></div></div>
 <div id="levels" class="over" style="display:none"><img class="mbg" alt=""><div class="card panel" style="padding:12px 14px;gap:10px;width:770px">
 <div class="topbar"><button class="big alt" id="toTitle">Back</button><h1>THE NICE LIST</h1><div class="starBank"><button class="big alt" id="openAll" style="display:none"></button><span id="bank"></span><button class="big alt" id="openUp">Upgrades</button></div></div>
 <div id="lvlList"></div>
@@ -207,6 +208,7 @@ img.sp{object-fit:contain;display:block;flex:none}
 <h1 id="endT"></h1><div class="stars endStars" id="endStars"></div><p id="endP"></p><p id="endU" style="color:var(--gold);font-weight:700"></p>
 <div class="btns"><button class="big" id="nextLvl">Next level</button><button class="big alt" id="again">Play again</button><button class="big alt" id="toLevels">Levels</button></div>
 </div></div>
+<div id="film" class="over" style="display:none"><video playsinline webkit-playsinline preload="none" disablepictureinpicture></video><div id="filmMsg"></div><button id="fSkip">Skip</button></div>
 <div id="scene" class="over" style="display:none"><img class="bg" alt=""><img class="who" alt=""><div class="box panel"><div class="nm"></div><div class="tx"></div><div class="go">▶</div></div><button id="skip">Skip</button></div>
 <div id="load" class="over" style="display:none"><span id="loadT">Packing snowballs...</span><div class="bar"><i id="loadB"></i></div></div>
 </div>
@@ -636,7 +638,7 @@ let roster = (get('wd3-players') || FAMILY).filter(p => p && /^[a-z0-9-]{1,40}$/
 const who = id => roster.find(p => p.id === id), saveRoster = () => put('wd3-players', JSON.stringify(roster));
 function cleanP(o) { // anything read from storage or online goes through here
   o = o && typeof o === 'object' ? o : {}; const pick = (src, ok) => { const q = {}; for (const k of Object.keys(src || {}).sort()) if (src[k] && ok(k)) q[k] = 1; return q; };
-  return { stars: LEVELS.map((L, i) => Math.max(0, Math.min(3, Math.floor(+(o.stars || [])[i]) || 0))), chal: pick(o.chal, k => /^\d$/.test(k.split('-')[0]) && CH.some(c => c.id === k.slice(2))), ups: pick(o.ups, k => UPG.some(u => u.id === k)), upsT: Math.max(0, +o.upsT || 0), seen: pick(o.seen, k => /^[io]\d$/.test(k)) };
+  return { stars: LEVELS.map((L, i) => Math.max(0, Math.min(3, Math.floor(+(o.stars || [])[i]) || 0))), chal: pick(o.chal, k => /^\d$/.test(k.split('-')[0]) && CH.some(c => c.id === k.slice(2))), ups: pick(o.ups, k => UPG.some(u => u.id === k)), upsT: Math.max(0, +o.upsT || 0), seen: pick(o.seen, k => /^([io]\d|f0)$/.test(k)) };
 }
 const sameP = (a, b) => JSON.stringify(a) === JSON.stringify(b), emptyP = p => sameP({ ...p, upsT: 0 }, cleanP()), starsP = p => p.stars.reduce((a, b) => a + b, 0) + Object.keys(p.chal).length;
 const readP = id => cleanP(get('wd3-p-' + id)), writeP = (id, p) => put('wd3-p-' + id, JSON.stringify(p));
@@ -899,7 +901,7 @@ async function fetchAll(jobs, label) { // shows a progress bar only when it take
   catch (e) { clearTimeout(slow); $('load').style.display = 'flex'; $('loadT').textContent = "Couldn't load. Check your connection, then tap to try again."; await new Promise(ok => $('load').addEventListener('click', ok, { once: true })); return false; }
   finally { clearTimeout(slow); $('load').style.display = 'none'; }
 }
-const SCREENS = ['title', 'levels', 'end', 'pauseMenu', 'detail', 'upgrades', 'move', 'who', 'scene'];
+const SCREENS = ['title', 'levels', 'end', 'pauseMenu', 'detail', 'upgrades', 'move', 'who', 'scene', 'film'];
 const MENUS = ['title', 'levels', 'detail', 'upgrades', 'move', 'who']; // these sit on the title picture, with the game's own buttons put away
 const only = id => { SCREENS.forEach(k => $(k).style.display = k === id ? 'flex' : 'none'); document.body.classList.toggle('menu', MENUS.includes(id)); if (MENUS.includes(id) && !only.bg) { only.bg = 1; document.querySelectorAll('.mbg').forEach(i => i.src = IMG.story_title); } };
 async function startLevel(i, mode = null) {
@@ -914,7 +916,25 @@ async function startLevel(i, mode = null) {
 }
 function floatRoads() { for (const r of routes) S.fx.push({ k: 'ring', x: Math.max(60, Math.min(W - 60, r.segs[0].a[0])), y: Math.max(40, r.segs[0].a[1]), r: 46, t: 0, life: 1.4, col: '#ff7b7b' }); }
 // play a level the story way: its opening scene the first time, then the level
-function goLevel(i) { if (seen['i' + i]) return startLevel(i); playScene(i, 'intro', () => { seen['i' + i] = 1; save(); startLevel(i); }); }
+function goLevel(i) { if (i === 0 && FILM && !seen.f0) return playFilm(() => goLevel(0)); if (seen['i' + i]) return startLevel(i); playScene(i, 'intro', () => { seen['i' + i] = 1; save(); startLevel(i); }); }
+// ---------- the intro movie: plays once per player before level 1, and from the title screen ----------
+const FILM = 'art/intro.41edc3c4.mp4', FM = {}; // no movie in a Claude preview
+function playFilm(done) { // must run right inside the tap, or iPhones won't allow the sound
+  const v = $('film').querySelector('video'); if (S) S.started = false; musicStop(); Object.assign(FM, { on: true, ran: false, done });
+  $('filmMsg').textContent = 'Loading the movie...'; only('film'); if (!v.getAttribute('src')) v.src = FILM; try { v.currentTime = 0; } catch (e) {}
+  v.muted = !snd.music && !snd.sfx; clearTimeout(FM.t); FM.t = setTimeout(() => { if (FM.on && !FM.ran) filmEnd(); }, 15000); // slow connection: on with the game
+  const p = v.play(); if (p) p.catch(e => { if (!FM.on || FM.ran) return; if (e.name === 'NotAllowedError') { clearTimeout(FM.t); $('filmMsg').textContent = 'Tap to play'; } else if (e.name !== 'AbortError') filmEnd(); });
+}
+function filmEnd(watched) { // skipping counts as watched; a movie that never loaded gets another chance next time
+  if (!FM.on) return; const v = $('film').querySelector('video'), failed = !FM.ran && !watched; FM.on = false; clearTimeout(FM.t); v.pause(); if (failed) v.removeAttribute('src');
+  const had = seen.f0; if (!failed) { seen.f0 = 1; if (!had) save(); } else seen.f0 = 1; const go = FM.done; go(); if (failed && !had) delete seen.f0;
+}
+{ const v = $('film').querySelector('video');
+  v.addEventListener('playing', () => { FM.ran = true; clearTimeout(FM.t); $('filmMsg').textContent = ''; });
+  v.addEventListener('waiting', () => { if (FM.on) $('filmMsg').textContent = 'Loading...'; }); v.addEventListener('ended', () => filmEnd(true)); v.addEventListener('error', () => { if (v.getAttribute('src')) filmEnd(FM.ran); });
+  $('film').addEventListener('click', e => { if (e.target.id === 'fSkip') return filmEnd(true); if (FM.on && v.paused) v.play().catch(() => {}); });
+  document.addEventListener('visibilitychange', () => { if (!FM.on) return; if (document.hidden) v.pause(); else v.play().catch(() => { $('filmMsg').textContent = 'Tap to play'; }); }); }
+$('tFilm').style.display = FILM ? '' : 'none'; $('tFilm').addEventListener('click', () => { audioInit(); playFilm(showTitle); });
 // ---------- talking scenes ----------
 const SC = {};
 async function playScene(i, part, done) {
@@ -1614,7 +1634,7 @@ function loop(now) {
 }
 
 /* ---------- version + update check (GitHub Pages) ---------- */
-const APP_VERSION = '2026-12-23.1056';
+const APP_VERSION = '2026-12-23.1310';
 {let updateShown=false;const onPages=/github\.io$|townwill\.com$/.test(location.hostname);
  const note=(t,btn)=>{const b=document.createElement(btn?'button':'div');b.textContent=t;b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translateX(-50%);z-index:200;background:#ffd34d;color:#14161a;border:2px solid #0e1712;padding:10px 16px;font:800 14px 'Nunito',system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.4)";document.body.appendChild(b);return b;};
  async function checkForUpdate(){if(updateShown||!onPages)return;
@@ -1626,7 +1646,7 @@ const APP_VERSION = '2026-12-23.1056';
  if(lastV&&lastV!==APP_VERSION){const t=note('Updated to version '+APP_VERSION);setTimeout(()=>t.remove(),3000);}
  if(location.search.includes('v='))history.replaceState(null,'',location.pathname);checkForUpdate();}
 requestAnimationFrame(loop);
-window.__wd = { LEVELS, TW, ORDER, JOIN, readCode, saveCode, MASTER, masterCost, playScene, goLevel, sheetsFor, cloud, mergeP, cleanP, readP, showWho, get me() { return me; }, routes: () => routes, TUNE, LAB, towerUnder, get S() { return S; }, update, spawn, draw, startLevel, startWave, blocked: () => blocked }; // test hooks
+window.__wd = { LEVELS, TW, ORDER, JOIN, readCode, saveCode, MASTER, masterCost, playScene, playFilm, goLevel, sheetsFor, cloud, mergeP, cleanP, readP, showWho, get me() { return me; }, routes: () => routes, TUNE, LAB, towerUnder, get S() { return S; }, update, spawn, draw, startLevel, startWave, blocked: () => blocked }; // test hooks
 if (document.fonts) document.fonts.load(FONT).catch(() => {});
 }
 </script>
