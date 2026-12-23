@@ -35,11 +35,11 @@ img.sp{object-fit:contain;display:block;flex:none}
 </head>
 <body>
 <style>
-#hud{position:absolute;left:46px;top:3px;height:30px;display:flex;align-items:center;gap:12px;padding:0 10px;background:rgba(22,34,28,.72);pointer-events:none}
+#hud{position:absolute;left:46px;top:calc(var(--ht, 3px) + env(safe-area-inset-top, 0px) / var(--s, 1));height:30px;display:flex;align-items:center;gap:12px;padding:0 10px;background:rgba(22,34,28,.72);pointer-events:none}
 #hud .s{display:flex;align-items:center;gap:5px;font-size:16px}
 #wave{font-size:13px;color:var(--soft)}
 #wbar{width:44px;height:6px;background:var(--edge)}#wfill{height:6px;background:var(--gold);width:0}
-#ctl{position:absolute;right:46px;top:8px;display:flex;gap:6px}
+#ctl{position:absolute;right:46px;top:calc(8px + env(safe-area-inset-top, 0px) / var(--s, 1));display:flex;gap:6px}
 #ctl button{width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--gold)}
 #next{position:absolute;left:46px;bottom:10px;height:50px;display:flex;align-items:center;gap:10px;padding:0 12px 0 10px}
 #next .t{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
@@ -591,8 +591,8 @@ document.querySelectorAll('.tMusic').forEach(b => b.addEventListener('click', ()
 document.querySelectorAll('.tSfx').forEach(b => b.addEventListener('click', () => { audioInit(); snd.sfx = !snd.sfx; save(); syncTog(); applySound(); sfx('build'); }));
 syncTog();
 
-function fit() { SH = Math.round(Math.max(H, Math.min(TALL, innerHeight / innerWidth * W))); VY = (SH - H) / 2; $('stage').style.height = cv.style.height = SH + 'px';
-  const s = Math.min(innerWidth / W, innerHeight / SH); $('stage').style.transform = `translate(-50%,-50%) scale(${s})`;
+function fit() { SH = Math.round(Math.max(H, Math.min(TALL, innerHeight / innerWidth * W))); VY = (SH - H) / 2; $('stage').style.height = cv.style.height = SH + 'px'; $('stage').style.setProperty('--ht', VY > 20 ? '14px' : '3px');
+  const s = Math.min(innerWidth / W, innerHeight / SH); $('stage').style.setProperty('--s', s); $('stage').style.transform = `translate(-50%,-50%) scale(${s})`;
   const k = Math.min(3, Math.max(1, dpr * s)); cv.width = Math.round(W * k); cv.height = Math.round(SH * k); g.setTransform(cv.width / W, 0, 0, cv.height / SH, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; }
 addEventListener('resize', fit); fit();
 

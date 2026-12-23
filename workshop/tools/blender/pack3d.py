@@ -51,13 +51,17 @@ def level(src,masks,name,key_):
     S=Image.new('RGBA',(W,max(2,y+rh))); meta[key_]=[]
     for im,x,y,dx,dy,by in P: S.paste(im,(x,y)); meta[key_].append([x,y,im.width,im.height,dx,dy,by])
     save(S,'occ_'+name,84)
+def story(f,n):
+    im=Image.open(f'out/story/{f}.png').convert('RGB')
+    if im.width==1688: save(im,n,82)
+    else: print('draft, keeping the old',n)
 meta['occS']=2.5; ARTS=['workshop','lake']+[f'l{n}' for n in range(3,11)]; maps={}
 for n,art in enumerate(ARTS,1):
     level(f'out/l{n}tall.png','out/masks'+(str(n) if n>1 else ''),art,'occ_'+art)
     im=Image.open(f'out/l{n}tall.png').convert('RGB').crop((0,315,2110,1290)); save(im.resize((300,round(300*im.height/im.width)),Image.LANCZOS),'th_'+art,80)
     if n>2: maps[art]=json.load(open(f'out/map{n}.json'))
-    save(Image.open(f'out/story/s{n}.png').convert('RGB'),'story_'+art,82)
-for k in('end','title'): save(Image.open(f'out/story/{k}.png').convert('RGB'),'story_'+k,82)
+    story(f's{n}','story_'+art)
+for k in('end','title'): story(k,'story_'+k)
 for f in glob.glob('out/story/p_*.png'): im=Image.open(f).convert('RGBA'); save(im.crop(box(np.asarray(im)[...,3])),os.path.basename(f)[:-4],84)
 json.dump(maps,open(A+'/maps.json','w'),separators=(',',':'))
 json.dump(meta,open(f'{A}/meta.json','w'),separators=(',',':'))
