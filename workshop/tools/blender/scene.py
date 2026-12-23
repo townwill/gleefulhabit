@@ -46,7 +46,7 @@ while gy<6.7:
     while gx<14:
         w=random.uniform(.12,.22); cx=gx+w/2; cy=gy+random.uniform(-.012,.012)
         if dpath(cx,cy)<.43:
-            o=bpy.data.objects.new('c',random.choice(meshes)); bpy.context.scene.collection.objects.link(o); o.location=G(cx,cy,-.075+random.uniform(-.012,.012)); o.scale=(w*.95,.135*K*.95,.11); o.rotation_euler=(random.uniform(-.06,.06),random.uniform(-.06,.06),random.uniform(-.08,.08))
+            o=bpy.data.objects.new('cobble',random.choice(meshes)); bpy.context.scene.collection.objects.link(o); o.location=G(cx,cy,-.075+random.uniform(-.012,.012)); o.scale=(w*.95,.135*K*.95,.11); o.rotation_euler=(random.uniform(-.06,.06),random.uniform(-.06,.06),random.uniform(-.08,.08))
         gx+=w+.012
     gy+=.142
 # pond ice
