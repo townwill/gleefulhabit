@@ -1,9 +1,11 @@
 // The 10 story levels and every line of dialogue. build.py puts this file into the game; blender/maps3d.py makes the maps for levels 3-10.
 // STORY TEXT IS CLAUDE'S FIRST DRAFT (Dec 23, 2026). Will hasn't approved it: change any line here, then run build.py.
-// late: extra baddie health that builds toward the last waves.
+// tough: extra baddie health for each wave, found by a bot that plays the level until baddies get about half way in wave 1 and nearly all the way at the end
+// pay: share of the usual coins. (blender/README.md, "Balance"). Change a wave and its number needs finding again.
 // waves: [who, how many, seconds between them]. ranks: first armored wave, first golden wave. say: a line shouted at the start of a wave.
 const LEVELS = [
   { name: "Santa's Workshop", tag: 'The Nice List is gone', money: 120, grow: 0.13, bossMul: 1, song: 'jingle', art: 'workshop',
+    tough: [0.8, 1.15, 0.8, 0.8, 0.73, 1.07, 1.04, 0.87, 1.12, 1.61, 1.26, 1.68, 2.19, 2.34, 3],
     paths: [[[-1.6,1],[5,1],[5,5],[9,5],[9,2],[12,2],[12,6],[14.1,6]]],
     blocked: [[8,0],[9,0],[10,1],[15,1],[0,2],[1,2],[4,2],[7,2],[15,2],[0,3],[1,3],[14,3],[15,3],[0,4],[1,4],[2,4],[3,4],[6,4],[8,4],[11,4],[13,4],[14,4],[15,4],[1,5],[2,5],[3,5],[13,5],[14,5],[15,5],[0,6],[1,6],[2,6],[3,6],[10,6],[13,6],[14,6],[15,6],[7,7],[10,7],[11,7],[12,7]],
     waves: [
@@ -27,6 +29,7 @@ const LEVELS = [
       ['robot', "Tracks lead across Frozen Lake. Warning: I am a robot. I sink."] ] },
 
   { name: 'Frozen Lake', tag: 'A wide road and slippery ice', wide: 2, reach: 0.5, money: 140, grow: 0.15, bossMul: 1.3, song: 'deck', art: 'lake',
+    tough: [1.15, 1.15, 0.8, 0.8, 0.96, 0.7, 1.2, 0.99, 1.22, 2.54, 1.54, 1.74, 3.3, 2.28, 3],
     paths: [[[-1.6,1.5],[4.5,1.5],[4.5,5.5],[9.5,5.5],[9.5,1.5],[13.4,1.5]]],
     ice: [[6,5],[7,5],[8,5],[6,6],[7,6],[8,6]],
     blocked: [[0,3],[0,4],[0,5],[0,6],[0,7],[1,4],[1,6],[1,7],[2,3],[2,5],[2,7],[3,7],[5,5],[5,6],[5,7],[6,0],[6,5],[6,6],[6,7],[7,5],[7,6],[7,7],[8,0],[8,1],[8,5],[8,6],[8,7],[9,0],[9,5],[9,6],[9,7],[11,3],[11,6],[12,0],[12,7],[13,0],[13,1],[13,2],[13,5],[13,7],[14,0],[14,1],[14,2],[14,3],[14,7],[15,0],[15,1],[15,2],[15,3],[15,4],[15,6],[15,7]],
@@ -50,7 +53,8 @@ const LEVELS = [
       ['brrrnard', "...That one was all right."],
       ['robot', "New clue. A trail of ink. It goes into Candy Cane Forest."] ] },
 
-  { name: 'Candy Cane Forest', tag: 'Two roads become one', money: 200, grow: 0.13, late: .4, bossMul: 1, song: 'wish', art: 'l3', ranks: [5, 9],
+  { name: 'Candy Cane Forest', tag: 'Two roads become one', money: 200, grow: 0.13, bossMul: 1, song: 'wish', art: 'l3', ranks: [5, 9],
+    tough: [0.8, 0.8, 0.8, 0.8, 1.55, 1.35, 1.36, 1.64, 3.3, 1.75, 3.3, 2.09],
     waves: [
       [['naughty', 12, 1]], [['naughty', 12, 0.8], ['coal', 8, 0.8]], [['copter', 6, 1.3], ['naughty', 14, 0.8]], [['santa', 4, 2.6], ['coal', 12, 0.6]],
       [['naughty', 18, 0.6], ['robin', 3, 2.5]], [['copter', 12, 0.8], ['coal', 14, 0.55]], [['santa', 6, 2.1], ['naughty', 18, 0.6]], [['yeti', 1, 1], ['coal', 18, 0.5], ['copter', 8, 1]],
@@ -70,7 +74,8 @@ const LEVELS = [
       ['brrrnard', "No."],
       ['robot', "Alert. Somebody is at the Reindeer Stables. Somebody in tights."] ] },
 
-  { name: 'Reindeer Stables', tag: 'Robin wants every present', wide: 2, reach: 0.5, money: 220, grow: 0.14, late: .5, bossMul: 1, song: 'king', art: 'l4', ranks: [5, 9],
+  { name: 'Reindeer Stables', tag: 'Robin wants every present', wide: 2, reach: 0.5, money: 220, grow: 0.14, bossMul: 1, song: 'king', art: 'l4', ranks: [5, 9],
+    tough: [1.15, 1.15, 1.15, 0.99, 1.07, 1.96, 2.14, 1.59, 1.51, 2.66, 2.09, 2.13],
     waves: [
       [['robin', 4, 2.2], ['naughty', 8, 1]], [['robin', 6, 1.7], ['coal', 8, 0.8]], [['naughty', 18, 0.65], ['robin', 4, 2]], [['copter', 10, 0.9], ['robin', 5, 1.8]],
       [['santa', 5, 2.2], ['robin', 6, 1.6]], [['coal', 24, 0.42], ['robin', 6, 1.6]], [['robin', 14, 0.95]], [['yeti', 1, 1], ['robin', 8, 1.4], ['naughty', 14, 0.7]],
@@ -89,7 +94,8 @@ const LEVELS = [
       ['robin', "...I have said too much. Farewell!"],
       ['robot', "To the Train Yard. I like trains. They are my cousins."] ] },
 
-  { name: 'Train Yard', tag: 'Look both ways: the train squashes baddies', money: 250, grow: 0.15, late: .8, bossMul: 1.2, song: 'joy', art: 'l5', ranks: [5, 9],
+  { name: 'Train Yard', tag: 'Look both ways: the train squashes baddies', money: 250, grow: 0.15, bossMul: 1.2, song: 'joy', art: 'l5', ranks: [5, 9],
+    tough: [1.15, 1.15, 1.15, 0.95, 1.74, 1.28, 1.67, 1.8, 1.73, 3.91, 2.1, 2.89],
     waves: [
       [['naughty', 14, 0.8]], [['coal', 16, 0.6], ['naughty', 8, 0.9]], [['santa', 5, 2.2], ['naughty', 12, 0.7]], [['copter', 12, 0.8], ['coal', 12, 0.6]],
       [['robin', 6, 1.6], ['naughty', 20, 0.55]], [['santa', 8, 1.7], ['coal', 16, 0.5]], [['copter', 16, 0.65], ['robin', 6, 1.6]], [['yeti', 1, 1], ['naughty', 26, 0.45]],
@@ -108,7 +114,8 @@ const LEVELS = [
       ['robot', "Cargo log: forty boxes of coal. From the Coal Mine. To: Krampus's Castle."],
       ['bowregard', "The Coal Mine. That's where they took Burnie."] ] },
 
-  { name: 'Coal Mine', tag: 'You can’t hit what’s in the tunnel', money: 380, grow: 0.15, late: .9, bossMul: 1.2, song: 'three', art: 'l6', ranks: [5, 10],
+  { name: 'Coal Mine', tag: 'You can’t hit what’s in the tunnel', money: 380, grow: 0.15, bossMul: 1.2, song: 'three', art: 'l6', ranks: [5, 10],
+    tough: [1.15, 1.15, 1.15, 1.15, 1.71, 2.49, 1.78, 3.32, 1.89, 2.32, 1.87, 4.18, 2.38],
     waves: [
       [['coal', 16, 0.75]], [['coal', 14, 0.6], ['naughty', 10, 0.8]], [['coal', 26, 0.42]], [['santa', 6, 2], ['coal', 14, 0.55]], [['copter', 14, 0.75], ['coal', 18, 0.45]],
       [['robin', 7, 1.5], ['coal', 22, 0.42]], [['santa', 9, 1.6], ['naughty', 20, 0.5]], [['coal', 40, 0.28]], [['yeti', 1, 1], ['copter', 16, 0.65], ['coal', 18, 0.45]], [['santa', 11, 1.3], ['coal', 24, 0.4]],
@@ -127,7 +134,8 @@ const LEVELS = [
       ['burnie', "Huh. I remember that. I'm still on the list, Bo. But I'll tell you this: Krampus is building something at the Toy Factory."],
       ['robot', "The Toy Factory is where I was born. I have a bad feeling. I did not know I had those."] ] },
 
-  { name: 'Toy Factory', tag: 'Some belts go fast. Some go backward.', wide: 2, reach: 0.5, money: 400, grow: 0.16, late: .6, bossMul: 1.2, song: 'jingle', art: 'l7', ranks: [5, 10],
+  { name: 'Toy Factory', tag: 'Some belts go fast. Some go backward.', wide: 2, reach: 0.5, money: 400, grow: 0.16, bossMul: 1.2, song: 'jingle', art: 'l7', ranks: [5, 10],
+    tough: [0.8, 1.15, 1.15, 1.15, 0.85, 2.23, 1.43, 3.6, 1.51, 2.52, 1.34, 3.96, 1.09],
     waves: [
       [['copter', 10, 1]], [['naughty', 20, 0.6], ['copter', 6, 1.2]], [['coal', 22, 0.45], ['copter', 8, 1]], [['santa', 7, 1.8], ['naughty', 14, 0.65]], [['copter', 20, 0.6]],
       [['robin', 8, 1.4], ['coal', 24, 0.4]], [['santa', 10, 1.4], ['copter', 12, 0.8]], [['naughty', 40, 0.32]], [['yeti', 1, 1], ['copter', 20, 0.55], ['robin', 6, 1.6]], [['santa', 13, 1.15], ['coal', 22, 0.4]],
@@ -148,7 +156,8 @@ const LEVELS = [
       ['robot', "It is all right. I will save you a charging spot, little brother."],
       ['mouthy', "I'm not crying, YOU'RE crying! Okay, he says Krampus sent a fake Santa to the North Pole Mall. Let's go!"] ] },
 
-  { name: 'North Pole Mall', tag: 'Three doors, too many Santas', money: 380, grow: 0.16, late: 1.1, bossMul: 1.2, song: 'king', art: 'l8', ranks: [6, 11],
+  { name: 'North Pole Mall', tag: 'Three doors, too many Santas', money: 380, grow: 0.16, bossMul: 1.2, song: 'king', art: 'l8', ranks: [6, 11],
+    tough: [0.8, 0.98, 0.86, 0.88, 1.31, 3.1, 1.58, 2.97, 2.19, 3.07, 2.79, 4.4, 4.4, 3.39],
     waves: [
       [['santa', 4, 2.4], ['naughty', 9, 0.9]], [['naughty', 24, 0.5]], [['santa', 6, 1.9], ['coal', 12, 0.6]], [['copter', 15, 0.7], ['robin', 6, 1.6]], [['santa', 9, 1.5], ['naughty', 15, 0.6]],
       [['coal', 36, 0.32]], [['santa', 12, 1.2], ['copter', 12, 0.8]], [['robin', 12, 1.1], ['naughty', 24, 0.45]], [['yeti', 1, 1], ['santa', 9, 1.5], ['coal', 18, 0.45]], [['santa', 16, 1]],
@@ -168,7 +177,8 @@ const LEVELS = [
       ['mouthy', "...Can't hear myself TALK?"],
       ['brrrnard', "I'm starting to like this plan."] ] },
 
-  { name: 'The Blizzard', tag: 'When the wind howls, elves can’t see far', money: 700, grow: 0.11, late: .5, bossMul: 0.9, song: 'bells', art: 'l9', ranks: [5, 10], gust: true,
+  { name: 'The Blizzard', tag: 'When the wind howls, elves can’t see far', money: 700, grow: 0.11, bossMul: 0.9, song: 'bells', art: 'l9', ranks: [5, 10], gust: true,
+    tough: [1.15, 1.15, 1.15, 0.8, 1.49, 1.43, 0.94, 1.15, 3.6, 1.52, 1.87, 2.3, 3.62, 2.44],
     waves: [
       [['naughty', 18, 0.7]], [['coal', 24, 0.45]], [['santa', 8, 1.6], ['naughty', 14, 0.6]], [['copter', 12, 0.8], ['coal', 14, 0.55]], [['robin', 10, 1.2], ['santa', 6, 1.9]],
       [['yeti', 1, 1], ['naughty', 24, 0.45]], [['copter', 18, 0.6], ['robin', 8, 1.4]], [['santa', 14, 1.05], ['coal', 24, 0.4]], [['naughty', 48, 0.28]], [['yeti', 2, 6], ['copter', 20, 0.55]],
@@ -188,7 +198,8 @@ const LEVELS = [
       ['brrrnard', "Don't get used to it."],
       ['bowregard', "Checked your arrows? Snowballs? Heavy candy? Then let's go knock on that door."] ] },
 
-  { name: 'Krampus’s Castle', tag: 'Get the list. Check it twice.', wide: 2, reach: 0.5, money: 500, grow: 0.17, late: .4, bossMul: 1.3, song: 'rest', art: 'l10', ranks: [5, 10], embers: true,
+  { name: 'Krampus’s Castle', tag: 'Get the list. Check it twice.', wide: 2, reach: 0.5, money: 500, pay: .85, grow: 0.17, bossMul: 1.3, song: 'rest', art: 'l10', ranks: [5, 10], embers: true,
+    tough: [1.15, 1.15, 1.15, 1.15, 2.18, 1.3, 3.39, 2.73, 3.93, 1.35, 4, 4.4, 4.4, 4.4, 4],
     waves: [
       [['naughty', 24, 0.55]], [['coal', 30, 0.38], ['copter', 8, 1]], [['santa', 10, 1.4], ['robin', 8, 1.4]], [['copter', 26, 0.45], ['naughty', 20, 0.5]], [['yeti', 2, 6], ['coal', 24, 0.4]],
       [['bigrobin', 1, 1], ['robin', 16, 0.8], ['naughty', 20, 0.5]], [['santa', 16, 0.95], ['coal', 24, 0.4]], [['bigburn', 1, 1], ['coal', 50, 0.25]], [['naughty', 50, 0.26], ['copter', 20, 0.55]], [['mega', 1, 1], ['copter', 30, 0.42], ['robin', 10, 1.2]],
