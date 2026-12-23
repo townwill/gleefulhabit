@@ -218,7 +218,7 @@ const IMG = __IMAGES__;   // sheets and icons as data URIs
 const LABON = __LAB__; // balance panel and the 'open all levels' button
 const MAPS = __MAPS__;
 let SH = 390, VY = 0; // stage height (390 on a phone, up to 642 on tablets and computers) and how far down the 390-tall play area starts
-const W = 844, H = 390, TALL = 642, T = 48, OX = 38, OY = 2, COLS = 16, ROWS = 8;
+const W = 844, H = 390, TALL = ART.occS ? 642 : 390, T = 48, OX = 38, OY = 2, COLS = 16, ROWS = 8;
 const $ = id => document.getElementById(id);
 
 // ---------- sprites (Blender renders, see tools/blender/README.md) ----------
