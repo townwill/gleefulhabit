@@ -137,3 +137,28 @@ fresh('2027-01-05T22:00:00'); S.days['2026-12-10'] = { workout:null, windDown:{ 
 ok('an early night from before the goals started doesn\'t count', !ms('s_lights').done);
 gBook('done');
 ok('first book finished in 2027 is a starter pack', ms('s_book1').done && ms('s_book').done);
+
+// ---- flexibility: stretching, yoga, toe-touch ----
+fresh('2027-01-06T21:00:00'); // Wednesday
+ok('Stretch is a wind-down option', WIND_WHAT.indexOf('Stretch') >= 0);
+ok('no stretching yet: no stretch wins', !ms('s_stretch').done && stretchWeek('2027-01-04') === 0);
+gStretch();
+ok('the quick "Stretched today" tap counts and earns the first stretch pack', stretchedOn('2027-01-06') && ms('s_stretch').done);
+logWind('2027-01-05', { what:['Reading', 'Stretch'], len:'20m', lights:'10:30' });
+ok('Stretch picked in a wind-down counts as a stretch day', stretchedOn('2027-01-05') && stretchWeek('2027-01-04') === 2 && !ms('s_stretch3').done);
+S.days['2027-01-04'] = { workout:{ kind:'workout', what:'Yoga', len:'20–40', hard:'Easy' }, windDown:null, foods:[] };
+ok('a yoga workout counts too: 3 this week is a starter pack', stretchWeek('2027-01-04') === 3 && ms('s_stretch3').done);
+gStretch();
+ok('tapping again un-ticks today', !S.goals.stretch['2027-01-06'] && stretchWeek('2027-01-04') === 2);
+ok('the 2027 tab shows Flexibility and the weekly chip', /Flexibility/.test(goalsTabHTML()) && /Stretch 2\/3/.test(goalsTabHTML()));
+openReach(); reachSave(1);
+ok('a toe-touch check saves the level', reachBest() === 1 && /shins/.test(goalsTabHTML()));
+openReach(); reachSave(3);
+ok('reaching your toes is a value box and shows where you started', ms('h_toes').done && ms('h_toes').r === 'value' && /started at shins/.test(goalsTabHTML()) && !ms('f_palms').done);
+openReach(); reachSave(4);
+ok('palms flat is the finish line (hobby box)', ms('f_palms').done);
+const flexMig = migrateState(JSON.parse(JSON.stringify(S)));
+ok('stretch ticks and reach checks survive a backup', flexMig.goals.reach.length === 3 && Object.keys(flexMig.goals.stretch).length === 0);
+const junkFlex = migrateState({ goals:{ stretch:{ '2027-01-01':true, 'x':true, '2027-01-02':'yes' }, reach:[{ dk:'2027-01-01', v:'toes' }, { dk:'2027-01-01', v:'elbows' }] } });
+ok('junk stretch and reach entries are dropped', Object.keys(junkFlex.goals.stretch).length === 1 && junkFlex.goals.reach.length === 1);
+ok('the plan mentions flexibility in January and the palms goal in December', PLAN27[0].body.some(x => /stretch/i.test(x)) && PLAN27[11].body.some(x => /Palms flat/.test(x)));

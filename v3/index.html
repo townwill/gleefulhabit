@@ -435,7 +435,7 @@ body::before{content:"";position:fixed;inset:0;background:rgba(8,4,0,0);pointer-
 .gdue{display:grid;gap:8px;margin:0 0 12px}.gdue .btn{width:100%;margin:0}
 .glist{margin:6px 0 10px;padding:0;list-style:none;display:grid;gap:7px}.glist li{font-size:15.5px;line-height:1.3;color:var(--ink)}.glist b{display:block;font-family:Cinzel,serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .gtd{display:flex;flex-direction:column;gap:1px;padding:6px 0}.gtd b{font-weight:600;font-size:16px}.gtd i{font-style:normal;font-size:13.5px;color:var(--muted)}
-.chk-row.on .gtd i{text-decoration:none}
+.chk-row.gck.on{text-decoration:none;color:var(--ink)}
 .gchips{display:flex;flex-wrap:wrap;gap:6px}.gchip{padding:6px 10px;border-radius:16px;font-size:14px;background:rgba(120,90,40,.14);color:var(--muted);border:1px solid rgba(125,94,28,.3)}.gchip.on{background:linear-gradient(180deg,#2c6a47,#184230);color:#f6e6b0;border-color:#0b2418}
 .gh{display:flex;align-items:center;gap:8px}.gh .ph{margin:0}.gic{font-size:22px}.gfeed{font-size:13.5px;color:var(--muted);margin:2px 0 8px}
 .grow{display:block;width:100%;text-align:left;padding:9px 0 8px;border-top:1px solid rgba(125,94,28,.25);color:var(--ink);font:inherit}.grow.tap:active{opacity:.7}
@@ -485,7 +485,7 @@ const V2_KEY = 'gh2';
 const V1_KEY = 'habitflow';
 const LAUNCH = '2026-11-30';       // 3.0 day one (a Monday): the training plan and the packs start here
 const LEGACY_END = '2026-11-29';   // the old spending money stops here; it stays in History, read-only
-const APP_VERSION = '2026-12-20.1828';
+const APP_VERSION = '2026-12-23.0959';
 const HABITS = ['workout','protein','wind','sleep'];                 // the four on the main page. Less sugar is switched off (its data is kept) until January 2027.
 const LEGACY_HABITS = ['workout','protein','wind','sugar'];          // what 2.0 counted, for days before LAUNCH
 const SUGAR_CUTOFF_HOUR = 22;   // (2.0) Less sugar settled at 10pm
@@ -2270,6 +2270,8 @@ const HABIT_BUCKET = { workout:'Body', protein:'Body', wind:'Present', sleep:'Bo
 const REWARD = { pack:'A pack', value:'Value box', hobby:'Hobby box', grail:'Grail card' };
 const PHONE_ANS = [['mostly', 'Mostly'], ['some', 'Some'], ['no', 'Not really']];
 const ADMIN_ANS = [['done', 'Done'], ['none', 'Nothing to do'], ['not', 'Not yet']];
+const REACH = [['knees', 'Knees'], ['shins', 'Shins'], ['ankles', 'Ankles'], ['toes', 'Toes'], ['palms', 'Palms flat']];   // standing forward fold, knees straight
+const STRETCH_WEEK = 3;
 const NIGHT_ANS = [['slept', 'She slept through'], ['back', 'Went in, back to my bed'], ['stuck', 'Fell asleep in hers']];
 const TODOS = [
   ['specialist', 'Book the specialist appointments', 'Wednesday, after jury duty. One phone call.'],
@@ -2282,37 +2284,37 @@ const TODOS = [
 /* The month-by-month scaffolding. Each month adds a layer; targets are where you'd like to be by the end of that month. */
 const PLAN27 = [
   { ym:'2027-01', title:'Sleep first', note:'Gentle start. Sleep is the domino: fix it and the energy, workouts and eating follow. Starter wins pay a pack each: first night back in your own bed, first book, first check-in, first Thursday plan and Friday shop, and more on the 2027 tab.',
-    body:['Bed by 11, screens off at 10, phone charging across the room', 'Her wake-ups: sit on the edge of her bed and rub her back. Stay sitting up, then back to your own bed', 'Workouts: whatever you can. On a wiped day shrink it, don’t skip it: 10 easy minutes on the bike counts', 'Two short strength days: counter push-ups (easy on the elbow) and dead hangs from the bar', 'Eat a little less of things, cut nothing out: half the cookie, later a quarter. Protein stays at 150 g', 'Weigh in two or three times a week'],
+    body:['Bed by 11, screens off at 10, phone charging across the room', 'Her wake-ups: sit on the edge of her bed and rub her back. Stay sitting up, then back to your own bed', 'Workouts: whatever you can. On a wiped day shrink it, don’t skip it: 10 easy minutes on the bike counts', 'Two short strength days: counter push-ups (easy on the elbow) and dead hangs from the bar', 'Eat a little less of things, cut nothing out: half the cookie, later a quarter. Protein stays at 150 g', 'Weigh in two or three times a week', 'Flexibility: 5 minutes of stretching 3 nights a week, in your wind-down (hamstrings, hips, shoulders). Do a toe-touch check to see where you start'],
     money:['Thursday night: 10 minutes with the Safeway app, plan meals around the deals', 'Friday: shop the $5 Friday deals', 'Eat out Saturday night only'],
     present:['The phone lives on the kitchen counter from dinner till bedtime', 'Start a book. An audiobook in one earbud counts, even on her wake-ups', 'Sunday check-in, with 10 minutes of admin: book it, send it, done'],
     t:{ weight:196, push:8, pull:0, books:1, sleep:360 } },
   { ym:'2027-02', title:'Add the fuel', note:'Sleep is better, so now the plan gets its full shape.',
-    body:['The calorie deficit starts: keep tapering portions, protein stays high', 'If the scale stalls for 2–3 weeks, that’s when you start counting calories', 'The full five days: weights Mon and Wed, bike Tue, Fri and Sun', 'Her wake-ups: just a hand on her back, then try a chair by the bed', 'Bike test: same resistance, 20 minutes, note your average heart rate', 'Elbow still sore on push-ups? Get it looked at early'],
+    body:['The calorie deficit starts: keep tapering portions, protein stays high', 'If the scale stalls for 2–3 weeks, that’s when you start counting calories', 'The full five days: weights Mon and Wed, bike Tue, Fri and Sun', 'Her wake-ups: just a hand on her back, then try a chair by the bed', 'Bike test: same resistance, 20 minutes, note your average heart rate', 'Elbow still sore on push-ups? Get it looked at early', 'Add one easy yoga session a week, Sunday after the ride is a good spot'],
     money:['Keep the Thursday plan and the Friday shop', 'First monthly check: was January’s card paid from paychecks, savings untouched?'],
     present:['Book two', 'Phone-free dinners with the kids', 'Follow up with one person you’ve been meaning to'],
     t:{ weight:191, push:10, pull:0, books:2, sleep:375 } },
   { ym:'2027-03', title:'First checkpoint', note:'185 by the end of the month.',
-    body:['185 by March 31', 'The chair moves a little closer to the door each week', 'Pull-up prep: jump up, lower yourself slowly for 3–5 seconds. 3 sets of 3', 'Push-ups: lower the incline as they get easy', 'Aim for 30 minutes nonstop on the bike'],
+    body:['185 by March 31', 'The chair moves a little closer to the door each week', 'Pull-up prep: jump up, lower yourself slowly for 3–5 seconds. 3 sets of 3', 'Push-ups: lower the incline as they get easy', 'Aim for 30 minutes nonstop on the bike', 'Toe-touch check: a little further than January?'],
     money:['Card check for February', 'Compare February’s food spending with January'],
     present:['Book three', 'Sleep target goes up to 6½ hours'],
     t:{ weight:185, push:12, pull:0, books:3, sleep:390 } },
   { ym:'2027-04', title:'Halfway on push-ups', note:'',
-    body:['15 push-ups in one go', 'Chair by the door: she settles with you close, not touching', 'Bike test again: lower heart rate at the same effort?', 'Keep losing about a pound a week'],
+    body:['15 push-ups in one go', 'Chair by the door: she settles with you close, not touching', 'Bike test again: lower heart rate at the same effort?', 'Keep losing about a pound a week', 'Stretch for 5 minutes after every lift day'],
     money:['Card check for March. Three months in a row earns a reward'],
     present:['Book four', 'Book any checkups or follow-ups that came up'],
     t:{ weight:180, push:15, pull:0, books:4, sleep:390 } },
   { ym:'2027-05', title:'She’s got it', note:'',
-    body:['Her wake-ups: a quick tuck-in, then she settles on her own', 'Pull-ups: longer lowers, add band-assisted reps if you have a band', '17 push-ups'],
+    body:['Her wake-ups: a quick tuck-in, then she settles on her own', 'Pull-ups: longer lowers, add band-assisted reps if you have a band', '17 push-ups', 'Yoga twice a week if it’s sticking'],
     money:['Card check for April', 'Plan summer meals around the grill deals'],
     present:['Book five', 'Phone stays in your pocket at the park and at games'],
     t:{ weight:175, push:17, pull:0, books:5, sleep:390 } },
   { ym:'2027-06', title:'Summer checkpoint', note:'170 and your first pull-up.',
-    body:['170 by June 30', 'Your first real pull-up', '20 push-ups'],
+    body:['170 by June 30', 'Your first real pull-up', '20 push-ups', 'Touch your toes, knees straight'],
     money:['Card check for May', 'Six-month look at eating out: still Saturdays only?'],
     present:['Book six: halfway', 'Hold 6½ hours of sleep as summer nights get later'],
     t:{ weight:170, push:20, pull:1, books:6, sleep:390 } },
   { ym:'2027-07', title:'Switch to strong', note:'The weight is done. The rest of the year is about getting strong.',
-    body:['Eat at maintenance now, protein stays high', 'Strength is the main thing: a third lift day if you feel good', '2 pull-ups', '22 push-ups'],
+    body:['Eat at maintenance now, protein stays high', 'Strength is the main thing: a third lift day if you feel good', '2 pull-ups', '22 push-ups', 'Keep stretching 3 times a week: flexibility keeps the strength work injury-free'],
     money:['Card check for June'], present:['Book seven', 'Summer with the kids: phone in the bag'],
     t:{ weight:170, push:22, pull:2, books:7, sleep:390 } },
   { ym:'2027-08', title:'Build', note:'',
@@ -2324,7 +2326,7 @@ const PLAN27 = [
     money:['Card check for August', 'Nine-month money look'], present:['Book nine', 'Follow up with the people you said you would'],
     t:{ weight:170, push:26, pull:3, books:9, sleep:390 } },
   { ym:'2027-10', title:'Steady', note:'',
-    body:['4 pull-ups on a good day', '28 push-ups'],
+    body:['4 pull-ups on a good day', '28 push-ups', 'Toe-touch check: palms getting close?'],
     money:['Card check for September', 'Halloween candy: taper it, don’t ban it'], present:['Book ten'],
     t:{ weight:170, push:28, pull:4, books:10, sleep:390 } },
   { ym:'2027-11', title:'Test month', note:'',
@@ -2332,7 +2334,7 @@ const PLAN27 = [
     money:['Card check for October', 'Holiday gifts from the sales, planned early'], present:['Book eleven'],
     t:{ weight:170, push:30, pull:4, books:11, sleep:390 } },
   { ym:'2027-12', title:'Finish line', note:'',
-    body:['5 pull-ups', '30 push-ups', 'Look back: weight, sleep, the stairs with the kids'],
+    body:['5 pull-ups', '30 push-ups', 'Palms flat on the floor', 'Look back: weight, sleep, flexibility, the stairs with the kids'],
     money:['Card check for November', 'Twelve months of the card paid without touching savings?'], present:['Book twelve', 'Sit down and write 2028'],
     t:{ weight:170, push:30, pull:5, books:12, sleep:390 } },
 ];
@@ -2363,6 +2365,8 @@ function cleanGoals(raw) {
     books:list(r.books, x => x.kind === 'start' || x.kind === 'done'),
     card:map(r.card, isYm, v => v === 'yes' || v === 'no'),                         // month -> card paid from paychecks, savings untouched?
     bike30:isDk(r.bike30) ? r.bike30 : null,
+    stretch:map(r.stretch, isDk, v => v === true),                                   // day -> stretched (the quick tap on the 2027 tab)
+    reach:list(r.reach, x => ['knees', 'shins', 'ankles', 'toes', 'palms'].indexOf(x.v) >= 0),   // toe-touch checks
     todos:map(r.todos, k => typeof k === 'string' && k.length < 30, isDk),
     claimed:map(r.claimed, k => typeof k === 'string' && k.length < 30, isDk),
     seen:(Array.isArray(r.seen) ? r.seen : []).filter(x => typeof x === 'string' && x.length < 30).slice(-200),
@@ -2376,6 +2380,12 @@ function booksDone() { return S.goals.books.filter(b => b.kind === 'done' && b.d
 function booksAny() { return S.goals.books.length; }
 function weightNow() { const l = latestWeight(); return l ? l.val : null; }
 function weightBest() { const v = Object.values(S.weight.logs).filter(x => typeof x === 'number'); return v.length ? Math.min.apply(null, v) : null; }
+/* A stretch day: the quick tap, Stretch in the wind-down, or a yoga workout. */
+function stretchedOn(dk) { const d = S.days[dk] || {}; return !!(S.goals.stretch[dk] || (d.windDown && d.windDown.what.indexOf('Stretch') >= 0) || (d.workout && d.workout.kind === 'workout' && d.workout.what === 'Yoga')); }
+function stretchWeek(wk) { return weekDays(wk).filter(stretchedOn).length; }
+const reachRank = v => REACH.findIndex(r => r[0] === v);
+function reachBest() { return S.goals.reach.reduce((m, x) => Math.max(m, reachRank(x.v)), -1); }
+function reachFirst() { return S.goals.reach.length ? reachRank(S.goals.reach[0].v) : -1; }
 /* Monday of the week a check-in is for: Monday counts back to the week just ended, every other day is this week. */
 function ckWeek() { const t = todayKey(); return parseDk(t).getDay() === 1 ? weekStart(addDays(t, -1)) : weekStart(t); }
 function ckDue() { const dow = parseDk(todayKey()).getDay(); return (dow === 0 || dow === 1 || dow === 6) && !S.goals.checkins[ckWeek()]; }
@@ -2386,7 +2396,7 @@ function goalWeek(wk) {
   const sw = sleepWeek(wk);
   return { wk, nights, ownBed:nights.filter(n => n === 'slept' || n === 'back').length, back:nights.filter(n => n === 'back').length, stuck:nights.filter(n => n === 'stuck').length,
     logged:nights.filter(Boolean).length, out:typeof S.goals.out[wk] === 'number' ? S.goals.out[wk] : null, deals:S.goals.deals[wk] || null, shop:S.goals.shop[wk] || null,
-    checkin:S.goals.checkins[wk] || null, planned:plannedDone(wk), sleepAvg:sw.avg, sleepN:sw.n, sleepGoal:sleepGoalFor(wk), done:addDays(wk, 6) < t };
+    checkin:S.goals.checkins[wk] || null, planned:plannedDone(wk), stretch:stretchWeek(wk), sleepAvg:sw.avg, sleepN:sw.n, sleepGoal:sleepGoalFor(wk), done:addDays(wk, 6) < t };
 }
 function goalWeeks() { const out = [], end = weekStart(todayKey()); for (let w = weekStart(G27.from); w <= end; w = addDays(w, 7)) out.push(goalWeek(w)); return out; }
 function runOf(weeks, ok) { let best = 0, cur = 0; for (const w of weeks) { cur = ok(w) ? cur + 1 : 0; best = Math.max(best, cur); } return best; }
@@ -2399,6 +2409,8 @@ function goalCtx() {
     sleep6:weeks.some(w => w.sleepN >= 5 && w.sleepAvg >= 360), sleep65Run:runOf(weeks, w => w.sleepN >= 5 && w.sleepAvg >= 390),
     pull:pullBest(), push:pushBest(), books:booksDone(), booksAny:booksAny(), weightLow:weightBest(), bike30:!!S.goals.bike30,
     lights10:Object.keys(S.days).some(dk => dk >= G27.lightsFrom && S.days[dk].windDown && ['9:30', '10:00'].indexOf(S.days[dk].windDown.lights) >= 0),
+    stretchDays:Object.keys(S.days).concat(Object.keys(S.goals.stretch)).filter(dk => dk >= G27.lightsFrom && stretchedOn(dk)).length,
+    stretchWeekOk:weeks.some(w => w.stretch >= STRETCH_WEEK), stretchRun:runOf(weeks, w => w.stretch >= STRETCH_WEEK), reach:reachBest(),
     cardRun:cardRun(), cardYes:PLAN27.filter(m => S.goals.card[m.ym] === 'yes').length, todos:S.goals.todos };
 }
 /* Milestones: January starter wins pay a pack each (generous on purpose), halfway markers and the finish line pay bigger. */
@@ -2407,6 +2419,8 @@ const MILESTONES = [
   { id:'s_bed3', tier:'start', b:'body', label:'3 nights in one week in your own bed', r:'pack', p:c => [Math.min(c.bestOwnBedWeek, 3), 3] },
   { id:'s_bed7', tier:'start', b:'body', label:'A whole week, every night in your own bed', r:'value', p:c => [Math.min(c.bestOwnBedWeek, 7), 7] },
   { id:'s_sleep6', tier:'start', b:'body', label:'First week averaging 6 hours of sleep', r:'pack', p:c => [c.sleep6 ? 1 : 0, 1] },
+  { id:'s_stretch', tier:'start', b:'body', label:'First stretch session', r:'pack', p:c => [Math.min(c.stretchDays, 1), 1] },
+  { id:'s_stretch3', tier:'start', b:'body', label:'First week stretching 3 times', r:'pack', p:c => [c.stretchWeekOk ? 1 : 0, 1] },
   { id:'s_ckin', tier:'start', b:'present', label:'First Sunday check-in', r:'pack', p:c => [Math.min(c.checkins, 1), 1] },
   { id:'s_book', tier:'start', b:'present', label:'First book started', r:'pack', p:c => [Math.min(c.booksAny, 1), 1] },
   { id:'s_book1', tier:'start', b:'present', label:'First book of 2027 finished', r:'pack', p:c => [Math.min(c.books, 1), 1] },
@@ -2421,12 +2435,15 @@ const MILESTONES = [
   { id:'h_bike30', tier:'half', b:'body', label:'30 minutes nonstop on the bike', r:'value', p:c => [c.bike30 ? 1 : 0, 1] },
   { id:'h_sleep', tier:'half', b:'body', label:'4 weeks in a row averaging 6½ hours', r:'hobby', p:c => [Math.min(c.sleep65Run, 4), 4] },
   { id:'h_bed4', tier:'half', b:'body', label:'4 weeks in a row, every night in your own bed', r:'hobby', p:c => [Math.min(c.fullBedRun, 4), 4] },
+  { id:'h_toes', tier:'half', b:'body', label:'Touch your toes, knees straight', r:'value', p:c => [c.reach >= 3 ? 1 : 0, 1] },
+  { id:'h_flex8', tier:'half', b:'body', label:'8 weeks in a row stretching 3 times a week', r:'hobby', p:c => [Math.min(c.stretchRun, 8), 8] },
   { id:'h_out4', tier:'half', b:'money', label:'4 weeks in a row eating out once or less', r:'value', p:c => [Math.min(c.outRun, 4), 4] },
   { id:'h_card3', tier:'half', b:'money', label:'3 months in a row: card paid, savings untouched', r:'value', p:c => [Math.min(c.cardRun, 3), 3] },
   { id:'h_book6', tier:'half', b:'present', label:'6 books finished', r:'value', p:c => [Math.min(c.books, 6), 6] },
   { id:'f_170', tier:'finish', b:'body', label:'Down to 170', r:'grail', p:c => [c.weightLow == null ? 0 : Math.max(0, Math.min(30, Math.round(G27.start.weight - c.weightLow))), 30] },
   { id:'f_pull5', tier:'finish', b:'body', label:'5 pull-ups', r:'grail', p:c => [Math.min(c.pull, 5), 5] },
   { id:'f_push30', tier:'finish', b:'body', label:'30 push-ups in one go', r:'hobby', p:c => [Math.min(c.push, 30), 30] },
+  { id:'f_palms', tier:'finish', b:'body', label:'Palms flat on the floor', r:'hobby', p:c => [c.reach >= 4 ? 1 : 0, 1] },
   { id:'f_card12', tier:'finish', b:'money', label:'All of 2027: card paid, savings untouched', r:'hobby', p:c => [c.cardYes, 12] },
   { id:'f_book12', tier:'finish', b:'present', label:'12 books finished', r:'hobby', p:c => [Math.min(c.books, 12), 12] },
 ];
@@ -2454,6 +2471,14 @@ function gTick(which) { const wk = weekStart(todayKey()), o = S.goals[which]; if
 function gTodo(id) { if (S.goals.todos[id]) delete S.goals.todos[id]; else S.goals.todos[id] = todayKey(); gSave(); }
 function gBook(kind) { S.goals.books.push({ dk:todayKey(), kind }); gSave(); toast(kind === 'done' ? `Book finished · ${booksDone()} this year` : 'Book started. Enjoy it'); }
 function gBookUndo() { if (!S.goals.books.length) return; S.goals.books.pop(); gSave(); }
+function gStretch() { const t = todayKey(); if (S.goals.stretch[t]) delete S.goals.stretch[t]; else S.goals.stretch[t] = true; gSave(); }
+function openReach() {
+  const best = reachBest();
+  openSheet(`<h2>Toe-touch check</h2><p class="hint">Stand tall, knees straight, and fold forward slowly. No bouncing. How far do your fingertips get?${best >= 0 ? ` Best so far: <b>${REACH[best][1].toLowerCase()}</b>.` : ''}</p>
+    <div class="chips her">${REACH.map(([v, l], i) => `<button class="chip" onclick="reachSave(${i})">${l}</button>`).join('')}</div>
+    <button class="btn quiet" onclick="closeSheet()">Not now</button>`);
+}
+function reachSave(i) { S.goals.reach.push({ dk:todayKey(), v:REACH[i][0] }); closeSheet(); gSave(); toast(`Saved: ${REACH[i][1].toLowerCase()}`); }
 function gBike() { S.goals.bike30 = S.goals.bike30 ? null : todayKey(); gSave(); }
 function gCard(ym) { const v = S.goals.card[ym]; if (!v) S.goals.card[ym] = 'yes'; else if (v === 'yes') S.goals.card[ym] = 'no'; else delete S.goals.card[ym]; gSave(); }
 function gClaim(id) { S.goals.claimed[id] = todayKey(); gSave(); toast('Handed over. Enjoy it'); }
@@ -2531,33 +2556,36 @@ function monthCardHTML() {
     <ul class="glist">${firsts.map(([b, x]) => `<li><b>${b}</b>${esc(x)}</li>`).join('')}</ul>
     <button class="btn" onclick="openPlan()">The whole plan, month by month ›</button>
     ${pre || todoLeft.length ? `<div class="slabel">Set up before January</div>${TODOS.map(([id, nm, sub]) => { const on = !!S.goals.todos[id];
-      return `<button class="chk-row${on ? ' on' : ''}" onclick="gTodo('${id}')"><span class="mc-chk${on ? ' on' : ''}">${on ? ICON_CHECK : ''}</span><span class="gtd"><b>${esc(nm)}</b><i>${esc(sub)}</i></span></button>`; }).join('')}` : ''}</div>`;
+      return `<button class="chk-row gck${on ? ' on' : ''}" onclick="gTodo('${id}')"><span class="mc-chk${on ? ' on' : ''}">${on ? ICON_CHECK : ''}</span><span class="gtd"><b>${esc(nm)}</b><i>${esc(sub)}</i></span></button>`; }).join('')}` : ''}</div>`;
 }
 function weekCardHTML() {
   const wk = weekStart(todayKey()), w = goalWeek(wk), c = (on, txt) => `<div class="gchip${on ? ' on' : ''}">${on ? '✓ ' : ''}${txt}</div>`;
   return `<div class="panel"><h3 class="ph2">This week</h3><div class="gchips">
       ${c(w.planned >= 5, `Workouts ${w.planned}/5`)}${c(w.sleepAvg != null && w.sleepAvg >= w.sleepGoal, `Sleep ${w.sleepAvg == null ? '—' : fmtHM(w.sleepAvg)}`)}
-      ${c(w.logged > 0 && w.stuck === 0, `Own bed ${w.ownBed}/${w.logged || 0}`)}${c(w.out != null && w.out <= 1, `Ate out ${w.out == null ? 0 : w.out}/1`)}
+      ${c(w.stretch >= STRETCH_WEEK, `Stretch ${w.stretch}/${STRETCH_WEEK}`)}${c(w.logged > 0 && w.stuck === 0, `Own bed ${w.ownBed}/${w.logged || 0}`)}${c(w.out != null && w.out <= 1, `Ate out ${w.out == null ? 0 : w.out}/1`)}
       ${c(!!w.deals, 'Thu deals plan')}${c(!!w.shop, 'Fri shop')}${c(!!w.checkin, 'Check-in')}</div>
     ${w.checkin ? '' : `<button class="inl" onclick="openCheckin()">Do the check-in${ckDue() ? '' : ' early'}</button>`}</div>`;
 }
 function bodyCardHTML() {
   const m = planMonth(), wn = weightNow(), wb = weightBest(), sw = goalWeek(weekStart(addDays(todayKey(), -1)));
   const span = G27.start.weight - G27.goal.weight, wPct = wb == null ? 0 : (G27.start.weight - wb) / span, wMark = (G27.start.weight - m.t.weight) / span;
-  return `<div class="panel gcard"><div class="gh"><span class="gic">💪</span><h2 class="ph">Body</h2></div><div class="gfeed">Fed daily by Workout, Protein and Sleep</div>
+  return `<div class="panel gcard"><div class="gh"><span class="gic">💪</span><h2 class="ph">Body</h2></div><div class="gfeed">Fed daily by Workout, Protein, Sleep and stretching in Wind down</div>
     ${gRow('Weight', wn == null ? '— <small>/ 170</small>' : `${wn}<small> / 170</small>`, wPct, wMark, `185 by March · 170 by June · this month: ${m.t.weight}`, 'openWeight()')}
     ${gRow('Pull-ups', `${pullBest()}<small> / 5</small>`, pullBest() / 5, m.t.pull / 5, `First one by summer · this month: ${m.t.pull || 'prep work'}`, "openBest('pull')")}
     ${gRow('Push-ups', `${pushBest()}<small> / 30</small>`, pushBest() / 30, m.t.push / 30, `In one go · this month: ${m.t.push}`, "openBest('push')")}
     ${gRow('Sleep', sw.sleepAvg == null ? `—<small> / ${fmtGoalH(sw.sleepGoal)}</small>` : `${fmtHM(sw.sleepAvg)}<small> / ${fmtGoalH(sw.sleepGoal)}</small>`, sw.sleepAvg == null ? 0 : sw.sleepAvg / G27.goal.sleep, sw.sleepGoal / G27.goal.sleep, `Week average · building to 6½ h`, "setTab('sleep')")}
     ${gRow('Her nights', `${sw.ownBed}<small> / 7</small>`, sw.ownBed / 7, null, 'Nights in your own bed this week · log it on Sleep', "setTab('sleep')")}
-    <button class="chk-row${S.goals.bike30 ? ' on' : ''}" onclick="gBike()"><span class="mc-chk${S.goals.bike30 ? ' on' : ''}">${S.goals.bike30 ? ICON_CHECK : ''}</span><span class="gtd"><b>30 minutes nonstop on the bike</b><i>Endurance: running around with the kids, up the stairs</i></span></button></div>`;
+    ${(() => { const st = stretchWeek(weekStart(todayKey())), rb = reachBest(), rf = reachFirst(), on = S.goals.stretch[todayKey()] || stretchedOn(todayKey());
+      return gRow('Flexibility', `${st}<small> / ${STRETCH_WEEK} this week</small>`, st / STRETCH_WEEK, null, rb < 0 ? 'Stretch or yoga 3 times a week · tap for a toe-touch check' : `Toe touch: ${REACH[rb][1].toLowerCase()}${rf >= 0 && rf < rb ? ` (started at ${REACH[rf][1].toLowerCase()})` : ''} · goal: palms flat · tap to check`, 'openReach()')
+        + `<button class="chk-row gck${on ? ' on' : ''}" onclick="gStretch()"><span class="mc-chk${on ? ' on' : ''}">${on ? ICON_CHECK : ''}</span><span class="gtd"><b>Stretched today</b><i>Stretch in your wind-down or a yoga workout counts too</i></span></button>`; })()}
+    <button class="chk-row gck${S.goals.bike30 ? ' on' : ''}" onclick="gBike()"><span class="mc-chk${S.goals.bike30 ? ' on' : ''}">${S.goals.bike30 ? ICON_CHECK : ''}</span><span class="gtd"><b>30 minutes nonstop on the bike</b><i>Endurance: running around with the kids, up the stairs</i></span></button></div>`;
 }
 function moneyCardHTML() {
   const wk = weekStart(todayKey()), w = goalWeek(wk), cur = ymOf(todayKey());
   return `<div class="panel gcard"><div class="gh"><span class="gic">🛒</span><h2 class="ph">Home &amp; money</h2></div><div class="gfeed">Thursday plan, Friday shop, Saturday night out</div>
     <div class="gout"><div><span>Eaten out this week</span><b class="num">${w.out || 0}<small> / 1</small></b></div><div class="gpm"><button aria-label="One less" onclick="gOut(-1)">−</button><button aria-label="One more" onclick="gOut(1)">+</button></div></div>
-    <button class="chk-row${w.deals ? ' on' : ''}" onclick="gTick('deals')"><span class="mc-chk${w.deals ? ' on' : ''}">${w.deals ? ICON_CHECK : ''}</span><span class="gtd"><b>Thursday: planned meals from the deals</b><i>10 minutes with the Safeway app</i></span></button>
-    <button class="chk-row${w.shop ? ' on' : ''}" onclick="gTick('shop')"><span class="mc-chk${w.shop ? ' on' : ''}">${w.shop ? ICON_CHECK : ''}</span><span class="gtd"><b>Friday: the Safeway shop</b><i>$5 Fridays and the weekend sales</i></span></button>
+    <button class="chk-row gck${w.deals ? ' on' : ''}" onclick="gTick('deals')"><span class="mc-chk${w.deals ? ' on' : ''}">${w.deals ? ICON_CHECK : ''}</span><span class="gtd"><b>Thursday: planned meals from the deals</b><i>10 minutes with the Safeway app</i></span></button>
+    <button class="chk-row gck${w.shop ? ' on' : ''}" onclick="gTick('shop')"><span class="mc-chk${w.shop ? ' on' : ''}">${w.shop ? ICON_CHECK : ''}</span><span class="gtd"><b>Friday: the Safeway shop</b><i>$5 Fridays and the weekend sales</i></span></button>
     <div class="slabel">Card paid from paychecks, savings untouched</div>
     <div class="gmonths">${PLAN27.map(m => { const v = S.goals.card[m.ym], open = m.ym <= cur;
       return `<button class="gm ${v || ''}" ${open ? '' : 'disabled'} aria-label="${monthName(m.ym)}: ${v || 'not set'}" onclick="gCard('${m.ym}')"><span>${'JFMAMJJASOND'[+m.ym.slice(5) - 1]}</span><i>${v === 'yes' ? '✓' : v === 'no' ? '✕' : ''}</i></button>`; }).join('')}</div>
@@ -2596,7 +2624,7 @@ function renderPlanOver(first) {
   const tier = (nm, xs) => `<div class="pl-t"><b>${nm}</b><ul>${xs.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
   const tg = t => `<div class="pl-tg"><span>Weight <b>${t.weight}</b></span><span>Push-ups <b>${t.push}</b></span><span>Pull-ups <b>${t.pull}</b></span><span>Books <b>${t.books}</b></span><span>Sleep <b>${fmtGoalH(t.sleep)}</b></span></div>`;
   setOver(`<div class="bar2"><button class="back" onclick="closeOver()">‹ Back</button><h2>The 2027 plan</h2></div><div class="body">
-    <div class="card"><h3>How it stacks</h3><p class="pn" style="margin:0">One layer at a time. January is sleep first; the calorie deficit and the full five days come in February. Money runs alongside, since it’s mostly planning. If a month goes badly, repeat it instead of piling on the next layer.</p>
+    <div class="card"><h3>How it stacks</h3><p class="pn" style="margin:0">One layer at a time. January is sleep first, with a little stretching; the calorie deficit and the full five days come in February. Money runs alongside, since it’s mostly planning. If a month goes badly, repeat it instead of piling on the next layer.</p>
       <p class="pn">Targets are where you’d like to be by the end of each month. Weight: 185 by March, 170 by June, then the rest of the year is about getting strong.</p></div>
     ${PLAN27.map((m, i) => `<div class="card pl-m${i === cur ? ' cur' : ''}${i < cur ? ' past' : ''}" id="pl${i}"><div class="pl-h"><span>${monthName(m.ym).split(' ')[0]}</span><b>${esc(m.title)}</b>${i === cur ? '<em>Now</em>' : ''}</div>
       ${m.note ? `<p class="pn" style="margin:2px 0 6px">${esc(m.note)}</p>` : ''}${tg(m.t)}${tier('Body', m.body)}${tier('Home & money', m.money)}${tier('Being present', m.present)}</div>`).join('')}
@@ -2687,7 +2715,7 @@ function wkSave() { if (SH.what && SH.len && SH.hard && logWorkout(SH.dk, { kind
 function wkRest() { if (logWorkout(SH.dk, { kind:'rest' })) { closeSheet(); toast('Rest day logged'); } }
 function wkRemove() { clearWorkout(SH.dk); closeSheet(); }
 
-const WIND_WHAT = ['Reading','Phone puzzle','Meditation','Plan tomorrow','LEGO','Puzzle with wife'];
+const WIND_WHAT = ['Reading','Stretch','Phone puzzle','Meditation','Plan tomorrow','LEGO','Puzzle with wife'];
 const WIND_LEN = ['10m','20m','30m','45m+'];
 const WIND_LIGHTS = ['9:30','10:00','10:30','Later'];
 function windDaysHTML(sel) {
