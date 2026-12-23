@@ -1,16 +1,18 @@
 """Packs everything rendered into ../art3d/ (committed; build.py reads it).   python3 pack3d.py           all of it
+   python3 pack3d.py only watt,cash0    just these characters, everything else stays
    python3 pack3d.py scenes    only maps, story pictures, portraits, thumbnails and the train (characters stay as they are)
 Each frame is trimmed: f[name] = [sheet x, y, w, h, left, top], left/top measured from the ground point under the character."""
 import json, math, os, glob, io, sys
 import numpy as np
 from PIL import Image
-os.chdir(os.path.dirname(os.path.abspath(__file__))); A='../art3d'; os.makedirs(A,exist_ok=True); ALL='scenes' not in sys.argv
-if ALL: [os.remove(f) for f in glob.glob(A+'/*')]
-Q=80; meta={'px':120,'sheets':{}} if ALL else json.load(open(A+'/meta.json')); meta.pop('occ',None)
+os.chdir(os.path.dirname(os.path.abspath(__file__))); A='../art3d'; os.makedirs(A,exist_ok=True); ONLY=sys.argv[2].split(',') if 'only' in sys.argv else None; ALL='scenes' not in sys.argv
+if ALL and not ONLY: [os.remove(f) for f in glob.glob(A+'/*')]
+Q=80; meta={'px':120,'sheets':{}} if ALL and not ONLY else json.load(open(A+'/meta.json')); ONLY or meta.pop('occ',None)
 key=lambda f:[int(t) if t.isdigit() else t for t in __import__('re').split(r'(\d+)',os.path.basename(f)[:-4])]
 def box(a): ys,xs=np.where(a>10); return xs.min(),ys.min(),xs.max()+1,ys.max()+1
 def save(im,name,q=Q): im.save(f'{A}/{name}.webp','WEBP',quality=q,alpha_quality=85,method=6)
 def group(name,files,icons):
+    if ONLY and name not in ONLY: return
     w,h,cz,px=map(float,open(os.path.dirname(files[0])+'/frame.txt').read().split()); ims=[Image.open(f).convert('RGBA') for f in files]
     ax=w/2*px; ay=h/2*px+cz*math.cos(math.radians(52))*px; F={}; x=y=rh=0; P=[]     # anchor = ground point under the character
     if name=='yeti':      # white fur vanishes on snow: push the cool, pale pixels toward ice blue
@@ -26,14 +28,16 @@ def group(name,files,icons):
     for f,out in icons:
         im=ims[[os.path.basename(q)[:-4] for q in files].index(f)]; im=im.crop(box(np.asarray(im)[...,3])); im.thumbnail((190,190),Image.LANCZOS); save(im,'icon_'+out,84); meta.setdefault('icons',{})[out]=[im.width,im.height]
 if ALL:
-    for n in [f'{b}{r}' for b in('naughty','coal','robin','santa','copter') for r in range(3)]+['yeti','krampus']:
+    for n in [f'{b}{r}' for b in('naughty','coal','robin','santa','copter','cash','shel') for r in range(3)]+['yeti','krampus']:
         fs=sorted(glob.glob(f'out/spr/{n}/*.png'),key=key)
         if fs: group(n,fs,[('s1',n)])
-    for n in('elf','robot','frost','archer'):
+    for n in('elf','robot','frost','archer','watt','fred'):
         fs=sorted(glob.glob(f'out/spr/{n}/*.png'),key=key)
         if fs: group(n,fs,[(f'{l}_0_a1',f'{n}{l}') for l in range(4)])
+    fs=sorted(glob.glob('out/spr/gman/*.png'),key=key); fs and group('gman',fs,[('a0','gman')])
     for n in('coin','present','snowball','pot'): group(n,[f'out/spr/{n}/0.png'],[('0',n)])
 group('train',['out/spr/train/0.png'],[])
+if ONLY: json.dump(meta,open(f'{A}/meta.json','w'),separators=(',',':')); sys.exit()
 # backgrounds + things characters can walk behind
 def level(src,masks,name,key_):
     # src is the tall picture (844 x 642 tiles-and-edges at 2.5x); the cut-outs come from its middle 390, which is what the masks (2x) were rendered for

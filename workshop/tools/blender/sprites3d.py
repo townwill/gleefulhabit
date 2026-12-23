@@ -5,7 +5,7 @@ Baddies (naughty0..2 coal0..2 robin0..2 santa0..2 copter0..2, the digit is the r
 [test] renders only a few poses of each."""
 import sys, os; os.chdir(os.path.dirname(os.path.abspath(__file__)))
 from chars2 import *
-import math, chars3, ranks3
+import math, chars3, chars4, ranks3
 import lib, contextlib
 PX=120                         # pixels per tile (2.5x the 48 px stage tile)
 LEAN=-.36
@@ -61,6 +61,19 @@ BAD={ # name: (builder(walk phase), scale, frame size w h centre). Every rank ge
  'robin':  (lambda s,t:chars3.kin('tall',(0,0,0),s,0,sway=t,bad=True,ph=t),.92,2.7,2.8,1.05),
  'santa':  (lambda s,t:chars3.notsanta((0,0,0),s,0,ph=t,sway=t),.88,2.9,3.3,1.25),
  'copter': (lambda s,t:chars3.robot((0,0,0),s,0,sway=t,bad=True,spin=.4+t*3/8*2*pi/3/(2*pi/8)),.95,2.8,2.9,.9)}
+BAD['cash']=(lambda s,t,rk:chars4.rank4(chars4.bulbhead((0,0,0),s,0,True,sway=t,ph=t),'cash',rk),.94,2.7,3.0,1.05)
+BAD['shel']=(lambda s,t,rk,sh=True:chars4.rank4(chars4.barrel((0,0,0),s,0,True,sway=t,ph=t,shield=sh,door=rk==1),'shel',rk),1.04,3.0,2.7,.85)
+def do_new(name,rk):      # cash, shel; shel also gets a second set without his cookie sheet: sb0.. eb0.. nb0..
+    f,sc,*fr=BAD[name]
+    for sh in ((True,False) if name=='shel' else (True,)):
+        for i in ((0,2) if TEST else range(8)):
+            t=i/8*2*pi; begin(); e=f(sc,t,rk,sh) if name=='shel' else f(sc,t,rk); stick_textures(e); finish(*fr)
+            for d,r in DIRS: face(e,.80 if d=='e' else r); shot(f'{name}{rk}',f'{d}{"" if sh else "b"}{i}')
+def do_gman():      # the little men who block the road: a0-a3 bouncing on the spot, p0-p1 shoving, b0-b1 bitten
+    for k in('a0','a1','a2','a3','p0','p1','b0','b1'):
+        i=int(k[1]); begin(); e=empty((0,0,0)); t=i/4*2*pi; z=.16+(.045*abs(sin(t)) if k[0]=='a' else .02); o=empty((0,-.0,z*2.0),e,2.0); c_=chars3.pal(); chars4.gman(o,(0,0,0),1,(0,(.16*sin(t) if k[0]=='a' else (.22 if i else -.15)),0) if k[0]!='p' else ((.35 if i else -.12),.0,.10))
+        if k[0]=='b': ball((.105 if i==0 else -.05,-.0,.06),(.050,.06,.05),mat('ging',(168,96,44)),o) if 0 else None
+        stick_textures(e); finish(1.7,1.6,.42); face(e,0); shot('gman',k)
 def do_bad(name,rk):
     f,sc,*fr=BAD[name]
     for i in ((0,2) if TEST else range(8)):
@@ -80,6 +93,8 @@ CREW={ # name: (builder, scale, frame size w h centre)
  'elf':   (lambda lv,h,**k:chars3.elf3((0,0,0),1.12,0,lv,**k),2.1,2.3,.80),
  'robot': (lambda lv,h,act=0,sway=0,ammo=True,blink=False,spin=0:chars3.robot((0,0,0),1.02,0,lv,act,sway,blink),3.4,3.2,.80),
  'frost': (lambda lv,h,act=0,sway=0,ammo=True,blink=False,spin=0:chars3.kin('tall',(0,0,0),.95,0,lv,act,sway,ammo,blink),2.6,2.7,1.0),
+ 'watt':  (lambda lv,h,act=0,sway=0,ammo=True,blink=False,spin=0:chars4.bulbhead((0,0,0),.95,0,False,sway,act,lv,blink,ammo),3.0,3.2,1.1),
+ 'fred':  (lambda lv,h,act=0,sway=0,ammo=True,blink=False,spin=0:chars4.barrel((0,0,0),1.06,0,False,sway,act,lv,blink,ammo),3.1,2.7,.85),
  'archer':(lambda lv,h,act=0,sway=0,ammo=True,blink=False,spin=0:chars3.kin('pointy',(0,0,0),1.1,0,lv,act,sway,ammo,blink,look=(0,-.15,-.35,-.3,0)[h]),2.6,2.5,.85)}
 def do_crew(n,lv):
     f,*fr=CREW[n]
@@ -106,9 +121,9 @@ def do_props():
     begin(); e=empty((0,0,.5)); ball((0,0,0),.4,mat('fluff',(245,248,255),.9,bump=.7,bscale=8,emit=.12),e,lump=.12); finish(.95,.95,.5); shot('snowball','0')
     begin(); e=empty((0,0,.35)); ranks3.pot(e,.30,.30,.30); finish(1.7,1.4,.5); shot('pot','0')      # knocked off at half health
 
-JOBS={'yeti':lambda:do_boss('yeti'),'krampus':lambda:do_boss('krampus'),'props':do_props}
+JOBS={'yeti':lambda:do_boss('yeti'),'krampus':lambda:do_boss('krampus'),'props':do_props,'gman':do_gman}
 for n in BAD:
-    for rk in range(3): JOBS[f'{n}{rk}']=lambda n=n,rk=rk:do_bad(n,rk)
+    for rk in range(3): JOBS[f'{n}{rk}']=lambda n=n,rk=rk:(do_new if n in('cash','shel') else do_bad)(n,rk)
 for n in CREW:
     for lv in range(4): JOBS[f'{n}{lv}']=lambda n=n,lv=lv:do_crew(n,lv)
 import time

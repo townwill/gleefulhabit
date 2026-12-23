@@ -70,7 +70,7 @@ const LEVELS = [
       ['bowregard', "Two roads through these woods, and they all want that gingerbread house. Let's aim true, friends."] ],
     outro: [
       ['bowregard', "Not one gumdrop lost. I'm obliged to you."],
-      ['mouthy', "The crew is complete! We need a team name. The Snow Pros! The Jingle Gang! Mouthy and Those Other Guys!"],
+      ['mouthy', "The crew is coming together! We need a team name. The Snow Pros! The Jingle Gang! Mouthy and Those Other Guys!"],
       ['brrrnard', "No."],
       ['robot', "Alert. Somebody is at the Reindeer Stables. Somebody in tights."] ] },
 
@@ -95,51 +95,61 @@ const LEVELS = [
       ['robot', "To the Train Yard. I like trains. They are my cousins."] ] },
 
   { name: 'Train Yard', tag: 'Look both ways: the train squashes baddies', money: 250, grow: 0.15, bossMul: 1.2, song: 'joy', art: 'l5', ranks: [5, 9],
-    tough: [1.15, 1.15, 1.15, 0.95, 1.74, 1.28, 1.67, 1.8, 1.73, 3.91, 2.1, 2.89],
+    tough: [1.15, 1.15, 1.1, 0.95, 1.8, 1.27, 1.55, 1.4, 1.56, 2.93, 2.06, 2.43],
     waves: [
       [['naughty', 14, 0.8]], [['coal', 16, 0.6], ['naughty', 8, 0.9]], [['santa', 5, 2.2], ['naughty', 12, 0.7]], [['copter', 12, 0.8], ['coal', 12, 0.6]],
-      [['robin', 6, 1.6], ['naughty', 20, 0.55]], [['santa', 8, 1.7], ['coal', 16, 0.5]], [['copter', 16, 0.65], ['robin', 6, 1.6]], [['yeti', 1, 1], ['naughty', 26, 0.45]],
-      [['santa', 10, 1.4], ['copter', 12, 0.8]], [['coal', 38, 0.3], ['robin', 6, 1.5]], [['santa', 12, 1.2], ['naughty', 24, 0.45]], [['yeti', 2, 8], ['coal', 26, 0.4], ['copter', 16, 0.65], ['robin', 6, 1.8]]],
-    say: { 1: ['robot', "Trains run all day. Please keep arms, legs and elves off the track."], 4: ['badmouthy', "Who parked a TRAIN here?!"], 12: ['yeti', "All aboard the snow express!"] },
+      [['cash', 4, 2.2], ['naughty', 20, 0.55]], [['santa', 8, 1.7], ['coal', 16, 0.5]], [['copter', 16, 0.65], ['cash', 5, 1.8]], [['yeti', 1, 1], ['naughty', 26, 0.45]],
+      [['santa', 10, 1.4], ['copter', 12, 0.8]], [['coal', 38, 0.3], ['cash', 8, 1.3]], [['santa', 12, 1.2], ['robin', 8, 1.5]], [['yeti', 2, 8], ['coal', 26, 0.4], ['copter', 16, 0.65], ['cash', 8, 1.6]]],
+    say: { 1: ['robot', "Trains run all day. Please keep arms, legs and elves off the track."], 4: ['badmouthy', "Who parked a TRAIN here?!"], 5: ['cash', "Ooh, loose coins! Don't mind me. Finders keepers!"], 10: ['cash', "Spend it or lose it, folks! Mostly lose it!"], 12: ['yeti', "All aboard the snow express!"] },
     intro: [
       ['mouthy', "There! The presents are on that train! Quick, everybody, look tough!"],
       ['yeti', "Tickets, please! Just kidding. No tickets. Only stomping."],
       ['robot', "Good news. The train does not stop for baddies."],
       ['bowregard', "You mean it'll just run 'em over?"],
       ['robot', "Gently. With several tons."],
-      ['brrrnard', "Freeze them on the tracks."],
-      ['mouthy', "Brrrnard! That's the most you've ever said! And it's brilliant!"] ],
+      ['wattson', "Watt's up, everybody! I'm Wattson. I run the lights on this train. Somebody stole all my batteries."],
+      ['cash', "Borrowed! Cash Kringle, how do you do. I sold them. I sell everything. Nice coins you've got there."],
+      ['wattson', "We used to have a light shop, him and me. He sold the shop."],
+      ['cash', "While you were in it! Great deal!"],
+      ['mouthy', "Wattson, you glow. You're hired. Everybody, hang on to your coins!"] ],
     outro: [
       ['mouthy', "Presents are safe! And I got to pull the horn. Best day EVER."],
+      ['cash', "All right, all right! Here's your coins. Minus a small fee. Kidding! Put down the cable!"],
       ['robot', "Cargo log: forty boxes of coal. From the Coal Mine. To: Krampus's Castle."],
       ['bowregard', "The Coal Mine. That's where they took Burnie."] ] },
 
   { name: 'Coal Mine', tag: 'You can’t hit what’s in the tunnel', money: 380, grow: 0.15, bossMul: 1.2, song: 'three', art: 'l6', ranks: [5, 10],
-    tough: [1.15, 1.15, 1.15, 1.15, 1.71, 2.49, 1.78, 3.32, 1.89, 2.32, 1.87, 4.18, 2.38],
+    tough: [1.15, 1.15, 1.15, 1.09, 1.5, 2.76, 1.48, 2.4, 1.84, 2.11, 1.8, 4.18, 2.03],
     waves: [
       [['coal', 16, 0.75]], [['coal', 14, 0.6], ['naughty', 10, 0.8]], [['coal', 26, 0.42]], [['santa', 6, 2], ['coal', 14, 0.55]], [['copter', 14, 0.75], ['coal', 18, 0.45]],
-      [['robin', 7, 1.5], ['coal', 22, 0.42]], [['santa', 9, 1.6], ['naughty', 20, 0.5]], [['coal', 40, 0.28]], [['yeti', 1, 1], ['copter', 16, 0.65], ['coal', 18, 0.45]], [['santa', 11, 1.3], ['coal', 24, 0.4]],
-      [['copter', 22, 0.5], ['robin', 9, 1.3]], [['coal', 50, 0.24], ['santa', 6, 2]], [['bigburn', 1, 1], ['coal', 36, 0.35], ['naughty', 20, 0.55]]],
-    say: { 1: ['burnie', "Welcome to my house. It's a bit warm."], 8: ['burnie', "Everybody out! And I mean EVERYBODY!"], 13: ['burnie', "Bo? Is that you? ...Doesn't matter. BURN IT ALL!"] },
+      [['shel', 3, 3.2], ['coal', 22, 0.42]], [['santa', 9, 1.6], ['naughty', 20, 0.5]], [['coal', 40, 0.28], ['cash', 5, 2]], [['yeti', 1, 1], ['copter', 16, 0.65], ['shel', 4, 2.6]], [['santa', 11, 1.3], ['coal', 24, 0.4]],
+      [['copter', 22, 0.5], ['cash', 9, 1.3]], [['coal', 50, 0.24], ['shel', 6, 2.2]], [['bigburn', 1, 1], ['coal', 36, 0.35], ['shel', 5, 2.6], ['naughty', 16, 0.55]]],
+    say: { 1: ['burnie', "Welcome to my house. It's a bit warm."], 6: ['shel', "Can't hit me! I've got a cookie sheet! Everybody get behind me!"], 8: ['burnie', "Everybody out! And I mean EVERYBODY!"], 13: ['burnie', "Bo? Is that you? ...Doesn't matter. BURN IT ALL!"] },
     intro: [
       ['bowregard', "Burnie! It's me, Bo! We built a treehouse! You burned it down, but we laughed about it!"],
       ['burnie', "I don't know any Bo. I'm on the Naughty List. It says so in ink."],
       ['mouthy', "Ink can be wrong! Ink spelled my name with three U's once!"],
       ['burnie', "This mine is full of tunnels. You can't throw a snowball at what you can't see."],
       ['robot', "He is correct. They are safe in the tunnel. They are not safe when they come out."],
+      ['fred', "'Scuse me! Ginger Fred, baker. Somebody took my cookie sheets. All of them! And the coal for my oven!"],
+      ['shel', "Hi, Fred."],
+      ['fred', "Sheldon? My own little brother?"],
+      ['shel', "I'm not little! I'm on the Naughty List now. And these are SHIELDS."],
+      ['fred', "Well. He never could walk past a gingerbread man. Watch this."],
       ['bowregard', "Then we'll be waiting. I'm sorry about this, old friend."] ],
     outro: [
       ['burnie', "Ow. Okay. Okay. ...Did the treehouse have a tire swing?"],
       ['bowregard', "It surely did."],
+      ['fred', "Sheldon left without his shield. He took three cookies, though. That's my boy."],
       ['burnie', "Huh. I remember that. I'm still on the list, Bo. But I'll tell you this: Krampus is building something at the Toy Factory."],
       ['robot', "The Toy Factory is where I was born. I have a bad feeling. I did not know I had those."] ] },
 
   { name: 'Toy Factory', tag: 'Some belts go fast. Some go backward.', wide: 2, reach: 0.5, money: 400, grow: 0.16, bossMul: 1.2, song: 'jingle', art: 'l7', ranks: [5, 10],
-    tough: [0.8, 1.15, 1.15, 1.15, 0.85, 2.23, 1.43, 3.6, 1.51, 2.52, 1.34, 3.96, 1.09],
+    tough: [0.8, 1.15, 1.15, 1.06, 0.99, 1.75, 1.2, 2.93, 1.67, 1.87, 1.44, 3.22, 1.41],
     waves: [
       [['copter', 10, 1]], [['naughty', 20, 0.6], ['copter', 6, 1.2]], [['coal', 22, 0.45], ['copter', 8, 1]], [['santa', 7, 1.8], ['naughty', 14, 0.65]], [['copter', 20, 0.6]],
-      [['robin', 8, 1.4], ['coal', 24, 0.4]], [['santa', 10, 1.4], ['copter', 12, 0.8]], [['naughty', 40, 0.32]], [['yeti', 1, 1], ['copter', 20, 0.55], ['robin', 6, 1.6]], [['santa', 13, 1.15], ['coal', 22, 0.4]],
-      [['copter', 32, 0.4], ['naughty', 20, 0.5]], [['santa', 12, 1.2], ['robin', 12, 1.1]], [['mega', 1, 1], ['copter', 24, 0.55], ['naughty', 28, 0.45]]],
+      [['cash', 7, 1.5], ['coal', 24, 0.4]], [['shel', 5, 2.2], ['santa', 7, 1.7], ['copter', 12, 0.8]], [['naughty', 40, 0.32]], [['yeti', 1, 1], ['copter', 20, 0.55], ['robin', 6, 1.6]], [['santa', 13, 1.15], ['coal', 22, 0.4]],
+      [['copter', 32, 0.4], ['naughty', 20, 0.5]], [['shel', 7, 1.8], ['cash', 10, 1.2], ['naughty', 16, 0.6]], [['mega', 1, 1], ['copter', 24, 0.55], ['naughty', 28, 0.45]]],
     say: { 1: ['robot5001', "I am Elf Robot 5001. That is ONE MORE than you."], 5: ['robot5001', "Can you fly, 5000? No? Sad beep."], 13: ['robot5001', "Behold. Version five thousand and one, POINT TWO."] },
     intro: [
       ['robot', "Home. Workbench. Conveyor belts. The smell of glue."],
@@ -148,7 +158,8 @@ const LEVELS = [
       ['robot5001', "I am 5001. They crossed out the last zero and wrote a one. It makes me better."],
       ['mouthy', "That is NOT how numbers work! I mean, it is. But it's not how FRIENDS work!"],
       ['robot', "Crew. I would like to drop something very heavy on him."],
-      ['bowregard', "He flies, partner. Best leave the high ones to me and Mouthy."] ],
+      ['bowregard', "He flies, partner. Best leave the high ones to me and Mouthy."],
+      ['wattson', "And me! Lightning goes UP, too!"] ],
     outro: [
       ['robot5001', "System... rebooting. Question. Was I... mean?"],
       ['robot', "Yes. Very."],
@@ -157,12 +168,12 @@ const LEVELS = [
       ['mouthy', "I'm not crying, YOU'RE crying! Okay, he says Krampus sent a fake Santa to the North Pole Mall. Let's go!"] ] },
 
   { name: 'North Pole Mall', tag: 'Three doors, too many Santas', money: 380, grow: 0.16, bossMul: 1.2, song: 'king', art: 'l8', ranks: [6, 11],
-    tough: [0.8, 0.98, 0.86, 0.88, 1.31, 3.1, 1.58, 2.97, 2.19, 3.07, 2.79, 4.4, 4.4, 3.39],
+    tough: [0.8, 1.0, 0.82, 0.8, 1.47, 2.86, 1.6, 2.65, 1.68, 2.42, 2.33, 3.76, 3.29, 2.28],
     waves: [
-      [['santa', 4, 2.4], ['naughty', 9, 0.9]], [['naughty', 24, 0.5]], [['santa', 6, 1.9], ['coal', 12, 0.6]], [['copter', 15, 0.7], ['robin', 6, 1.6]], [['santa', 9, 1.5], ['naughty', 15, 0.6]],
-      [['coal', 36, 0.32]], [['santa', 12, 1.2], ['copter', 12, 0.8]], [['robin', 12, 1.1], ['naughty', 24, 0.45]], [['yeti', 1, 1], ['santa', 9, 1.5], ['coal', 18, 0.45]], [['santa', 16, 1]],
-      [['copter', 27, 0.45], ['robin', 9, 1.3]], [['naughty', 45, 0.3], ['santa', 9, 1.5]], [['santa', 18, 0.9], ['coal', 24, 0.4]], [['bigsanta', 1, 1], ['santa', 12, 1.4], ['robin', 9, 1.5], ['naughty', 24, 0.5]]],
-    say: { 1: ['notsanta', "Ho ho ho! Which one of us is the real Santa? Trick question!"], 10: ['notsanta', "Quick, everybody be Santa! More Santa!"], 14: ['notsanta', "This time there's NINE of us in here!"] },
+      [['santa', 4, 2.4], ['naughty', 9, 0.9]], [['naughty', 24, 0.5]], [['santa', 6, 1.9], ['coal', 12, 0.6]], [['copter', 15, 0.7], ['cash', 6, 1.6]], [['santa', 9, 1.5], ['naughty', 15, 0.6]],
+      [['coal', 36, 0.32]], [['santa', 12, 1.2], ['copter', 12, 0.8]], [['shel', 6, 2], ['naughty', 24, 0.45]], [['yeti', 1, 1], ['santa', 9, 1.5], ['coal', 18, 0.45]], [['santa', 16, 1]],
+      [['copter', 27, 0.45], ['cash', 12, 1.1]], [['naughty', 45, 0.3], ['shel', 9, 1.6]], [['santa', 18, 0.9], ['coal', 24, 0.4]], [['bigsanta', 1, 1], ['santa', 12, 1.4], ['robin', 9, 1.5], ['naughty', 24, 0.5]]],
+    say: { 1: ['notsanta', "Ho ho ho! Which one of us is the real Santa? Trick question!"], 4: ['cash', "A mall! With SHOPPERS! It's like it's my birthday!"], 10: ['notsanta', "Quick, everybody be Santa! More Santa!"], 14: ['notsanta', "This time there's NINE of us in here!"] },
     intro: [
       ['notsanta', "Ho! Ho! Ho! Who wants to tell Santa a wish?"],
       ['mouthy', "Your belly button is waving at me."],
@@ -178,16 +189,19 @@ const LEVELS = [
       ['brrrnard', "I'm starting to like this plan."] ] },
 
   { name: 'The Blizzard', tag: 'When the wind howls, elves can’t see far', money: 700, grow: 0.11, bossMul: 0.9, song: 'bells', art: 'l9', ranks: [5, 10], gust: true,
-    tough: [1.15, 1.15, 1.15, 0.8, 1.49, 1.43, 0.94, 1.15, 3.6, 1.52, 1.87, 2.3, 3.62, 2.44],
+    tough: [1.15, 1.15, 1.15, 0.72, 0.8, 0.7, 0.64, 1.13, 3.13, 1.76, 1.27, 2.11, 2.05, 2.24],
     waves: [
-      [['naughty', 18, 0.7]], [['coal', 24, 0.45]], [['santa', 8, 1.6], ['naughty', 14, 0.6]], [['copter', 12, 0.8], ['coal', 14, 0.55]], [['robin', 10, 1.2], ['santa', 6, 1.9]],
-      [['yeti', 1, 1], ['naughty', 24, 0.45]], [['copter', 18, 0.6], ['robin', 8, 1.4]], [['santa', 14, 1.05], ['coal', 24, 0.4]], [['naughty', 48, 0.28]], [['yeti', 2, 6], ['copter', 20, 0.55]],
-      [['santa', 16, 0.95], ['robin', 12, 1.1]], [['coal', 56, 0.22], ['copter', 18, 0.6]], [['santa', 18, 0.85], ['naughty', 30, 0.4]], [['yeti', 4, 5], ['santa', 10, 1.5], ['coal', 30, 0.4], ['robin', 8, 1.6]]],
-    say: { 1: ['brrrnard', "They're coming from both sides."], 6: ['yeti', "Now THIS is weather!"], 14: ['yeti', "Whole family's here! Say hi to Grandma!"] },
+      [['naughty', 18, 0.7]], [['coal', 24, 0.45]], [['santa', 8, 1.6], ['naughty', 14, 0.6]], [['copter', 12, 0.8], ['coal', 14, 0.55]], [['shel', 4, 2.4], ['robin', 6, 1.6]],
+      [['yeti', 1, 1], ['naughty', 24, 0.45]], [['copter', 18, 0.6], ['cash', 10, 1.2]], [['santa', 14, 1.05], ['coal', 24, 0.4]], [['naughty', 48, 0.28]], [['yeti', 2, 6], ['copter', 20, 0.55]],
+      [['santa', 12, 1.2], ['shel', 8, 1.7]], [['coal', 56, 0.22], ['copter', 18, 0.6]], [['santa', 18, 0.85], ['naughty', 30, 0.4]], [['yeti', 4, 5], ['shel', 6, 2.2], ['coal', 30, 0.4], ['cash', 10, 1.5]]],
+    say: { 1: ['brrrnard', "They're coming from both sides."], 5: ['shel', "It's cold. Has anybody got a warm cookie? No reason."], 6: ['yeti', "Now THIS is weather!"], 14: ['yeti', "Whole family's here! Say hi to Grandma!"] },
     intro: [
       ['mouthy', "............"],
       ['bowregard', "Mouthy? You all right? You ain't said a word in an hour."],
       ['mouthy', "I'm scared. There. I said it. It's dark, and it's loud, and I can't think of one single joke."],
+      ['fred', "Have a gingerbread man, pal. He's fresh. He's also a fighter, so chew fast."],
+      ['wattson', "I turned myself up to the bright setting. Better?"],
+      ['mouthy', "A little."],
       ['brrrnard', "I'll do one. What do snowmen eat for breakfast?"],
       ['mouthy', "...What?"],
       ['brrrnard', "Snowflakes."],
@@ -199,20 +213,21 @@ const LEVELS = [
       ['bowregard', "Checked your arrows? Snowballs? Heavy candy? Then let's go knock on that door."] ] },
 
   { name: 'Krampus’s Castle', tag: 'Get the list. Check it twice.', wide: 2, reach: 0.5, money: 500, pay: .85, grow: 0.17, bossMul: 1.3, song: 'rest', art: 'l10', ranks: [5, 10], embers: true,
-    tough: [1.15, 1.15, 1.15, 1.15, 2.18, 1.3, 3.39, 2.73, 3.93, 1.35, 4, 4.4, 4.4, 4.4, 4],
+    tough: [1.15, 1.15, 1.15, 1.11, 1.17, 0.81, 1.65, 0.99, 1.89, 0.93, 3.4, 1.55, 2.66, 3.74, 1.65],
     waves: [
-      [['naughty', 24, 0.55]], [['coal', 30, 0.38], ['copter', 8, 1]], [['santa', 10, 1.4], ['robin', 8, 1.4]], [['copter', 26, 0.45], ['naughty', 20, 0.5]], [['yeti', 2, 6], ['coal', 24, 0.4]],
-      [['bigrobin', 1, 1], ['robin', 16, 0.8], ['naughty', 20, 0.5]], [['santa', 16, 0.95], ['coal', 24, 0.4]], [['bigburn', 1, 1], ['coal', 50, 0.25]], [['naughty', 50, 0.26], ['copter', 20, 0.55]], [['mega', 1, 1], ['copter', 30, 0.42], ['robin', 10, 1.2]],
-      [['santa', 22, 0.75], ['naughty', 30, 0.4]], [['bigsanta', 1, 1], ['santa', 12, 1.2], ['coal', 30, 0.38]], [['yeti', 4, 4], ['copter', 30, 0.42], ['naughty', 30, 0.4]], [['coal', 60, 0.2], ['santa', 16, 1], ['robin', 14, 1]],
-      [['king', 1, 1], ['yeti', 2, 12], ['santa', 14, 1.4], ['naughty', 36, 0.5], ['copter', 20, 0.8]]],
-    say: { 1: ['krampus', "You walked through a blizzard for a piece of PAPER?"], 6: ['robin', "I'm back! Did you miss me? Rhetorical!"], 8: ['burnie', "Sorry, Bo. The ink makes me do it!"], 12: ['notsanta', "It is I! A different regular Santa!"], 15: ['krampus', "Then I will cross you off MYSELF!"] },
+      [['naughty', 24, 0.55]], [['coal', 30, 0.38], ['copter', 8, 1]], [['shel', 6, 2], ['cash', 8, 1.4]], [['copter', 26, 0.45], ['naughty', 20, 0.5]], [['yeti', 2, 6], ['coal', 24, 0.4]],
+      [['bigrobin', 1, 1], ['robin', 16, 0.8], ['naughty', 20, 0.5]], [['santa', 12, 1.2], ['shel', 8, 1.6]], [['bigburn', 1, 1], ['coal', 50, 0.25]], [['naughty', 50, 0.26], ['copter', 20, 0.55]], [['mega', 1, 1], ['copter', 30, 0.42], ['robin', 10, 1.2]],
+      [['cash', 16, 0.9], ['naughty', 30, 0.4]], [['bigsanta', 1, 1], ['santa', 12, 1.2], ['coal', 30, 0.38]], [['yeti', 4, 4], ['copter', 30, 0.42], ['naughty', 30, 0.4]], [['coal', 60, 0.2], ['shel', 10, 1.5], ['robin', 14, 1]],
+      [['king', 1, 1], ['yeti', 2, 12], ['shel', 8, 2.2], ['cash', 10, 1.8], ['naughty', 36, 0.5], ['copter', 20, 0.8]]],
+    say: { 1: ['krampus', "You walked through a blizzard for a piece of PAPER?"], 3: ['shel', "I got a bigger cookie sheet. It used to be an oven."], 6: ['robin', "I'm back! Did you miss me? Rhetorical!"], 8: ['burnie', "Sorry, Bo. The ink makes me do it!"], 11: ['cash', "Everything must go! Especially your coins!"], 12: ['notsanta', "It is I! A different regular Santa!"], 15: ['krampus', "Then I will cross you off MYSELF!"] },
     intro: [
-      ['krampus', "So. The loud one, the cold one, the pointy one and the toaster."],
+      ['krampus', "So. The loud one, the cold one, the pointy one, the lamp, the baker and the toaster."],
       ['robot', "I am not a toaster. I have a toaster."],
       ['mouthy', "Give back the Nice List, Krampus! All of our friends are on it!"],
       ['krampus', "Friends. Hmph. I have a pen, a castle, and every naughty elf there is. What do you have?"],
       ['mouthy', "Snowballs. And a really, really big mouth."],
       ['bowregard', "And each other."],
+      ['fred', "And snacks."],
       ['brrrnard', "And soup."] ],
     outro: [
       ['krampus', "Take it. Take your list. I'm tired."],
@@ -221,8 +236,12 @@ const LEVELS = [
       ['bowregard', "Well, that ain't right."],
       ['mouthy', "Robot, hand me the pen. K... R... A... how many U's?"],
       ['krampus', "One. ...What are you doing?"],
-      ['mouthy', "Checking it twice. There! You're back on. Burnie, 5001, Robin, all three of you Santas, even YOU, Badmouthy. Everybody gets a second chance."],
+      ['mouthy', "Checking it twice. There! You're back on. Burnie, 5001, Robin, all three of you Santas, Cash, Sheldon, even YOU, Badmouthy. Everybody gets a second chance."],
       ['badmouthy', "Ugh. Fine. But I'm still not sharing my cocoa."],
+      ['cash', "Wattson, old pal. I bought back the shop. With my own coins! Mostly."],
+      ['wattson', "Cash. You're glowing."],
+      ['shel', "Fred? Can I come home? I brought your cookie sheets. They're a little dented."],
+      ['fred', "Dented's fine, little brother. Grab an apron."],
       ['brrrnard', "There's soup."],
       ['mouthy', "MERRY CHRISTMAS, EVERYBODY! Hey, did I ever tell you about the time I saved Christmas?"],
       ['robot', "Yes. It was today."] ] }
@@ -230,6 +249,7 @@ const LEVELS = [
 // who can speak: name on the box, portrait, side of the screen, colour, voice (pitch, wave shape)
 const CAST = {
   mouthy: ['Mouthy', 'l', '#6fe06a', 520, 'square'], robot: ['Elf Robot 5000', 'l', '#9be7c0', 210, 'square'], brrrnard: ['Brrrnard', 'l', '#9fd8ff', 170, 'triangle'], bowregard: ['Bowregard', 'l', '#ff9d8a', 300, 'triangle'],
-  badmouthy: ['Badmouthy', 'r', '#c79bff', 440, 'sawtooth'], burnie: ['Burnie', 'r', '#ffae5c', 260, 'sawtooth'], robin: ['Robin Presents', 'r', '#ffd34d', 600, 'triangle'], notsanta: ['Not Santa', 'r', '#ff8d8d', 360, 'square'],
+  badmouthy: ['Badmouthy', 'r', '#c79bff', 440, 'sawtooth'], burnie: ['Burnie', 'r', '#ffae5c', 260, 'sawtooth'], wattson: ['Wattson', 'l', '#ffe27a', 640, 'square'], fred: ['Ginger Fred', 'l', '#ffb27a', 240, 'triangle'], cash: ['Cash Kringle', 'r', '#8ee08a', 560, 'sawtooth'], shel: ['Sheldon', 'r', '#d9b48a', 330, 'triangle'],
+  robin: ['Robin Presents', 'r', '#ffd34d', 600, 'triangle'], notsanta: ['Not Santa', 'r', '#ff8d8d', 360, 'square'],
   robot5001: ['Elf Robot 5001', 'r', '#c79bff', 240, 'square'], yeti: ['Yeti Rider', 'r', '#9fd8ff', 480, 'sawtooth'], krampus: ['Krampus', 'r', '#ff7b7b', 90, 'sawtooth']
 };
