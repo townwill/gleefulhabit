@@ -12,7 +12,7 @@ def dpath(gx,gy):
     for (a,b),(c,e) in zip(PATH,PATH[1:]):
         x=min(max(gx,min(a,c)),max(a,c)); y=min(max(gy,min(b,e)),max(b,e)); d=min(d,math.hypot(gx-x,gy-y))
     return max(0,d-WX)
-POND=(2.2,4.9,1.45,1.35) if LVN==1 else (7.0,5.75,1.95,1.95)
+POND=(2.2,4.9,1.45,1.35) if LVN==1 else (7.0,6.32,2.0,1.86)
 sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(min(1,max(0,(x-a)/(b-a))))
 def H(gx,gy):
     d=dpath(gx,gy)+.05*noise.noise(V((gx*2.3,gy*2.3,0)))
@@ -56,7 +56,7 @@ while gy<7.0:
 ice=mat('pond',(120,186,226),.07,coat=1,bump=.12,bscale=5,var=.25); cone(G(POND[0],POND[1],-.09),1,1,.03,ice,seg=96).scale=(POND[2]+.1,(POND[3]+.12)*K,1)
 wl=mat('crk',(225,242,255),.5)
 if LVN==2:      # skate marks across the ice
-    for i in range(9): x0=random.uniform(5.5,6.6); y0=random.uniform(4.6,6.6); a=random.uniform(-.5,.5); tube([G(x0+t*.5,y0+a*t*.25+.12*math.sin(t*1.1+i),-.073) for t in range(5)],[.003,.007,.007,.007,.002],wl)
+    for i in range(9): x0=random.uniform(5.5,6.6); y0=random.uniform(5.1,6.9); a=random.uniform(-.5,.5); tube([G(x0+t*.5,y0+a*t*.25+.12*math.sin(t*1.1+i),-.073) for t in range(5)],[.003,.007,.007,.007,.002],wl)
 for i in range(6):
     a=random.uniform(0,6.28); q=[V((POND[0]+.1,POND[1],0))+V((math.cos(a)*t*.32+random.uniform(-.07,.07),math.sin(a)*t*.3+random.uniform(-.07,.07),0)) for t in range(4)]; tube([G(v.x,v.y,-.072) for v in q],[.012,.01,.007,.002],wl)
 # trees (needle fronds) 
@@ -104,7 +104,7 @@ def cane(gx,gy,s=1,fl=1):
     for i in range(len(L)-1): tube([L[i],L[i+1]],.052,cr if i%2 else cw,e)
     t=V((fl*.34,-.0,.78)); cone(t+V((0,0,.1)),.1,.03,.08,iron,e,seg=8); ball(t,(.07,.07,.09),lamp,e); cone(t-V((0,0,.1)),.06,.07,.03,iron,e,seg=8)
     light('POINT',G(gx+fl*.34*s,gy,.7*s)+V((0,-.12,0)),16,(1,.62,.28),.08)
-LAMPS=[(3.9,1.95,-1),(6.1,3.6,-1),(7.9,3.95,1),(10.2,1.05,1),(10.95,4.2,1),(1.2,1.95,1)] if LVN==1 else [(1.9,3.05,1),(6.2,.1,1),(8.0,3.1,-1),(11.2,3.05,1),(3.0,6.6,-1),(11.2,6.3,1)]
+LAMPS=[(3.9,1.95,-1),(6.1,3.6,-1),(7.9,3.95,1),(10.2,1.05,1),(10.95,4.2,1),(1.2,1.95,1)] if LVN==1 else [(1.9,3.05,1),(6.2,.1,1),(8.0,.95,-1),(11.2,3.05,1),(3.0,6.6,-1),(11.2,6.3,1)]
 for a in LAMPS: cane(a[0],a[1],.92,a[2])
 # workshop
 if LVN==1:
@@ -203,9 +203,10 @@ if MASKS:   # one flat white silhouette per tree, lamp, rock, present and the wo
     camera((0,0,0),844/48); world((0,0,0),0)
     for i,(o,fs) in enumerate(M):
         for q in fs: q.hide_render=False
+        p_=o.matrix_world.translation
         for q in fs:
             for sl in q.material_slots: sl.material=flat
-        render(MD+'/%d.png'%i,W,round(W*390/844),16,True)
+        if not os.environ.get('ONLY') or '%d,%d'%(round(p_.x+7.5),round(-p_.y/K+3.52))==os.environ['ONLY']: render(MD+'/%d.png'%i,W,round(W*390/844),16,True)
         for q in fs: q.hide_render=True
         p=o.matrix_world.translation; keep.append([i,p.x+8-.5,-p.y/K+4.02-.5,o.type])
     json.dump(keep,open(MD+'/list.json','w')); sys.exit()
