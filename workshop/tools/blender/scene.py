@@ -1,7 +1,7 @@
 from chars2 import *
 import sys, json, os
 import numpy as np
-W=int(sys.argv[1]); S=int(sys.argv[2]); OUT=sys.argv[3]; CH=len(sys.argv)<5; MASKS=not CH and sys.argv[4]=='masks'
+W=int(sys.argv[1]); S=int(sys.argv[2]); OUT=sys.argv[3]; CH=len(sys.argv)<5; MASKS='masks' in sys.argv
 reset(); world((.16,.26,.62),.62); random.seed(7)
 LVN=int(os.environ.get('LEVEL','1'))      # 1 workshop, 2 frozen lake (road two tiles wide)
 PATH=[(-1.6,1),(5,1),(5,5),(9,5),(9,2),(12,2),(12,6),(13.6,6)] if LVN==1 else [(-2.4,1.5),(4.5,1.5),(4.5,5.5),(9.5,5.5),(9.5,1.5),(13.9,1.5)]
@@ -24,11 +24,11 @@ def H(gx,gy):
     return z
 nx,ny=440,230
 def f(bm):
-    vs=[[None]*(nx+1) for _ in range(ny+1)]
-    for j in range(ny+1):
+    a,b=(round(ny*2/12.2),round(ny*2.6/12.2)) if 'tall' in sys.argv else (0,0); vs=[[None]*(nx+1) for _ in range(ny+1+a+b)]
+    for j in range(-a,ny+b+1):
         for i in range(nx+1):
-            gx=-2+20*i/nx; gy=-2.4+12.2*j/ny; vs[j][i]=bm.verts.new(G(gx,gy,H(gx,gy)))
-    for j in range(ny):
+            gx=-2+20*i/nx; gy=-2.4+12.2*j/ny; vs[j+a][i]=bm.verts.new(G(gx,gy,H(gx,gy)))
+    for j in range(ny+a+b):
         for i in range(nx): bm.faces.new((vs[j+1][i],vs[j+1][i+1],vs[j][i+1],vs[j][i]))
 sn=mat('snowg',(232,239,250),.75,bump=.55,bscale=7); link(mkbm(f),'ground',sn)
 # path bed + cobbles
@@ -212,4 +212,8 @@ if MASKS:   # one flat white silhouette per tree, lamp, rock, present and the wo
     json.dump(keep,open(MD+'/list.json','w')); sys.exit()
 light('SUN',(0,0,5),2.3,(.98,.86,.86),.07,rot=(math.radians(52),0,math.radians(-46)))
 r=light('AREA',(-9,8,9),700,(.42,.58,1),6); aim(r,(0,0,0)); r.visible_glossy=LVN==1
-camera((0,0,0),844/48); render(OUT,W,round(W*390/844),S)
+if 'tall' in sys.argv:      # woods above and below, only seen on tablets and computers
+    R=random.Random(LVN)
+    for i,x in enumerate((.9,2.4,4.0,5.5,7.0,8.6,10.1,11.6,13.2,14.7,16.0)): tree(x+R.uniform(-.35,.35),R.uniform(-2.75,-1.75),R.uniform(.95,1.2),lights=i%4==1)
+    for i,x in enumerate((-.1,1.5,3.0,4.6,6.1,7.7,9.2,10.8,12.3,13.9,15.5)): tree(x+R.uniform(-.35,.35),R.uniform(9.95,10.9),R.uniform(.95,1.2),lights=i%4==2)
+camera((0,0,0),844/48); render(OUT,W,round(W*(642 if 'tall' in sys.argv else 390)/844),S)

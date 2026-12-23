@@ -21,6 +21,7 @@ Will approved replacing the pixel art with these Blender models (Dec 21, 2026). 
 
 ## The 10-level game (built Dec 23, 2026)
 - `maps3d.py <3-10> 1688 40 out/l<N>bg.png` = background; `maps3d.py <N> 1688 1 x masks` = cut-outs in `out/masks<N>/`. Every run writes `out/map<N>.json` (paths, wide, blocked tiles, rail, tunnel, belts), so the game's roads always match the picture. Levels 1-2 still come from `scene.py` (`LEVEL=2` for the lake) and their paths and blocked tiles are typed in `../levels.js`.
+- **Tall pictures:** the shipped backgrounds are `out/l<N>tall.png`: `maps3d.py <N> 2110 40 out/l<N>tall.png tall` (levels 1-2: `LEVEL=<N> scene.py 2110 40 out/l<N>tall.png tall`). They show 642 stage pixels instead of 390, so tablets and computers see more world (`outskirts()` dresses it); the middle 390 is exactly the phone's view and must not change. Story pictures are 1688 x 1284 for the same reason.
 - `stories3d.py <what> 40`: `p_<name>` talking portraits, `1`-`10`, `end`, `title` story pictures, `train` the train sprite. Trees in front of a face are removed automatically.
 - `pack3d.py` packs everything into `../art3d/`; `pack3d.py scenes` skips the characters.
 - `../levels.js` = levels, waves, balance and all story text. `../game.src.html` = the engine. `../build.py preview` = one file, `../build.py pages` = `out/pages/` with an `art/` folder (pictures load per level).
@@ -38,3 +39,7 @@ Will approved replacing the pixel art with these Blender models (Dec 21, 2026). 
 
 ## Ideas suggested, not yet approved
 - Levels: Train Yard, Coal Mine, Krampus's Castle. Baddies: Ice Wolf, Snow Mole, Frost Witch, Gingerbread Brute. Towers: Ornament Cannon, Tesla Tree, Nutcracker Guard. Tap-to-use items: Snow Globe, Coal Bomb, Hot Cocoa, Santa's Sleigh.
+
+## Screen size and players (Dec 23, 2026)
+- The stage is 844 wide and `SH` (390-642) tall, picked from the window shape in `fit()`; `VY` is how far down the 390-tall play area sits. Game coordinates never change: `paint()` is drawn inside a `translate(0, VY)`.
+- Players: `wd-p-<id>` per player, `wd-players`, `wd-me`; online copy in Firestore `apps/workshop3d/profiles/<id>` (Will's `townwill-4cf01` project, same sign-in as Grandpa's Shed), merged with `mergeP` (best stars, latest upgrades) inside a transaction. `gone: true` marks a removed player. Only the Pages build talks to it. Test with the Firebase modules routed to a stand-in, never the real project.

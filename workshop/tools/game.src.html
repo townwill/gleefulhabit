@@ -85,6 +85,9 @@ img.sp{object-fit:contain;display:block;flex:none}
 #lab button:active{background:var(--gold);color:#1a1622}
 #labTxt{grid-column:span 2;height:96px;resize:none;font:13px/1.35 'Nunito',sans-serif;background:#0e1712;color:#fff;border:0;border-radius:8px;padding:8px;user-select:text;-webkit-user-select:text}
 #levels .card{width:760px}
+#wList{display:flex;gap:10px;justify-content:center;width:100%;flex-wrap:wrap}.wp{position:relative;flex:0 1 128px;min-width:0}.wp>button.pl{width:100%;height:150px;padding:6px 6px 8px;background:var(--card);border:2px solid var(--edge);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;font-weight:800;font-size:16px}.wp .me{outline:3px solid var(--gold)}.wp img{height:82px;max-width:100%;object-fit:contain;flex:1;min-height:0}.wp small{font-size:13px;font-weight:800;color:var(--gold)}.wp .x{position:absolute;right:-2px;top:-2px;min-width:44px;height:44px;border-radius:12px;background:none;color:#fff;font-weight:900;font-size:15px}.wp .x span{display:inline-block;background:var(--red);border:2px solid var(--edge);border-radius:9px;padding:1px 7px}
+.wrow{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;text-align:left}.wrow .mvl{flex:1}#tWho img{height:40px;width:36px;object-fit:contain}
+.nmIn{flex:1;min-width:0;height:48px;border-radius:10px;border:2px solid var(--edge);background:#0f1a17;color:#fff;font:800 20px 'Nunito',system-ui,sans-serif;padding:0 14px;-webkit-user-select:text;user-select:text}
 .mvl{font-size:15px;font-weight:700;color:var(--soft)}#mvCode,#mvIn{flex:1;min-width:0;height:48px;box-sizing:border-box;border-radius:10px;border:2px solid var(--edge);background:#0f1a17;color:#fff;font:800 21px Inter,system-ui,sans-serif;letter-spacing:1.5px;display:flex;align-items:center;justify-content:center;text-align:center}#mvCode{color:var(--gold,#ffd34d);-webkit-user-select:text;user-select:text}#mvIn{text-transform:uppercase;-webkit-user-select:text;user-select:text}#mvIn::placeholder{text-transform:none;letter-spacing:0;font-weight:600;font-size:16px;color:#8fa39a}
 .topbar{display:flex;align-items:center;justify-content:space-between;width:100%;gap:12px}
 .topbar h1{font-size:24px!important}
@@ -165,10 +168,15 @@ img.sp{object-fit:contain;display:block;flex:none}
 <div id="banner" class="panel"></div>
 <div id="lab" class="panel"><div class="hd"><div class="tabs"><button data-t="towers">Towers</button><button data-t="baddies">Baddies</button><button data-t="tools">Tools</button></div><button id="labX" aria-label="Close">✕</button></div><div id="labRows"></div></div>
 <div id="shout" class="panel"><img alt=""><div><b></b><span></span></div></div>
-<div id="title" class="over"><img id="tPic" alt=""><h1>WORKSHOP<br><b>DEFENSE</b></h1><div class="in"><button class="big" id="tPlay">Play the story</button><button class="big alt" id="tMap">Levels</button><div class="tog"><button class="tMusic" aria-pressed="true">Music</button><button class="tSfx" aria-pressed="true">Sound</button></div></div></div>
+<div id="title" class="over"><img id="tPic" alt=""><h1>WORKSHOP<br><b>DEFENSE</b></h1><div class="in"><button class="big" id="tPlay">Play the story</button><button class="big alt" id="tMap">Levels</button><button class="big alt" id="tWho" aria-label="Change player"></button><div class="tog"><button class="tMusic" aria-pressed="true">Music</button><button class="tSfx" aria-pressed="true">Sound</button></div></div></div>
 <div id="levels" class="over" style="display:none"><img class="mbg" alt=""><div class="card panel" style="padding:12px 14px;gap:10px;width:770px">
-<div class="topbar"><button class="big alt" id="toTitle">Back</button><button class="big alt" id="openMove">Move save</button><h1>THE NICE LIST</h1><div class="starBank"><button class="big alt" id="openAll" style="display:none"></button><span id="bank"></span><button class="big alt" id="openUp">Upgrades</button></div></div>
+<div class="topbar"><button class="big alt" id="toTitle">Back</button><h1>THE NICE LIST</h1><div class="starBank"><button class="big alt" id="openAll" style="display:none"></button><span id="bank"></span><button class="big alt" id="openUp">Upgrades</button></div></div>
 <div id="lvlList"></div>
+</div></div>
+<div id="who" class="over" style="display:none"><img class="mbg" alt=""><div class="card panel" style="width:740px;gap:12px">
+<div class="topbar"><h1 id="wHead"></h1><button class="big alt" id="wBack">Back</button></div>
+<div id="wList"></div>
+<div class="wrow" id="wCloud"></div>
 </div></div>
 <div id="move" class="over" style="display:none"><img class="mbg" alt=""><div class="card panel" style="width:600px;align-items:stretch;text-align:left">
 <div class="topbar"><h1>MOVE YOUR SAVE</h1><button class="big alt" id="mvBack">Back</button></div>
@@ -209,7 +217,8 @@ const ART = __ART__;      // sheet layout from tools/art3d/meta.json
 const IMG = __IMAGES__;   // sheets and icons as data URIs
 const LABON = __LAB__; // balance panel and the 'open all levels' button
 const MAPS = __MAPS__;
-const W = 844, H = 390, T = 48, OX = 38, OY = 2, COLS = 16, ROWS = 8;
+let SH = 390, VY = 0; // stage height (390 on a phone, up to 642 on tablets and computers) and how far down the 390-tall play area starts
+const W = 844, H = 390, TALL = 642, T = 48, OX = 38, OY = 2, COLS = 16, ROWS = 8;
 const $ = id => document.getElementById(id);
 
 // ---------- sprites (Blender renders, see tools/blender/README.md) ----------
@@ -222,7 +231,7 @@ const loadSheet = n => sheet[n] ? Promise.resolve() : loading[n] || (loading[n] 
 const ice = n => icy[n] || (sheet[n] ? icy[n] = tint(sheet[n], 'rgb(150,215,255)') : null);
 const url = (n, lv = 0) => IMG['icon_' + (n in TW ? n + lv : n)];
 const isz = (n, h) => { const [w, hh] = ART.icons[n]; return [Math.round(h * w / hh), h]; };
-const PXS = 48 / ART.px; // sheet pixel -> stage pixel
+const occS = ART.occS || 2, PXS = 48 / ART.px; // sheet pixel -> stage pixel
 const cv = $('cv'), g = cv.getContext('2d');
 const dpr = Math.min(3, window.devicePixelRatio || 1);
 const FONT = "900 14px 'Nunito', system-ui, sans-serif";
@@ -338,7 +347,91 @@ try {
   snd = Object.assign(snd, JSON.parse(localStorage.getItem('wd-sound')) || {});
 } catch (e) {}
 while (stars.length < LEVELS.length) stars.push(0);
-const save = () => { try { localStorage.setItem('wd-seen', JSON.stringify(seen)); localStorage.setItem('wd-open', openAll ? '1' : '0'); localStorage.setItem('wd-stars', JSON.stringify(stars)); localStorage.setItem('wd-chal', JSON.stringify(chal)); localStorage.setItem('wd-ups', JSON.stringify(ups)); localStorage.setItem('wd-sound', JSON.stringify(snd)); } catch (e) {} };
+const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const save = () => { put('wd-open', openAll ? '1' : '0'); put('wd-sound', JSON.stringify(snd)); keepMine(); };
+
+// ---------- players: each has their own stars, challenge wins, upgrades and watched scenes. 'wd-p-<id>' on the device, apps/workshop3d/profiles/<id> online. ----------
+// The old one-player keys (wd-stars, wd-chal, wd-ups, wd-seen) are only read once, when somebody claims them, and never deleted.
+const FAMILY = [{ id: 'will', name: 'Will', av: 'mouthy' }, { id: 'colton', name: 'Colton', av: 'robot' }], FACES = ['brrrnard', 'bowregard', 'badmouthy', 'burnie'], MAXP = 6;
+let me = null, upsT = 0, upsWas = '{}';
+let roster = (get('wd-players') || FAMILY).filter(p => p && /^[a-z0-9-]{1,40}$/.test(p.id) && p.name); for (const f of [...FAMILY].reverse()) if (!roster.some(p => p.id === f.id)) roster.unshift(f);
+const who = id => roster.find(p => p.id === id), saveRoster = () => put('wd-players', JSON.stringify(roster));
+function cleanP(o) { // anything read from storage or online goes through here
+  o = o && typeof o === 'object' ? o : {}; const pick = (src, ok) => { const q = {}; for (const k of Object.keys(src || {}).sort()) if (src[k] && ok(k)) q[k] = 1; return q; };
+  return { stars: LEVELS.map((L, i) => Math.max(0, Math.min(3, Math.floor(+(o.stars || [])[i]) || 0))), chal: pick(o.chal, k => /^\d$/.test(k.split('-')[0]) && CH.some(c => c.id === k.slice(2))), ups: pick(o.ups, k => UPG.some(u => u.id === k)), upsT: Math.max(0, +o.upsT || 0), seen: pick(o.seen, k => /^[io]\d$/.test(k)) };
+}
+const sameP = (a, b) => JSON.stringify(a) === JSON.stringify(b), emptyP = p => sameP({ ...p, upsT: 0 }, cleanP()), starsP = p => p.stars.reduce((a, b) => a + b, 0) + Object.keys(p.chal).length;
+const readP = id => cleanP(get('wd-p-' + id)), writeP = (id, p) => put('wd-p-' + id, JSON.stringify(p));
+function mergeP(a, b) { // best of both; upgrades follow whoever changed them last, so Reset works everywhere
+  const o = { stars: a.stars.map((v, i) => Math.max(v, b.stars[i])), chal: { ...a.chal, ...b.chal }, seen: { ...a.seen, ...b.seen }, ups: {}, upsT: Math.max(a.upsT, b.upsT) };
+  const cost = q => UPG.reduce((n, u) => n + (q[u.id] ? u.c : 0), 0), both = { ...a.ups, ...b.ups };
+  o.ups = a.upsT !== b.upsT ? (a.upsT > b.upsT ? a : b).ups : cost(both) <= starsP(o) ? both : [a.ups, b.ups].sort((x, y) => cost(y) - cost(x) || (JSON.stringify(x) < JSON.stringify(y) ? -1 : 1))[0];
+  return cleanP(o);
+}
+function loadMine() { const p = readP(me); stars = p.stars; chal = p.chal; ups = p.ups; seen = p.seen; upsT = p.upsT; upsWas = JSON.stringify(cleanP(p).ups); }
+function keepMine() {
+  if (!me) return; const p = cleanP({ stars, chal, ups, seen, upsT }), u = JSON.stringify(p.ups); if (u !== upsWas) { upsWas = u; p.upsT = upsT = Math.max(Date.now(), upsT + 1); }
+  if (!sameP(p, readP(me))) { writeP(me, p); cloud.push(me); }
+}
+function play(id) { me = id; put('wd-me', JSON.stringify(id)); loadMine(); }
+
+// ---------- online save: Will's Firebase (same project and sign-in as Grandpa's Shed). Every write is read-merge-write in a transaction, so no device can wipe another's stars. ----------
+const cloud = {
+  on: '__CLOUD__' === '1', st: 'none', dirty: new Set(), busy: false, gone: new Set(),
+  set(st) { this.st = st; drawCloud(); },
+  async start() {
+    if (!this.on || this.auth || this.st === 'load') return; this.set('load');
+    const G = 'https://www.gstatic.com/firebasejs/13.2.0/';
+    try {
+      const [P, A, F] = await Promise.all([import(G + 'firebase-app.js'), import(G + 'firebase-auth.js'), import(G + 'firebase-firestore.js')]); this.A = A; this.F = F;
+      const app = P.initializeApp({ apiKey: 'AIzaSyCQHJfUE5mPvy6KgTb128wuomkkSgad4mM', authDomain: 'townwill-4cf01.firebaseapp.com', projectId: 'townwill-4cf01', storageBucket: 'townwill-4cf01.firebasestorage.app', messagingSenderId: '549139097198', appId: '1:549139097198:web:5d5a7e09a376a85c3da87f' });
+      this.auth = A.getAuth(app); this.fs = F.initializeFirestore(app, { ignoreUndefinedProperties: true });
+      try { await A.getRedirectResult(this.auth); } catch (e) {}
+      A.onAuthStateChanged(this.auth, u => { if (this.stop) { this.stop(); this.stop = null; } this.ready = false; if (!u) this.set('out'); else if ((u.email || '').toLowerCase() !== 'townwill@gmail.com') this.set('wrong'); else this.listen(); });
+    } catch (e) { this.auth = null; this.set('offline'); }
+  },
+  async signIn() {
+    const A = this.A, p = new A.GoogleAuthProvider(); p.setCustomParameters({ login_hint: 'townwill@gmail.com', prompt: 'select_account' });
+    try { await A.signInWithPopup(this.auth, p); }
+    catch (e) { const c = e && e.code || ''; if (/popup-blocked|not-supported|storage-unsupported/.test(c)) { try { await A.signInWithRedirect(this.auth, p); return; } catch (e2) {} } if (!/popup-closed|cancelled-popup/.test(c)) { this.err = 'Sign-in didn’t work. Try again.'; drawCloud(); } }
+  },
+  signOut() { return this.A.signOut(this.auth); },
+  ref(id) { return this.F.doc(this.fs, 'apps/workshop3d/profiles/' + id); },
+  listen() {
+    this.set('load'); this.err = '';
+    this.stop = this.F.onSnapshot(this.F.collection(this.fs, 'apps/workshop3d/profiles'), q => {
+      const ids = new Set(); q.docs.forEach(d => { ids.add(d.id); this.take(d.id, d.data()); }); if (q.metadata && q.metadata.fromCache) return;
+      if (!this.ready) { this.ready = true; for (const p of roster) if (!ids.has(p.id) && (!emptyP(readP(p.id)) || !FAMILY.some(f => f.id === p.id))) this.dirty.add(p.id); }
+      this.set('on'); this.flush();
+    }, e => { this.stop = null; this.ready = false; this.set(e && e.code === 'permission-denied' ? 'denied' : 'offline'); });
+  },
+  parse(d) { try { return cleanP(JSON.parse(d.save)); } catch (e) { return cleanP(); } },
+  take(id, d) { // something changed online
+    if (!/^[a-z0-9-]{1,40}$/.test(id) || !d) return;
+    if (d.gone) { if (who(id) && !FAMILY.some(f => f.id === id)) dropLocal(id); return; } if (this.gone.has(id)) return;
+    if (!who(id)) { roster.push({ id, name: String(d.name || 'Player').slice(0, 12), av: FACES.includes(d.av) ? d.av : FACES[0] }); saveRoster(); }
+    const mine = readP(id), theirs = this.parse(d), m = mergeP(mine, theirs);
+    if (!sameP(m, mine)) { writeP(id, m); if (id === me) loadMine(); } if (!sameP(m, theirs)) this.dirty.add(id); redrawMenu();
+  },
+  push(id) { this.dirty.add(id); clearTimeout(this.tm); this.tm = setTimeout(() => this.flush(), 300); },
+  async flush() {
+    if (!this.ready || this.busy || !this.dirty.size) return; this.busy = true; drawCloud(); let ok = true;
+    for (const id of [...this.dirty]) {
+      this.dirty.delete(id);
+      try {
+        await this.F.runTransaction(this.fs, async t => {
+          const s = await t.get(this.ref(id)), d = s.exists() ? s.data() : null;
+          if (this.gone.has(id)) { t.set(this.ref(id), { gone: true, t: Date.now() }); return; }
+          if (d && d.gone && !FAMILY.some(f => f.id === id)) return; const p = who(id); if (!p) return; const had = d && !d.gone ? this.parse(d) : null, m = mergeP(readP(id), had || cleanP());
+          if (!had || !sameP(m, had)) t.set(this.ref(id), { name: p.name, av: p.av, save: JSON.stringify(m), t: Date.now() });
+        });
+      } catch (e) { this.dirty.add(id); ok = false; if (e && e.code === 'permission-denied') { this.ready = false; this.busy = false; this.set('denied'); return; } break; }
+    }
+    this.busy = false; this.late = !ok; drawCloud(); clearTimeout(this.tm); if (this.dirty.size) this.tm = setTimeout(() => this.flush(), ok ? 300 : 20000);
+  },
+  wake() { if (!this.on) return; if (!this.auth) this.start(); else if (this.st === 'offline' && this.auth.currentUser && !this.stop) this.listen(); else this.flush(); }
+};
+addEventListener('online', () => cloud.wake()); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') cloud.wake(); });
 
 // ---------- star upgrades, unlocks, challenges ----------
 const UPG = [
@@ -498,8 +591,9 @@ document.querySelectorAll('.tMusic').forEach(b => b.addEventListener('click', ()
 document.querySelectorAll('.tSfx').forEach(b => b.addEventListener('click', () => { audioInit(); snd.sfx = !snd.sfx; save(); syncTog(); applySound(); sfx('build'); }));
 syncTog();
 
-function fit() { const s = Math.min(innerWidth / W, innerHeight / H); $('stage').style.transform = `translate(-50%,-50%) scale(${s})`;
-  const k = Math.min(3, Math.max(1, dpr * s)); cv.width = Math.round(W * k); cv.height = Math.round(H * k); g.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; }
+function fit() { SH = Math.round(Math.max(H, Math.min(TALL, innerHeight / innerWidth * W))); VY = (SH - H) / 2; $('stage').style.height = cv.style.height = SH + 'px';
+  const s = Math.min(innerWidth / W, innerHeight / SH); $('stage').style.transform = `translate(-50%,-50%) scale(${s})`;
+  const k = Math.min(3, Math.max(1, dpr * s)); cv.width = Math.round(W * k); cv.height = Math.round(SH * k); g.setTransform(cv.width / W, 0, 0, cv.height / SH, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; }
 addEventListener('resize', fit); fit();
 
 // ---------- flow ----------
@@ -516,8 +610,8 @@ async function fetchAll(jobs, label) { // shows a progress bar only when it take
   catch (e) { clearTimeout(slow); $('load').style.display = 'flex'; $('loadT').textContent = "Couldn't load. Check your connection, then tap to try again."; await new Promise(ok => $('load').addEventListener('click', ok, { once: true })); return false; }
   finally { clearTimeout(slow); $('load').style.display = 'none'; }
 }
-const SCREENS = ['title', 'levels', 'end', 'pauseMenu', 'detail', 'upgrades', 'move', 'scene'];
-const MENUS = ['title', 'levels', 'detail', 'upgrades', 'move']; // these sit on the title picture, with the game's own buttons put away
+const SCREENS = ['title', 'levels', 'end', 'pauseMenu', 'detail', 'upgrades', 'move', 'who', 'scene'];
+const MENUS = ['title', 'levels', 'detail', 'upgrades', 'move', 'who']; // these sit on the title picture, with the game's own buttons put away
 const only = id => { SCREENS.forEach(k => $(k).style.display = k === id ? 'flex' : 'none'); document.body.classList.toggle('menu', MENUS.includes(id)); if (MENUS.includes(id) && !only.bg) { only.bg = 1; document.querySelectorAll('.mbg').forEach(i => i.src = IMG.story_title); } };
 async function startLevel(i, mode = null) {
   audioInit(); if (S) S.started = false; musicStop(); const need = sheetsFor(i), art = LEVELS[i].art;
@@ -557,7 +651,8 @@ function shout(who, text) { // a line called out in the middle of a level
 }
 function leaveLevel() { if (S) S.started = false; musicStop(); endPlace(); closePop(); $('shout').style.display = 'none'; }
 function showLevels() { leaveLevel(); drawLevels(); only('levels'); }
-function showTitle() { leaveLevel(); $('tPic').src = IMG.story_title; const n = nextUp(), any = stars.some(Boolean); $('tPlay').textContent = !any && !seen.i0 ? 'Play the story' : stars.every(Boolean) ? 'Play the finale' : 'Continue: level ' + (n + 1); only('title'); }
+function titleText() { const n = nextUp(), any = stars.some(Boolean); $('tPlay').textContent = !any && !seen.i0 ? 'Play the story' : stars.every(Boolean) ? 'Play the finale' : 'Continue: level ' + (n + 1); drawCloud(); }
+function showTitle() { leaveLevel(); $('tPic').src = IMG.story_title; titleText(); only('title'); }
 $('tPlay').addEventListener('click', () => { audioInit(); sfx('build'); goLevel(nextUp()); });
 $('tMap').addEventListener('click', () => { audioInit(); sfx('build'); showLevels(); });
 $('toTitle').addEventListener('click', showTitle);
@@ -583,8 +678,51 @@ function addCode(txt) { // best of both devices
   ups = { ...mine, ...o.ups }; if (bank() < 0) { const cost = q => UPG.reduce((a, u) => a + (q[u.id] ? u.c : 0), 0); ups = cost(o.ups) > cost(mine) ? o.ups : mine; } // both devices spent the same stars: keep the bigger set
   save(); const got = totalStars() - before; return got ? `Done! ${got} new star${got > 1 ? 's' : ''}. Tap Back to keep playing.` : 'This device already has everything in that code.';
 }
-$('openMove').addEventListener('click', () => { sfx('build'); $('mvCode').textContent = saveCode(); $('mvIn').value = ''; $('mvMsg').textContent = 'Adding a code never removes stars you already have.'; only('move'); });
-$('mvBack').addEventListener('click', showLevels);
+const showMove = () => { sfx('build'); $('mvCode').textContent = saveCode(); $('mvIn').value = ''; $('mvMsg').textContent = 'Adding a code never removes stars you already have.'; only('move'); };
+// ---------- who's playing ----------
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let wMode = 'pick', wSure = null; // pick | new | claim
+const oldSave = () => cleanP({ stars: get('wd-stars'), chal: get('wd-chal'), ups: get('wd-ups'), seen: get('wd-seen'), upsT: 1 });
+function showWho(mode) { leaveLevel(); wMode = mode || 'pick'; wSure = null; drawWho(); only('who'); }
+function drawWho() {
+  const claim = wMode === 'claim', L = $('wList'); $('wBack').style.display = !claim && (me || wMode === 'new') ? 'flex' : 'none';
+  $('wHead').textContent = claim ? 'WHOSE STARS ARE THESE?' : wMode === 'new' ? 'NEW PLAYER' : 'WHO’S PLAYING?';
+  if (wMode === 'new') { L.innerHTML = '<input class="nmIn" id="wName" maxlength="12" placeholder="Name" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Name"><button class="big" id="wAdd" style="flex:0 0 100px;height:48px">Add</button>'; $('wName').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') addPlayer(); }); $('wAdd').addEventListener('click', addPlayer); $('wName').focus(); }
+  else if (claim) {
+    const n = starsP(oldSave()); L.innerHTML = `<div class="mvl" style="width:100%">This device already has ${n} star${n === 1 ? '' : 's'}. Pick who earned them.</div>` + FAMILY.map(p => `<div class="wp"><button class="pl" data-c="${p.id}"><img src="${IMG['p_' + p.av]}" alt="">${p.name}</button></div>`).join('')
+      + `<div class="wp"><button class="pl" data-c="both"><span style="display:flex;flex:1;min-height:0;align-items:center"><img style="width:54px" src="${IMG.p_mouthy}" alt=""><img style="width:54px" src="${IMG.p_robot}" alt=""></span>Both of us</button></div><div class="wp"><button class="pl" data-c="none"><span style="flex:1;display:flex;align-items:center;font-size:40px">✕</span>Start fresh</button></div>`;
+  } else L.innerHTML = roster.map(p => `<div class="wp"><button class="pl ${p.id === me ? 'me' : ''}" data-p="${p.id}"><img src="${IMG['p_' + p.av]}" alt="">${esc(p.name)}<small>★ ${starsP(readP(p.id))}</small></button>${FAMILY.some(f => f.id === p.id) ? '' : `<button class="x" data-x="${p.id}" aria-label="Remove ${esc(p.name)}"><span>${wSure === p.id ? 'Remove?' : '✕'}</span></button>`}</div>`).join('')
+    + (roster.length < MAXP ? '<div class="wp"><button class="pl" data-new="1"><span style="flex:1;display:flex;align-items:center;font-size:44px">+</span>New player</button></div>' : '');
+  drawCloud();
+}
+function drawCloud() {
+  const t = $('tWho'); if (me && who(me)) t.innerHTML = `<img src="${IMG['p_' + who(me).av]}" alt="">${esc(who(me).name)}`;
+  const el = $('wCloud'); if (!el) return; const mv = me && wMode === 'pick' ? '<button class="big alt" data-w="move">Move by code</button>' : '';
+  if (wMode !== 'pick') { el.innerHTML = ''; return; }
+  const st = cloud.st, [txt, btn] = st === 'none' ? ['Stars are saved on this device.', ''] : st === 'load' ? ['Connecting to your online save…', ''] : st === 'out' ? ['Sign in once on each device and your stars will follow you.', '<button class="big" data-w="in">Sign in with Google</button>']
+    : st === 'wrong' ? ['That account can’t save here. Use the one you use for Grandpa’s Shed.', '<button class="big alt" data-w="out">Sign out</button>'] : st === 'denied' ? ['The online save said no. Your stars are safe on this device.', '<button class="big alt" data-w="out">Sign out</button>']
+    : st === 'offline' || cloud.late ? ['Offline right now. Stars are safe here and will catch up later.', ''] : [cloud.busy || cloud.dirty.size ? 'Saving online…' : '✓ Saved online. Your devices will match.', '<button class="big alt" data-w="out">Sign out</button>'];
+  el.innerHTML = `<div class="mvl" role="status">${cloud.err && st === 'out' ? cloud.err : txt}</div>${btn}${mv}`;
+}
+function redrawMenu() { const on = id => $(id).style.display === 'flex'; if (on('title')) titleText(); else if (on('levels')) drawLevels(); else if (on('detail')) showDetail(dLvl); else if (on('upgrades')) drawUpgrades(); else if (on('who') && wMode === 'pick') drawWho(); }
+function addPlayer() {
+  const name = $('wName').value.trim().replace(/\s+/g, ' ').slice(0, 12); $('wName').blur(); window.scrollTo(0, 0); if (!name) return showWho();
+  const same = roster.find(p => p.name.toLowerCase() === name.toLowerCase()); let id = same && same.id;
+  if (!id) { id = (name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'player') + '-' + Date.now().toString(36); roster.push({ id, name, av: FACES[(roster.length - 2) % FACES.length] }); saveRoster(); cloud.push(id); }
+  play(id); showTitle();
+}
+function dropLocal(id) { roster = roster.filter(p => p.id !== id); saveRoster(); try { localStorage.removeItem('wd-p-' + id); } catch (e) {} if (me === id) { me = null; put('wd-me', 'null'); showWho(); } else redrawMenu(); }
+$('who').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset; audioInit(); if (d.p || d.c || d.new || d.x || d.w) sfx('build');
+  if (d.c) { const o = oldSave(); for (const id of d.c === 'both' ? ['will', 'colton'] : d.c === 'none' ? [] : [d.c]) { writeP(id, mergeP(readP(id), o)); cloud.push(id); } put('wd-claimed', '1'); if (me) loadMine(); showWho(); }
+  else if (d.p) { play(d.p); showTitle(); }
+  else if (d.new) showWho('new');
+  else if (d.x) { if (wSure !== d.x) { wSure = d.x; drawWho(); } else { cloud.gone.add(d.x); cloud.push(d.x); dropLocal(d.x); } }
+  else if (d.w === 'in') cloud.signIn(); else if (d.w === 'out') { if (confirm('Sign out? Stars will stop following you to other devices.')) cloud.signOut(); } else if (d.w === 'move') showMove();
+});
+$('wBack').addEventListener('click', () => { if (wMode === 'new') showWho(); else showTitle(); });
+$('tWho').addEventListener('click', () => { audioInit(); sfx('build'); showWho(); });
+$('mvBack').addEventListener('click', () => showWho());
 $('mvCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('mvCode').textContent); $('mvMsg').textContent = 'Copied.'; } catch (e) { $('mvMsg').textContent = 'Couldn’t copy. Type it in by hand.'; } });
 const mvAdd = () => { $('mvIn').blur(); window.scrollTo(0, 0); $('mvMsg').textContent = addCode($('mvIn').value); $('mvCode').textContent = saveCode(); };
 $('mvGo').addEventListener('click', mvAdd); $('mvIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') mvAdd(); });
@@ -795,11 +933,11 @@ const flakes = Array.from({ length: 150 }, () => [Math.random() * W, Math.random
 function weather() {
   const tt = S.t + (S.idleT || 0), gu = S.gust || 0;
   if (LV.gust) {
-    if (gu > 0) { g.fillStyle = `rgba(226,236,252,${0.40 * gu})`; g.fillRect(0, 0, W, H); }
+    if (gu > 0) { g.fillStyle = `rgba(226,236,252,${0.40 * gu})`; g.fillRect(0, -VY, W, SH); }
     const n = 70 + 80 * gu, sp = 60 + 420 * gu; g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineCap = 'round';
-    for (let i = 0; i < n; i++) { const f = flakes[i], x = ((f[0] - tt * sp * f[2] * 0.7) % (W + 40) + W + 40) % (W + 40) - 20, y = (f[1] + tt * (26 + 40 * gu) * f[2] + Math.sin(tt + f[3]) * 8) % (H + 10); g.lineWidth = f[2] * 1.3; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 0.5 + 16 * gu * f[2], y - 3 * gu * f[2]); g.stroke(); } g.lineCap = 'butt';
+    for (let i = 0; i < n; i++) { const f = flakes[i], x = ((f[0] - tt * sp * f[2] * 0.7) % (W + 40) + W + 40) % (W + 40) - 20, y = (f[1] * SH / H + tt * (26 + 40 * gu) * f[2] + Math.sin(tt + f[3]) * 8) % (SH + 10) - VY; g.lineWidth = f[2] * 1.3; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 0.5 + 16 * gu * f[2], y - 3 * gu * f[2]); g.stroke(); } g.lineCap = 'butt';
   }
-  if (LV.embers) for (let i = 0; i < 46; i++) { const f = flakes[i], y = H + 10 - (f[1] + tt * 17 * f[2]) % (H + 20), x = f[0] + Math.sin(tt * 0.8 + f[3]) * 14; g.globalAlpha = 0.35 + 0.5 * Math.abs(Math.sin(tt * 2 + f[3])); blob(x, y, f[2], f[2], i % 3 ? '#ff7a2c' : '#ffc14d'); } g.globalAlpha = 1;
+  if (LV.embers) for (let i = 0; i < 46; i++) { const f = flakes[i], y = H + VY + 10 - (f[1] * SH / H + tt * 17 * f[2]) % (SH + 20), x = f[0] + Math.sin(tt * 0.8 + f[3]) * 14; g.globalAlpha = 0.35 + 0.5 * Math.abs(Math.sin(tt * 2 + f[3])); blob(x, y, f[2], f[2], i % 3 ? '#ff7a2c' : '#ffc14d'); } g.globalAlpha = 1;
 }
 function belts() { // chevrons that slide along the conveyor: yellow = fast, red = backward
   for (const [a, b, c, f, way] of LV.belts || []) {
@@ -827,11 +965,11 @@ const grow = (k, p, f) => { if (!k || k === 1) return f(); g.save(); g.translate
 function icon(n, x, y, size) { const [sx, sy, w, h] = ART.sheets[n].f['0'], k = size / h; g.drawImage(sheet[n], sx, sy, w, h, x - w * k / 2, y - size / 2, w * k, size); }
 function blob(x, y, rx, ry, col) { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); }
 let hudSee = false;
-function draw() {
-  g.clearRect(0, 0, W, H);
+function draw() { g.clearRect(0, 0, W, SH); g.save(); g.translate(0, VY); paint(); g.restore(); }
+function paint() {
   if (!S || !S.ready) return;
   const bi = pics['bg_' + LV.art]; if (S.shake > 0) { g.save(); g.translate((Math.random() - 0.5) * 9 * S.shake * 2, (Math.random() - 0.5) * 7 * S.shake * 2); }
-  if (bi && bi.im) g.drawImage(bi.im, 0, 0, W, H);
+  if (bi && bi.im) { const h = W * bi.im.height / bi.im.width; g.drawImage(bi.im, 0, (H - h) / 2, W, h); }
   if (LV.belts) belts();
   for (const p of S.puddles) { g.fillStyle = `rgba(216,51,58,${0.35 * (1 - p.t / p.life)})`; g.beginPath(); g.ellipse(p.x, p.y + 6, p.r, p.r * 0.45, 0, 0, 7); g.fill(); }
   if (S.placing) {
@@ -848,11 +986,11 @@ function draw() {
     if (t) { const [cx, cy] = tc(t), r = stat(t, 'rng') * T; g.fillStyle = 'rgba(255,211,77,.14)'; g.strokeStyle = '#e0a020'; g.lineWidth = 2; g.setLineDash([6, 5]); g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); g.stroke(); g.setLineDash([]);
       g.strokeStyle = '#ffd34d'; g.lineWidth = 3; g.strokeRect(OX + t.x * T + 1.5, OY + t.y * T + 1.5, T - 3, T - 3); }
   }
-  const peek = S.enemies.some(e => (EN[e.type].big || EN[e.type].boss) && ePos(e)[0] < 350 && ePos(e)[1] < 100); if (peek !== hudSee) { hudSee = peek; $('hud').style.opacity = peek ? 0.4 : 1; } // faces behind the bar stay visible
+  const peek = VY < 40 && S.enemies.some(e => (EN[e.type].big || EN[e.type].boss) && ePos(e)[0] < 350 && ePos(e)[1] < 100); if (peek !== hudSee) { hudSee = peek; $('hud').style.opacity = peek ? 0.4 : 1; } // faces behind the bar stay visible
   const items = [];
   for (const t of S.towers) { const [x, y] = tc(t), f = towerFrame(t), hd = t.lv + '_' + (t.h || 0) + '_'; for (const [p, w] of towerMix(t)) if (p !== 'b' && w > 0.03) shade(t.k, hd + p, x, y, t.face < 0, 0.3 * w); items.push({ y, f: () => drawTower(t, x, y, f) }); }
   for (const e of S.enemies) { if (e.hid) continue; const p = pose(e), sc = EN[e.type].sc; if (!e.fly) grow(sc, p, () => shade(art(e), p.f, p.x, p.y, p.flip)); items.push({ y: p.y + (e.fly ? 30 : 0), f: () => drawEnemy(e, p) }); }
-  const occImg = pics['occ_' + LV.art]; if (occImg && occImg.im) for (const o of LV.occ) items.push({ y: o[6], f: () => g.drawImage(occImg.im, o[0], o[1], o[2], o[3], o[4] / 2, o[5] / 2, o[2] / 2, o[3] / 2) });
+  const occImg = pics['occ_' + LV.art]; if (occImg && occImg.im) for (const o of LV.occ) items.push({ y: o[6], f: () => g.drawImage(occImg.im, o[0], o[1], o[2], o[3], o[4] / occS, o[5] / occS, o[2] / occS, o[3] / occS) });
   if (S.rail && S.rail.x !== undefined && sheet.train) { const R = S.rail, ry = OY + LV.rail * T + 24, F = ART.sheets.train.f['0'], L = F[2] * PXS; items.push({ y: ry + 12, f: () => { g.save(); if (R.way > 0) g.translate(R.x, ry); else { g.translate(R.x + L, ry); g.scale(-1, 1); } g.drawImage(sheet.train, F[0], F[1], F[2], F[3], 0, F[5] * PXS + Math.sin(S.t * 40) * 0.6, L, F[3] * PXS); g.restore(); } }); }
   if (S.rail && S.rail.warned && Math.floor(S.rail.t * 5) % 2) for (const x of [3, 7, 11]) { const ry = OY + LV.rail * T + 24; blob(OX + x * T + 24, ry, 30, 12, 'rgba(255,60,40,.35)'); }
   items.sort((a, b) => a.y - b.y).forEach(i => i.f());
@@ -980,7 +1118,7 @@ function openUp(x, y) {
   closeStore(); S.sel = { x, y }; refreshUp(); const el = $('up'); el.style.display = 'flex';
   const w = el.offsetWidth, h = el.offsetHeight, cx = OX + x * T, cy = OY + y * T;
   let left = cx + T + 12; if (left + w > W - 40) left = cx - w - 12;
-  el.style.left = left + 'px'; el.style.top = Math.max(56, Math.min(H - h - 8, cy + T / 2 - h / 2)) + 'px';
+  el.style.left = left + 'px'; el.style.top = Math.max(56, Math.min(SH - h - 8, VY + cy + T / 2 - h / 2)) + 'px';
 }
 function placeTower(x, y) {
   const k = S.placing; if (!k || S.money < TW[k].cost) return endPlace();
@@ -1003,7 +1141,7 @@ function towerUnder(sx, sy) {
 }
 cv.addEventListener('pointerdown', ev => {
   if (!S || S.over || !S.started) return;
-  const r = cv.getBoundingClientRect(), sx = (ev.clientX - r.left) / r.width * W, sy = (ev.clientY - r.top) / r.height * H;
+  const r = cv.getBoundingClientRect(), sx = (ev.clientX - r.left) / r.width * W, sy = (ev.clientY - r.top) / r.height * SH - VY;
   const x = Math.floor((sx - OX) / T), y = Math.floor((sy - OY) / T), inGrid = x >= 0 && x < COLS && y >= 0 && y < ROWS;
   if (S.placing) { if (inGrid && !blocked.has(key(x, y)) && !towerAt(x, y)) placeTower(x, y); else { banner("CAN'T BUILD THERE"); sfx('deny'); } return; }
   const hit = towerUnder(sx, sy); if (hit) return openUp(hit.x, hit.y);
@@ -1099,7 +1237,8 @@ if (LABON) {
 }
 
 // ---------- loop ----------
-setupLevel(0); showTitle();
+setupLevel(0);
+{ const id = get('wd-me'), old = !get('wd-claimed') && !emptyP(oldSave()) && starsP(oldSave()) > 0; if (id && who(id)) play(id); if (old) showWho('claim'); else if (me) showTitle(); else showWho(); cloud.start(); }
 let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -1120,7 +1259,7 @@ const APP_VERSION = '__VERSION__';
  if(lastV&&lastV!==APP_VERSION){const t=note('Updated to version '+APP_VERSION);setTimeout(()=>t.remove(),3000);}
  if(location.search.includes('v='))history.replaceState(null,'',location.pathname);checkForUpdate();}
 requestAnimationFrame(loop);
-window.__wd = { LEVELS, playScene, goLevel, sheetsFor, routes: () => routes, TUNE, LAB, towerUnder, get S() { return S; }, update, spawn, draw, startLevel, startWave, blocked: () => blocked }; // test hooks
+window.__wd = { LEVELS, playScene, goLevel, sheetsFor, cloud, mergeP, cleanP, readP, showWho, get me() { return me; }, routes: () => routes, TUNE, LAB, towerUnder, get S() { return S; }, update, spawn, draw, startLevel, startWave, blocked: () => blocked }; // test hooks
 if (document.fonts) document.fonts.load(FONT).catch(() => {});
 }
 </script>

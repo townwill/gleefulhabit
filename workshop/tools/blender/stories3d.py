@@ -1,5 +1,5 @@
 """Pictures for the story: python3 stories3d.py <what> <samples> [scale]   -> out/story/
-  p_<name>   talking portrait (transparent)      <1..10>|end|title   scene behind the talking (1688 x 780)      train   the train sprite (out/spr/train)"""
+  p_<name>   talking portrait (transparent)      <1..10>|end|title   scene behind the talking (1688 x 1284; a phone shows the middle 780)      train   the train sprite (out/spr/train)"""
 import sys, os; os.chdir(os.path.dirname(os.path.abspath(__file__)))
 WHAT,SMP=sys.argv[1],int(sys.argv[2]); SC=float(sys.argv[3]) if len(sys.argv)>3 else 1
 import maps3d as M3; from maps3d import *; import ranks3, chars3, lib
@@ -43,10 +43,10 @@ if WHAT=='train':
 # ---------- scenes ----------
 n={'end':1,'title':1}.get(WHAT) or int(WHAT)
 if n<3:
-    os.environ['LEVEL']=str(n); sys.argv=['scene.py','1688','8','x']; src=open('scene.py').read().split("\nif CH:\n")[0].replace("from chars2 import *","").replace("random.seed(7)\n","random.seed(7); BLK=set()\n",1)
+    os.environ['LEVEL']=str(n); sys.argv=['scene.py','1688','8','x','tall']; src=open('scene.py').read().split("\nif CH:\n")[0].replace("from chars2 import *","").replace("random.seed(7)\n","random.seed(7); BLK=set()\n",1)
     keep={k:globals()[k] for k in('present','tree','cane','rock')}; ns=globals(); exec(src,ns); M3.H=H; M3.BLK=set(); globals().update(keep); mood(*NIGHT)
     LV0=PATH
-else: reset(); H=build(n)
+else: reset(); M3.TALL=True; H=build(n)
 T=lambda gx,gy,z=0:G(gx,gy,H(gx,gy)+z-.01)
 M3._tm.clear() if n<3 else None
 for x in range(-3,20):      # a wood behind the map, so the camera can look up from the ground
@@ -109,4 +109,4 @@ if WHAT=='title':
     for f,x,y,k in((mouthy,10.75,6.7,{}),(r5,12.05,6.4,dict(lv=3)),(brr,13.0,5.75,{}),(bow,11.4,5.5,dict(look=.3))): put(f,x,y,(10.6,9.9),**k)
 a=G(c[0][0],c[0][1],c[0][2]); b=G(c[1][0],c[1][1],c[1][2]); cam_p(a,b,c[2]); clear_view(a); f=light('AREA',a+V((-1.5,-.5,1.5)),150 if n not in(7,8) else 80,(1,.94,.88),3); aim(f,b)
 if n not in(6,7,8): snowfall(a,b,420 if n==9 else 150,1.5 if n==9 else 1)
-render(f'out/story/{"s"+WHAT if WHAT.isdigit() else WHAT}.png',round(1688*SC),round(780*SC),SMP)
+render(f'out/story/{"s"+WHAT if WHAT.isdigit() else WHAT}.png',round(1688*SC),round(1284*SC),SMP)

@@ -6,6 +6,7 @@ road you see is the road they walk. Waypoints are tile coordinates; wide 1 / 1.5
 import sys, json, os; os.chdir(os.path.dirname(os.path.abspath(__file__)))
 import chars2; from chars3 import *; import chars3
 chars2.base=lambda *a,**k:None                       # characters used as decoration need no stand
+TALL='tall' in sys.argv      # taller picture for tablets and computers; the middle 390 of 642 is exactly the phone's view
 LEVELS={
  3:dict(wide=1.5,paths=[[(-1.6,1),(6,1),(6,4),(9,4),(9,1),(12,1),(12,5),(13.6,5)],[(-1.6,6),(6,6),(6,4),(9,4),(9,1),(12,1),(12,5),(13.6,5)]]),
  4:dict(wide=2,paths=[[(-2.4,1.5),(2.5,1.5),(2.5,5.5),(7.5,5.5),(7.5,2.5),(12.9,2.5)]]),
@@ -50,9 +51,10 @@ def root(gx,gy,s=1,rot=0,blk=(.5,.5,.5),z=None,by=None,flat=False,name=None):
     return e
 # ---------- ground and roads ----------
 def ground(m,nx=440,ny=230):
+    a,b=(round(ny*2/12.2),round(ny*2.6/12.2)) if TALL else (0,0)      # tablets and computers see farther up and down
     def f(bm):
-        vs=[[bm.verts.new(G(-2+20*i/nx,-2.4+12.2*j/ny,H(-2+20*i/nx,-2.4+12.2*j/ny))) for i in range(nx+1)] for j in range(ny+1)]
-        for j in range(ny):
+        vs=[[bm.verts.new(G(-2+20*i/nx,-2.4+12.2*j/ny,H(-2+20*i/nx,-2.4+12.2*j/ny))) for i in range(nx+1)] for j in range(-a,ny+b+1)]
+        for j in range(ny+a+b):
             for i in range(nx): bm.faces.new((vs[j+1][i],vs[j+1][i+1],vs[j][i+1],vs[j][i]))
     return link(mkbm(f),'ground',m)
 def bed(m,z=-.115):
@@ -408,6 +410,36 @@ def theme10(n):
     for x,y in((7.0,1.2),(12.4,4.0),(8.3,3.9),(3.9,1.4)):      # iron spikes
         e=root(x,y,1,blk=(.5,.5,.5)); [cone((a,b,.26+c),.045,.002,.55+c*2,ir,e,seg=8,rot=(b*.8,-a*.8,0)) for a,b,c in((0,0,.06),(.16,.04,0),(-.15,.05,.02),(.05,-.14,-.03),(-.07,-.12,0))]
 THEME={3:theme3,4:theme4,5:theme5,6:theme6,7:theme7,8:theme8,9:theme9,10:theme10}
+def outskirts(n):
+    """scenery above and below the phone's view, only seen on tablets and computers. Nothing between rows -1.4 and 9.8, so the playable part is untouched."""
+    R=random.Random(n*7); U=R.uniform; top=[(x+U(-.35,.35),U(-2.75,-1.75)) for x in(.9,2.4,4.0,5.5,7.0,8.6,10.1,11.6,13.2,14.7,16.0)]; low=[(x+U(-.35,.35),U(9.95,10.9)) for x in(-.1,1.5,3.0,4.6,6.1,7.7,9.2,10.8,12.3,13.9,15.5)]
+    if n in(3,4,5,9):
+        for i,(x,y) in enumerate(top+low):
+            if n==3 and i%5==2: lolly(x,y,1.1,*[((222,60,120),(255,240,246)),((90,180,70),(246,255,240)),((120,90,200),(246,240,255))][i%3]); continue
+            if n==3 and i%5==4: cane(x,y,1.5,1 if i%2 else -1,False); continue
+            tree(x,y,U(.95,1.2),lights=n!=9 and i%4==1,snow=.70 if n==9 else .45)
+        if n==4: hay(3.8,9.1,1,.3); hay(4.4,9.35,1,-.2); hay(11.8,9.2,1,.5)
+        if n==5: crate(2.2,9.2,.55,.2); crate(2.9,9.35,.45,-.3); crate(12.9,9.15,.55,.1)
+        if n==3: [gumdrop(x,y,.8,c) for x,y,c in((1.0,9.0,(214,60,60)),(6.9,9.2,(90,180,70)),(12.4,9.1,(60,130,220)))]
+    if n==6: [rock(x,y,U(.75,1.15),mat('crock',(84,78,94))) for x,y in top[::2]+low[::2]]; [lantern(x,y,1) for x,y in((3.2,9.2),(9.8,9.3))]
+    if n==10:
+        for i,(x,y) in enumerate(top[4:]+low): deadtree(x,y,U(.95,1.2)) if i%3==0 else rock(x,y,U(.55,.85),mat('drock',(70,62,84))) if i%3==1 else None
+        [brazier(x,9.3) for x in(3.6,11.6)]
+    if n==7:
+        for i,(x,y) in enumerate(((1.4,9.3),(2.0,9.8),(9.4,9.4),(10.1,9.9),(14.6,9.5))): crate(x,y,.55,U(-.4,.4))
+        C=[(206,44,50),(40,120,200),(36,140,72),(236,170,40)]
+        for i,(x,y) in enumerate(((5.2,9.4),(5.9,9.8),(6.4,9.3),(12.0,9.5),(12.6,10.0))): block(x,y,.5,'SANTA'[i],C[i%4],U(-.4,.4))
+        for i,(x,y) in enumerate(((3.2,-1.7),(4.0,-1.9),(9.4,-1.8),(10.2,-1.6),(10.0,-2.3))): present(x,y,U(.45,.6),i)
+        for x in(.6,6.6,13.4): crate(x,-1.9,.6,U(-.3,.3)); crate(x+.7,-1.75,.5,U(-.4,.4))
+        for i,x in enumerate((-.2,3.4,7.8,11.2,15.8)): present(x,10.4,.6,i)
+    if n==8:
+        shopfront(3.4,'GAMES',(196,120,30),-2.0); shopfront(14.0,'BOOKS',(40,120,130),-2.0); shopfront(.4,'HATS',(150,40,60),-2.0)
+        e=root(9,-1.95,1,blk=None); GO=mat('gold',(245,190,60),.25,metal=1); w=mat('shopw',(236,226,214),.6)      # the third way in: a proper front door
+        [box((x*1.15,0,.95),(.5,.6,1.9),w,e,bev=.03) for x in(-1,1)]; box((0,0,2.05),(2.8,.62,.42),mat('mred',(196,36,40),.5,sheen=.4),e,bev=.05); text('NORTH POLE MALL',(0,-.34,2.05),.21,mat('cw248244',(248,244,240),.35,coat=.6),e); box((0,.26,.92),(1.8,.06,1.84),mat('doorn',(40,56,104),.3,coat=.6),e,bev=0); [box((x,-.02,1.84),(1.8,.05,.05),GO,e,bev=.01) for x in(0,)]
+        for i,x in enumerate((1.6,5.6,12.6,15.2)): tree(x,10.3,1.15,True,snow=-.3)
+        wd=mat('shelf',(134,88,56),.7,bump=.5,bscale=12,var=.2); ir=mat('iron2',(36,38,48),.5,metal=.6)
+        for x,y in((3.6,9.4),(8.8,9.6),(14.0,9.3)): e=root(x,y,1,blk=None); [box((0,-.12+.1*i,.28),(.92,.08,.04),wd,e,bev=.01) for i in range(3)]; [box((0,.16,.42+.12*i),(.92,.04,.09),wd,e,bev=.01) for i in range(2)]; [box((a*.38,.02,.15),(.05,.34,.30),ir,e,bev=.01) for a in(-1,1)]
+        for i,x in enumerate((7.2,10.6)): present(x,10.0,.5,i)
 def grid(n):
     J=json.load(open(f'out/map{n}.json')); w=(J['wide']-1)/2+.01; B={tuple(b) for b in J['blocked']}; HUD={(0,0),(1,0),(2,0),(3,0),(4,0),(12,0),(13,0),(14,0),(15,0),(0,7),(1,7),(2,7),(3,7),(4,7),(5,7),(13,7),(14,7),(15,7)}
     def road(x,y):
@@ -433,6 +465,6 @@ def masks(n,W=1688):
         for q in fs: q.hide_render=True
     json.dump(keep,open(MD+'/list.json','w'))
 if __name__=='__main__':
-    n,W,S_,OUT=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),sys.argv[4]; reset(); build(n); grid(n)
-    if len(sys.argv)>5: masks(n)
-    else: camera((0,0,0),844/48); render(OUT,W,round(W*390/844),S_)
+    n,W,S_,OUT=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),sys.argv[4]; reset(); build(n); grid(n); TALL and outskirts(n)
+    if 'masks' in sys.argv: masks(n)
+    else: camera((0,0,0),844/48); render(OUT,W,round(W*(642 if TALL else 390)/844),S_)

@@ -36,24 +36,25 @@ if ALL:
 group('train',['out/spr/train/0.png'],[])
 # backgrounds + things characters can walk behind
 def level(src,masks,name,key_):
-    bg=Image.open(src).convert('RGB'); save(bg,'bg_'+name,86); B=np.asarray(bg); cells=[]
+    # src is the tall picture (844 x 642 tiles-and-edges at 2.5x); the cut-outs come from its middle 390, which is what the masks (2x) were rendered for
+    bg=Image.open(src).convert('RGB'); assert bg.size==(2110,1605),(src,bg.size); save(bg,'bg_'+name,82); bg=bg.crop((0,315,2110,1290)); B=np.asarray(bg); cells=[]
     for i,gx,gy,t in (json.load(open(masks+'/list.json')) if os.path.exists(masks+'/list.json') else print('NO MASKS',name) or []):
         if gy<.5: continue
-        a=np.asarray(Image.open(f'{masks}/{i}.png'))[...,3]
+        a=np.asarray(Image.open(f'{masks}/{i}.png').getchannel('A').resize(bg.size,Image.BICUBIC))
         if a.max()<20: continue
         base=gy+.6 if name=='workshop' and abs(gx-14.55)<.05 and t=='EMPTY' and abs(gy-5.35)<.05 else gy     # the workshop's front wall
         x0,y0,x1,y1=box(a); cells.append((Image.fromarray(np.dstack([B[y0:y1,x0:x1],a[y0:y1,x0:x1]])),int(x0),int(y0),round(2+(base+.5)*48,1)))
-    cells.sort(key=lambda c:-c[0].height); x=y=rh=0; W=1024; P=[]
+    cells.sort(key=lambda c:-c[0].height); x=y=rh=0; W=1280; P=[]
     for im,dx,dy,by in cells:
         if x+im.width>W: x=0; y+=rh+2; rh=0
         P.append((im,x,y,dx,dy,by)); x+=im.width+2; rh=max(rh,im.height)
     S=Image.new('RGBA',(W,max(2,y+rh))); meta[key_]=[]
     for im,x,y,dx,dy,by in P: S.paste(im,(x,y)); meta[key_].append([x,y,im.width,im.height,dx,dy,by])
     save(S,'occ_'+name,84)
-ARTS=['workshop','lake']+[f'l{n}' for n in range(3,11)]; maps={}
+meta['occS']=2.5; ARTS=['workshop','lake']+[f'l{n}' for n in range(3,11)]; maps={}
 for n,art in enumerate(ARTS,1):
-    level(f'out/l{n}bg.png','out/masks'+(str(n) if n>1 else ''),art,'occ_'+art)
-    im=Image.open(f'out/l{n}bg.png').convert('RGB'); save(im.resize((300,round(300*im.height/im.width)),Image.LANCZOS),'th_'+art,80)
+    level(f'out/l{n}tall.png','out/masks'+(str(n) if n>1 else ''),art,'occ_'+art)
+    im=Image.open(f'out/l{n}tall.png').convert('RGB').crop((0,315,2110,1290)); save(im.resize((300,round(300*im.height/im.width)),Image.LANCZOS),'th_'+art,80)
     if n>2: maps[art]=json.load(open(f'out/map{n}.json'))
     save(Image.open(f'out/story/s{n}.png').convert('RGB'),'story_'+art,82)
 for k in('end','title'): save(Image.open(f'out/story/{k}.png').convert('RGB'),'story_'+k,82)
