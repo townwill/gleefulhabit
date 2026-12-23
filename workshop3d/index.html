@@ -65,6 +65,7 @@ img.sp{object-fit:contain;display:block;flex:none}
 #up .row{display:flex;align-items:center;gap:8px}
 #up .nm{font-size:18px;font-weight:700;line-height:1}
 #pips{display:flex;gap:4px;align-items:center}#pips i{width:18px;height:10px;border:2px solid var(--gold)}#pips i.f{background:var(--gold)}
+#uM{display:none;flex-direction:column;gap:6px}#uM button{min-height:50px;padding:5px 8px;border-radius:10px;background:var(--card);border:2px solid var(--gold);text-align:left;display:flex;align-items:center;gap:8px}#uM button:disabled{opacity:.55;border-color:var(--edge)}#uM b{display:block;font-size:14px;line-height:1.1;font-weight:900}#uM span{flex:1;font-size:12px;line-height:1.15;color:#e6f2ea}#uM i{font-style:normal;font-weight:900;font-size:13px;color:var(--gold);display:flex;align-items:center;gap:2px}
 #up .nx{display:flex;flex-direction:column;gap:2px;padding:7px 8px;background:rgba(0,0,0,.25)}
 #up .nx b{font-size:11px;color:var(--gold)}#up .nx span{font-size:14px;color:#e6f2ea;line-height:1.2}
 .sell{width:84px;min-height:44px;background:var(--card);border:2px solid var(--edge);font-size:12px}
@@ -162,7 +163,7 @@ img.sp{object-fit:contain;display:block;flex:none}
 <div id="placeBar" class="panel"><img class="sp" id="pImg" width="34" height="34" alt=""><span id="pTxt"></span><button id="pCancel">Cancel</button></div>
 <div id="up" class="pop panel">
 <div class="row"><img class="sp" id="uImg" width="60" height="64" alt=""><div style="display:flex;flex-direction:column;gap:6px"><div class="nm" id="uName"></div><div id="pips"></div></div></div>
-<div class="nx"><b id="uNextT"></b><span id="uNext"></span></div>
+<div class="nx"><b id="uNextT"></b><span id="uNext"></span></div><div id="uM"></div>
 <div style="display:flex;gap:6px"><button class="big" id="uGo" style="flex:1"></button><button class="sell" id="uSell"></button></div>
 </div>
 <div id="banner" class="panel"></div>
@@ -297,16 +298,26 @@ const LAB = [ // key, label, min, max, step, starting value, unit, "Tougher" pre
 ];
 const TUNE = Object.fromEntries(LAB.map(l => [l[0], l[5]]));
 if (LABON) try { const v = JSON.parse(localStorage.getItem('wd3-lab')) || {}; for (const k in TUNE) if (typeof v[k] === 'number') TUNE[k] = v[k]; } catch (e) {}
+// after level 4 every elf picks one of two masters (t.m = 0 or 1). x = multipliers on his stats; the rest is handled in fire(). Costly on purpose: it is what late coins are for.
+const MASTER = {
+  elf: { c: 260, o: [{ n: 'Giant Snowballs', d: 'Huge, slow, hits everyone nearby', x: { dmg: 3.4, rate: 2 }, boom: 0.85 }, { n: 'Triple Throw', d: 'Three baddies at once', x: { dmg: 0.85 }, n3: 3 }] },
+  robot: { c: 420, o: [{ n: 'Mega Crunch', d: 'Bigger, harder slams', x: { dmg: 1.5, splash: 1.3 } }, { n: 'Sugar Rush', d: 'Slams twice as fast', x: { rate: 0.5 } }] },
+  frost: { c: 340, o: [{ n: 'Deep Freeze', d: 'Freezes much more often', every: 2 }, { n: 'Brittle Ice', d: 'Chilled baddies take 35% more damage', brittle: 1.35 }] },
+  archer: { c: 480, o: [{ n: 'Sharpshooter', d: 'Double damage, sees farther', x: { dmg: 2, rng: 1.15 } }, { n: 'Arrow Storm', d: 'Four targets at once', n3: 4 }] }
+};
+const mast = t => t.m === undefined ? null : MASTER[t.k].o[t.m], masterCost = t => Math.round(MASTER[t.k].c * TUNE.cost / 1000) * 10;
 const upCost = t => Math.round(TW[t.k].ups[t.lv] * TUNE.cost / 500) * 5;
 
 // ---------- levels ----------
 const HUDT = [[0,0],[1,0],[2,0],[3,0],[4,0],[12,0],[13,0],[14,0],[15,0],[0,7],[1,7],[2,7],[3,7],[4,7],[5,7],[13,7],[14,7],[15,7]];
 // The 10 story levels and every line of dialogue. build.py puts this file into the game; blender/maps3d.py makes the maps for levels 3-10.
 // STORY TEXT IS CLAUDE'S FIRST DRAFT (Dec 23, 2026). Will hasn't approved it: change any line here, then run build.py.
-// late: extra baddie health that builds toward the last waves.
+// tough: extra baddie health for each wave, found by a bot that plays the level until baddies get about half way in wave 1 and nearly all the way at the end
+// pay: share of the usual coins. (blender/README.md, "Balance"). Change a wave and its number needs finding again.
 // waves: [who, how many, seconds between them]. ranks: first armored wave, first golden wave. say: a line shouted at the start of a wave.
 const LEVELS = [
   { name: "Santa's Workshop", tag: 'The Nice List is gone', money: 120, grow: 0.13, bossMul: 1, song: 'jingle', art: 'workshop',
+    tough: [0.8, 1.15, 0.8, 0.8, 0.73, 1.07, 1.04, 0.87, 1.12, 1.61, 1.26, 1.68, 2.19, 2.34, 3],
     paths: [[[-1.6,1],[5,1],[5,5],[9,5],[9,2],[12,2],[12,6],[14.1,6]]],
     blocked: [[8,0],[9,0],[10,1],[15,1],[0,2],[1,2],[4,2],[7,2],[15,2],[0,3],[1,3],[14,3],[15,3],[0,4],[1,4],[2,4],[3,4],[6,4],[8,4],[11,4],[13,4],[14,4],[15,4],[1,5],[2,5],[3,5],[13,5],[14,5],[15,5],[0,6],[1,6],[2,6],[3,6],[10,6],[13,6],[14,6],[15,6],[7,7],[10,7],[11,7],[12,7]],
     waves: [
@@ -330,6 +341,7 @@ const LEVELS = [
       ['robot', "Tracks lead across Frozen Lake. Warning: I am a robot. I sink."] ] },
 
   { name: 'Frozen Lake', tag: 'A wide road and slippery ice', wide: 2, reach: 0.5, money: 140, grow: 0.15, bossMul: 1.3, song: 'deck', art: 'lake',
+    tough: [1.15, 1.15, 0.8, 0.8, 0.96, 0.7, 1.2, 0.99, 1.22, 2.54, 1.54, 1.74, 3.3, 2.28, 3],
     paths: [[[-1.6,1.5],[4.5,1.5],[4.5,5.5],[9.5,5.5],[9.5,1.5],[13.4,1.5]]],
     ice: [[6,5],[7,5],[8,5],[6,6],[7,6],[8,6]],
     blocked: [[0,3],[0,4],[0,5],[0,6],[0,7],[1,4],[1,6],[1,7],[2,3],[2,5],[2,7],[3,7],[5,5],[5,6],[5,7],[6,0],[6,5],[6,6],[6,7],[7,5],[7,6],[7,7],[8,0],[8,1],[8,5],[8,6],[8,7],[9,0],[9,5],[9,6],[9,7],[11,3],[11,6],[12,0],[12,7],[13,0],[13,1],[13,2],[13,5],[13,7],[14,0],[14,1],[14,2],[14,3],[14,7],[15,0],[15,1],[15,2],[15,3],[15,4],[15,6],[15,7]],
@@ -353,7 +365,8 @@ const LEVELS = [
       ['brrrnard', "...That one was all right."],
       ['robot', "New clue. A trail of ink. It goes into Candy Cane Forest."] ] },
 
-  { name: 'Candy Cane Forest', tag: 'Two roads become one', money: 200, grow: 0.13, late: .4, bossMul: 1, song: 'wish', art: 'l3', ranks: [5, 9],
+  { name: 'Candy Cane Forest', tag: 'Two roads become one', money: 200, grow: 0.13, bossMul: 1, song: 'wish', art: 'l3', ranks: [5, 9],
+    tough: [0.8, 0.8, 0.8, 0.8, 1.55, 1.35, 1.36, 1.64, 3.3, 1.75, 3.3, 2.09],
     waves: [
       [['naughty', 12, 1]], [['naughty', 12, 0.8], ['coal', 8, 0.8]], [['copter', 6, 1.3], ['naughty', 14, 0.8]], [['santa', 4, 2.6], ['coal', 12, 0.6]],
       [['naughty', 18, 0.6], ['robin', 3, 2.5]], [['copter', 12, 0.8], ['coal', 14, 0.55]], [['santa', 6, 2.1], ['naughty', 18, 0.6]], [['yeti', 1, 1], ['coal', 18, 0.5], ['copter', 8, 1]],
@@ -373,7 +386,8 @@ const LEVELS = [
       ['brrrnard', "No."],
       ['robot', "Alert. Somebody is at the Reindeer Stables. Somebody in tights."] ] },
 
-  { name: 'Reindeer Stables', tag: 'Robin wants every present', wide: 2, reach: 0.5, money: 220, grow: 0.14, late: .5, bossMul: 1, song: 'king', art: 'l4', ranks: [5, 9],
+  { name: 'Reindeer Stables', tag: 'Robin wants every present', wide: 2, reach: 0.5, money: 220, grow: 0.14, bossMul: 1, song: 'king', art: 'l4', ranks: [5, 9],
+    tough: [1.15, 1.15, 1.15, 0.99, 1.07, 1.96, 2.14, 1.59, 1.51, 2.66, 2.09, 2.13],
     waves: [
       [['robin', 4, 2.2], ['naughty', 8, 1]], [['robin', 6, 1.7], ['coal', 8, 0.8]], [['naughty', 18, 0.65], ['robin', 4, 2]], [['copter', 10, 0.9], ['robin', 5, 1.8]],
       [['santa', 5, 2.2], ['robin', 6, 1.6]], [['coal', 24, 0.42], ['robin', 6, 1.6]], [['robin', 14, 0.95]], [['yeti', 1, 1], ['robin', 8, 1.4], ['naughty', 14, 0.7]],
@@ -392,7 +406,8 @@ const LEVELS = [
       ['robin', "...I have said too much. Farewell!"],
       ['robot', "To the Train Yard. I like trains. They are my cousins."] ] },
 
-  { name: 'Train Yard', tag: 'Look both ways: the train squashes baddies', money: 250, grow: 0.15, late: .8, bossMul: 1.2, song: 'joy', art: 'l5', ranks: [5, 9],
+  { name: 'Train Yard', tag: 'Look both ways: the train squashes baddies', money: 250, grow: 0.15, bossMul: 1.2, song: 'joy', art: 'l5', ranks: [5, 9],
+    tough: [1.15, 1.15, 1.15, 0.95, 1.74, 1.28, 1.67, 1.8, 1.73, 3.91, 2.1, 2.89],
     waves: [
       [['naughty', 14, 0.8]], [['coal', 16, 0.6], ['naughty', 8, 0.9]], [['santa', 5, 2.2], ['naughty', 12, 0.7]], [['copter', 12, 0.8], ['coal', 12, 0.6]],
       [['robin', 6, 1.6], ['naughty', 20, 0.55]], [['santa', 8, 1.7], ['coal', 16, 0.5]], [['copter', 16, 0.65], ['robin', 6, 1.6]], [['yeti', 1, 1], ['naughty', 26, 0.45]],
@@ -411,7 +426,8 @@ const LEVELS = [
       ['robot', "Cargo log: forty boxes of coal. From the Coal Mine. To: Krampus's Castle."],
       ['bowregard', "The Coal Mine. That's where they took Burnie."] ] },
 
-  { name: 'Coal Mine', tag: 'You can’t hit what’s in the tunnel', money: 380, grow: 0.15, late: .9, bossMul: 1.2, song: 'three', art: 'l6', ranks: [5, 10],
+  { name: 'Coal Mine', tag: 'You can’t hit what’s in the tunnel', money: 380, grow: 0.15, bossMul: 1.2, song: 'three', art: 'l6', ranks: [5, 10],
+    tough: [1.15, 1.15, 1.15, 1.15, 1.71, 2.49, 1.78, 3.32, 1.89, 2.32, 1.87, 4.18, 2.38],
     waves: [
       [['coal', 16, 0.75]], [['coal', 14, 0.6], ['naughty', 10, 0.8]], [['coal', 26, 0.42]], [['santa', 6, 2], ['coal', 14, 0.55]], [['copter', 14, 0.75], ['coal', 18, 0.45]],
       [['robin', 7, 1.5], ['coal', 22, 0.42]], [['santa', 9, 1.6], ['naughty', 20, 0.5]], [['coal', 40, 0.28]], [['yeti', 1, 1], ['copter', 16, 0.65], ['coal', 18, 0.45]], [['santa', 11, 1.3], ['coal', 24, 0.4]],
@@ -430,7 +446,8 @@ const LEVELS = [
       ['burnie', "Huh. I remember that. I'm still on the list, Bo. But I'll tell you this: Krampus is building something at the Toy Factory."],
       ['robot', "The Toy Factory is where I was born. I have a bad feeling. I did not know I had those."] ] },
 
-  { name: 'Toy Factory', tag: 'Some belts go fast. Some go backward.', wide: 2, reach: 0.5, money: 400, grow: 0.16, late: .6, bossMul: 1.2, song: 'jingle', art: 'l7', ranks: [5, 10],
+  { name: 'Toy Factory', tag: 'Some belts go fast. Some go backward.', wide: 2, reach: 0.5, money: 400, grow: 0.16, bossMul: 1.2, song: 'jingle', art: 'l7', ranks: [5, 10],
+    tough: [0.8, 1.15, 1.15, 1.15, 0.85, 2.23, 1.43, 3.6, 1.51, 2.52, 1.34, 3.96, 1.09],
     waves: [
       [['copter', 10, 1]], [['naughty', 20, 0.6], ['copter', 6, 1.2]], [['coal', 22, 0.45], ['copter', 8, 1]], [['santa', 7, 1.8], ['naughty', 14, 0.65]], [['copter', 20, 0.6]],
       [['robin', 8, 1.4], ['coal', 24, 0.4]], [['santa', 10, 1.4], ['copter', 12, 0.8]], [['naughty', 40, 0.32]], [['yeti', 1, 1], ['copter', 20, 0.55], ['robin', 6, 1.6]], [['santa', 13, 1.15], ['coal', 22, 0.4]],
@@ -451,7 +468,8 @@ const LEVELS = [
       ['robot', "It is all right. I will save you a charging spot, little brother."],
       ['mouthy', "I'm not crying, YOU'RE crying! Okay, he says Krampus sent a fake Santa to the North Pole Mall. Let's go!"] ] },
 
-  { name: 'North Pole Mall', tag: 'Three doors, too many Santas', money: 380, grow: 0.16, late: 1.1, bossMul: 1.2, song: 'king', art: 'l8', ranks: [6, 11],
+  { name: 'North Pole Mall', tag: 'Three doors, too many Santas', money: 380, grow: 0.16, bossMul: 1.2, song: 'king', art: 'l8', ranks: [6, 11],
+    tough: [0.8, 0.98, 0.86, 0.88, 1.31, 3.1, 1.58, 2.97, 2.19, 3.07, 2.79, 4.4, 4.4, 3.39],
     waves: [
       [['santa', 4, 2.4], ['naughty', 9, 0.9]], [['naughty', 24, 0.5]], [['santa', 6, 1.9], ['coal', 12, 0.6]], [['copter', 15, 0.7], ['robin', 6, 1.6]], [['santa', 9, 1.5], ['naughty', 15, 0.6]],
       [['coal', 36, 0.32]], [['santa', 12, 1.2], ['copter', 12, 0.8]], [['robin', 12, 1.1], ['naughty', 24, 0.45]], [['yeti', 1, 1], ['santa', 9, 1.5], ['coal', 18, 0.45]], [['santa', 16, 1]],
@@ -471,7 +489,8 @@ const LEVELS = [
       ['mouthy', "...Can't hear myself TALK?"],
       ['brrrnard', "I'm starting to like this plan."] ] },
 
-  { name: 'The Blizzard', tag: 'When the wind howls, elves can’t see far', money: 700, grow: 0.11, late: .5, bossMul: 0.9, song: 'bells', art: 'l9', ranks: [5, 10], gust: true,
+  { name: 'The Blizzard', tag: 'When the wind howls, elves can’t see far', money: 700, grow: 0.11, bossMul: 0.9, song: 'bells', art: 'l9', ranks: [5, 10], gust: true,
+    tough: [1.15, 1.15, 1.15, 0.8, 1.49, 1.43, 0.94, 1.15, 3.6, 1.52, 1.87, 2.3, 3.62, 2.44],
     waves: [
       [['naughty', 18, 0.7]], [['coal', 24, 0.45]], [['santa', 8, 1.6], ['naughty', 14, 0.6]], [['copter', 12, 0.8], ['coal', 14, 0.55]], [['robin', 10, 1.2], ['santa', 6, 1.9]],
       [['yeti', 1, 1], ['naughty', 24, 0.45]], [['copter', 18, 0.6], ['robin', 8, 1.4]], [['santa', 14, 1.05], ['coal', 24, 0.4]], [['naughty', 48, 0.28]], [['yeti', 2, 6], ['copter', 20, 0.55]],
@@ -491,7 +510,8 @@ const LEVELS = [
       ['brrrnard', "Don't get used to it."],
       ['bowregard', "Checked your arrows? Snowballs? Heavy candy? Then let's go knock on that door."] ] },
 
-  { name: 'Krampus’s Castle', tag: 'Get the list. Check it twice.', wide: 2, reach: 0.5, money: 500, grow: 0.17, late: .4, bossMul: 1.3, song: 'rest', art: 'l10', ranks: [5, 10], embers: true,
+  { name: 'Krampus’s Castle', tag: 'Get the list. Check it twice.', wide: 2, reach: 0.5, money: 500, pay: .85, grow: 0.17, bossMul: 1.3, song: 'rest', art: 'l10', ranks: [5, 10], embers: true,
+    tough: [1.15, 1.15, 1.15, 1.15, 2.18, 1.3, 3.39, 2.73, 3.93, 1.35, 4, 4.4, 4.4, 4.4, 4],
     waves: [
       [['naughty', 24, 0.55]], [['coal', 30, 0.38], ['copter', 8, 1]], [['santa', 10, 1.4], ['robin', 8, 1.4]], [['copter', 26, 0.45], ['naughty', 20, 0.5]], [['yeti', 2, 6], ['coal', 24, 0.4]],
       [['bigrobin', 1, 1], ['robin', 16, 0.8], ['naughty', 20, 0.5]], [['santa', 16, 0.95], ['coal', 24, 0.4]], [['bigburn', 1, 1], ['coal', 50, 0.25]], [['naughty', 50, 0.26], ['copter', 20, 0.55]], [['mega', 1, 1], ['copter', 30, 0.42], ['robin', 10, 1.2]],
@@ -684,6 +704,7 @@ const totalStars = () => stars.reduce((a, b) => a + b, 0) + Object.values(chal).
 const spentStars = () => UPG.filter(u => ups[u.id]).reduce((a, u) => a + u.c, 0);
 const bank = () => totalStars() - spentStars();
 const has = id => !!ups[id];
+const STARPUSH = 0.06; // every star spent on upgrades makes the last waves about this much tougher, so upgrades help without making the end a walk
 const MULT = { elf: { dmg: () => has('elf1') ? 1.15 : 1, rate: () => has('elf2') ? 1 / 1.15 : 1 },
   robot: { splash: () => has('mor1') ? 1.15 : 1, dmg: () => has('mor2') ? 1.2 : 1 },
   frost: { rng: () => has('coc1') ? 1.15 : 1 },
@@ -989,7 +1010,7 @@ function startWave() {
 function spawn(type, d = 0, p, rank = rankAt(S.wave), off, lane) {
   const e = EN[type]; if (e.boss) rank = 0; if (e.boss && d === 0) d = -30;
   if (p === undefined) { p = S.lane % routes.length; S.lane++; }
-  const late = 1 + (LV.late || 0) * (S.wave - 1) ** 2 / 100, easy = S.mode === 'noup' && LV.late ? [.65, .65, .65, .65, .65, .65, .65, .65, .48, .34][S.lvl] : 1, hp = Math.max(1, Math.round(e.hp * late * easy * TUNE.hp / 100 * (e.boss ? LV.bossMul * TUNE.boss / 100 : (1 + LV.grow * TUNE.grow / 13 * (S.wave - 1)) * (1 + RANK.hp[rank] * TUNE.rank / 100))));
+  const N = LV.waves.length, tuf = (LV.tough || [])[S.wave - 1] || 1, soft = S.mode === 'noup' || S.mode === 'elves', late = (soft ? 1 + (tuf - 1) * 0.12 : tuf) * (1 + (soft ? 0 : STARPUSH) * spentStars() * Math.max(0, (S.wave - N * 0.4) / (N * 0.6)) ** 1.6), easy = S.mode === 'noup' && S.lvl > 1 ? [.65, .65, .65, .65, .65, .65, .65, .65, .48, .34][S.lvl] : 1, hp = Math.max(1, Math.round(e.hp * late * easy * TUNE.hp / 100 * (e.boss ? LV.bossMul * TUNE.boss / 100 : (1 + LV.grow * TUNE.grow / 13 * (S.wave - 1)) * (1 + RANK.hp[rank] * TUNE.rank / 100))));
   const L = lanes(), jit = e.boss ? 0 : (Math.random() - 0.5) * (LV.wide === 2 ? 9 : LV.wide ? 6 : 4), want = e.boss ? 0 : L[(lane ?? (S.step = (S.step || 0) + 1)) % L.length] + jit;
   S.enemies.push({ jit, want, off: off ?? want, think: Math.random() * 0.3, type, rank, hp, max: hp, d, p, slow: 0, slowT: 0, bob: Math.random() * 6, walk: Math.random() * 40, fly: !!e.fly, stunT: 0 });
 }
@@ -1002,7 +1023,7 @@ const stat = (t, f) => {
   const base = TW[t.k][f][0]; let v = base + (TW[t.k][f][t.lv] - base) * TUNE.up / 100;
   if (f === 'dmg' && t.k !== 'frost') v *= TUNE[t.k] / 100;
   if (f === 'slow') v *= TUNE.frost / 100;
-  const m = MULT[t.k] && MULT[t.k][f]; if (m) v *= m();
+  const m = MULT[t.k] && MULT[t.k][f]; if (m) v *= m(); const M = mast(t); if (M && M.x && M.x[f]) v *= M.x[f];
   if (f === 'rng') v = (v * TUNE.range / 100 + (LV.reach || 0)) * (1 - 0.38 * (S.gust || 0));
   if (f === 'slow' && has('coc2')) v = Math.min(0.8, v + 0.1);
   return v;
@@ -1020,9 +1041,9 @@ function fire(t) {
   const [cx, cy] = tc(t);
   if (t.k === 'frost') { // chills everyone in range; every 4th pulse freezes them solid (bosses only slow)
     const r = stat(t, 'rng'), near = S.enemies.filter(e => !e.fly && !e.hid && e.hp > 0 && inRange(t, e, r)); if (!near.length) return false;
-    const solid = (t.n = (t.n || 0) + 1) % 4 === 0, lead = near.reduce((a, b) => left(b) < left(a) ? b : a), [lx, ly] = ePos(lead); aim(t, lx - cx, ly - cy);
+    const solid = (t.n = (t.n || 0) + 1) % ((mast(t) || {}).every || 4) === 0, lead = near.reduce((a, b) => left(b) < left(a) ? b : a), [lx, ly] = ePos(lead); aim(t, lx - cx, ly - cy);
     for (const e of near) {
-      e.slow = Math.max(e.slow, stat(t, 'slow')); e.slowT = 1.6;
+      e.slow = Math.max(e.slow, stat(t, 'slow')); e.slowT = 1.6; if ((mast(t) || {}).brittle) e.brit = 1.6;
       if (solid && !EN[e.type].boss && !(e.warm > 0)) { e.frz = TUNE.frz; e.warm = 3 + TUNE.frz; } // warm: can't be frozen again right away, even by a second Brrrnard
       damage(e, stat(t, 'dmg'));
     }
@@ -1030,7 +1051,7 @@ function fire(t) {
     for (let i = 0; i < (solid ? 14 : 6); i++) { const a = Math.random() * 6.3, q = r * T * (0.35 + Math.random() * 0.6); S.fx.push({ k: 'flake', x: cx + Math.cos(a) * q, y: cy + Math.sin(a) * q * 0.8, s: 4 + Math.random() * 4, a, t: 0, life: 0.8 }); }
     t.shot = S.t; sfx(solid ? 'freeze' : 'frost'); return true;
   }
-  const tg = targets(t, t.k === 'archer' && t.lv >= 2 ? 2 : 1); if (!tg.length) return false;
+  const tg = targets(t, (mast(t) || {}).n3 || (t.k === 'archer' && t.lv >= 2 ? 2 : 1)); if (!tg.length) return false;
   if (t.k === 'robot') { // the hit lands a moment after the swing starts
     const [ex, ey] = ePos(tg[0]); aim(t, ex - cx, ey - cy); t.shot = S.t; sfx('swing');
     S.slams.push({ at: S.t + 0.1, x: ex, y: ey, sp: stat(t, 'splash') * T, dmg: stat(t, 'dmg'), sticky: t.lv >= 2, lv: t.lv, from: t }); return true;
@@ -1038,7 +1059,7 @@ function fire(t) {
   tg.forEach((e, i) => {
     const [ex, ey] = ePos(e); if (i === 0) aim(t, ex - cx, ey - cy);
     const h = (t.h || 0) * Math.PI / 4, sx = Math.sin(h) * (t.face || 1), elf = t.k === 'elf';
-    S.shots.push({ k: elf ? 'snow' : t.lv === 3 ? 'star' : 'arrow', x: cx + 20 * sx, y: cy - 27 + 12 * Math.cos(h), from: t, e, dmg: stat(t, 'dmg') * (!elf && e.fly ? 2 : 1), v: elf ? 420 : 680 });
+    S.shots.push({ k: elf ? 'snow' : t.lv === 3 ? 'star' : 'arrow', x: cx + 20 * sx, y: cy - 27 + 12 * Math.cos(h), from: t, e, dmg: stat(t, 'dmg') * (!elf && e.fly ? 2 : 1), v: elf ? 420 : 680, boom: (mast(t) || {}).boom });
   });
   sfx(t.k === 'elf' ? 'throw' : t.lv === 3 ? 'bell' : 'arrow');
   t.shot = S.t; return true;
@@ -1049,13 +1070,13 @@ function aim(t, dx, dy) {
   if (Math.abs(dx) > 6) t.face = dx < 0 ? -1 : 1;
 }
 function damage(e, dmg) {
-  if (e.hp <= 0) return; e.hp -= dmg; e.flash = 0.08;
+  if (e.hp <= 0) return; if (e.brit > 0) dmg *= 1.35; e.hp -= dmg; e.flash = 0.08;
   if (e.rank === 1 && !e.broke && !EN[e.type].boss && e.hp > 0 && e.hp < e.max / 2) { // the saucepan flies off
     const [x, y] = ePos(e), way = Math.random() < 0.5 ? -1 : 1; e.broke = true; sfx('clang');
     S.fx.push({ k: 'pot', x, y: y - (EN[e.type].big ? 74 : 46), vx: way * (45 + Math.random() * 40), vy: -120, spin: way * 9, t: 0, life: 1.1 });
   }
   if (e.hp <= 0) {
-    const D = EN[e.type], rw = Math.max(1, Math.round(D.rw * RANK.rw[e.rank] * TUNE.coin / 100)) + (has('bon3') ? 1 : 0); S.money += rw; const [x, y] = ePos(e);
+    const D = EN[e.type], rw = Math.max(1, Math.round(D.rw * RANK.rw[e.rank] * (LV.pay || 1) * TUNE.coin / 100)) + (has('bon3') ? 1 : 0); S.money += rw; const [x, y] = ePos(e);
     floatText(x, y - 30, '+' + rw, '#ffd34d'); sfx('pop');
     for (let i = 0; i < 6; i++) S.fx.push({ k: 'puff', x, y: y - 6, vx: (Math.random() - .5) * 90, vy: -Math.random() * 70, t: 0, life: 0.45 });
     if (e.rank === 2) for (let i = 0; i < 3; i++) S.fx.push({ k: 'coin', x, y: y - 20, vx: (i - 1) * 55 + Math.random() * 20, vy: -110 - Math.random() * 40, t: 0, life: 0.8 });
@@ -1076,7 +1097,7 @@ function update(dt) {
     e.slowT -= dt; if (e.slowT <= 0) e.slow = 0;
     if (!EN[e.type].boss) { e.think -= dt; if (e.think <= 0) { e.think = 0.3; steer(e); } }
     if (e.off !== e.want && !(e.frz > 0)) { const g = 34 * dt, v = e.want - e.off; e.off = Math.abs(v) <= g ? e.want : e.off + Math.sign(v) * g; }
-    if (e.warm > 0) e.warm -= dt; if (e.frz > 0) e.frz -= dt;
+    if (e.brit > 0) e.brit -= dt; if (e.warm > 0) e.warm -= dt; if (e.frz > 0) e.frz -= dt;
     let slow = e.frz > 0 ? 1 : e.slow; const [px, py] = ePos(e);
     for (const p of S.puddles) if (!e.fly && Math.hypot(px - p.x, py - p.y) < p.r) slow = Math.max(slow, 0.3);
     const onIce = !e.fly && iceSet.has(key(Math.floor((px - OX) / T), Math.floor((py - OY) / T)));
@@ -1123,7 +1144,11 @@ function update(dt) {
   for (const s of S.shots) {
     const e = s.e; if (e.hp > 0) { const [x, y] = ePos(e); s.tx = x; s.ty = y - (e.fly ? 50 : EN[e.type].base ? 22 * EN[e.type].sc : EN[e.type].boss ? 40 : EN[e.type].big ? 38 : 20); }
     const tx = s.tx ?? s.x, ty = s.ty ?? s.y, dx = tx - s.x, dy = ty - s.y, L = Math.hypot(dx, dy); s.a = Math.atan2(dy, dx);
-    if (L < 10) { s.done = true; if (e.hp > 0) { damage(e, s.dmg); if (e.hp <= 0) s.from.happy = S.t; } S.fx.push({ k: 'puff', x: s.x, y: s.y, vx: 0, vy: -20, t: 0, life: 0.25, col: s.k === 'star' ? '#fff1b8' : '#ffffff' }); }
+    if (L < 10 && s.boom) { // a giant snowball bursts over everyone close by
+      s.done = true; const R = s.boom * T; for (const q of S.enemies) if (q.hp > 0 && !q.hid && (!q.fly === !e.fly)) { const [x, y] = ePos(q), [ex, ey] = e.hp > 0 ? ePos(e) : [tx, ty + 20]; if (q === e || Math.hypot(x - ex, y - ey) < R) { damage(q, q === e ? s.dmg : s.dmg * 0.6); if (q.hp <= 0) s.from.happy = S.t; } }
+      S.fx.push({ k: 'ring', x: tx, y: ty + 12, r: R, t: 0, life: 0.3, col: '#ffffff' }); for (let i = 0; i < 9; i++) S.fx.push({ k: 'puff', x: tx, y: ty, vx: (Math.random() - .5) * 150, vy: -20 - Math.random() * 80, t: 0, life: 0.4, col: '#ffffff' });
+    }
+    else if (L < 10) { s.done = true; if (e.hp > 0) { damage(e, s.dmg); if (e.hp <= 0) s.from.happy = S.t; } S.fx.push({ k: 'puff', x: s.x, y: s.y, vx: 0, vy: -20, t: 0, life: 0.25, col: s.k === 'star' ? '#fff1b8' : '#ffffff' }); }
     else { const q = Math.min(L, s.v * dt); s.x += dx / L * q; s.y += dy / L * q; }
   }
   S.shots = S.shots.filter(s => !s.done);
@@ -1220,7 +1245,7 @@ function paint() {
   items.sort((a, b) => a.y - b.y).forEach(i => i.f());
   for (const s of S.shots) {
     if (s.k === 'arrow') { blob(s.x + 7, s.y + 18, 7, 1.6, 'rgba(38,50,104,.25)'); g.save(); g.translate(s.x, s.y); g.rotate(s.a); g.lineCap = 'round'; g.lineWidth = 3; g.strokeStyle = '#fff'; g.beginPath(); g.moveTo(-20, 0); g.lineTo(4, 0); g.stroke(); g.fillStyle = '#d8242e'; g.beginPath(); g.moveTo(11, 0); g.lineTo(2, -4.5); g.lineTo(2, 4.5); g.fill(); g.fillRect(-21, -3.5, 7, 7); g.lineCap = 'butt'; g.restore(); }
-    else if (s.k === 'snow') { blob(s.x + 7, s.y + 16, 4, 1.6, 'rgba(38,50,104,.28)'); g.save(); g.translate(s.x, s.y); g.rotate(s.x * .05); icon('snowball', 0, 0, 13); g.restore(); }
+    else if (s.k === 'snow') { blob(s.x + 7, s.y + 16, 4, 1.6, 'rgba(38,50,104,.28)'); g.save(); g.translate(s.x, s.y); g.rotate(s.x * .05); icon('snowball', 0, 0, s.boom ? 27 : 13); g.restore(); }
     else { const r = g.createRadialGradient(s.x, s.y, 0, s.x, s.y, 12); r.addColorStop(0, 'rgba(255,241,184,.9)'); r.addColorStop(1, 'rgba(255,211,77,0)'); g.fillStyle = r; g.fillRect(s.x - 12, s.y - 12, 24, 24);
       g.fillStyle = '#fff1b8'; g.fillRect(s.x - 1, s.y - 7, 2, 14); g.fillRect(s.x - 7, s.y - 1, 14, 2); g.fillStyle = '#fff'; g.fillRect(s.x - 2, s.y - 2, 4, 4); }
   }
@@ -1271,9 +1296,11 @@ function towerPic(t) {
   if (r < 1) put(t.oh, t.of, 1 - r); put(h, fl, r);
   return c;
 }
+function star(x, y, r) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? r * 0.46 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = '#1a1622'; g.stroke(); g.fillStyle = '#ffd34d'; g.fill(); }
 function drawTower(t, x, y, f) {
+  if (t.m !== undefined && !(t.stun > 0)) { const q = 0.55 + 0.2 * Math.sin(S.t * 3 + t.x); g.strokeStyle = `rgba(255,211,77,${q})`; g.lineWidth = 2.5; g.beginPath(); g.ellipse(x, y + 14, 21, 9, 0, 0, 7); g.stroke(); } // golden ring under a master
   g.drawImage(towerPic(t), x - TB[2], y - TB[3], TB[0], TB[1]);
-  for (let i = 0; i < t.lv; i++) { blob(x - (t.lv - 1) * 5 + i * 10, y + 20, 4.2, 4.2, '#1a1622'); blob(x - (t.lv - 1) * 5 + i * 10, y + 20, 2.8, 2.8, '#ffd34d'); }
+  if (t.m !== undefined) star(x, y + 20, 8.5); else for (let i = 0; i < t.lv; i++) { blob(x - (t.lv - 1) * 5 + i * 10, y + 20, 4.2, 4.2, '#1a1622'); blob(x - (t.lv - 1) * 5 + i * 10, y + 20, 2.8, 2.8, '#ffd34d'); }
   if (t.stun > 0 && t.frozen && ice(t.k)) cell(t.k, f, x, y, t.face < 0, 0.62, ice(t.k), 0.5);
   if (t.stun > 0 && !t.frozen) { g.font = FONT; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#1a1622'; const zy = y - 56 + Math.sin(S.t * 6) * 2; g.strokeText('zz', x + 16, zy); g.fillStyle = '#ff7b7b'; g.fillText('zz', x + 16, zy); }
 }
@@ -1332,10 +1359,11 @@ function refreshUp() {
   const t = towerAt(S.sel.x, S.sel.y); if (!t) return closePop();
   const D = TW[t.k]; $('uImg').src = url(t.k, t.lv); $('uName').textContent = D.lv[t.lv];
   $('pips').innerHTML = [0, 1, 2].map(i => `<i class="${i < t.lv ? 'f' : ''}"></i>`).join('');
-  const go = $('uGo');
+  const go = $('uGo'), pick = t.lv === 3 && t.m === undefined && S.mode !== 'noup'; $('uM').style.display = pick ? 'flex' : 'none'; $('uNext').parentNode.style.display = pick ? 'none' : ''; go.style.display = t.lv === 3 && S.mode !== 'noup' ? 'none' : ''; if (mast(t)) $('uName').textContent = mast(t).n;
+  if (pick) { const c = masterCost(t); $('uM').innerHTML = MASTER[t.k].o.map((o, i) => `<button data-m="${i}" ${S.money < c ? 'disabled' : ''}><span><b>${o.n}</b>${o.d}</span><i><img class="sp" src="${url('coin')}" width="13" height="13" alt="">${c}</i></button>`).join(''); }
   if (S.mode === 'noup') { $('uNextT').textContent = 'No upgrades'; $('uNext').textContent = 'Not allowed in this challenge'; go.disabled = true; go.textContent = 'Locked'; }
   else if (t.lv < 3) { const c = upCost(t); $('uNextT').textContent = 'Next: ' + D.lv[t.lv + 1]; $('uNext').textContent = D.info[t.lv + 1]; go.disabled = S.money < c; go.innerHTML = `Upgrade <img class="sp" src="${url('coin')}" width="13" height="13" alt="">${c}`; }
-  else { $('uNextT').textContent = 'Max level'; $('uNext').textContent = D.info[3]; go.disabled = true; go.textContent = 'Maxed'; }
+  else { $('uNextT').textContent = 'Master'; $('uNext').textContent = mast(t) ? mast(t).d : ''; go.disabled = true; go.textContent = 'Maxed'; }
   $('uSell').textContent = 'Sell ' + Math.floor(t.spent * 0.7);
 }
 function openUp(x, y) {
@@ -1374,6 +1402,7 @@ cv.addEventListener('pointerdown', ev => {
 $('opts').addEventListener('click', ev => { const b = ev.target.closest('.opt'); if (!b) return; if (b.dataset.lock) { sfx('deny'); return; } startPlace(b.dataset.k); });
 $('storeBtn').addEventListener('click', () => { if (!S || !S.started || S.over) return; $('store').style.display === 'flex' ? closeStore() : openStore(); });
 $('pCancel').addEventListener('click', endPlace);
+$('uM').addEventListener('click', ev => { const b = ev.target.closest('button'), t = towerAt(S.sel.x, S.sel.y); if (!b || !t || t.lv < 3 || t.m !== undefined) return; const c = masterCost(t); if (S.money < c) return sfx('deny'); S.money -= c; t.spent += c; t.m = +b.dataset.m; floatText(tc(t)[0], tc(t)[1] - 50, mast(t).n + '!', '#ffd34d'); for (const q of [26, 44]) S.fx.push({ k: 'ring', x: tc(t)[0], y: tc(t)[1], r: q, t: 0, life: 0.5, col: '#ffd34d' }); sfx('upgrade'); sfx('bell'); ui(); });
 $('uGo').addEventListener('click', () => { const t = towerAt(S.sel.x, S.sel.y); if (!t || t.lv >= 3 || S.mode === 'noup') return; const c = upCost(t); if (S.money < c) return sfx('deny'); S.money -= c; t.spent += c; t.lv++; S.fx.push({ k: 'ring', x: tc(t)[0], y: tc(t)[1], r: 30, t: 0, life: 0.4, col: '#ffd34d' }); sfx('upgrade'); ui(); });
 $('uSell').addEventListener('click', () => { const t = towerAt(S.sel.x, S.sel.y); if (!t) return; S.money += Math.floor(t.spent * 0.7); S.towers = S.towers.filter(o => o !== t); sfx('sell'); closePop(); ui(); });
 $('next').addEventListener('click', () => { closePop(); startWave(); });
@@ -1396,6 +1425,7 @@ function loseTip() { // one useful idea, picked from what the player built
   if (has_('frost') && !n('frost')) return 'Tip: put Brrrnard at a corner. Slow baddies get hit twice as much.';
   if (has_('archer') && !n('archer')) return 'Tip: Bowregard hits hard from far away. Great against bosses.';
   if (S.towers.every(t => t.lv < 2)) return 'Tip: upgrade your best spots. A few strong elves beat many small ones.';
+  if (S.towers.some(t => t.lv === 3) && !S.towers.some(t => t.m !== undefined)) return 'Tip: tap a maxed elf to make him a master.';
   return 'Tip: stars from other levels buy upgrades that last.';
 }
 function gameOver(win) {
@@ -1471,7 +1501,7 @@ function loop(now) {
 }
 
 /* ---------- version + update check (GitHub Pages) ---------- */
-const APP_VERSION = '2026-12-23.0904';
+const APP_VERSION = '2026-12-23.0940';
 {let updateShown=false;const onPages=/github\.io$|townwill\.com$/.test(location.hostname);
  const note=(t,btn)=>{const b=document.createElement(btn?'button':'div');b.textContent=t;b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translateX(-50%);z-index:200;background:#ffd34d;color:#14161a;border:2px solid #0e1712;padding:10px 16px;font:800 14px 'Nunito',system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.4)";document.body.appendChild(b);return b;};
  async function checkForUpdate(){if(updateShown||!onPages)return;
@@ -1483,7 +1513,7 @@ const APP_VERSION = '2026-12-23.0904';
  if(lastV&&lastV!==APP_VERSION){const t=note('Updated to version '+APP_VERSION);setTimeout(()=>t.remove(),3000);}
  if(location.search.includes('v='))history.replaceState(null,'',location.pathname);checkForUpdate();}
 requestAnimationFrame(loop);
-window.__wd = { LEVELS, playScene, goLevel, sheetsFor, cloud, mergeP, cleanP, readP, showWho, get me() { return me; }, routes: () => routes, TUNE, LAB, towerUnder, get S() { return S; }, update, spawn, draw, startLevel, startWave, blocked: () => blocked }; // test hooks
+window.__wd = { LEVELS, MASTER, masterCost, playScene, goLevel, sheetsFor, cloud, mergeP, cleanP, readP, showWho, get me() { return me; }, routes: () => routes, TUNE, LAB, towerUnder, get S() { return S; }, update, spawn, draw, startLevel, startWave, blocked: () => blocked }; // test hooks
 if (document.fonts) document.fonts.load(FONT).catch(() => {});
 }
 </script>
