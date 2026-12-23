@@ -54,4 +54,5 @@ Will approved replacing the pixel art with these Blender models (Dec 21, 2026). 
 
 ## Intro film (Dec 23, 2026)
 - 45 seconds, 10 shots. Full 3D frames would take 6-8 hours (Will: way too much), so it's built in layers: `film_layers.py <shot> 6` renders each background once and every character pose once (about 25 min for all: 1 2 3 4 5a 5b 5c 6 7 8), `film_cut.py [shots]` moves the layers and films them (about a minute; `film_cut.py still <shot> <t,t>` for a look), `film_sound.py` makes the music and effects and writes `out/film/film.mp4`. `film3d.py` = sets and the storyboard frames.
-- Captions and shots are Claude's draft. Not in the game yet.
+- Captions and shots are Claude's draft; Will likes it ("so cheesy").
+- In the game: `../film/intro.mp4` (8.7 MB copy of `film.mp4`: `-b:v 1350k -maxrate 2600k -bufsize 5200k`, `+faststart`), Pages build only. `playFilm()` plays it once per player before level 1 (`seen.f0`), always with a Skip button, and from "Watch the movie" on the title screen; if it can't load the game just goes on.

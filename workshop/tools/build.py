@@ -29,6 +29,9 @@ if __name__ == "__main__":
         from PIL import Image
         m = Image.open("art3d/icon_elf2.webp").convert("RGBA"); k = 158 / max(m.size); m = m.resize((round(m.width * k), round(m.height * k)), Image.LANCZOS)
         ic = Image.new("RGB", (180, 180), (196, 42, 48)); ic.paste(m, ((180 - m.width) // 2, (180 - m.height) // 2), m); ic.save("out/pages/apple-touch-icon.png"); ic.resize((32, 32), Image.LANCZOS).save("out/pages/favicon-32.png")
+    film = ""      # the intro movie (blender/film_*.py), only on the site
+    if pages: d = open("film/intro.mp4", "rb").read(); film = f"art/intro.{hashlib.sha1(d).hexdigest()[:8]}.mp4"; open("out/pages/" + film, "wb").write(d)
+    html = html.replace("__FILM__", film)
     html = html.replace("'__CLOUD__'", "'1'" if pages else "'0'")  # online saves only on the site, never in a Claude preview
     out = "out/pages/index.html" if pages else "out/preview3d.html"
     open(out, "w").write(html); print("wrote", out, len(html) // 1024, "KB, version", ver)
