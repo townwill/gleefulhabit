@@ -5688,7 +5688,8 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
-  {id:99,d:'Dec 26',t:'Sort a room again',items:['🔄 When a room is totally empty, a new button in Grandpa\'s ledger says Sort this room again. It fills the room back up so you can sort it all one more time.','🃏 Every card you own stays in your binder. Grandpa\'s one-of-ones do not come back, and each room can be sorted again once a week.']},
+  {id:100,d:'Dec 26',t:'New one-of-ones when you sort again',items:['💎 Every time you sort a room again, new one-of-ones are hiding in it. They are different players from the ones you already found. Most rooms hide 2, and the Shed and Basement hide 1.']},
+  {id:99,d:'Dec 26',t:'Sort a room again',items:['🔄 When a room is totally empty, a new button in Grandpa\'s ledger says Sort this room again. It fills the room back up so you can sort it all one more time.','🃏 Every card you own stays in your binder, and each room can be sorted again once a week.']},
   {id:98,d:'Dec 24',t:'Slab Sally has her own shop',items:['🔒 There is a new Slab Sally tab, open any time. She has 12 graded cards (PSA 7 to 10) each morning, priced a little under what they are worth.','💎 Some days she also has a cheap Superfractor 1/1 slab. Grab it before it is gone!','☕ Dad gets breaks now too.']},
   {id:97,d:'Dec 20',t:'Trickier daily puzzles',items:['🔤 Word searches are bigger now (9 by 9, 7 words) and words can hide going down, up and diagonally (never right to left), with 14 new themes.','✏️ Crosswords have about 135 new words and sneakier clues, and every grid has 7 words.','❓ Trivia has over 100 new questions about sports, science, geography and history. Four of the five each day are new and tougher.']},
   {id:96,d:'Dec 19',t:'Tidier room list',items:['✓ Rooms with no cards left now hide inside one "Emptied rooms" button. Tap it to show or hide them. You can still visit them any time.']},
@@ -6246,7 +6247,9 @@ function rollCard(o={}){
 function oneOfOne(){
   if(S.loc==='rink'){const mc=P.find(p=>p.name==='Macklin Celebrini');if(mc&&!S.onePids.includes(mc.id)){S.onePids.push(mc.id);return {pid:mc.id,year:2024,par:6}}}
   if(S.loc==='garage'){const mj=BY_NAME['Michael Jordan'];if(!S.onePids.includes(mj.id)){S.onePids.push(mj.id);return {pid:mj.id,year:1984,par:6}}}
-  const T5=BY_TIER_S[LOCS[S.loc].sport][5];const pool=T5.filter(p=>!S.onePids.includes(p.id));
+  const okP=p=>!/Colton/i.test(p.name)&&!p.hide&&!p.alt,got=new Set(S.onePids.map(i=>P[i]&&P[i].name));
+  let T5=((BY_TIER_S[LOCS[S.loc].sport]||[])[5]||[]).filter(okP);if(!T5.length)T5=P.filter(p=>okP(p)&&p.tier>=4);
+  const pool=T5.filter(p=>!S.onePids.includes(p.id)&&!got.has(p.name));
   const p=pick(pool.length?pool:T5);S.onePids.push(p.id);
   const year=p.start+Math.floor(Math.random()*Math.min(4,p.end-p.start+1));
   return {pid:p.id,year,par:6};
@@ -7805,7 +7808,9 @@ function drawFromPile(auto){
   auto=false; // auto-sort finds 1/1s like a hand draw; the loop puts them on the set-aside pile for you to flip
   if(S.loc==='basement'){hideLostOnes();const B=S.bOnes;
     if(auto&&B.length&&S.pile<=B.length)return null;
+    if(auto&&S.bAgain!=null&&S.pile<=1)return null;
     S.pile--;
+    if(S.bAgain!=null){if(auto){if(S.bAgain>S.pile-1)S.bAgain=Math.max(0,S.pile-1)}else{if(S.bAgain<=0){S.bAgain=null;return oneOfOne()}S.bAgain--}}
     if(auto){B.forEach(o=>{if(o.left>S.pile-1)o.left=Math.max(0,S.pile-1)})}
     else{const f=B.find(o=>o.left<=0)||(S.pile<B.length?B[0]:null);if(f){S.bOnes=B.filter(o=>o!==f);const c=lostOne(f.i);S.onePids.push(c.pid);return c}B.forEach(o=>o.left--)}
     EYE=eyeMul();try{return lostCard(.8*EYE)}finally{EYE=1}}
@@ -10912,13 +10917,18 @@ function roomResetDo(){const r=resetInfo();if(!r||r.wait>0)return false;const l=
     if(l==='storage')S.uOnes=[];
     S.pile=(S[k]||[]).reduce((a,b)=>a+b.left,0)}
   else S.pile=size;
+  // new one-of-ones, never the same players as before (oneOfOne skips every name already in S.onePids)
+  let nOne=2;
+  if(l==='shed'){nOne=1;S.oneLeft=Math.floor(S.pile*rnd(.15,.7))}
+  else if(l==='basement'){nOne=1;S.bAgain=Math.floor(S.pile*rnd(.15,.7))}
+  else{const c=(S[k]||[]).filter(b=>!b.loose&&b.total>=100).sort(()=>Math.random()-.5);c.slice(0,nOne).forEach(b=>b.one=true);nOne=Math.min(nOne,c.length)}
   S.places[l]={pile:S.pile,oneLeft:S.oneLeft};
-  mailLog('🔄 You sorted '+LOCS[l].long+' again: '+num(S.pile)+' cards.');
+  mailLog('🔄 You sorted '+LOCS[l].long+' again: '+num(S.pile)+' cards and '+nOne+' new one-of-one'+(nOne===1?'':'s')+' hiding.');
   save('now');render();return true}
 function roomResetModal(){const r=resetInfo();if(!r)return;if(r.wait>0){toast('You can sort this room again in '+resetWaitTxt(r.wait)+'.');return}
   const L=LOCS[r.l];
-  modal(`<h2>Sort ${esc(L.long)} again?</h2><div class="letter">Put everything back and sort it all one more time. Every card you own stays in your binder, and you keep finding new ones.<br><br>Grandpa's one-of-ones don't come back, and you can only do this once a week for each place.<br><br>— Grandpa</div><p>${num(L.size)} cards will be waiting.</p><div class="row2"><button class="btn go" id="rrYes">Sort it again</button><button class="btn" data-close>Not now</button></div>`);
-  $('#rrYes').onclick=()=>{closeModal(true);if(roomResetDo())toast('🔄 '+L.long+' is full again!')}}
+  modal(`<h2>Sort ${esc(L.long)} again?</h2><div class="letter">Put everything back and sort it all one more time. Every card you own stays in your binder, and you keep finding new ones.<br><br>The old one-of-ones are already yours, but there are brand new ones hiding in here with different players. You can only do this once a week for each place.<br><br>— Grandpa</div><p>${num(L.size)} cards will be waiting.</p><div class="row2"><button class="btn go" id="rrYes">Sort it again</button><button class="btn" data-close>Not now</button></div>`);
+  $('#rrYes').onclick=()=>{closeModal(true);if(roomResetDo())toast('🔄 '+L.long+' is full again, with new one-of-ones!')}}
 function refreshSide(){
   const lg=$('#ledger');if(!lg)return;
   setTxt($('#ledgerH'),S.loc==='grandma'?"Grandma's notebook":"Grandpa's ledger");setTxt($('#lettersBtn'),S.loc==='grandma'?'Read her notes':'Read his letters');
@@ -11664,7 +11674,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-26.0715';
+const APP_VERSION = '2026-12-26.0739';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
