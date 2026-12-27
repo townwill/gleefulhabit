@@ -95,13 +95,9 @@ def out(o,bg,name,shadows):
 W=L(2000,1125)
 for x0,x1,n in((236,690,2),(712,1286,3),(1318,1764,2)):
     w=(x1-x0)/n
-    for i in range(n):garland(W,(x0+i*w,150),(x0+(i+1)*w,150),25)
     wire(W,np.concatenate([curve((x0+20+i*(x1-x0-40)/4,729),(x0+20+(i+1)*(x1-x0-40)/4,729),13,16) for i in range(4)]),26,'w',2.1)
-for x in(236,701,1300,1764):bow(W,x,152,1.05)
 wrap(W,682,721,205,850,64);wrap(W,1279,1321,205,850,64)
 T=L(1100,1956)
-for i in range(3):garland(T,(170+i*255,352),(170+(i+1)*255,352),36,17,34)
-for x in(150,935):bow(T,x+3,356,1.5)
 wire(T,np.concatenate([curve((190+i*180,1243),(190+(i+1)*180,1243),18,18) for i in range(4)]),36,'w',3)
 wrap(T,123,178,430,1420,84);wrap(T,925,980,430,1420,84)
 bw=out(W,'wide.webp','xmas_w',[]);bt=out(T,'tall.webp','xmas_t',[])
