@@ -11944,7 +11944,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-27.1252';
+const APP_VERSION = '2026-12-27.1254';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -12392,12 +12392,12 @@ const sealed=()=>openPacks(1);
 async function openPacks(n){if(T.busy)return;const tb=T,all=[];T.busy=true;E('tgsk').innerHTML='';E('tgpe').style.visibility='hidden';for(let i=0;i<n;i++){const cs=await onePack();if(T!==tb||!cs)return;if(n<2)break;await nap(430);if(T!==tb)return;swish(3000,.14,.08);const x=T.cx+(i-(n-1)/2)*T.cw*.34,y=E('tzs').offsetTop-26;await Promise.all(cs.map((c,j)=>{c.e.style.zIndex=8;return wait(c.e,[{transform:rest(cs.length-1-j)},{transform:tf(x,y,(j-1.5)*1.6,.24)}],{duration:300})}));if(T!==tb)return;all.unshift(cs);T.stack=[]}
   if(n>1){await nap(120);if(T!==tb)return;T.stack=all.flat();swish(2600,.2,.09);await Promise.all(T.stack.map((c,i)=>{c.e.style.zIndex=10+i;return wait(c.e,[{transform:c.e.style.transform},{transform:tf(T.cx,T.cy)}],{duration:340,delay:0})}));if(T!==tb)return}
   E('tgpe').style.visibility='';T.busy=false;next()}
-// Will, 2026-12-27: he had 2 redemption cards and Colton had none, so Colton's next pack holds one for the Curry rookie auto. Once (g.rdx).
+// Will, 2026-12-27: he had 2 redemption cards and Colton had none, so Colton's next pack holds one for the Stephen Curry Legends auto (a1-6, not the secret rookie x1). Once (g.rdx).
 // Reserved in the shared list first; if it is already out there he gets another autograph from the redemption list. A numbered card in the pack stays in it.
-async function redGift(){const g=G(),b=g.cur,K='x1-6:1';if(!TG_LIVE||!dbNS||!dbNS.tx||PROFILE.id!='colton'||g.rdx||!b||b.o>=b.p.length)return;const pk=b.p[b.o],at=pk[3].includes(':')?2:3;let own=null;for(const q of [b,...g.boxes])q.p.forEach((p,i)=>{if((q!=b||i>=b.o)&&p[3]==K)own=p});
-  if(own){if(own!=pk){own[3]=pk[3];pk[3]=K}g.rdx=1;return sv(1)}const again=g.rdt&&!g.items.some(i=>i.c=='x1-6');g.rdt=1;
+async function redGift(){const g=G(),b=g.cur,K='a1-6:1';if(!TG_LIVE||!dbNS||!dbNS.tx||PROFILE.id!='colton'||g.rdx||!b||b.o>=b.p.length)return;const pk=b.p[b.o],at=pk[3].includes(':')?2:3;let own=null;for(const q of [b,...g.boxes])q.p.forEach((p,i)=>{if((q!=b||i>=b.o)&&p[3]==K)own=p});
+  if(own){if(own!=pk){own[3]=pk[3];pk[3]=K}g.rdx=1;return sv(1)}const again=g.rdt&&!g.items.some(i=>i.c=='a1-6');g.rdt=1;
   try{const h=await Promise.race([claim(m=>{const h=!m[K]||again&&m[K]=='colton'?K:[...RED].find(h=>!m[h]&&'pa'.includes(h[0]))||[...RED].find(h=>!m[h]);if(h)m[h]='colton';return h}),new Promise((_,n)=>setTimeout(()=>n(new Error('slow')),6e3))]);if(!PROFILE||PROFILE.id!='colton')return;if(h)pk[at]=h;g.rdx=h==K?1:2;sv(1)}catch{}}
-const isRd=(c,n)=>RED.has(c+':'+(+n||0))||c=='x1-6'&&G().rdx==1;
+const isRd=(c,n)=>RED.has(c+':'+(+n||0))||c=='a1-6'&&G().rdx==1;
 async function onePack(){const tb=T;await redGift();if(T!==tb)return;const gone=()=>T!==tb,g=G(),b=g.cur;b.p[b.o].forEach(h=>{const q=h.split(':');new Image().src=isRd(q[0],q[1])?pic('rd_f.webp'):pic('f/'+q[0]+'.webp')});const w=Math.min(T.cw*1.12,(E('tzs').offsetTop-120)/1.5),h=w*1.5,mkP=id=>{const e=document.createElement('div');e.id=id;e.style.cssText=`width:${w}px;height:${h}px;left:${T.cx-w/2}px;top:${T.cy-h/2}px`;T.el.append(e);return e},far=mkP('tgpf'),p=mkP('tgpk'),both=(kf,o)=>Promise.all([wait(p,kf,o),wait(far,kf,o)]);
   far.innerHTML=`<svg viewBox="0 0 100 150" preserveAspectRatio="none"><defs><clipPath id="kF"><path d="M0 0H100V${SEAL}H0Z"/></clipPath><linearGradient id="kf" x1="0" x2="1"><stop offset="0" stop-color="#7d8698"/><stop offset=".3" stop-color="#c9cfda"/><stop offset=".5" stop-color="#e9ecf2"/><stop offset=".72" stop-color="#b9c0ce"/><stop offset="1" stop-color="#7d8698"/></linearGradient><linearGradient id="kd" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1b2338" stop-opacity=".62"/><stop offset=".22" stop-color="#1b2338" stop-opacity=".12"/><stop offset="1" stop-color="#1b2338" stop-opacity=".34"/></linearGradient></defs><image href="${pic('packb.webp')}" width="100" height="150" preserveAspectRatio="none" clip-path="url(#kF)"/><path d="M0 0H100V${SEAL}H0Z" fill="#1b2338" opacity=".3"/><path d="M.6 ${SEAL-1}H99.4V141H.6Z" fill="url(#kf)"/><path d="M.6 ${SEAL-1}H99.4V141H.6Z" fill="url(#kd)"/></svg>`;far.style.visibility='hidden';
   p.innerHTML=lip('pack.webp')+lip('packb.webp',1);const [sf,sb]=p.querySelectorAll(':scope>svg'),$=q=>sb.querySelector(q);sb.style.visibility='hidden';
