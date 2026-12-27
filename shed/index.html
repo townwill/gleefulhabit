@@ -11737,6 +11737,8 @@ function breakTick(dtMs){
   breakNewDay();
   // the day the Gallery opens for Will and Colton, both break clocks start over once (a break that is running ends early and still pays)
   if(window.TG&&TG.live&&TG.show()&&!S.tgGo){S.tgGo=1;if(breakOn())breakShown=true;S.playMs=0;S.breakAt=null;S.breakWarned=false;S.breakAsk=false;S.breakSnooze=0;S.breakSnoozed=false;S.breakUntil=0;save('now')}
+  // one time, Dec 27 2026: end the 30 minute break Will got right after the Gallery opened (it still pays in full)
+  if(PROFILE.id==='will'&&!S.brkPass&&breakOn()&&S.breakMin===30&&new Date().toDateString()==='Sun Dec 27 2026'){S.brkPass=1;breakShown=true;S.breakUntil=0;save('now')}
   if(noBreakDay()){if(S.breakAsk||(S.breakUntil||0)>Date.now()||S.breakSnooze||S.breakEarn){S.breakAsk=false;S.breakSnooze=0;S.breakSnoozed=false;S.breakUntil=0;S.breakEarn=false;S.breakGood=false;S.breakMin=0;S.breakPay=0;save('now')}
     if(breakShown){breakShown=false;breakMode='';breakEl().hidden=true}S.playMs=0;S.breakWarned=false;brkMeter();return false}
   if(breakOn()){const el=breakEl(),t=mmss(S.breakUntil-Date.now());
@@ -11931,7 +11933,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-27.0937';
+const APP_VERSION = '2026-12-27.1006';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
