@@ -5934,6 +5934,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:102,d:'Dec 26',t:'Base cards tab',items:['🗂️ The Binder has a new Base cards button next to Hits. Tap it to see only your plain base cards, for one sport or all of them.','🔎 It works together with the other buttons, so Base cards + Rookies shows just your base rookies.']},
   {id:101,d:'Dec 26',t:'The WNBA Arena!',items:['🏀 A brand new room opens once the Garage is empty: Grandpa\'s WNBA Arena, with 1,000,000 cards.','📦 A box for every WNBA team, even the ones that moved or closed, plus the new Golden State, Portland and Toronto teams.','👟 About 200 new players, and boxes for eras, rookie classes, MVPs and hit cards.','🃏 New WNBA Team Cards turn up in the Arena, with each team\'s best players on them.','💎 Five one-of-ones are hiding in the Arena. Finish all 20 team boxes for a big bonus.']},
   {id:100,d:'Dec 26',t:'New one-of-ones when you sort again',items:['💎 Every time you sort a room again, new one-of-ones are hiding in it. They are different players from the ones you already found. Most rooms hide 2, and the Shed and Basement hide 1.']},
   {id:99,d:'Dec 26',t:'Sort a room again',items:['🔄 When a room is totally empty, a new button in Grandpa\'s ledger says Sort this room again. It fills the room back up so you can sort it all one more time.','🃏 Every card you own stays in your binder, and each room can be sorted again once a week.']},
@@ -11208,10 +11209,10 @@ function refreshSide(){
   updatePile();
 }
 
-const BVIEWS=[['all','All'],['hits','Hits'],['one','1/1s'],['graded','Graded'],['raw','Not graded'],['rc','Rookies'],['num','Numbered'],['ar','Autos & relics'],['case','Showcase'],['pc','★ PC'],['dupes','Dupes'],['usa','Team USA'],['col','College'],['oly','Olympics'],['wnba','WNBA']];
+const BVIEWS=[['all','All'],['hits','Hits'],['base','Base cards'],['one','1/1s'],['graded','Graded'],['raw','Not graded'],['rc','Rookies'],['num','Numbered'],['ar','Autos & relics'],['case','Showcase'],['pc','★ PC'],['dupes','Dupes'],['usa','Team USA'],['col','College'],['oly','Olympics'],['wnba','WNBA']];
 const VSTEPS=[0,1,5,10,25,50,100,250,500,1000,2000,5000,10000,25000,100000];
 const minV=()=>VSTEPS[binderF.vi||0];const vtxt=v=>'$'+v.toLocaleString('en-US');
-const BVF={all:()=>true,hits:c=>isHit(c),one:c=>c.par===6,hv:c=>valueOf(c)>=100,graded:c=>!!c.g&&(!binderF.g||(binderF.g===6?c.g<=6:c.g===binderF.g)),raw:c=>!c.g,rc:c=>isRC(c),num:c=>isNumbered(c),ar:c=>c.par>=7&&c.par<=9||c.par===15||c.par===16||c.par===17,case:(c,k)=>scCount(k)>0,pc:(c,k)=>!!S.pc[k],dupes:(c,k)=>S.stacks[k]-dupeKeep(k)>0,usa:c=>c.par===12,col:c=>c.par===13,oly:c=>c.par===14,wnba:c=>isWNBA(P[c.pid])};
+const BVF={all:()=>true,hits:c=>isHit(c),base:c=>c.par===0||c.par===21,one:c=>c.par===6,hv:c=>valueOf(c)>=100,graded:c=>!!c.g&&(!binderF.g||(binderF.g===6?c.g<=6:c.g===binderF.g)),raw:c=>!c.g,rc:c=>isRC(c),num:c=>isNumbered(c),ar:c=>c.par>=7&&c.par<=9||c.par===15||c.par===16||c.par===17,case:(c,k)=>scCount(k)>0,pc:(c,k)=>!!S.pc[k],dupes:(c,k)=>S.stacks[k]-dupeKeep(k)>0,usa:c=>c.par===12,col:c=>c.par===13,oly:c=>c.par===14,wnba:c=>isWNBA(P[c.pid])};
 function binderList(sp){
   const q=binderF.q.trim().toLowerCase(),fs=(binderF.fs||[]).map(id=>BVF[id]).filter(Boolean);sp=sp||binderF.sp;
   const ks=Object.keys(S.stacks).filter(k=>{const c=fromKey(k),p=P[c.pid];if(!p)return false;
@@ -11929,7 +11930,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-26.0749';
+const APP_VERSION = '2026-12-26.1622';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
