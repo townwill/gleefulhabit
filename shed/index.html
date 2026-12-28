@@ -18,6 +18,13 @@
   --body:'Barlow Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif;
   --type:'Special Elite', 'Courier New', Courier, monospace;
 }
+/* tier list + feature switches (2026-12-27) */
+body.off-wheel #wheelBtn,body.off-puz #puzBtn,body.off-auc #aucBtn,body.off-brkm #brkBtn,body.off-memo #memoBtn,body.off-mem #memBtn,body.off-joke #jokeBtn,body.off-sur #surBtn,body.off-sur #surInfo,body.off-help #helpBtn,body.off-style #styleBtn,body.off-gradep #gradePBtn,body.off-bulkp #bulkPBtn,body.off-buddy #buddyInfo,body.off-grab #trAll,body.off-flip16 #bbFlip16,body.off-sim [data-ca="sim"],body.off-sim [data-s="sim"],body.off-trash [data-ca="trash"],body.off-trash [data-s="trash"],body.off-basech .bviews [data-f="base"],body.off-openall [data-gripall],body.off-cases .fcase,body.off-tcsend #tg [data-sd],body.off-tcframe #tg [data-hm="p"],body.off-tcregr #tg #xr,body.off-tchint #tg .bdr .pk{display:none!important}
+.tlb{display:grid;gap:4px;margin-top:12px}.tlr{display:grid;grid-template-columns:62px 1fr;min-height:64px;background:var(--panel);border-radius:8px;overflow:hidden}.tlr>b{display:grid;place-items:center;color:#15181e;font:400 26px var(--display)}.tlr>b.x{font-family:inherit;font-weight:700;font-size:15px}.tlr>div,.tlw{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;padding:6px;align-content:start}.tlw{padding:12px 0}.tlr.hot,.tlp.hot{box-shadow:inset 0 0 0 3px var(--bulb)}
+.tlt{position:relative;min-width:0;min-height:84px;padding:7px 5px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--ink);font-family:inherit;font-weight:600;font-size:13px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;text-align:center;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y;cursor:pointer}.tlt i{font-style:normal;font-size:22px;line-height:1.1}.tlt small{margin-top:auto;font-weight:500;font-size:11.5px;color:var(--muted)}.tlt.off{opacity:.5}.tlt.lift{opacity:.25}.tlt.gh{position:fixed;z-index:70;transform:translate(-50%,-60%) scale(1.06);pointer-events:none;box-shadow:0 12px 26px #000a}.tlt:disabled{cursor:default;opacity:.62}.tlt.can::after{content:"";position:absolute;top:6px;right:6px;width:13px;height:13px;border:2px solid var(--muted);border-radius:50%}.tlt.can.on{border-color:var(--bulb);box-shadow:0 0 0 1px var(--bulb)}.tlt.can.on::after{background:var(--bulb);border-color:var(--bulb)}
+.tls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0}.tlgo{position:sticky;bottom:-22px;background:var(--panel);padding:12px 0;margin-top:14px}
+.tlsh{position:fixed;inset:0;z-index:44;background:#0007;display:flex;align-items:flex-end;justify-content:center}.tlsh .in{position:relative;width:100%;max-width:620px;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;padding:20px 16px calc(24px + env(safe-area-inset-bottom));text-align:center;min-height:262px}.tlsh h3{margin:0 70px 6px;font-size:21px;min-height:52px;display:grid;place-items:center}.tlsh p{margin:0 0 14px;min-height:22px}.tlsh .cl{position:absolute;right:12px;top:12px}.tlsh .tk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.tlsh .tk button{height:54px;border:0;border-radius:12px;color:#15181e;font:400 24px var(--display);cursor:pointer}.tlsh .tk button.x{font-family:inherit;font-weight:700;font-size:16px}.tlsh .tk .on{box-shadow:0 0 0 3px var(--panel),0 0 0 6px var(--ink)}
+.tlask{display:grid;gap:10px;width:100%;text-align:left}.tlask>div{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:4px}.tlask span{color:var(--muted)}.tlask p{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 0}
 body.sur-night{--bg:#0a0c11;--wall:#0f1218;--panel:#141922;--panel2:#1a212c;--line:#2a3140}
 body.sur-wall-0{--bg:#101a2a;--wall:#162338;--panel:#1b2b44;--panel2:#233656;--line:#35507a}
 body.sur-wall-1{--bg:#0f1f17;--wall:#15291f;--panel:#1a3427;--panel2:#22443a;--line:#2f6150}
@@ -5085,7 +5092,7 @@ let _palP=null;const palPids=()=>_palP||(_palP=PAL_NAMES.map(n=>{const [nm,tm]=n
 const palValue=c=>{const p=P[c.pid];return p.name.startsWith('Colton')&&p.sp?2500:p.sp?1000:p.name==='Colton Townsend'?1500:p.tier>=5?90:60};
 // Will gets one Pal in the first pack or box he opens after 2026-12-09 so he can see it (S.palFirst)
 const palFirstOk=()=>!!PROFILE&&(PROFILE.name||'').trim().toLowerCase()==='will'&&!S.palFirst;
-function palRoll(cards,godSet,segs,len,pk){const L=palPids().filter(q=>!q.sp);if(!L.length)return;const forceOk=palFirstOk()&&!(godSet&&godSet.has(0));if(!forceOk&&(!pk||(pk.kind!=='delight'&&!pk.caseOf)))return;
+function palRoll(cards,godSet,segs,len,pk){if(!fOn('pals'))return;const L=palPids().filter(q=>!q.sp);if(!L.length)return;const forceOk=palFirstOk()&&!(godSet&&godSet.has(0));if(!forceOk&&(!pk||(pk.kind!=='delight'&&!pk.caseOf)))return;
   for(let g=0;g<segs;g++){const force=forceOk&&g===0;if(!force&&(godSet&&godSet.has(g)||Math.random()>=PAL_ODDS))continue;if(force)S.palFirst=1;
     let idx=-1,lo=Infinity;for(let j=0;j<len-1;j++){const c=cards[g*len+j];if(isOne(c)||c.par===19)continue;const v=valueOf(c);if(v<lo){lo=v;idx=g*len+j}}if(idx<0)continue;
     const tot=L.reduce((a,q)=>a+(q.name==='Colton Townsend'?PAL_COLTON:1),0);let r=Math.random()*tot,pick=L[0];for(const q of L){r-=q.name==='Colton Townsend'?PAL_COLTON:1;if(r<0){pick=q;break}}
@@ -5099,7 +5106,7 @@ const tcIds=()=>P.filter(q=>q.tc);
 const wtcIds=()=>P.filter(q=>q.wtc);
 const WN_FR={W_UTS:'W_LVA',W_SAS:'W_LVA',W_ORM:'W_CON',W_DET:'W_DAL',W_TUL:'W_DAL',W_POF:'W_POR'},wnFr=t=>WN_FR[t]||t;
 const _tcPl={};function tcPlayers(p){if(_tcPl[p.id])return _tcPl[p.id];const wn=!!p.wtc,seen=new Set(),L=P.filter(q=>wn?(wnFr(q.team)===p.team&&(!q.hide||q.wx)&&!q.alt&&!q.sp&&!q.wtc&&q.sport==='nba'):(q.team===p.team&&!q.hide&&!q.alt&&!q.sp&&q.sport==='nba')).sort((a,b)=>b.tier-a.tier||(b.mvp?1:0)-(a.mvp?1:0)||(b.end-b.start)-(a.end-a.start)||(a.name<b.name?-1:1)).filter(q=>!seen.has(q.name)&&seen.add(q.name));return _tcPl[p.id]=L.slice(0,4)}
-function teamRoll(cards,godSet,segs,len,pk){const base=pk.caseOf?PACKS.find(x=>x.id===pk.caseOf):pk;if(!base||(base.sport||'nba')!=='nba')return;const L=tcIds();if(!L.length)return;
+function teamRoll(cards,godSet,segs,len,pk){if(!fOn('teamc'))return;const base=pk.caseOf?PACKS.find(x=>x.id===pk.caseOf):pk;if(!base||(base.sport||'nba')!=='nba')return;const L=tcIds();if(!L.length)return;
   for(let g=0;g<segs;g++){if(godSet&&godSet.has(g)||Math.random()>=TC_ODDS)continue;
     let idx=-1,lo=Infinity;for(let j=0;j<len-1;j++){const c=cards[g*len+j];if(isOne(c)||c.par===19||c.par===20)continue;const v=valueOf(c);if(v<lo){lo=v;idx=g*len+j}}if(idx<0)continue;
     const pick=L[Math.floor(Math.random()*L.length)];cards[idx]={pid:pick.id,year:TC_YEAR,par:20};S.stats.teamCards=(S.stats.teamCards||0)+1;mailLog(`🏀 You pulled a Team Card: ${pick.name}!`)}}
@@ -5134,7 +5141,7 @@ const SNOW_NAMES=['Michael Jordan@CHI','LeBron James@CLE','Stephen Curry@GSW','K
 const SNOW_ODDS=1/30,SNOW_COLTON=.25,SNOW_YEAR=2026;
 let _snP=null;const snowPids=()=>_snP||(_snP=SNOW_NAMES.map(n=>{const [nm,tm]=n.split('@');return P.find(q=>q.name===nm&&q.team===tm)}).filter(Boolean));
 const snowValue=c=>P[c.pid].name==='Colton Townsend'?1500:45;
-function snowRoll(cards,godSet,segs,len,pk){const base=pk.caseOf?PACKS.find(x=>x.id===pk.caseOf):pk;if(!base||(base.sport||'nba')!=='nba')return;const L=snowPids();if(!L.length)return;
+function snowRoll(cards,godSet,segs,len,pk){if(!fOn('snowm'))return;const base=pk.caseOf?PACKS.find(x=>x.id===pk.caseOf):pk;if(!base||(base.sport||'nba')!=='nba')return;const L=snowPids();if(!L.length)return;
   for(let g=0;g<segs;g++){if(godSet&&godSet.has(g)||Math.random()>=SNOW_ODDS)continue;
     let idx=-1,lo=Infinity;for(let j=0;j<len-1;j++){const c=cards[g*len+j];if(isOne(c)||c.par===19||c.par===20||c.par===26)continue;const v=valueOf(c);if(v<lo){lo=v;idx=g*len+j}}if(idx<0)continue;
     const w=q=>q.name==='Colton Townsend'?SNOW_COLTON:1,tot=L.reduce((a,q)=>a+w(q),0);let r=Math.random()*tot,pick=L[0];for(const q of L){r-=w(q);if(r<0){pick=q;break}}
@@ -5942,6 +5949,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:115,fam:1,d:'Dec 27',t:'The Tier List',items:['🏆 Colton\'s idea! A new Tier List tab where Colton ranks everything in both games: S, A, B, C, D, E, F or Remove.','📬 When he is done, he sends it to Dad.','🔘 Dad can ask to turn a feature off. It only happens if Colton says yes, and either of you can turn it back on any time.','💾 Turning something off never deletes any cards or cash.']},
   {id:114,fam:1,d:'Dec 27',t:'Free Blaster every morning',items:['🌅 Starting tomorrow, you each get a free Blaster Box in the Gallery every morning at 6. No waiting for tickets!','📦 Open it right away or save it for later.','⏰ Pick it up before midnight. A new one comes the next morning, but they do not pile up.']},
   {id:113,d:'Dec 27',t:'Vintage wax is back',items:['🕰️ Colton\'s idea! Lenny is selling vintage wax packs again: 10 old cards in each. Basketball, baseball, football, hockey, soccer and non-sports, once you open their rooms.','📦 New: Vintage Wax Boxes! 12 packs, 120 old cards, with 1 signed card and 1 rare numbered card for sure.','🍬 Please still do not chew the gum.']},
   {id:112,fam:1,d:'Dec 27',t:'Loose Mega Packs',items:['🎟️ Only 1 ticket? Now you can get 2 Mega Packs with it. Look in the Card Shop.','🃏 Each pack has 6 cards, and half the time 2 of them are special.','📦 A Mega Box is still the better deal: 10 packs for 4 tickets, with 2 or 3 numbered or auto cards for sure.']},
@@ -6144,11 +6152,11 @@ function ctGift(){if(!PROFILE||!isColton()||S.ctProof)return;const pl=P.find(x=>
   queueModal(()=>showCardModal(c,{title:'Colton Townsend Uncut Proof',sub:'Straight from the printing plant: an uncut proof sheet card of YOU. Grandpa says there is only one in the whole shed.',reveal:true}))}
 const GP_NICE=['You are doing a great job, kiddo.','I am proud of you, Colton.','Good sorting! Your eyes are sharp.','Remember to drink some water.','You make this old shed feel like home.','Your grandma would love watching you play.','Patience always pays off. Just like in the shed.','You are the best partner a grandpa could have.','Be kind to your dad today. He loves you a lot.','Take a deep breath. You are doing fine.','I bet you will find something amazing today.','Smart kids like you go far.','Thanks for keeping my shed alive.','Every card has a story. So do you.','You are braver than you think.','Stretch your legs a little. Good for the cards, good for you.'];
 let _gpNext=0;
-function gpTick(){if(!PROFILE||!isColton()||document.hidden||modalOpen)return;const now=Date.now();if(!_gpNext){_gpNext=now+(2+Math.random()*3)*60000;return}if(now<_gpNext)return;_gpNext=now+(4+Math.random()*4)*60000;toast('👴 Grandpa: '+GP_NICE[Math.floor(Math.random()*GP_NICE.length)],'',7000)}
-function snowTick(){const m=new Date().getMonth(),want=!!(PROFILE&&isColton()&&(m===11||m<=1)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches));let el=document.getElementById('snowFx');
+function gpTick(){if(!PROFILE||!fOn('nice')||!isColton()||document.hidden||modalOpen)return;const now=Date.now();if(!_gpNext){_gpNext=now+(2+Math.random()*3)*60000;return}if(now<_gpNext)return;_gpNext=now+(4+Math.random()*4)*60000;toast('👴 Grandpa: '+GP_NICE[Math.floor(Math.random()*GP_NICE.length)],'',7000)}
+function snowTick(){const m=new Date().getMonth(),want=!!(PROFILE&&isColton()&&fOn('snow')&&(m===11||m<=1)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches));let el=document.getElementById('snowFx');
   if(!want){if(el)el.remove();return}if(el)return;el=document.createElement('div');el.id='snowFx';let h='';for(let i=0;i<34;i++){const sz=8+Math.random()*10,l=Math.random()*100,d=9+Math.random()*10,dl=-Math.random()*d,dr=(Math.random()*40-20).toFixed(0);h+=`<i style="left:${l.toFixed(1)}%;font-size:${sz.toFixed(0)}px;animation-duration:${d.toFixed(1)}s;animation-delay:${dl.toFixed(1)}s;--dr:${dr}px">❄</i>`}el.innerHTML=h;document.body.appendChild(el)}
 setInterval(()=>{try{gpTick();snowTick()}catch(e){}},5000);
-function irlGift(){if(!PROFILE||!isColton())return;S.irl=S.irl||{n:0,day:''};const today=new Date().toDateString();if(S.irl.day===today||S.irl.n>=IRL.length)return;
+function irlGift(){if(!PROFILE||!isColton()||!fOn('irl'))return;S.irl=S.irl||{n:0,day:''};const today=new Date().toDateString();if(S.irl.day===today||S.irl.n>=IRL.length)return;
   const r=IRL[S.irl.n],pl=P.find(x=>x&&x.name===r.name);if(!pl)return;S.irl.n++;S.irl.day=today;
   const c={pid:pl.id,year:r.year,par:18};addCard(c,'gift');save('now');mailLog(`🃏 IRL to Digital: ${r.note} It's in your Binder.`);
   queueModal(()=>showCardModal(c,{title:'IRL to Digital',sub:`Dad scanned a real card from your collection into the game: ${r.note} It's invaluable, so it can't be sold or traded, but you can grade it. Another one tomorrow!`,reveal:true}))}
@@ -6167,7 +6175,7 @@ async function choose(p){
   lastCloudJSON[p.id]='';cust=null;tab='shed';seen[p.id]=(cl&&cl.updated)||0;
   applyState(st&&st.v===1?st:null);
   $('#pAv').textContent=p.name.slice(0,2).toUpperCase();$('#pAv').style.background=p.color;$('#pName').textContent=p.name;
-  renderTabs();render();updateHeader();
+  featApply();render();
   // the 20-minute play clock starts fresh each time the game is launched (a break already running still finishes)
   if(!LAUNCHED.has(p.id)){LAUNCHED.add(p.id);S.playMs=0;S.breakAt=null;S.breakWarned=false}
   watchRestore(p.id);watchOffers(p.id);
@@ -6326,7 +6334,7 @@ function dadHTML(){if(!PROFILE)return '';const when=t=>new Date(t).toLocaleStrin
    Sent as a gift-box doc carrying only `insta`, so the receiver's takeGiftBox + giftUnwrap handle it. Will's own tokens are untouched. */
 // Will's tools, one compact row of small buttons (was three big cards)
 function giveInstaHTML(){if(!isApprover())return '';const k=kidProfile(),others=allProfiles().some(p=>p.id!==PROFILE.id);
-  return `<h3 class="sech">🛠️ Dad's tools</h3><div class="row2" style="display:flex;justify-content:flex-start;flex-wrap:wrap;gap:8px;margin:0 0 12px"><button class="btn sm" id="arOpen" title="Open today's auction units again (lots, items and trash already won stay)">🔨 Reset auctions</button><button class="btn sm" id="giOpen" title="Free from you, as many as you like (to anyone, yourself included)">⚡ Give an instant sort</button>${window.TG&&TG.show()?'<button class="btn sm" data-tg="give" title="For chores; these do not count toward the 10 a day from breaks">🎟️ Give Gallery Tickets</button>':''}${k?`<button class="btn sm" id="ebOpen" title="Ends the break he is on right now; he still gets paid">⏹️ End ${esc(k.name)}'s break</button>`:''}${k?`<button class="btn sm" id="dadOpen" title="He says yes or no; a yes comes back here (and to ntfy)">💡 Suggest a feature to ${esc(k.name)}</button>`:''}</div>`}
+  return `<h3 class="sech">🛠️ Dad's tools</h3><div class="row2" style="display:flex;justify-content:flex-start;flex-wrap:wrap;gap:8px;margin:0 0 12px">${tlDad()?`<button class="btn sm" id="tlOpenB">🏆 Colton's Tier List</button>`:''}<button class="btn sm" id="arOpen" title="Open today's auction units again (lots, items and trash already won stay)">🔨 Reset auctions</button><button class="btn sm" id="giOpen" title="Free from you, as many as you like (to anyone, yourself included)">⚡ Give an instant sort</button>${window.TG&&TG.show()?'<button class="btn sm" data-tg="give" title="For chores; these do not count toward the 10 a day from breaks">🎟️ Give Gallery Tickets</button>':''}${k?`<button class="btn sm" id="ebOpen" title="Ends the break he is on right now; he still gets paid">⏹️ End ${esc(k.name)}'s break</button>`:''}${k?`<button class="btn sm" id="dadOpen" title="He says yes or no; a yes comes back here (and to ntfy)">💡 Suggest a feature to ${esc(k.name)}</button>`:''}</div>`}
 // Will only: open today's auction units again, for himself (right away) or for another player (sent like a gift box, applied by takeGiftBox)
 function aucResetHTML(){return `<h3 class="sech">🔨 Reset auctions</h3><div class="up" style="margin-bottom:10px"><h4>🔨 Open today's auction units again</h4><p>Clears today's auction results so all three units can be bid on again. Lots, items and trash you already won stay.</p><button class="btn go" id="arOpen">Reset auctions</button></div>`}
 function aucResetModal(){const ps=allProfiles();const inp='font:inherit;font-size:16px;background:var(--panel2);color:inherit;border:1px solid var(--line);border-radius:10px;padding:10px';
@@ -6364,7 +6372,7 @@ function giveInstaModal(){const ps=allProfiles().filter(p=>p.id!==PROFILE.id);ps
     const doc={from:PROFILE.id,fromName:PROFILE.name,to:to.id,toName:to.name,give:[],want:[],gift:true,box:true,cash:0,packs:[],tboxes:[],insta:n,note,status:'open',at:Date.now(),big:{},wantBig:{}};
     try{await dbNS.doc('offers/'+id).set(doc)}catch(e){sb.disabled=false;$('#giMsg',m).textContent="Couldn't send it. Try again.";return}
     outAdd({...doc,id});giftRemember({...doc,id},'sent');mailLog(`⚡ Gave ${to.name} ${plural(n,'instant sort')}.`);closeModal(true);toast(`⚡ Sent ${to.name} ${plural(n,'instant sort')}!`,'good',6000);save(true)}}
-function dadWire(v){const b=$('#dadOpen',v);if(b)b.onclick=dadModal;{const g=$('#giOpen',v);if(g)g.onclick=giveInstaModal}{const ar=$('#arOpen',v);if(ar)ar.onclick=aucResetModal}{const eb=$('#ebOpen',v);if(eb)eb.onclick=endBreakModal}const fo=id=>OFF_OUT.find(x=>x.id===id),fi=id=>OFF_IN.find(x=>x.id===id);
+function dadWire(v){{const t=$('#tlOpenB',v);if(t)t.onclick=()=>{tlSel.clear();tlDadModal()}}const b=$('#dadOpen',v);if(b)b.onclick=dadModal;{const g=$('#giOpen',v);if(g)g.onclick=giveInstaModal}{const ar=$('#arOpen',v);if(ar)ar.onclick=aucResetModal}{const eb=$('#ebOpen',v);if(eb)eb.onclick=endBreakModal}const fo=id=>OFF_OUT.find(x=>x.id===id),fi=id=>OFF_IN.find(x=>x.id===id);
   v.querySelectorAll('[data-dclaude]').forEach(b=>b.onclick=()=>{const o=fo(b.dataset.dclaude);if(o)dadCopy(o)});
   v.querySelectorAll('[data-dbuilt]').forEach(b=>b.onclick=()=>{const o=fo(b.dataset.dbuilt);if(o)dadBuilt(o)});
   v.querySelectorAll('[data-ddrop]').forEach(b=>b.onclick=()=>{const o=fo(b.dataset.ddrop);if(!o)return;if(o.status==='open'&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to take it back';return}dadDrop(o)});
@@ -7068,7 +7076,7 @@ function aucThemed(day,base0){return ['mem','shoe','lego'].map((th,k)=>{const i=
   u.riv.forEach(x=>x.max=Math.max(x.max,u.start));
   return u})}
 let AUC_MEMO=null;
-function aucUnits(){const day=puzDay();if(AUC_MEMO&&AUC_MEMO.day===day)return AUC_MEMO.units;
+function aucUnits(){const day=puzDay();if(AUC_MEMO&&AUC_MEMO.day===day&&AUC_MEMO.th===fOn('themed'))return AUC_MEMO.units;
   const r=srand(hash(day+'|auc')),rr=(a,b)=>a+r()*(b-a),ri=(a,b)=>Math.floor(rr(a,b+1)),pk=a=>a[Math.floor(r()*a.length)];
   const val=(lo,hi)=>{const v=lo+(hi-lo)*Math.pow(r(),1.6);return v>=1000?Math.round(v/50)*50:Math.round(v)};
   const draw=(list,n)=>{const l=list.slice(),out=[];while(out.length<n&&l.length)out.push(l.splice(Math.floor(r()*l.length),1)[0]);return out};
@@ -7121,8 +7129,8 @@ function aucUnits(){const day=puzDay();if(AUC_MEMO&&AUC_MEMO.day===day)return AU
     if(t==='epic'){const top=u.riv.reduce((a,b)=>a.max>b.max?a:b);top.max=Math.round(Math.min(AUC_CAP,Math.max(top.max,rr(180000,500000))))}
     u.riv.forEach(x=>x.max=Math.max(x.max,u.start));
     return u});
-  aucThemed(day,units.length).forEach(u=>units.push(u));
-  AUC_MEMO={day,units};return units}
+  if(fOn('themed'))aucThemed(day,units.length).forEach(u=>units.push(u));
+  AUC_MEMO={day,units,th:fOn('themed')};return units}
 function aucDay(){const d=puzDay();if(!S.auc||S.auc.day!==d)S.auc={day:d,res:{}};return S.auc}
 const aucInc=v=>v<3000?250:v<20000?1000:v<50000?2500:v<100000?5000:v<250000?10000:25000;
 const aucNext=v=>v==null?null:Math.min(AUC_CAP,v+aucInc(v));
@@ -7237,7 +7245,7 @@ function aucShell(body,tabSel){const n=(S.aucItems||[]).length;return `<div clas
   <div class="bbtabs"><button class="bbtab${tabSel==='units'?' on':''}" data-bb="units">Today's units</button><button class="bbtab${tabSel==='stuff'?' on':''}" data-bb="stuff">My stuff${n?` (${n})`:''}</button></div>
   <div class="bbbody">${body}</div><div class="bbfoot"><span>Cash: <b>${aucM(S.cash)}</b></span>${S.aucStats?`<span>Won ${S.aucStats.won||0} · spent ${aucM(S.aucStats.spent||0)} · sold ${aucM(S.aucStats.sold||0)}</span>`:''}<button class="btn sm" data-close>Close</button></div></div>`}
 function aucWire(m){m.querySelectorAll('[data-bb]').forEach(b=>b.onclick=()=>b.dataset.bb==='stuff'?aucStuff():aucSite())}
-function aucSite(){if(!PROFILE)return;
+function aucSite(){if(!PROFILE||!fOn('auc'))return;
   if(isColton()&&!S.legoSeen){S.legoSeen=true;save('now');const m=modal(`<div style="text-align:center;width:100%"><div style="font-size:64px;line-height:1">🧱</div><h2>A surprise at BidBarn!</h2><div class="letter">Colton, I was driving past the storage place and saw a unit packed floor to ceiling with LEGO. Big sets, little sets, and bins of loose bricks. I thought of you right away. It's there every day now, so go get it, bud.<br><br>Bid smart. Some of those sets are worth real money!<br><br>— Grandpa</div><div class="row2"><button class="btn go" id="lgGo">Take me there</button></div></div>`,{locked:true});$('#lgGo',m).onclick=()=>{closeModal(true);setTimeout(aucSite,150)};return}
   const a=aucDay(),units=aucUnits(),trash=aucTrash();
   const cards=units.map(u=>{const res=a.res[u.i];let st;
@@ -7533,7 +7541,7 @@ function wheelPrize(s){const cash=n=>{S.cash+=n;S.stats.earned=(S.stats.earned||
   else if(s.id==='hint'){const h=oneHint();if(h){msg='🔍 '+h;mailLog(msg)}else{cash(1e5);msg="🔍 No 1/1 is hiding here right now, so here's $100,000 instead."}}
   else if(s.id==='hobby'||s.id==='blaster'){const id=freePack(s.id==='hobby'?'hobbybox':s.id);save('now');toast(s.id==='hobby'?'📦 Free hobby box!':'📦📦 Free blaster box!','gold',6000);if(id)setTimeout(()=>openPack(id,true),300);return}
   save('now');toast(msg,s.id==='c1m'||s.id==='hint'?'gold':'good',s.id==='hint'?15000:7000)}
-function wheelModal(){if(!PROFILE)return;const left=wheelLeft();
+function wheelModal(){if(!PROFILE||!fOn('wheel'))return;const left=wheelLeft();
   const m=modal(`<h2>🎡 Lucky Wheel</h2><p>${left>0?`You have <b>${left}</b> spin${left>1?'s':''} today.`:'No spins left today. Come back tomorrow for 2 more!'}</p>
     <div style="position:relative;width:min(300px,78vw);margin:6px auto"><div style="position:absolute;left:50%;top:-6px;transform:translateX(-50%);z-index:2;font-size:30px;filter:drop-shadow(0 2px 2px #000)">🔻</div><canvas id="whCv" width="600" height="600" style="width:100%;display:block;transition:transform 4.2s cubic-bezier(.12,.75,.12,1)"></canvas></div>
     <p class="note" id="whMsg" style="min-height:22px;text-align:center"></p>
@@ -7825,7 +7833,7 @@ function puzFinish(k){const p=puzState();if(p.done[k])return;p.done[k]=true;S.ca
       $('#pzOpen',m).onclick=()=>{closeModal(true);if(id)openPack(id,true)};$('#pzSpin',m).onclick=()=>{closeModal(true);if(id)openPack(id,true);setTimeout(wheelModal,300)}},350);return true}
   save('now');updateHeader()}
 function pzDone(k){closeModal(true);if(!puzFinish(k))puzHub()}
-function puzHub(){if(!PROFILE)return;const p=puzState(),n=puzDoneN();
+function puzHub(){if(!PROFILE||!fOn('puz'))return;const p=puzState(),n=puzDoneN();
   const m=modal(`<h2>🧩 Daily Puzzles</h2><p>Four new puzzles every day. Each one pays <b>${money(PUZ_EACH)}</b>. Solve all four for a <b>free blaster box</b> and an <b>extra Lucky Wheel spin</b>.</p>
     <div class="pzhub">${PUZ_KINDS.map(([k,ico,name])=>`<button class="pztile${p.done[k]?' done':''}" data-pz="${k}"><span class="pzi">${ico}</span><b>${name}</b><small>${p.done[k]?'✅ Solved':'Play'}</small></button>`).join('')}</div>
     <p class="note">${n}/4 done today${p.bonus?' · prize collected 🏆':''}</p><div class="row2">${isWill()?'<button class="btn" id="pzRedo">↻ Redo today</button>':''}<button class="btn" data-close>Close</button></div>`);
@@ -7999,7 +8007,7 @@ function bulkAuto(n,onCard){const rate=up('bulk')?1:.5;let bv=0,bn=0;
 // the box pops out to fill the screen once he starts flipping (Will, 2026-11-30); ✕ shrinks it back until he leaves the room
 let bulkFull=false,bulkFullOff=false;
 const bulkScale=()=>bulkFull?(+(document.getElementById('bbFull')||{}).dataset?.s||1):1;
-function bulkFullOpen(){if(bulkFull||S.loc!=='bulk'||tab!=='shed')return;bulkFull=true;let o=$('#bbFull');
+function bulkFullOpen(){if(bulkFull||!fOn('bigbox')||S.loc!=='bulk'||tab!=='shed')return;bulkFull=true;let o=$('#bbFull');
   if(!o){o=document.createElement('div');o.id='bbFull';o.className='bkfull';o.innerHTML=`<button class="btn sm bkfx" id="bbFx">✕ Smaller</button><div class="bkfin" id="bbFin"></div><button class="btn go big bkflip" id="bbFlip">Flip to the next card</button><button class="btn big bkflip" id="bbFlip16" style="margin-top:8px">Flip 16 cards</button>`;document.body.appendChild(o);{const f=$('#bbFlip',o);f.onclick=()=>bulkPull(1);fastTap(f,()=>bulkPull(1))}{const g=$('#bbFlip16',o);g.onclick=bulkPull16;fastTap(g,bulkPull16)}
     $('#bbFx',o).onclick=e=>{e.stopPropagation();bulkFullOff=true;bulkFullClose()}}
   o.hidden=false;document.body.classList.add('bkopen');bulkFullFit();bulkRedraw()}
@@ -9299,7 +9307,7 @@ function removeCards(k,n){if(n<=0)return;S.stacks[k]-=n;if(S.stacks[k]<=0)delete
 // Debut Patch 1/1s: last season's and this season's rookies (first-year cards from 2025 and 2026) can turn into the
 // patch from their first game, signed, one of one. Each player's Debut Patch can only be found once.
 const DEBUT_YEARS=[2025,2026],DEBUT_ODDS=1/300,DEBUT_SRC=['hand','auto','pack','vault','star'];
-function maybeDebut(c,src){const p=P[c.pid];if(!p||!DEBUT_SRC.includes(src)||isOne(c)||c.par>=11||!DEBUT_YEARS.includes(c.year)||!isRC(c)||p.sport==='ns'||p.sport==='oly')return;
+function maybeDebut(c,src){if(!fOn('debut'))return;const p=P[c.pid];if(!p||!DEBUT_SRC.includes(src)||isOne(c)||c.par>=11||!DEBUT_YEARS.includes(c.year)||!isRC(c)||p.sport==='ns'||p.sport==='oly')return;
   S.debuts=S.debuts||{};if(S.debuts[c.pid]||Math.random()>=DEBUT_ODDS)return;
   c.par=16;delete c.g;S.debuts[c.pid]=c.year;const msg=`🟦 DEBUT PATCH 1/1! ${cardTitle(c)}: the patch from ${p.name.split(' ').slice(-1)[0]}'s very first game, signed. Only one in the world.`;mailLog(msg);
   setTimeout(()=>{if(src==='auto'){toast(msg,'gold',12000);return}celebrate(c,()=>{},{kicker:'ROOKIE DEBUT · ONE OF ONE',title:'DEBUT PATCH 1/1!',sub:`${esc(cardTitle(c))} · ${valTxt(c)}`,btn:'Into my PC!'})},400)}
@@ -9649,7 +9657,7 @@ function gradeReady(){return (S.grading||[]).filter(x=>!x.wait&&Date.now()>=x.re
    grader can't take yet (full or no cash) wait in S.agPend and are retried. */
 const AG_MIN=450;let agT=0,agLast=0;
 const agOn=()=>up('autograde')&&!S.agOff;
-function agWant(k){if(!agOn()||!S.stacks[k])return false;const c=fromKey(k);return !c.g&&!isOne(c)&&!S.pc[k]&&valueOf(c)>=AG_MIN}
+function agWant(k){if(!fOn('autog')||!agOn()||!S.stacks[k])return false;const c=fromKey(k);return !c.g&&!isOne(c)&&!S.pc[k]&&valueOf(c)>=AG_MIN}
 function agQueue(k,src){if(src==='grade'||src==='test'||src==='trash'||!agOn())return;S.agPend=S.agPend||[];if(S.agPend.length<200)S.agPend.push(k);if(!agT)agT=setTimeout(agFlush,1200)}
 function agFlush(){agT=0;agLast=Date.now();const p=S.agPend||[];if(!p.length)return;const left=[],names=[];let why='';
   for(const k of p){if(!agWant(k))continue;const r=sendToGrader(k,{quiet:true});if(r===true)names.push(P[fromKey(k).pid].name);else if(r==='full'||r==='cash'){left.push(k);why=r}}
@@ -9776,7 +9784,7 @@ function trashWhy(k,ctx){const c=fromKey(k);if(!S.stacks[k])return 'You do not h
   if(avail(k)<=0)return 'It is on the shelf or in the showcase.';if(c.par>=11&&c.par<=14&&S.stacks[k]<=1)return 'You still need it for a set.';
   const nd=ctx.need[c.pid];if(nd){if(nd.rc&&isRC(c))return 'You still need that rookie for a set.';if(nd.any&&ctx.left[c.pid]<=1)return 'You still need that player for a set.'}return ''}
 function trashPut(k,ctx){S.trash.push(k);removeCards(k,1);ctx.left[+k.split('.')[0]]--}
-function trashAdd(keys){trashList();const ctx=trashCtx();let added=0,why='';
+function trashAdd(keys){if(!fOn('trash'))return {added:0,why:'The trash can is turned off.'};trashList();const ctx=trashCtx();let added=0,why='';
   for(const k of keys){if(S.trash.length>=TRASH_MAX)break;const w=trashWhy(k,ctx);if(w){why=why||w;continue}trashPut(k,ctx);added++;if(S.trash.length>=TRASH_MAX)trashPickup()}
   save(true);updateHeader();return {added,why}}
 function trashPickup(){const list=S.trash.slice();S.trash=[];const cs=list.map(fromKey),tot=cs.reduce((a,c)=>a+valueOf(c),0);
@@ -10048,9 +10056,9 @@ function godFrom(orig,last){const op=P[orig.pid]||{},sp=BY_TIER_S[op.sport]?op.s
   return {pid:q.id,year:yr,par}}
 // Will and Colton each get one guaranteed God Pack on the first pack they open after it shipped (S.godFirst)
 const godFirstOk=()=>!!PROFILE&&['colton','will'].includes((PROFILE.name||'').trim().toLowerCase())&&!S.godFirst;
-function godRoll(pk,cards){if(pk.n27)return {godN:0,godSet:new Set()};let godN=0;const godSet=new Set();
+function godRoll(pk,cards){if(pk.n27)return {godN:0,godSet:new Set()};const gOn=fOn('god');let godN=0;const godSet=new Set();
   const segs=pk.caseOf?pk.boxes:1,len=cards.length/segs;
-  for(let g=0;g<segs;g++){const force=g===0&&godFirstOk();if(force)S.godFirst=1;if(force||Math.random()<GOD_ODDS){godN++;godSet.add(g);for(let j=0;j<len;j++){const k=g*len+j;let c=godFrom(cards[k],j===len-1);if(isWax(pk)){const [a,b]=WAX_ERA[pk.sport];for(let t=0;t<60&&(c.year<a||c.year>b);t++)c=godFrom({pid:cards[k].pid,year:a+Math.floor(Math.random()*(b-a+1))},j===len-1)}cards[k]=c}}}
+  for(let g=0;g<segs;g++){const force=gOn&&g===0&&godFirstOk();if(force)S.godFirst=1;if(gOn&&(force||Math.random()<GOD_ODDS)){godN++;godSet.add(g);for(let j=0;j<len;j++){const k=g*len+j;let c=godFrom(cards[k],j===len-1);if(isWax(pk)){const [a,b]=WAX_ERA[pk.sport];for(let t=0;t<60&&(c.year<a||c.year>b);t++)c=godFrom({pid:cards[k].pid,year:a+Math.floor(Math.random()*(b-a+1))},j===len-1)}cards[k]=c}}}
   if(godN)S.stats.gods=(S.stats.gods||0)+godN;
   if(!isWax(pk)){palRoll(cards,godSet,segs,len,pk);teamRoll(cards,godSet,segs,len,pk);snowRoll(cards,godSet,segs,len,pk)}
   return {godN,godSet}}
@@ -10252,7 +10260,7 @@ function salAdd(w){
   S.trade.offers.push({give:salGive(w.offer.card),get:w.offer.card,done:false,wk});return true;
 }
 function salDrop(w){if(!w||!w.offer||!S.trade)return;const wk=key(w.offer.card);S.trade.offers=S.trade.offers.filter(o=>o.wk!==wk||o.done)}
-function salCheck(){
+function salCheck(){if(!fOn('salw'))return;
   let n=0,now=0;
   (S.wants||[]).forEach(w=>{if(w.offer&&!w.sal&&w.kind!=='one'&&S.cash<w.offer.cash){w.sal=true;n++;if(salAdd(w))now++}});
   if(n){toast(now?`Big Sal is here tonight and brought ${n>1?'those cards':'that card'} for a swap. Check the Counter.`:`Can't afford it yet? 🧢 Big Sal will bring it to the next Trade Night.`,'gold',7000);save(true)}
@@ -10480,8 +10488,232 @@ function botMailTick(){if(S.level<4||document.hidden)return;const now=Date.now()
 function botAccept(o){const i=(S.inbox||[]).indexOf(o);if(i<0)return;if(botDo(o.bot,o.want,o.get)){S.inbox.splice(i,1);save(true);render()}else{S.inbox.splice(i,1);save(true);render()}}
 function botPass(o){const i=(S.inbox||[]).indexOf(o);if(i>=0)S.inbox.splice(i,1);toast(`${botInfo(o.bot).n}: "${pick(['No problem.','Your loss, kid.','Maybe next time.'])}"`);save(true);renderTabs();render()}
 /* ---- trades and gifts between players (through the online store) ---- */
+/* =========================================================
+   TIER LIST + FEATURE SWITCHES (Colton's idea, Will approved 2026-12-27)
+   Colton ranks every feature in both games (tab 'tiers', his profile only), sends the list to Dad, Dad picks what to turn off (Dad's tools),
+   Colton says yes or no. A yes turns the feature OFF for Will and Colton; nothing is deleted and either of them can turn it back on.
+   One shared doc, offers/tierlist: {rank:{id:tier}, sent:{at,rank}, sw:{id:'ask'|'no'|'off'}}, a copy on each device in raw shed_tiers.
+   FEATS lines: id|group (b big, s small, f bug fix)|game (g Shed, t Townsend Classics)|1 = has a switch|emoji|name|what it is.
+   NEW FEATURES: add a line (never change an id). For a switch, also put fOn('id') where the feature runs, or a body.off-id rule in the CSS.
+   Never list surprises (redemption cards, the Curry rookie, where tickets hide) or Dad's tools.
+   ========================================================= */
+const FEATS=`wheel|b|g|1|🎡|Lucky Wheel|2 spins a day for cash, boxes and more
+puz|b|g|1|🧩|Daily Puzzles|Word search, crossword, Card Match and trivia
+auc|b|g|1|🔨|Storage auctions|Bid on units at BidBarn
+themed|b|g|1|👟|Themed units|Memorabilia, sneaker and LEGO units
+closet|b|g|1|🚪|Mystical Closet|Answer a riddle to open a box of 5,000 cards
+sally|b|g|1|🔒|Slab Sally|12 graded cards to buy every day
+trash|b|g|1|🗑️|Trash can|25 cards in, full price out
+show|b|g|1|🎪|Card Show|Dad's tab for card shows
+mem|b|g|1|🃏|Grandpa's Memory|The hidden matching game
+memo|b|g|1|🏆|Memorabilia Room|Your best auction finds on a wall
+sur|b|g|1|🎁|Surprise of the day|A new surprise every morning at 6
+help|b|g|1|🧰|Help Dad sort|Sort cards from Dad's pile and get paid
+buddy|b|g|1|👥|Sort together|Family helps sort your pile
+god|b|g|1|🌟|God Packs|1 in 1,000 packs is all hits
+pals|b|g|1|🧸|Squish Pals|Big-head insert cards
+teamc|b|g|1|🏀|Team Cards|One card for every team, with its best players
+snowm|b|g|1|⛄|Snowman cards|Stars as snowmen
+debut|b|g|1|🟦|Debut Patch 1/1s|A patch from a rookie's first game
+irl|b|g|1|📸|IRL to Digital|Your real cards in the game
+wax|b|g|1|🕰️|Vintage wax|Old-time packs and boxes
+jumbo|b|g|1|📦|Jumbo Boxes|60 star cards for $2,000
+delight|b|g|1|💎|Breaker's Delight|10 cards, every one a hit
+cases|b|g|1|🧳|Cases|8 Delight boxes at once
+amega|b|g|1|🖤|All-Star Mega Box|100 stars from every sport
+teambox|b|g|1|🎽|Team boxes|A box of cards from one team
+rivbox|b|g|1|⚔️|Rivalry boxes|Warriors vs Cavs, Giants vs Dodgers
+autog|b|g|1|🤖|Auto Grader|Sends good raw cards to get graded
+sim|b|g|1|🎰|Grade simulator|Keep resubmitting until it's a 10
+bulkp|b|g|1|🧹|Bulk a player|Clear out one player's extras
+reset|b|g|1|🔄|Sort a room again|Fill an empty room back up
+rshed|b|g|0|🏚️|The Shed and Attic|Where it all started
+rbarn|b|g|0|🏈|The Barn and Garage|Football and basketball boxes
+rbase|b|g|0|🪜|The Basement|Three 1/1s are down there
+rrink|b|g|0|🏒|The Rink|Hockey boxes
+rstad|b|g|0|⚽|The Old Stadium|500,000 soccer cards
+rgma|b|g|0|🏡|Grandma's House|750,000 non-sports cards
+rall|b|g|0|🏅|The All-Star Hall|A million star cards
+runit|b|g|0|🗝️|Grandpa's Storage Unit|Lost teams in totes
+rbulk|b|g|0|🥡|Grandpa's Bulk Boxes|A million cards of bulk
+rdug|b|g|0|⚾|Grandpa's Dugout|A box for every baseball team
+rn27|b|g|0|⭐|NBA All Time|A 200-card set with four insert sets
+rwnba|b|g|0|👟|The WNBA Arena|A million cards and every WNBA team
+binder|b|g|0|📒|The Binder|Every card you own
+sets|b|g|0|✅|Sets|Finish sets for prizes
+upg|b|g|0|⬆️|Upgrades|Gloves, machines and more
+insta|b|g|0|⚡|Instant sorts|Sort a whole box right away
+helpers|b|g|0|🍕|Helpers and pizza|A crew that sorts for you
+grading|b|g|0|🔟|Slab Happy grading|Send cards in for grades
+counter|b|g|0|🏪|The Counter|Sell cards to customers
+tradet|b|g|0|🤝|Trade Night|Big Sal and the traders
+famtr|b|g|0|🔁|Family trades|Trade cards with each other
+giftbx|b|g|0|🎀|Gift boxes|Send cards, packs, cash and a note
+ownup|b|g|0|🛠️|Make your own upgrade|Design one and Dad approves it
+ideas|b|g|0|💡|Send Dad an idea|How this tier list got here
+breaks|b|g|0|☕|Paid breaks|Rest your eyes and get cash
+tlist|b|g|0|🏆|The Tier List|This thing right here
+tcset|b|t|0|🃏|The 144-card base set|Collect them all for $1 million
+tcins|b|t|0|☄️|Sketches and Comet Shot|Two 10-card insert sets
+tcpar|b|t|0|🌈|Diamond, Sparkle and more|Shiny and numbered versions
+tcaut|b|t|0|✍️|Autographs|Debut Patch and Legends autos
+tcsup|b|t|0|👑|Superfractors|Only one of each
+tcrip|b|t|0|✂️|Ripping packs|Tear them open by hand
+tctix|b|t|0|🎟️|Hourly tickets|One an hour, 6am to 6pm
+tcbox|b|t|0|📦|Blaster and Mega Boxes|What tickets buy
+tcwall|b|t|0|🖼️|The big room and the wall|Hang your favorites
+tcgrd|b|t|0|💠|Free grading|30 minutes, a 9 or a 10
+tctrd|b|t|0|🔄|Gallery trades|Trade with each other
+tcbind|b|t|0|📚|The binder shelf|Nine binders, one for each set
+tcxmas|b|t|0|🎄|Christmas room|A tree, lights and garland
+tchide|b|t|1|🔍|Hidden tickets|5 to find every day
+tcmorn|b|t|1|🌅|Free morning Blaster|A free box every day at 6
+tcsend|b|t|1|💌|Send cards|Give away your base doubles
+tcloose|s|t|1|🎴|2 Mega Packs for 1 ticket|Loose packs in the Card Shop
+tcframe|s|t|1|🌠|Player frames|Always shows your best card of a player
+tchint|s|t|1|🕯️|Hidden ticket hints|Clues and the peeking ticket
+tcregr|s|t|1|🔂|Regrade a slab|Try again for a 10
+tcsleeve|s|t|0|🛡️|Keepers and trade pile|What hard and soft sleeves mean
+tcshort|s|t|0|🦄|Short prints|12 base cards that are harder to find
+tcguide|s|t|0|📖|Card guide|One example of every kind of card
+tcneed|s|t|0|👀|Cards you need come first|In the trade picker
+tcsecret|s|t|0|❓|Missing cards stay secret|No peeking before you find them
+tclight|s|t|0|🔦|The big spotlight|Lights when you pull a 1 of 1
+tcswipe|s|t|0|📄|Turning binder pages|Swipe or drag a page
+tcdup|s|t|0|➕|Sell doubles|Cash in extra base cards
+joke|s|g|1|😄|Joke button|A new joke every day
+nice|s|g|1|👴|Grandpa's nice messages|He pops up to say something kind
+snow|s|g|1|❄️|Winter snow|Snowflakes on the screen
+gday|s|g|1|💙|Warriors game days|Reminds you to wear your shirt
+brkm|s|g|1|⏳|Break meter|Shows how close your break is
+flip16|s|g|1|🤚|Flip 16|16 bulk cards in one tap
+bigbox|s|g|1|🔎|Big bulk box|The box pops out to fill the screen
+grab|s|g|1|🦾|Trash Grabber button|All the trash in one trip
+fold|s|g|1|🧺|Emptied rooms fold up|A shorter room list
+openall|s|g|1|💥|Open all gift packs|Rip every sealed gift at once
+style|s|g|1|🎨|Card art button|Switch between Arcade and Classic
+gradep|s|g|1|🔷|Grade a player|Send in all of one player's cards
+basech|s|g|1|🗂️|Base cards button|Shows only plain base cards
+salw|s|g|1|🎩|Big Sal brings want-list cards|Swap spares for a card you want
+notes|s|g|0|📜|What's new|The list of updates
+savel|s|g|0|💾|Save list|Teams and players that never get sold
+cheap|s|g|0|💲|Sort by Cheapest|In the Binder
+under|s|g|0|🪙|Sell under a price|Clear out cheap cards
+dupes|s|g|0|👯|Sell all dupes|Keeps one of each
+spare|s|g|0|💰|Sell spare 1/1s|One always stays
+selm|s|g|0|☑️|Select mode|Pick lots of cards at once
+keepr|s|g|0|🎯|Keep, Resubmit or Sell|When grades come back
+reveal|s|g|0|🪄|Reveal all grades|See them all together, big
+keepit|s|g|0|🏠|Keep it at BidBarn|Save finds in your collection
+buyb|s|g|0|🤠|Buy it back|Rivals sell you the unit they won
+sure|s|g|0|🚨|Are you sure?|Asks before you sell something good
+haggle|s|g|0|🗣️|Haggle with buyers|Get a better price
+decoy|s|g|0|🎸|Tricky unit pictures|That guitar case might be empty
+digf|s|g|0|⛏️|Mash through auction cards|No waiting between grabs
+wantl|s|g|0|📋|Want list|Ask for the card you need
+bigln|s|g|0|🧍|Bigger Waiting Line|More customers can wait
+spectr|s|g|0|🎭|Special Traders|High Roller Harry and Mystery Mo
+turbo|s|g|0|🚀|Turbo sort|Helpers go double speed
+redo|s|g|0|🥳|Wheel spin for good breaks|Say yes the first time
+fresh|s|g|0|☀️|Fresh mornings|The break clock starts over
+dadbrk|s|g|0|🧔|Dad gets breaks too|Fair is fair
+eighty|s|g|0|8️⃣|Colton wears number 80|On every Colton card
+steam|s|g|0|🚂|Steamrollers on the Save list|Take them off if you want
+looki|s|g|0|🫣|Look inside old gift boxes|See what was in them
+setv|s|g|0|🖼|View cards in Sets|See what's missing
+colname|s|g|0|🎓|College names on cards|And you can search for them
+which|s|g|0|🔀|Which game is your idea for?|The two check boxes
+desk|s|g|0|🖥️|Computer version|Bigger cards on a big screen
+fixauc|f|g|0|🔨|Auction window is big again|It had shrunk
+fixbig|f|g|0|📦|Big bulk box fits the screen|The Flip button is underneath
+fixtype|f|g|0|✍️|Breaks don't erase your typing|Your idea stays put
+fixzoom|f|g|0|🤏|No more accidental zoom|Pinching doesn't mess up the screen
+fixgift|f|g|0|⚡|Gift boxes open fast|They used to freeze
+fixtwo|f|g|0|🪞|Sent gifts don't show up twice|Just once now
+fixline|f|g|0|📐|Gift cards line up|Neat and in the middle
+fixsave|f|g|0|💾|Big saves get backups|Even huge binders
+fixfull|f|g|0|📢|A full device tells you|So a save never fails quietly
+fixlvl|f|g|0|🆙|One pop-up for big level jumps|Not one for every level
+fixmsg|f|g|0|🔔|Messages moved out of the way|They used to cover your cards
+fixbulk|f|g|0|🧽|Bulk a player gets every extra|Hits too
+fixfair|f|g|0|⚖️|Fair Trade Night|Sal's card is worth what you give
+fixhand|f|g|0|🖐️|Big hands fit the screen|11 to 16 cards at once
+fixask|f|g|0|👓|Bigger keep cards|When you ask Dad to keep some
+fixinst|f|g|0|📈|Progress bar on big sorts|You can see it working
+fixword|f|g|0|🔤|No backwards words|In the word search
+fixball|f|g|0|🏀|Bob Cousy ball came back|After it got sold by accident
+fixdeni|f|g|0|🧸|Deni Pal came back|And Pals can't be sold now
+fixwax|f|g|0|🕰️|No new cards in old wax|A 1970s pack stays 1970s
+fixback|f|t|0|⬅️|One Back button|Always in the upper left
+fixlock|f|t|0|🔓|No more lock badge|The shiny sleeve says it all
+fixspark|f|t|0|✨|Sparkles mean you're close|They used to be everywhere
+fixtrade|f|t|0|🔄|Trades have to ask for a card|No more empty trades
+fixbuy|f|t|0|🎫|A failed box keeps your tickets|Nothing gets used up`.split('\n').map(l=>{const [id,g,gm,sw,e,n,d]=l.split('|');return {id,g,gm,sw:sw==='1',e,n,d}}),FEAT=Object.fromEntries(FEATS.map(f=>[f.id,f]));
+const TL_TIERS=[['S','#ff6b6b'],['A','#ff9f5a'],['B','#ffc65c'],['C','#e8e26a'],['D','#8fd06f'],['E','#62bfe8'],['F','#a78bfa'],['X','#8a93a3']],TL_GRP={b:'Big features',s:'Small features',f:'Bug fixes'},TL_DOC='offers/tierlist',LS_TL='shed_tiers';
+const tlKid=()=>!!PROFILE&&PROFILE.id==='colton',tlDad=()=>!!PROFILE&&PROFILE.id==='will',tlN=t=>t==='X'?'Remove':t;
+let TL=(()=>{const x=lsGet(LS_TL)||{};return {rank:x.rank||{},sw:x.sw||{},sent:x.sent||null}})(),tlPend=(lsGet(LS_TL)||{}).pend||{},tlGrp='b',tlDrag=null,tlSheet=null,tlSel=new Set(),tlUnsub=null,tlT=0,tlBusy=false;
+// is a feature on? Off only ever counts for Will and Colton; every other player keeps everything
+function fOn(id){return !((tlKid()||tlDad())&&TL.sw[id]==='off')}
+const shopOn=pk=>fOn(isWax(pk)?'wax':pk.caseOf?'cases':pk.kind==='jumbo'?'jumbo':pk.kind==='delight'?'delight':pk.id==='amega'?'amega':'');
+function tlKeep(){lsSet(LS_TL,{...TL,pend:tlPend})}
+function featApply(){const b=document.body;FEATS.forEach(f=>{if(f.sw)b.classList.toggle('off-'+f.id,!fOn(f.id))});if(!PROFILE)return;
+  const gone={sally:'sally',trash:'trash',show:'show'}[tab];if(gone&&!fOn(gone))tab='shed';if(!fOn('basech'))binderF.fs=(binderF.fs||[]).filter(x=>x!=='base');
+  snowTick();surApply();updateHeader();renderTabs()}
+async function tlTx(fn){if(!dbNS||!dbNS.tx)throw new Error('offline');return dbNS.tx(TL_DOC,d=>{const x={...(d||{}),rank:{...((d||{}).rank||{})},sw:{...((d||{}).sw||{})},at:Date.now()};fn(x);return {set:x,out:x}})}
+function tlTake(d){TL={rank:{...(d.rank||{})},sw:{...(d.sw||{})},sent:d.sent||null};for(const k in tlPend){if(tlPend[k])TL.rank[k]=tlPend[k];else delete TL.rank[k]}tlKeep();featApply();tlNews();if(tab==='tiers'&&!tlDrag&&!tlSheet&&!modalOpen)render();if($('#tlDad'))tlDadModal(true)}
+function tlWatch(){if(tlUnsub||!dbNS||!(tlKid()||tlDad()))return;try{tlUnsub=dbNS.doc(TL_DOC).onSnapshot(s=>{if(s.exists)tlTake(s.data())},()=>{tlUnsub=null})}catch(e){tlUnsub=null}if(Object.keys(tlPend).length)tlPush()}
+async function tlPush(){if(tlBusy||!tlKid()||!Object.keys(tlPend).length)return;tlBusy=true;const p={...tlPend};try{await tlTx(x=>{for(const k in p){if(p[k])x.rank[k]=p[k];else delete x.rank[k]}});for(const k in p)if(tlPend[k]===p[k])delete tlPend[k];tlKeep()}catch(e){}tlBusy=false}
+setInterval(()=>{if(!document.hidden){tlWatch();tlPush()}},20000);
+function tlRank(id,t){if(!FEAT[id])return;if(t)TL.rank[id]=t;else delete TL.rank[id];tlPend[id]=t||'';tlKeep();clearTimeout(tlT);tlT=setTimeout(tlPush,1200)}
+// what changed since this player last looked: asks for Colton, his list and answers for Dad
+function tlNews(){if(!PROFILE||!S)return;const o=S.tlSeen||{sw:{},sent:0},sw=TL.sw,say=(m,k)=>{toast(m,k||'gold',8000);mailLog(m)};let ch=0;
+  for(const id in FEAT){const a=o.sw[id],b=sw[id];if(a===b)continue;ch=1;const n=FEAT[id].n;if(tlDad()){if(a==='ask'&&b==='off')say(`👍 Colton said yes. ${n} is turned off.`);else if(a==='ask'&&b==='no')say(`👎 Colton wants to keep ${n}.`);else if(a==='off'&&!b)say(`🔛 ${n} is back on.`)}else if(tlKid()&&a==='off'&&!b)say(`🔛 ${n} is back on.`)}
+  const at=TL.sent&&TL.sent.at||0;if(tlDad()&&at>(o.sent||0)){ch=1;say('🏆 Colton sent you his tier list! See Dad\'s tools in Upgrades.')}
+  if(ch||!S.tlSeen){S.tlSeen={sw:{...sw},sent:at};save(true)}
+  if(tlKid()){const k='tl'+Object.keys(sw).filter(i=>sw[i]==='ask').sort().join();if(k!=='tl'&&!cuTold.has(k)){cuTold.add(k);queueModal(tlAskModal)}}}
+const tlAsks=()=>Object.keys(TL.sw).filter(i=>FEAT[i]&&TL.sw[i]==='ask'),tlOffs=()=>Object.keys(TL.sw).filter(i=>FEAT[i]&&TL.sw[i]==='off');
+async function tlSet(ids,v,from){try{const x=await tlTx(x=>ids.forEach(i=>{if(from&&x.sw[i]!==from)return;if(v)x.sw[i]=v;else delete x.sw[i]}));S.tlSeen=S.tlSeen||{sw:{},sent:0};S.tlSeen.sw={...x.sw};save(true);tlTake(x);return true}catch(e){toast("Couldn't reach the online save. Try again in a minute.");return false}}
+function tlAskModal(){const L=tlAsks();if(!L.length||!tlKid())return;const m=modal(`<h2>Dad wants to turn something off</h2><p>Nothing turns off unless you say yes. You can turn it back on any time in the Tier List.</p><div class="tlask">${L.map(i=>{const f=FEAT[i];return `<div><b>${f.e} ${esc(f.n)}</b><span>${esc(f.d)}</span><p><button class="btn go sm" data-ty="${i}">Yes, turn it off</button><button class="btn sm" data-tn="${i}">No, keep it</button></p></div>`}).join('')}</div><div class="row2"><button class="btn" data-close>Decide later</button></div>`);
+  const ans=(i,v)=>async e=>{m.querySelectorAll('.tlask button').forEach(b=>b.disabled=true);if(await tlSet([i],v,'ask'))toast(v==='off'?`${FEAT[i].n} is off. You can turn it back on in the Tier List.`:`You're keeping ${FEAT[i].n}.`,'good',6000);if(tlAsks().length)tlAskModal();else{closeModal();if(tab==='tiers')render()}};
+  m.querySelectorAll('[data-ty]').forEach(b=>b.onclick=ans(b.dataset.ty,'off'));m.querySelectorAll('[data-tn]').forEach(b=>b.onclick=ans(b.dataset.tn,'no'))}
+const tlTile=(f,x='')=>`<button class="tlt${fOn(f.id)?'':' off'}" data-tl="${f.id}" ${x}><i>${f.e}</i><span>${esc(f.n)}</span><small>${f.gm==='t'?'Classics':'Shed'}${TL.sw[f.id]==='off'?' · Off':''}</small></button>`;
+function tlOffHTML(){const L=tlOffs();return L.length?`<h3 class="sech">Turned off</h3><div class="tlask">${L.map(i=>`<div><b>${FEAT[i].e} ${esc(FEAT[i].n)}</b><p><button class="btn sm" data-ton="${i}">Turn it back on</button></p></div>`).join('')}</div>`:''}
+function tlWireOn(v,done){v.querySelectorAll('[data-ton]').forEach(b=>b.onclick=async()=>{b.disabled=true;if(await tlSet([b.dataset.ton],''))toast(`${FEAT[b.dataset.ton].n} is back on.`,'good');done()})}
+function renderTiers(v){tlSheetClose();const L=FEATS.filter(f=>f.g===tlGrp),un=L.filter(f=>!TL.rank[f.id]),all=FEATS.filter(f=>TL.rank[f.id]).length,asks=tlAsks().length;
+  v.innerHTML=`<h2 style="margin:0">Your Tier List</h2><p class="note" style="margin:4px 0 12px">Rank everything in both games. Tap one, then pick a row. Or hold it and drag it.</p>${asks?`<p><button class="btn go" id="tlAskB">Dad wants to turn off ${asks===1?'1 thing':asks+' things'}</button></p>`:''}
+  <div class="chips">${Object.keys(TL_GRP).map(g=>{const q=FEATS.filter(f=>f.g===g);return `<button class="chip" data-tg0="${g}" aria-pressed="${g===tlGrp}">${TL_GRP[g]} <small>${q.filter(f=>TL.rank[f.id]).length}/${q.length}</small></button>`}).join('')}</div>${un.length?`<button class="btn go" id="tlNext" style="margin-top:12px">Rank them one by one</button>`:''}
+  <div class="tlb">${TL_TIERS.map(([t,c])=>`<div class="tlr" data-tier="${t}"><b class="${t==='X'?'x':''}" style="background:${c}">${tlN(t)}</b><div>${L.filter(f=>TL.rank[f.id]===t).map(f=>tlTile(f)).join('')}</div></div>`).join('')}</div>
+  <div class="tlp" data-tier=""><h3 class="sech">${un.length?`Not ranked yet (${un.length})`:'All ranked!'}</h3>${un.length?'':`<p class="note">${Object.keys(TL_GRP).some(g=>FEATS.some(f=>f.g===g&&!TL.rank[f.id]))?'Try another group at the top.':'You did it! Send it to Dad.'}</p>`}<div class="tlw">${un.map(f=>tlTile(f)).join('')}</div></div>
+  <div class="tls"><button class="btn go" id="tlSend" ${all?'':'disabled'}>Send it to Dad</button><span class="note">${all} of ${FEATS.length} ranked.${TL.sent?' Last sent '+new Date(TL.sent.at).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'.':''}</span></div>${tlOffHTML()}`;
+  v.querySelectorAll('[data-tg0]').forEach(b=>b.onclick=()=>{tlGrp=b.dataset.tg0;renderTiers(v)});if($('#tlAskB',v))$('#tlAskB',v).onclick=tlAskModal;if($('#tlNext',v))$('#tlNext',v).onclick=()=>tlOpen(un[0].id,true);
+  v.querySelectorAll('[data-tl]').forEach(b=>{b.onpointerdown=e=>tlDown(e,b);b.onclick=()=>{if(performance.now()-tlLast<400)return;tlOpen(b.dataset.tl)}});tlWireOn(v,()=>{if(tab==='tiers')render()});
+  $('#tlSend',v).onclick=async e=>{const b=e.target;b.disabled=true;b.textContent='Sending…';try{const p={...tlPend},x=await tlTx(x=>{for(const k in p){if(p[k])x.rank[k]=p[k];else delete x.rank[k]}x.sent={at:Date.now(),rank:{...x.rank}}});for(const k in p)if(tlPend[k]===p[k])delete tlPend[k];tlTake(x);toast('🏆 Sent! Dad can see your tier list now.','good',6000);try{fetch('https://ntfy.sh/'+NTFY_TOPIC,{method:'POST',body:'Colton sent you his tier list. See Dad\'s tools in Upgrades.'}).catch(()=>{})}catch(e){}}catch(e){toast("Couldn't reach the online save. Try again in a minute.")}if(tab==='tiers')render()}}
+// the row picker at the bottom; one-by-one mode moves on to the next unranked one
+function tlSheetClose(){if(tlSheet){tlSheet.remove();tlSheet=null}}
+function tlOpen(id,run){tlSheetClose();const f=FEAT[id],cur=TL.rank[id]||'',s=document.createElement('div');s.className='tlsh';s.id='tlSh';s.setAttribute('role','dialog');s.setAttribute('aria-label','Pick a row for '+f.n);const left=FEATS.filter(q=>q.g===f.g&&!TL.rank[q.id]).length;
+  s.innerHTML=`<div class="in"><button class="btn sm cl">Done</button><h3>${f.e} ${esc(f.n)}</h3><p>${esc(f.d)}</p><div class="tk">${TL_TIERS.map(([t,c])=>`<button data-t="${t}" class="${t==='X'?'x':''}${t===cur?' on':''}" style="background:${c}">${tlN(t)}</button>`).join('')}</div><p class="note">${run?left+' left in '+TL_GRP[f.g]:cur?'<button class="btn sm" data-t="">Take it off the list</button>':'S is the best. F is the worst.'}</p></div>`;
+  document.body.append(s);tlSheet=s;const end=()=>{tlSheetClose();if(tab==='tiers'){const y=scrollY;render();scrollTo(0,y)}};s.querySelector('.cl').onclick=end;s.onclick=e=>{if(e.target===s)end()};
+  s.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tlRank(id,b.dataset.t);if(run){const n=FEATS.find(q=>q.g===f.g&&!TL.rank[q.id]);if(n)return tlOpen(n.id,true)}end()})}
+// drag: a mouse starts at once, a finger after a short hold so the page can still scroll
+let tlLast=0;function tlDown(e,b){if(e.button)return;const x0=e.clientX,y0=e.clientY,touch=e.pointerType!=='mouse';let g=null,over=null,x=x0,y=y0,hold=0,raf=0;
+  const go=()=>{const r=b.getBoundingClientRect();g=b.cloneNode(true);g.classList.add('gh');g.style.width=r.width+'px';document.body.append(g);b.classList.add('lift');tlDrag=b;mv();tick()},
+  mv=()=>{g.style.left=x+'px';g.style.top=y+'px';const t=document.elementFromPoint(x,y),n=t&&t.closest('[data-tier]');if(n!==over){over&&over.classList.remove('hot');over=n;over&&over.classList.add('hot')}},
+  tick=()=>{if(!g)return;const d=y<90?-9:y>innerHeight-90?9:0;if(d){scrollBy(0,d);mv()}raf=requestAnimationFrame(tick)},
+  move=q=>{x=q.clientX;y=q.clientY;if(g)return mv();if(Math.hypot(x-x0,y-y0)>8){if(touch)stop();else go()}},block=q=>{if(g)q.preventDefault()},
+  stop=()=>{tlDrag=null;clearTimeout(hold);cancelAnimationFrame(raf);removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',cx);removeEventListener('touchmove',block)},
+  cx=()=>{stop();if(g){g.remove();g=null;b.classList.remove('lift');over&&over.classList.remove('hot');tlDrag=null}},
+  up=()=>{const d=!!g,o=over;cx();if(d){tlLast=performance.now();if(o){tlRank(b.dataset.tl,o.dataset.tier);const s=scrollY;render();scrollTo(0,s)}}};
+  tlDrag=b; // from the first touch, so the list never redraws under a finger
+  if(touch)hold=setTimeout(go,260);addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',cx);addEventListener('touchmove',block,{passive:false})}
+// Dad's side
+function tlDadModal(again){if(!tlDad())return;const R=TL.sent&&TL.sent.rank,y=again&&$('#modal')?$('#modal').scrollTop:0;for(const i of tlSel)if(TL.sw[i]==='ask'||TL.sw[i]==='off')tlSel.delete(i);
+  const tag=f=>TL.sw[f.id]==='ask'?'Waiting for Colton':TL.sw[f.id]==='no'?'Colton said no':TL.sw[f.id]==='off'?'Off':'';
+  const h=`<h2>🏆 Colton's Tier List</h2>${R?`<p class="note">Sent ${new Date(TL.sent.at).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}. Tap anything with a dot to pick it, then ask Colton. If he says yes, it turns off in both your games. Nothing gets deleted.</p><div class="tlb">${TL_TIERS.map(([t,c])=>{const L=FEATS.filter(f=>R[f.id]===t);return `<div class="tlr"><b class="${t==='X'?'x':''}" style="background:${c}">${tlN(t)}</b><div>${L.map(f=>{const ok=f.sw&&!['ask','off'].includes(TL.sw[f.id]),g=tag(f);return `<button class="tlt${ok?' can':''}${tlSel.has(f.id)?' on':''}" ${ok?`data-ts="${f.id}" aria-pressed="${tlSel.has(f.id)}"`:'disabled'}><i>${f.e}</i><span>${esc(f.n)}</span><small>${g||(f.gm==='t'?'Classics':'Shed')}</small></button>`}).join('')}</div></div>`}).join('')}</div><p class="note">No dot means it can't be turned off, like rooms, saving, breaks and bug fixes.</p>`:`<p>He hasn't sent it yet. He's ranked ${Object.keys(TL.rank).filter(i=>FEAT[i]).length} of ${FEATS.length} so far.</p>`}${tlOffHTML()}<div class="row2 tlgo">${R?`<button class="btn go" id="tlAsk" ${tlSel.size?'':'disabled'}>${tlSel.size?`Ask Colton about ${tlSel.size}`:'Pick something first'}</button>`:''}<button class="btn" data-close>Close</button></div>`;let m=$('#modal');if(again&&$('#tlDad'))$('#tlDad').innerHTML=h;else m=modal('<div id="tlDad" style="width:100%">'+h+'</div>');
+  $('#modal').scrollTop=y;m.querySelectorAll('[data-ts]').forEach(b=>b.onclick=()=>{const i=b.dataset.ts;tlSel.has(i)?tlSel.delete(i):tlSel.add(i);tlDadModal(true)});
+  if($('#tlAsk',m))$('#tlAsk',m).onclick=async e=>{e.target.disabled=true;const L=[...tlSel];if(await tlSet(L,'ask')){tlSel.clear();toast(`Asked Colton about ${L.length===1?FEAT[L[0]].n:L.length+' things'}. He'll get a pop-up.`,'good',6000)}if($('#tlDad'))tlDadModal(true)};tlWireOn(m,()=>{if($('#tlDad'))tlDadModal(true)})}
+
 let offerUnsubs=[],offersFor=null,OFF_IN=[],OFF_OUT=[];const outAdd=o=>{if(!OFF_OUT.some(x=>x.id===o.id))OFF_OUT=OFF_OUT.concat(o)};const cuTold=new Set();const offerBusy=new Set();
-function watchOffers(id){if(!dbNS||!id||offersFor===id)return;offerUnsubs.forEach(u=>{try{u()}catch(e){}});offerUnsubs=[];offersFor=id;OFF_IN=[];OFF_OUT=[];
+function watchOffers(id){tlWatch();if(!dbNS||!id||offersFor===id)return;offerUnsubs.forEach(u=>{try{u()}catch(e){}});offerUnsubs=[];offersFor=id;OFF_IN=[];OFF_OUT=[];
   const col=dbNS.collection('offers');
   const sub=(field,set)=>{try{offerUnsubs.push(col.where(field,'==',id).onSnapshot(snap=>{if(!PROFILE||PROFILE.id!==id)return;set(snap.docs.filter(d=>d.exists).map(d=>({...d.data(),id:d.id})));settleOffers()},()=>{offersFor=null}))}catch(e){offersFor=null}};
   sub('to',x=>OFF_IN=x);sub('from',x=>{OFF_OUT=[];x.forEach(outAdd)})}
@@ -10556,7 +10788,7 @@ function giftBuilder(to,pre){giftBoxModal(to,pre)}
 /* ---------- gift boxes (Nov 2026, Colton's idea): cards, whole sets, sealed packs/boxes, team boxes, instant sorts and cash in one present.
    The offer doc is a normal gift (gift:true) plus box:true, packs:[pack ids], tboxes:[{val,n,nick,sp}], insta, note. Packs arrive sealed in S.giftPacks. */
 const GB_MAX_CARDS=200;let GB=null;
-const gbPacks=()=>PACKS.filter(pk=>S.level>=pk.lv&&((pk.kind==='delight'||pk.kind==='case')&&pk.box||openSports().includes(pk.sport||'nba')&&(pk.sport!=='nhl'||S.rinkOpen)));
+const gbPacks=()=>PACKS.filter(pk=>S.level>=pk.lv&&shopOn(pk)&&((pk.kind==='delight'||pk.kind==='case')&&pk.box||openSports().includes(pk.sport||'nba')&&(pk.sport!=='nhl'||S.rinkOpen)));
 function fitsSet(st,c){if(!st.pids.includes(c.pid))return false;return st.vpar?(c.par===st.vpar&&(!st.vyr||c.year===st.vyr)):st.champYr?(c.par===11&&c.year===st.champYr):st.champ?c.par===11:st.rc?isRC(c):true}
 // the cheapest free copy of every card in a set that you can spare, not counting cards already picked
 // free cards grouped by player, built once per draw (looping the whole binder for every set card froze big saves for 20+ seconds)
@@ -10942,13 +11174,14 @@ function updateHeader(){gameDayInfo();
   $('#pileN').textContent=num(S.pile);renderBoxBar();setTxt($('#pileLbl'),S.loc==='grandma'?"Left at Grandma's":'Left in the '+LOCS[S.loc].name.toLowerCase());
   if(tab==='shed'){const pc=$('#pcN');if(pc)pc.textContent=num(S.pile);updatePile();updatePrimary()}
 }
-const TABS=[['shed','Shed',1],['binder','Binder',1],['trash','🗑️ Trash',1],['upgrades','Upgrades',1],['packs','Packs',3],['counter','Counter',5],['trade','Trade',4],['show','Card Show',5],['sally','🔒 Slab Sally',1],['sets','Sets',1]];
+const TABS=[['shed','Shed',1],['binder','Binder',1],['trash','🗑️ Trash',1],['upgrades','Upgrades',1],['packs','Packs',3],['counter','Counter',5],['trade','Trade',4],['show','Card Show',5],['sally','🔒 Slab Sally',1],['sets','Sets',1],['tiers','🏆 Tier List',1]];
 // rooms with 0 cards left fold into one collapsible button (Colton's idea, 2026-12-19)
 function locLeft(l){return l===S.loc?S.pile:(S.places[l]?.pile??LOCS[l].size)}
 function locBtn(l){return `<button class="loc" data-loc="${l}" aria-selected="${S.loc===l}"><b>${LOCS[l].long}</b><span>${LOCS[l].label} · ${num(locLeft(l))} left</span></button>`}
 function locBtns(list){
   const keep=l=>l===S.loc||l==='closet'||l==='grandma'||locLeft(l)>0;
   const live=list.filter(keep),done=list.filter(l=>!keep(l));
+  if(!fOn('fold'))return list.map(locBtn).join('');
   if(!done.length)return live.map(locBtn).join('');
   return live.map(locBtn).join('')+`<button class="loc house" id="emptyTog" aria-expanded="${!!S.emptyOpen}"><b>✓ Emptied rooms (${done.length}) ${S.emptyOpen?'▲':'▼'}</b><span>${S.emptyOpen?'Tap to hide':'Tap to show'}</span></button>`+(S.emptyOpen?done.map(locBtn).join(''):'');
 }
@@ -10957,6 +11190,7 @@ function renderTabs(){
   if(tab==='show'&&PROFILE&&isColton())tab='shed';
   TABS.forEach(([id,label,lv])=>{
     if(id==='show'&&PROFILE&&isColton())return;
+    if(id==='tiers'&&!tlKid()||['sally','trash','show'].includes(id)&&!fOn(id))return;
     const b=document.createElement('button');b.className='tab';b.setAttribute('role','tab');b.setAttribute('aria-selected',tab===id);
     const locked=S.level<lv;b.disabled=locked;b.innerHTML=esc(label)+(locked?`<span class="lock">Lv ${lv}</span>`:'');
     if(id==='counter'&&tab!=='counter'&&!(cust&&cust.state==='offer')&&((S.trade&&S.trade.offers.some(o=>!o.done))||(S.wants||[]).some(w=>w.offer)||(S.line||[]).length>=5))b.insertAdjacentHTML('beforeend','<span class="dot" aria-label="Event waiting"></span>');
@@ -10998,8 +11232,8 @@ function labelHTML(c){
    ========================================================= */
 function render(){
   const v=$('#view');
-  if(tab==='show'&&PROFILE&&isColton())tab='shed';
-  ({shed:renderShed,binder:renderBinder,trash:renderTrash,upgrades:renderUpgrades,packs:renderPacks,counter:renderCounter,trade:renderTrade,show:renderShowTab,sally:renderSally,sets:renderSets})[tab](v);
+  if(tab==='show'&&PROFILE&&isColton()||tab==='tiers'&&!tlKid())tab='shed';if(tab!=='tiers')tlSheetClose();
+  ({shed:renderShed,binder:renderBinder,trash:renderTrash,upgrades:renderUpgrades,packs:renderPacks,counter:renderCounter,trade:renderTrade,show:renderShowTab,sally:renderSally,sets:renderSets,tiers:renderTiers})[tab](v);
 }
 
 /* ---------- Grandpa's Memory (Colton's idea, Nov 2026): a hidden match game made from your own dupes.
@@ -11007,7 +11241,7 @@ function render(){
    Pairs are cards you own 2+ of; nothing is used up. Wins pay (MEM_PAID_WINS a day), records per size in S.mem.best. */
 const MEM_SIZES=[[6,'Easy',4],[8,'Medium',4],[10,'Hard',5]],MEM_PAID_WINS=5,MEM_PAY=4000;
 let memTaps=[];
-function memSecretTap(){const t=Date.now();memTaps=memTaps.filter(x=>t-x<2500);memTaps.push(t);if(memTaps.length>=5){memTaps=[];memOpen(true)}}
+function memSecretTap(){if(!fOn('mem'))return;const t=Date.now();memTaps=memTaps.filter(x=>t-x<2500);memTaps.push(t);if(memTaps.length>=5){memTaps=[];memOpen(true)}}
 const memDupes=()=>Object.keys(S.stacks).filter(k=>S.stacks[k]>=2);
 function memState(){const d=new Date().toDateString();S.mem=S.mem||{best:{}};S.mem.best=S.mem.best||{};if(S.mem.day!==d){S.mem.day=d;S.mem.wins=0}return S.mem}
 const MEMO_RX=/signed|autograph|game-used|game-worn|framed|pennant|trophy|seat from/i;
@@ -11091,7 +11325,7 @@ function renderShed(v){
       </div>
     </div>
     <div class="tablecol">
-      ${S.atticOpen?`<div class="locs" role="tablist" aria-label="Where to sort">${locBtns((S.loc==='grandma'?['grandma']:['shed','attic'].concat(S.dugOpen?['dugout']:[],S.wnbaOpen?['wnba']:[],S.n27Open?['n27']:[],S.barnOpen?['barn']:[],S.garageOpen?['garage']:[],S.basementOpen?['basement']:[],S.rinkOpen?['rink']:[],S.stadiumOpen?['stadium']:[],S.allOpen?['allstar']:[],S.unitOpen?['storage']:[],S.bulkOpen?['bulk']:[],S.aucBoxes&&S.aucBoxes.length?['auction']:[],isColton()?['closet']:[])))}${S.gmaOpen?(S.loc==='grandma'?`<button class="loc house" data-loc="${S.gpaLast&&S.gpaLast!=='grandma'?S.gpaLast:'shed'}"><b>← Back to Grandpa's</b><span>Sports cards</span></button>`:`<button class="loc house" data-loc="grandma"><b>🏡 Grandma's House</b><span>Non-sports · ${num(S.places.grandma?.pile??LOCS.grandma.size)} left</span></button>`):''}</div>`:''}
+      ${S.atticOpen?`<div class="locs" role="tablist" aria-label="Where to sort">${locBtns((S.loc==='grandma'?['grandma']:['shed','attic'].concat(S.dugOpen?['dugout']:[],S.wnbaOpen?['wnba']:[],S.n27Open?['n27']:[],S.barnOpen?['barn']:[],S.garageOpen?['garage']:[],S.basementOpen?['basement']:[],S.rinkOpen?['rink']:[],S.stadiumOpen?['stadium']:[],S.allOpen?['allstar']:[],S.unitOpen?['storage']:[],S.bulkOpen?['bulk']:[],S.aucBoxes&&S.aucBoxes.length?['auction']:[],isColton()&&(fOn('closet')||S.loc==='closet')?['closet']:[])))}${S.gmaOpen?(S.loc==='grandma'?`<button class="loc house" data-loc="${S.gpaLast&&S.gpaLast!=='grandma'?S.gpaLast:'shed'}"><b>← Back to Grandpa's</b><span>Sports cards</span></button>`:`<button class="loc house" data-loc="grandma"><b>🏡 Grandma's House</b><span>Non-sports · ${num(S.places.grandma?.pile??LOCS.grandma.size)} left</span></button>`):''}</div>`:''}
       ${boxedRoom(S.loc)&&roomBoxes()?`<div class="boxbar" id="boxbar"></div>`:''}
       <div class="table" id="table"></div>
       <div class="summary" id="summary"></div>
@@ -11164,7 +11398,7 @@ function renderSummary(){
 }
 function setTxt(el,t){if(el&&el.textContent!==t)el.textContent=t}
 function updatePrimary(){
-  const b=$('#primary'),s2=$('#secondary'),kh=$('#keyhint');if(!b)return;if(S.loc==='bulk'){bulkPrimary(b,s2,kh);return}const n=Math.min(batchSize(),Math.max(1,S.pile));
+  const b=$('#primary'),s2=$('#secondary'),kh=$('#keyhint');if(!b)return;if(S.loc==='bulk'){bulkPrimary(b,s2,kh);if(s2)s2.style.visibility=fOn('flip16')?'':'hidden';return}const n=Math.min(batchSize(),Math.max(1,S.pile));
   const grabTxt=n===1?'Grab a card':`Grab ${n} cards`,many=hand.length>1;let show2=false;
   if(phase==='empty'&&!boxOk()){setTxt(b,S.loc==='closet'?'🚪 Open the door':'Pick a '+BOXW[S.loc][0]);b.disabled=false;setTxt(kh,S.loc==='closet'?'Answer the riddle to open the closet door.':S.loc==='grandma'?`Open one of Grandma's hatboxes to start sorting.`:`Open one of Grandpa's ${BOXW[S.loc][1]} to start sorting the ${LOCS[S.loc].name.toLowerCase()}.`)}
   else if(phase==='empty'&&aucDigLeft()>0){setTxt(b,`Digging through the lot… ${Math.ceil(aucDigLeft()/1000)}s`);b.disabled=true;setTxt(kh,'Auction lots are sorted by hand, one handful at a time.')}
@@ -11189,7 +11423,7 @@ function updatePrimary(){
    One-of-one hooks are stripped from the new boxes (found 1/1s never come back); the once-ever team bonuses (S.allNBA etc.) stay paid. */
 const RESET_ROOMS=['shed','attic','barn','garage','basement','rink','stadium','grandma','allstar','storage','dugout'],RESET_MS=7*864e5;
 const RESET_BK={attic:'boxes',barn:'barnBoxes',garage:'garageBoxes',rink:'rinkBoxes',stadium:'stadiumBoxes',grandma:'gmaBoxes',allstar:'allBoxes',storage:'unitBoxes',dugout:'dugBoxes'};
-function resetInfo(){const l=S.loc;if(!RESET_ROOMS.includes(l)||S.pile>0||hand.length||S.aside.length)return null;
+function resetInfo(){const l=S.loc;if(!fOn('reset')||!RESET_ROOMS.includes(l)||S.pile>0||hand.length||S.aside.length)return null;
   return {l,wait:Math.max(0,((S.roomReset||{})[l]||0)+RESET_MS-Date.now())}}
 function resetWaitTxt(ms){const h=Math.ceil(ms/36e5);return h<=24?h+(h===1?' hour':' hours'):Math.ceil(h/24)+' days'}
 function roomResetDo(){const r=resetInfo();if(!r||r.wait>0)return false;const l=r.l,size=LOCS[l].size,k=RESET_BK[l];
@@ -11464,7 +11698,7 @@ function renderUpgrades(v){
   v.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{buyUp(b.dataset.buy);renderUpgrades(v)});
 }
 function renderPacks(v){
-  v.innerHTML=`<p class="note" style="margin:0 0 14px">Lenny's Cards on Route 9. Good cards go in your binder. Base cards get tossed on the pile, so every pack pushes the finish line back.</p>${giftPacksHTML()}<h3 class="sech">Packs</h3><div class="packs">${PACKS.filter(pk=>!pk.box&&openSports().includes(pk.sport||'nba')&&(pk.sport!=='nhl'||S.rinkOpen)).map(pk=>{const st=stockOf(pk.id),ok=S.cash>=packCost(pk)&&st>0;return `<div class="pk"><div class="wrapper ${pk.cls}"><b>${pk.title}</b><span>${pk.sub}</span></div><h4>${esc(pk.name)}</h4><p>${esc(pk.desc)}</p><div class="stock">${NO_LIMIT.has(pk.id)?'<span>Always in stock</span>':`${Array.from({length:packMax(pk.id)},(_,i)=>`<i class="${i<st?'on':''}"></i>`).join('')}<span>${st?`${st} left`:'Sold out'}</span>`}</div><button class="btn ${ok?'go':''}" data-pk="${pk.id}" ${ok?'':'disabled'}>${st?`Buy &amp; rip · ${money(packCost(pk))}`:'Sold out'}</button></div>`}).join('')}</div><h3 class="sech">Boxes</h3><p class="note" style="margin:-4px 0 12px">Big boxes of new cards, packed like the real thing.</p><div class="packs">${PACKS.filter(pk=>pk.box&&pk.kind!=='case'&&(pk.kind==='delight'||openSports().includes(pk.sport||'nba')&&(pk.sport!=='nhl'||S.rinkOpen))).map(pk=>{const st=stockOf(pk.id),ok=S.cash>=packCost(pk)&&st>0;return `<div class="pk"><div class="wrapper ${pk.cls}"><b>${pk.title}</b><span>${pk.sub}</span></div><h4>${esc(pk.name)}</h4><p>${esc(pk.desc)}</p><div class="stock">${NO_LIMIT.has(pk.id)?'<span>Always in stock</span>':`${Array.from({length:packMax(pk.id)},(_,i)=>`<i class="${i<st?'on':''}"></i>`).join('')}<span>${st?`${st} left`:'Sold out'}</span>`}</div><button class="btn ${ok?'go':''}" data-pk="${pk.id}" ${ok?'':'disabled'}>${st?`Buy &amp; rip · ${money(packCost(pk))}`:'Sold out'}</button></div>`}).join('')}</div><h3 class="sech">Cases</h3><p class="note" style="margin:-4px 0 12px">A whole case of ${CASE_BOXES} Breaker's Delight boxes, ripped all at once. Same price as ${CASE_BOXES} boxes.</p><div class="packs">${PACKS.filter(pk=>pk.kind==='case').map(pk=>{const st=stockOf(pk.id),ok=S.cash>=packCost(pk)&&st>0;return `<div class="pk"><div class="wrapper ${pk.cls}"><b>${pk.title}</b><span>${pk.sub}</span></div><h4>${esc(pk.name)}</h4><p>${esc(pk.desc)}</p><div class="stock">${NO_LIMIT.has(pk.id)?'<span>Always in stock</span>':`${Array.from({length:packMax(pk.id)},(_,i)=>`<i class="${i<st?'on':''}"></i>`).join('')}<span>${st?`${st} left`:'Sold out'}</span>`}</div><button class="btn ${ok?'go':''}" data-pk="${pk.id}" ${ok?'':'disabled'}>${st?`Buy &amp; rip · ${money(packCost(pk))}`:'Sold out'}</button></div>`}).join('')}</div>${teamBoxHTML()}${rivalHTML()}<p class="note" style="margin-top:16px">${num(S.stats.packs)} packs ripped so far.</p>`;
+  v.innerHTML=`<p class="note" style="margin:0 0 14px">Lenny's Cards on Route 9. Good cards go in your binder. Base cards get tossed on the pile, so every pack pushes the finish line back.</p>${giftPacksHTML()}<h3 class="sech">Packs</h3><div class="packs">${PACKS.filter(pk=>!pk.box&&shopOn(pk)&&openSports().includes(pk.sport||'nba')&&(pk.sport!=='nhl'||S.rinkOpen)).map(pk=>{const st=stockOf(pk.id),ok=S.cash>=packCost(pk)&&st>0;return `<div class="pk"><div class="wrapper ${pk.cls}"><b>${pk.title}</b><span>${pk.sub}</span></div><h4>${esc(pk.name)}</h4><p>${esc(pk.desc)}</p><div class="stock">${NO_LIMIT.has(pk.id)?'<span>Always in stock</span>':`${Array.from({length:packMax(pk.id)},(_,i)=>`<i class="${i<st?'on':''}"></i>`).join('')}<span>${st?`${st} left`:'Sold out'}</span>`}</div><button class="btn ${ok?'go':''}" data-pk="${pk.id}" ${ok?'':'disabled'}>${st?`Buy &amp; rip · ${money(packCost(pk))}`:'Sold out'}</button></div>`}).join('')}</div><h3 class="sech">Boxes</h3><p class="note" style="margin:-4px 0 12px">Big boxes of new cards, packed like the real thing.</p><div class="packs">${PACKS.filter(pk=>pk.box&&pk.kind!=='case'&&shopOn(pk)&&(pk.kind==='delight'||openSports().includes(pk.sport||'nba')&&(pk.sport!=='nhl'||S.rinkOpen))).map(pk=>{const st=stockOf(pk.id),ok=S.cash>=packCost(pk)&&st>0;return `<div class="pk"><div class="wrapper ${pk.cls}"><b>${pk.title}</b><span>${pk.sub}</span></div><h4>${esc(pk.name)}</h4><p>${esc(pk.desc)}</p><div class="stock">${NO_LIMIT.has(pk.id)?'<span>Always in stock</span>':`${Array.from({length:packMax(pk.id)},(_,i)=>`<i class="${i<st?'on':''}"></i>`).join('')}<span>${st?`${st} left`:'Sold out'}</span>`}</div><button class="btn ${ok?'go':''}" data-pk="${pk.id}" ${ok?'':'disabled'}>${st?`Buy &amp; rip · ${money(packCost(pk))}`:'Sold out'}</button></div>`}).join('')}</div><h3 class="sech fcase">Cases</h3><p class="note fcase" style="margin:-4px 0 12px">A whole case of ${CASE_BOXES} Breaker's Delight boxes, ripped all at once. Same price as ${CASE_BOXES} boxes.</p><div class="packs">${PACKS.filter(pk=>pk.kind==='case'&&shopOn(pk)).map(pk=>{const st=stockOf(pk.id),ok=S.cash>=packCost(pk)&&st>0;return `<div class="pk"><div class="wrapper ${pk.cls}"><b>${pk.title}</b><span>${pk.sub}</span></div><h4>${esc(pk.name)}</h4><p>${esc(pk.desc)}</p><div class="stock">${NO_LIMIT.has(pk.id)?'<span>Always in stock</span>':`${Array.from({length:packMax(pk.id)},(_,i)=>`<i class="${i<st?'on':''}"></i>`).join('')}<span>${st?`${st} left`:'Sold out'}</span>`}</div><button class="btn ${ok?'go':''}" data-pk="${pk.id}" ${ok?'':'disabled'}>${st?`Buy &amp; rip · ${money(packCost(pk))}`:'Sold out'}</button></div>`}).join('')}</div>${fOn('teambox')?teamBoxHTML():''}${fOn('rivbox')?rivalHTML():''}<p class="note" style="margin-top:16px">${num(S.stats.packs)} packs ripped so far.</p>`;
   v.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>openPack(b.dataset.pk));v.querySelectorAll('[data-grip]').forEach(b=>b.onclick=()=>ripGift(+b.dataset.grip));v.querySelectorAll('[data-gripall]').forEach(b=>b.onclick=()=>ripAllGifts(b.dataset.gripall==='all'?'':b.dataset.gripall));
   const tb=$('#tbBuy',v);if(tb){const upd=()=>{const n=+$('#tbSize',v).value;tb.textContent=`Buy · ${money(TB_PRICE[n])}`;tb.disabled=S.cash<TB_PRICE[n]};$('#tbSize',v).onchange=upd;upd();
     tb.onclick=()=>buyTeamBox($('#tbTeam',v).value,+$('#tbSize',v).value)}
@@ -11612,7 +11846,7 @@ const SUR=[
   {id:'top5',ico:'🏆',name:'Hall of fame',desc:'Your five most valuable cards.',kind:'tool'},
 ];
 const SUR_BY={};SUR.forEach(x=>SUR_BY[x.id]=x);
-function surOn(id){return !!(PROFILE&&S&&isColton()&&!(S.surNo||[]).includes(id)&&((S.surKept||[]).includes(id)||(S.sur&&S.sur.day===surDay()&&S.sur.id===id)))}
+function surOn(id){return !!(PROFILE&&S&&isColton()&&fOn('sur')&&!(S.surNo||[]).includes(id)&&((S.surKept||[]).includes(id)||(S.sur&&S.sur.day===surDay()&&S.sur.id===id)))}
 const SUR_SAYINGS=['Every big pile starts with one card.','Sort slow, sort steady, and check the corners.','A good trade leaves both people smiling.','Take care of your cards and they will take care of you.','Rare cards are fun, but sharing is rarer.','The best card in the shed is the one you are proud of.','Patience finds more treasure than hurry.','Stretch, sip some water, and sort again.','Even a bulk card was somebody\'s favorite once.','Luck is nice. Practice is better.','A neat binder is a happy binder.','When you find a big one, tell somebody!','Little by little, the pile gets smaller.','Be kind to your helpers.','Today\'s common card might be tomorrow\'s treasure.','Keep your eyes open and your hands clean.','It is not the size of the pile, it is the fun of the sort.','Play hard, rest well, and come back sharp.','Some days you find gold. Some days you find fun.','Grandpa believed in you before the first card.'];
 const SUR_RIDDLES=[['What has hands but cannot clap?','A clock.'],['What gets wetter the more it dries?','A towel.'],['What has a face but no eyes?','A playing card!'],['What goes up but never comes down?','Your age.'],['What has many keys but cannot open a door?','A piano.'],['I have cities but no houses, mountains but no trees, and water but no fish. What am I?','A map.'],['What can you catch but not throw?','A cold.'],['What belongs to you but other people use it more than you do?','Your name.'],['What has to be broken before you can use it?','An egg.'],['The more you take, the more you leave behind. What are they?','Footsteps.'],['What has a ring but no finger?','A phone.'],['What word gets shorter when you add two letters to it?','Short.']];
 const SUR_CHEERS=['Nice sorting, kiddo! — Grandpa','Look at you go! — Grandpa','Your binder is looking great! — Grandpa','Proud of you! — Grandpa','That is some serious card power! — Grandpa'];
@@ -11629,7 +11863,7 @@ function surInit(pick){S.surData=S.surData||{};
   if(pick.id==='pwoff')try{localStorage.setItem('shed_pwoff_until',String(Date.now()+10*60e3))}catch(e){}}
 let surBusy=false;
 function surTick(){
-  if(!PROFILE||!S||!isColton()){surApply();return}
+  if(!PROFILE||!S||!isColton()||!fOn('sur')){surApply();return}
   const d=surDay();
   if(!window._sess)window._sess={t:Date.now(),earned:(S.stats&&S.stats.earned)||0,flips:(S.stats&&S.stats.flips)||0,cards:Object.values(S.stacks||{}).reduce((a,b)=>a+b,0)};
   if(!S.surPlay||S.surPlay.day!==d)S.surPlay={day:d,ms:0};if(!document.hidden)S.surPlay.ms+=5000;
@@ -11722,7 +11956,7 @@ setInterval(surTick,5000);
    plus one toast and mail line per player per day (S.gdNote). */
 const WARRIORS_GAMES={'2026-12-18':'@ Toronto','2026-12-20':'@ Milwaukee','2026-12-22':'vs Dallas','2026-12-23':'@ the Clippers','2026-12-25':'vs Denver','2026-12-27':'vs Minnesota','2026-12-28':'@ Phoenix','2026-12-30':'vs Houston','2027-01-02':'vs Brooklyn','2027-01-06':'vs New York','2027-01-07':'vs Detroit','2027-01-09':'vs Chicago','2027-01-12':'vs Sacramento','2027-01-13':'vs Charlotte','2027-01-15':'@ Atlanta','2027-01-17':'@ Miami','2027-01-19':'@ Orlando','2027-01-21':'vs the Lakers','2027-01-22':'vs Milwaukee','2027-01-24':'vs Oklahoma City','2027-01-27':'@ Portland','2027-01-28':'@ Utah','2027-01-30':'vs San Antonio','2027-02-01':'vs San Antonio','2027-02-03':'@ the Clippers','2027-02-05':'@ Charlotte','2027-02-07':'@ Detroit','2027-02-09':'@ Chicago','2027-02-10':'@ Boston','2027-02-13':'@ New York','2027-02-15':'vs Indiana','2027-02-17':'vs New Orleans','2027-02-25':'vs Dallas','2027-03-01':'@ Houston','2027-03-02':'@ Dallas','2027-03-04':'vs Washington','2027-03-07':'vs Houston','2027-03-09':'vs Portland','2027-03-10':'@ Sacramento','2027-03-12':'@ Denver','2027-03-14':'@ the Lakers','2027-03-16':'vs Cleveland','2027-03-17':'vs Memphis','2027-03-19':'vs Portland','2027-03-22':'vs Atlanta','2027-03-24':'vs Philadelphia','2027-03-25':'vs Toronto','2027-03-27':'@ Washington','2027-03-29':'@ Brooklyn','2027-03-31':'@ Philadelphia','2027-04-02':'@ Minnesota','2027-04-04':'@ Sacramento','2027-04-06':'vs Phoenix','2027-04-08':'@ Oklahoma City','2027-04-09':'@ Oklahoma City','2027-04-11':'vs Utah'};
 const localKey=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const gameToday=d=>WARRIORS_GAMES[localKey(d)]||'';
+const gameToday=d=>fOn('gday')&&WARRIORS_GAMES[localKey(d)]||'';
 function gameDayInfo(){const el=document.getElementById('gdInfo');if(!el)return;const g=PROFILE?gameToday():'';el.textContent=g?'🏀 Game day! Wear your Warriors shirt ('+g+')':'';const bar=document.getElementById('gdBar');if(bar){bar.textContent=g?'🏀 Game day! Wear your Warriors shirt today ('+g+')':'';bar.style.display=g?'block':'none'}}
 function gameDayNote(){const g=PROFILE?gameToday():'';if(!g)return;gameDayInfo();const k=localKey();if(S.gdNote===k)return;S.gdNote=k;mailLog('🏀 Warriors game today ('+g+'). Wear your Warriors shirt!');toast('🏀 Game day! The Warriors play today ('+g+'). Wear your Warriors shirt! — Grandpa','gold',8000);save('now')}
 const noBreakDay=()=>new Date().toDateString()==='Sat Dec 05 2026'||surOn('nobreak');
@@ -11800,7 +12034,7 @@ function buddyLevel(pid){const p=allProfiles().find(x=>x.id===pid);if(!p)return 
 const buddyRateOf=pid=>.2+Math.min(.6,buddyLevel(pid)/1000);
 function buddyList(){S.buddies=(S.buddies||[]).filter(id=>id!==PROFILE.id&&allProfiles().some(p=>p.id===id));return S.buddies}
 const buddyName=id=>{const p=allProfiles().find(x=>x.id===id);if(!p)return 'Your buddy';return isColton()&&/^will$/i.test(p.name)?'Dad':p.name};
-function buddyRate(){return S.autoOff?0:buddyList().reduce((a,id)=>a+buddyRateOf(id),0)*(S.turboUntil>Date.now()?2:1)}
+function buddyRate(){return S.autoOff||!fOn('buddy')?0:buddyList().reduce((a,id)=>a+buddyRateOf(id),0)*(S.turboUntil>Date.now()?2:1)}
 function buddyPick(){const list=buddyList();const w=list.map(id=>buddyRateOf(id)),t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<list.length;i++){r-=w[i];if(r<=0)return list[i]}return list[0]}
 function buddyCredit(id,n){S.buddyOwed=S.buddyOwed||{};S.buddyOwed[id]=(S.buddyOwed[id]||0)+n;if(S.buddyOwed[id]>=BUDDY_PAY_EVERY)buddyPay(id)}
 async function buddyPay(id){const n=(S.buddyOwed||{})[id]||0;if(!n||!dbNS)return;S.buddyOwed[id]=0;const to=allProfiles().find(p=>p.id===id);if(!to)return;
@@ -11957,7 +12191,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-27.2144';
+const APP_VERSION = '2026-12-27.2158';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -12228,7 +12462,7 @@ const vers=(k,s)=>{const v=new Set;if(k=='b'&&G().base[s])v.add(0);G().items.for
 const HRS=13,dkey=()=>{const d=new Date;return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},hrs=()=>Math.max(0,Math.min(HRS,new Date().getHours()-5));
 const daily=()=>{const u=G().du,k=dkey(),h=hrs()+eggF().length;return !u||u.d<k?h:u.d>k?0:Math.max(0,h-u.n)},tix=()=>(G().tk||0)+daily();
 // a free Blaster every morning (Will, 2026-12-27: two tickets take until 7am). From 6am until midnight, one a day, and a missed one doesn't pile up. g.mb = the last day it was taken, so a clock set ahead and back gets nothing extra
-const morn=()=>dkey()>='2026-12-28'&&new Date().getHours()>=6&&!((G().mb||'')>=dkey());
+const morn=()=>fOn('tcmorn')&&dkey()>='2026-12-28'&&new Date().getHours()>=6&&!((G().mb||'')>=dkey());
 async function mornGet(open){if(!morn()||!await buy('b','am'))return;if(!on)return;const g=G();if(open&&!g.cur)start(g.boxes.at(-1));else draw()}
 function spend(n){const g=G(),k=dkey(),a=Math.min(n,daily());if(a)g.du={d:k,n:(g.du&&g.du.d==k?g.du.n:0)+a};g.tk=Math.max(0,g.tk-(n-a))}
 function gift(n){if(!show())return;G().tk+=n;if(on)draw()}
@@ -12245,7 +12479,7 @@ let egM={};function eggPlan(day){if(egM[day])return egM[day];const out={};let y=
     for(let i=0;i<n;i++)for(const w of [0,1]){const c=pool.filter(z=>!got[0].includes(z)&&!got[1].includes(z));got[w].push(c.find(z=>!y[w].includes(z))||c[0])}
     y=got;out[k]=got.map((g,w)=>['bind',...(x?[pr[w]]:[]),...g]);if(k>=day)break}
   egM=out;return out[day]||[[],[]]}
-const eggs=()=>eggPlan(dkey())[PROFILE&&PROFILE.id=='colton'?1:0],eggB=()=>{const o=mix(['b0','b1','b2','b3','b4','b5','b6','ins'],'egb'+dkey());if(PROFILE&&PROFILE.id=='colton')o.reverse();return o.find(t=>book(t).L.some(x=>x&&!x.o&&!x.all.length))};
+const eggs=()=>!fOn('tchide')?[]:eggPlan(dkey())[PROFILE&&PROFILE.id=='colton'?1:0],eggB=()=>{const o=mix(['b0','b1','b2','b3','b4','b5','b6','ins'],'egb'+dkey());if(PROFILE&&PROFILE.id=='colton')o.reverse();return o.find(t=>book(t).L.some(x=>x&&!x.o&&!x.all.length))};
 const eggOk=id=>{const e=G().eg,k=dkey();return!!id&&!(e&&e.d>k)&&eggs().includes(id)&&!eggF().includes(id)};
 function twinkle(cx,cy,n=9,q0=60,dull){if(still)return;for(let i=0;i<n;i++){const s=document.createElement('i');s.className='egs'+(dull?' dl':'');s.style.left=cx+'px';s.style.top=cy+'px';root.append(s);const a=i/n*6.283+R(),q=q0*(.45+R()*.55);s.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:dull?.55:1},{transform:`translate(calc(-50% + ${Math.cos(a)*q}px),calc(-50% + ${Math.sin(a)*q}px)) scale(${dull?.8:1.25})`,opacity:0}],{duration:(dull?300:900)+R()*300,easing:'ease-out'}).finished.catch(()=>{}).then(()=>s.remove())}}
 // sparkles mean you are close (Will, 2026-12-27): a tap in the room measures how far the nearest ticket still hiding there is
@@ -12311,7 +12545,7 @@ function top_(title,back){E('tgtop').innerHTML=`<button class="bk" id="tgback">$
 function nav_(hide){const n=E('tgnav');n.style.display=hide?'none':'';const bd={room:here().length,slabs:ready().length,trade:inbox.length};n.innerHTML=NAV.map(([v,l])=>`<button data-v="${v}" aria-current="${view==v}">${l}${bd[v]?`<u>${bd[v]}</u>`:''}</button>`).join('');n.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.v=='cards')tab='shelf';go_(b.dataset.v)})}
 const wide=()=>innerWidth/innerHeight>.9;
 function draw(){if(!on)return;const bg=E('tgbg'),b=wide()?'wide.webp':'tall.webp';if(bg.dataset.b!=b){bg.dataset.b=b;bg.src=pic(b)}root.classList.toggle('sheetbar',!['room','table'].includes(view));E('tgtop').style.display=view=='table'?'none':'';nav_(view=='table');({mail,room,store,cards,slabs,trade,table}[view])();if(G().got&&G().got.length)setTimeout(gotShow,350)}
-async function tickets(){const g=G(),d=daily(),h=new Date().getHours(),nx=h<6?'Your first one today comes at 6am.':h>=18?'That was the last one today. More start at 6am.':`Next one at ${(h+1)%12||12}${h+1<12?'am':'pm'}.`;await say(`<h2>${pl(tix(),'Gallery Ticket')}</h2><p>You get 1 ticket every hour, from 6am to 6pm. That's ${HRS} a day, even when you're not playing.</p><p><b>${d} from today.</b> Use them today, because leftovers go away at midnight. ${nx}</p>${g.tk?`<p><b>${g.tk} that keep.</b> These never run out of time. Today's tickets get used first.</p>`:''}<p>${eggF().length>=EGG?'<b>You found all 5 hidden tickets today.</b> There will be 5 new spots tomorrow.':`<b>${EGG} tickets are hidden around the Gallery every day.</b> Tap on things to find them. ${eggF().length?`You've found ${eggF().length} today.`:'You haven\'t found any yet today.'}`}</p><p>${isWill()?'Tickets you give for chores keep until they are used.':'Chores can earn more, and those keep. Ask Dad!'}</p><p>You also get a free Blaster Box every morning at 6.</p>`,[['Got it',1],...(eggs().some(eggOk)?[['Give me a hint',2]]:[])])==2&&hint()}
+async function tickets(){const g=G(),d=daily(),h=new Date().getHours(),nx=h<6?'Your first one today comes at 6am.':h>=18?'That was the last one today. More start at 6am.':`Next one at ${(h+1)%12||12}${h+1<12?'am':'pm'}.`;await say(`<h2>${pl(tix(),'Gallery Ticket')}</h2><p>You get 1 ticket every hour, from 6am to 6pm. That's ${HRS} a day, even when you're not playing.</p><p><b>${d} from today.</b> Use them today, because leftovers go away at midnight. ${nx}</p>${g.tk?`<p><b>${g.tk} that keep.</b> These never run out of time. Today's tickets get used first.</p>`:''}<p>${!fOn('tchide')?'':eggF().length>=EGG?'<b>You found all 5 hidden tickets today.</b> There will be 5 new spots tomorrow.':`<b>${EGG} tickets are hidden around the Gallery every day.</b> Tap on things to find them. ${eggF().length?`You've found ${eggF().length} today.`:'You haven\'t found any yet today.'}`}</p><p>${isWill()?'Tickets you give for chores keep until they are used.':'Chores can earn more, and those keep. Ask Dad!'}</p>${fOn('tcmorn')?'<p>You also get a free Blaster Box every morning at 6.</p>':''}`,[['Got it',1],...(eggs().some(eggOk)&&fOn('tchint')?[['Give me a hint',2]]:[])])==2&&hint()}
 
 /* ---------- room ---------- */
 // the wall is yours: 18 frames (three sections of 6) for any cards you like. g.wall[i] = {i:item id} or {c:'b12-0'} for a base card in the binder,
@@ -12325,7 +12559,7 @@ function wallNews(){const g=G(),up=[];let ch=0;(g.wall||[]).forEach((q,i)=>{if(!
   toast(up.length>1?`${up.length} of your player frames have better cards now!`:up[0][2]?`Your first ${up[0][1]} card is on the wall!`:`Your ${up[0][1]} frame has a better card now!`,'gold',6000);if(!still)up.forEach(([i])=>{const f=V.querySelector(`[data-f="${i}"]`);if(f){f.animate([{filter:'brightness(1)'},{filter:'brightness(2)'},{filter:'brightness(1)'}],{duration:900,iterations:2});const b=f.getBoundingClientRect();twinkle(b.x+b.width/2,b.y+b.height/2,14,b.width)}})}
 const wref=x=>{if(!x)return null;if(x.p)return bestOf(x.p);const g=G();if(x.i)return g.items.find(i=>i.i==x.i&&!i.x&&!i.rd&&i.l!='g')||null;return g.base[cd(x.c).s]?{c:x.c,l:''}:null};
 function frames(k){const g=G();g.wall=g.wall||[];if(g.wall.length>18){const ex=g.wall.splice(18).filter(wref);ex.forEach(x=>{const i=g.wall.findIndex(q=>!wref(q));if(i>=0)g.wall[i]=x})}return Array.from({length:6},(_,i)=>{const n=k*6+i,b=wref(g.wall[n]);return `<button class="fr${b&&(b.l=='a'||cd(b.c).v==6)?' go':''}" data-f="${n}" aria-label="${b?esc(nameOf(b.c)):g.wall[n]&&g.wall[n].p?'Waiting for '+esc(g.wall[n].p):'Empty frame. Tap to hang a card'}"><span class="mt${b?b.l=='a'?' sb':'':' no'}">${b?b.l=='a'?slabH(b):cardH(b):g.wall[n]&&g.wall[n].p?`<span class="wp">${esc(g.wall[n].p)}<br>Not yet</span>`:'+'}</span></button>`}).join('')}
-let hMode='p';async function hang(n){const g=G();g.wall=Array.from({length:18},(_,i)=>(g.wall||[])[i]||null);let pk=null;
+let hMode='p';async function hang(n){const g=G();g.wall=Array.from({length:18},(_,i)=>(g.wall||[])[i]||null);let pk=null;if(!fOn('tcframe'))hMode='c';
   const its=g.items.filter(i=>!i.x&&!i.rd&&i.l!='g').sort((a,b)=>cv(b)-cv(a)),bs=Object.keys(g.base).filter(k=>g.base[k]>0).map(Number).sort((a,b)=>a-b),up=new Set(g.wall.filter(Boolean).map(x=>x.i||x.c)),L=[...its.map(o=>({o,r:{i:o.i}})),...bs.map(s=>({o:{c:'b'+s+'-0',l:''},r:{c:'b'+s+'-0'}}))].filter(x=>!up.has(x.r.i||x.r.c));
   const used=new Set(g.wall.filter((q,i)=>q&&q.p&&i!=n).map(q=>q.p)),all=[...new Set([...NM.map(m=>m[0]),...INS.c,...INS.s,...INS.p,...INS.a])].filter(p=>!used.has(p)).map(p=>({p,o:bestOf(p,n)})),ln=p=>p.replace(/ (Jr\.|Sr\.|I+)$/,'').split(' ').pop(),P=[...all.filter(x=>x.o).sort((a,b)=>cv(b.o)-cv(a.o)||(a.p<b.p?-1:1)),...all.filter(x=>!x.o).sort((a,b)=>ln(a.p).localeCompare(ln(b.p)))];
   const p=say(`<h2>Fill this frame</h2><div class="hgt"><button data-hm="p">Pick a player</button><button data-hm="c">Pick one card</button></div><div id="hgb"></div>`,[['Back',0,'b']],1),m=E('tgm'),done=x=>{pk=x;m.querySelector('[data-v]').click()};
@@ -12361,7 +12595,7 @@ function room(){const g=G(),W=innerWidth,H=innerHeight,wd=wide(),iw=wd?1500:844,
   if(E('tgct'))E('tgct').onclick=()=>g.cur?go_('table'):g.boxes.length==1?start(g.boxes[0]):go_('store');if(E('tgmb'))E('tgmb').onclick=()=>go_('mail');if(E('tgtst'))E('tgtst').onclick=tests}
 /* ---------- boxes ---------- */
 function store(){const g=G();top_('Card Shop');V.innerHTML=`<div class="tgs"><div class="tgi">${morn()?`<div class="pan"><h3>Your free morning Blaster</h3><p style="margin:5px 0 12px">One free Blaster Box a day, from 6am until midnight.</p><button class="gd" id="mb">Get it free</button></div>`:''}${g.cur?`<div class="pan"><h3>You have ${g.cur.t=='s'?'packs':'a box'} open on the table</h3><p style="margin:5px 0 12px">${BOX[g.cur.t].n}, ${pl(g.cur.p.length-g.cur.o,'pack')} left.</p><button class="gd" id="sk">Keep opening</button></div>`:g.boxes.length?`<div class="pan"><h3>Sealed and waiting</h3><div class="rw" style="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px">${['s','b','m'].map(t=>[t,g.boxes.filter(b=>b.t==t).length]).filter(x=>x[1]).map(([t,n])=>`<button class="gd" data-o="${t}">Open ${t=='s'?'':'a '}${BOX[t].n} (${n})</button>`).join('')}</div></div>`:''}
-  <div class="st2">${['s','b','m'].map(t=>{const B=BOX[t],w=t=='b'?104:122,buyB=`<button class="gd" data-b="${t}" ${tix()<B.t?'disabled':''}>Buy: ${B.t} <i class="tix" style="filter:brightness(.42)"></i></button>`;if(t=='s')return `<div class="pan bxp"><span class="pk2"><img alt="" src="${pic('packm.webp')}"><img alt="" src="${pic('packm.webp')}"></span><div style="flex:1;min-width:0"><h3>${B.n}</h3><p style="margin:5px 0 12px">${B.p} packs of ${B.k}, ${B.p*B.k} cards.</p>${buyB}</div></div>`;return `<div class="pan bxp"><span class="bx" role="button" tabindex="0" aria-label="${B.n}" data-h="${t=='b'?'blaster':'mega'}" style="cursor:pointer;width:${w}px;height:${w*B.ar}px;margin:8px 14px 8px 22px">${box3(t,w,22)}</span><div style="flex:1;min-width:0"><h3>${B.n}</h3><p style="margin:5px 0 12px">${B.p} packs of ${B.k}, ${B.p*B.k} cards.</p>${buyB}</div></div>`}).join('')}</div>
+  <div class="st2">${['s','b','m'].filter(t=>t!='s'||fOn('tcloose')).map(t=>{const B=BOX[t],w=t=='b'?104:122,buyB=`<button class="gd" data-b="${t}" ${tix()<B.t?'disabled':''}>Buy: ${B.t} <i class="tix" style="filter:brightness(.42)"></i></button>`;if(t=='s')return `<div class="pan bxp"><span class="pk2"><img alt="" src="${pic('packm.webp')}"><img alt="" src="${pic('packm.webp')}"></span><div style="flex:1;min-width:0"><h3>${B.n}</h3><p style="margin:5px 0 12px">${B.p} packs of ${B.k}, ${B.p*B.k} cards.</p>${buyB}</div></div>`;return `<div class="pan bxp"><span class="bx" role="button" tabindex="0" aria-label="${B.n}" data-h="${t=='b'?'blaster':'mega'}" style="cursor:pointer;width:${w}px;height:${w*B.ar}px;margin:8px 14px 8px 22px">${box3(t,w,22)}</span><div style="flex:1;min-width:0"><h3>${B.n}</h3><p style="margin:5px 0 12px">${B.p} packs of ${B.k}, ${B.p*B.k} cards.</p>${buyB}</div></div>`}).join('')}</div>
   <div class="pan"><h3>What's inside</h3><p style="margin-top:7px"><b>Blaster packs</b> have 4 cards: 3 base and 1 special.</p><p style="margin-top:7px"><b>Mega packs</b> have 6 cards: 5 base and 1 special. Half the time you get 2 specials! They're always at the back of the pack.</p><table style="width:100%;max-width:460px;margin-top:7px;border-collapse:collapse;font:inherit;color:inherit"><tr><td style="text-align:left;padding:4px 0 4px 0px;font-weight:400">Odds per pack</td><th style="text-align:right;padding:4px 0 4px 12px;font-weight:400"><b>Blaster</b></th><th style="text-align:right;padding:4px 0 4px 12px;font-weight:400"><b>Mega</b></th></tr><tr><td style="text-align:left;padding:4px 0 4px 0px;font-weight:400">Diamond Foil</td><th style="text-align:right;padding:4px 0 4px 12px;font-weight:400">1 in 2.8</th><th style="text-align:right;padding:4px 0 4px 12px;font-weight:400">1 in 1.8</th></tr><tr><td style="text-align:left;padding:4px 0 4px 0px;font-weight:400">Sketches or Comet Shot</td><th style="text-align:right;padding:4px 0 4px 12px;font-weight:400">1 in 6</th><th style="text-align:right;padding:4px 0 4px 12px;font-weight:400">1 in 3.8</th></tr><tr><td style="text-align:left;padding:4px 0 4px 0px;font-weight:400">Sparkle</td><th style="text-align:right;padding:4px 0 4px 12px;font-weight:400">1 in 7.5</th><th style="text-align:right;padding:4px 0 4px 12px;font-weight:400">1 in 4.8</th></tr><tr><td style="text-align:left;padding:4px 0 4px 0px;font-weight:400">30th Anniversary</td><th style="text-align:right;padding:4px 0 4px 12px;font-weight:400">1 in 7.5</th><th style="text-align:right;padding:4px 0 4px 12px;font-weight:400">1 in 4.8</th></tr><tr><td style="text-align:left;padding:4px 0 4px 0px;font-weight:400">Numbered or auto</td><th style="text-align:right;padding:4px 0 4px 12px;font-weight:400">1 in 4.8</th><th style="text-align:right;padding:4px 0 4px 12px;font-weight:400">1 in 4</th></tr><tr><td style="text-align:left;padding:4px 0 4px 0px;font-weight:400">1 of 1 (Superfractor or autograph)</td><th style="text-align:right;padding:4px 0 4px 12px;font-weight:400">1 in 120</th><th style="text-align:right;padding:4px 0 4px 12px;font-weight:400">1 in 100</th></tr></table><p style="margin-top:7px"><b>Every Blaster has 1 or 2 numbered or auto cards. Every Mega has 2 or 3.</b> The 2 Mega Packs have the same odds per pack as a Mega Box, but no promise of a numbered card.</p><p style="margin-top:7px">12 of the base cards are short prints, so they come out about a third as often. See who they are in the card guide.</p><p style="margin-top:7px">Numbered cards are shared: once one of you pulls a number, nobody else can.</p></div></div></div>`;
   wireEg(V);V.querySelectorAll('[data-b]').forEach(b=>b.onclick=async()=>{const t=b.dataset.b;b.disabled=true;b.textContent='One second…';const ok=await buy(t);if(!on)return;draw();if(!ok)return;if(await say(`<h2>${BOX[t].n}</h2><p>${t=='s'?"They're yours. Open them now, or keep them":"It's yours. Open it now, or keep it"} sealed for later?</p>`,[[g.cur?(g.cur.t=='s'?'Finish the open packs first':'Finish the open box first'):t=='s'?'Open them now':'Open it now',1],[t=='s'?'Save them':'Save it',0]]))g.cur?go_('table'):start(g.boxes.at(-1))});
   V.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>start(g.boxes.find(x=>x.t==b.dataset.o)));if(E('sk'))E('sk').onclick=()=>go_('table');if(E('mb'))E('mb').onclick=e=>{e.target.disabled=true;e.target.textContent='One second…';mornGet().then(()=>{if(on&&view=='store')draw()})}}
