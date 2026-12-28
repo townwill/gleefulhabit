@@ -20,7 +20,7 @@ const shot=(p,n)=>p.screenshot({path:'/tmp/t/sl-'+n+'.png'});
 const k=process.argv[2],NM={will:W,colton:C};
 
 
-await W.evaluate(()=>{const g=TG._.G();g.wel=1;g.mute=true;g.tk=0;g.boxes=[];g.base={5:3};g.items=[];g.id=9100;TG.open('room')});await nap(900);
+await W.evaluate(()=>{const g=TG._.G();g.wel=1;g.mg10=1;g.mute=true;g.tk=0;g.boxes=[];g.base={5:3};g.items=[];g.id=9100;TG.open('room')});await nap(900);
 const near=()=>W.evaluate(()=>{const ids=TG._.eggs().filter(x=>!TG._.eggF().includes(x)),R=[...document.querySelectorAll('#tgv .eg')].filter(b=>ids.includes(b.dataset.h)).map(b=>b.getBoundingClientRect()),out={};for(let y=70;y<innerHeight-90;y+=9)for(let x=6;x<innerWidth-6;x+=9){const e=document.elementFromPoint(x,y);if(!e||!e.closest('#tgv')||e.closest('button:not(.eg)')||(e.dataset.h&&ids.includes(e.dataset.h)))continue;const d=Math.min(...R.map(q=>Math.hypot(Math.max(q.left-x,0,x-q.right),Math.max(q.top-y,0,y-q.bottom)))),u=Math.max(105,Math.min(215,Math.min(innerWidth,innerHeight)*.26)),k=d<u*.45?'hot':d<u?'warm':'cold';(out[k]=out[k]||[]).push([x,y])}return out});
 const cnt=()=>W.evaluate(()=>[document.querySelectorAll('.egs:not(.dl)').length,document.querySelectorAll('.egs.dl').length]);
 const z=await near();console.log(Object.entries(z).map(([k,v])=>k+' '+v.length).join(', '));for(const [k2,want] of [['hot',[16,0]],['warm',[6,0]],['cold',[0,5]]]){const L=z[k2];if(!L){console.log('no',k2,'place');continue}await W.mouse.click(...L[L.length>>1]);await nap(40);const c=await cnt();T(k2,c.join()==want.join(),c.join());if(k2=='hot'){await nap(120);await shot(W,'hot-'+k)}await nap(1400)}

@@ -17,8 +17,8 @@ const W=await dev('will','Will'),C=await dev('colton','Colton'),X=await dev('max
 for(const [n,p] of both)await clear(p);
 const shot=(p,n)=>p.screenshot({path:'/tmp/t/sl-'+n+'.png'});
 
-await W.evaluate(()=>{const g=TG._.G();g.wel=1;g.mute=true;g.boxes=[];g.base={5:3,1:1};g.items=[{i:9001,c:'b11-1',l:'s'},{i:9002,c:'b20-0',l:'a',g:10,sn:3},{i:9003,c:'b30-1',l:'s',x:1}];g.id=9100;TG.open('room')});
-await C.evaluate(()=>{const g=TG._.G();g.wel=1;g.mute=true;g.boxes=[];
+await W.evaluate(()=>{const g=TG._.G();g.wel=1;g.mg10=1;g.mute=true;g.boxes=[];g.base={5:3,1:1};g.items=[{i:9001,c:'b11-1',l:'s'},{i:9002,c:'b20-0',l:'a',g:10,sn:3},{i:9003,c:'b30-1',l:'s',x:1}];g.id=9100;TG.open('room')});
+await C.evaluate(()=>{const g=TG._.G();g.wel=1;g.mg10=1;g.mute=true;g.boxes=[];
  // need: b7 x2, b8 (1 base + slab), b12-1 (soft+keeper), s1-0 x2. Not: b9 single, b5 owned, b20 owned as slab, b11-1 owned, c6-0 both keepers, b30-1 on Will's table, redemption pair
  g.base={7:2,8:1,9:1,5:4,20:3};g.items=[{i:9001,c:'b12-1',l:'s'},{i:9002,c:'b12-1',l:'h'},{i:9003,c:'b11-1',l:'s'},{i:9004,c:'b11-1',l:'s'},{i:9005,c:'s1-0',l:'a',g:9,sn:7},{i:9006,c:'s1-0',l:'s'},{i:9007,c:'c6-0',l:'h'},{i:9008,c:'c6-0',l:'h'},{i:9009,c:'b8-0',l:'a',g:10,sn:8},{i:9010,c:'b30-1',l:'s'},{i:9011,c:'b30-1',l:'s'},{i:9012,c:'b40-4',n:3,l:'s',rd:1},{i:9013,c:'b40-4',n:4,l:'s',rd:1}];g.id=9100;TG.open('trade')});await nap(400);await C.click('[data-p]');await nap(900);await C.evaluate(()=>{const b=document.querySelector('#dn')?document.querySelector('#tgback'):document.querySelector('#tgm [data-v]');b&&b.click()});await nap(500);
 await W.evaluate(()=>TG.open('trade'));await nap(300);await W.click('[data-p]');await W.waitForSelector('#dn');T('no need list on the give step',!/You need/.test(await txt(W,'.tgg')));await W.click('[data-i="0"]');await W.click('#dn');await nap(500);await shot(W,'need');

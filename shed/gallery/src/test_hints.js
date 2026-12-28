@@ -19,7 +19,7 @@ const shot=(p,n)=>p.screenshot({path:'/tmp/t/sl-'+n+'.png'});
 
 const k=process.argv[2],NM={will:W,colton:C};
 
-await W.evaluate(()=>{const g=TG._.G();g.wel=1;g.mute=true;g.tk=0;g.boxes=[];g.base={5:3,1:1};g.items=[{i:9001,c:'b11-1',l:'h'}];g.id=9100;TG.open('cards')});await nap(900);
+await W.evaluate(()=>{const g=TG._.G();g.wel=1;g.mg10=1;g.mute=true;g.tk=0;g.boxes=[];g.base={5:3,1:1};g.items=[{i:9001,c:'b11-1',l:'h'}];g.id=9100;TG.open('cards')});await nap(900);
 const b=await W.evaluate(()=>TG._.eggB());T('ticket peeks from the right binder only',await W.locator('.pk').count()==1&&await W.locator(`[data-t=${b}] .pk`).count()==1);await W.evaluate(()=>document.querySelector('.pk').scrollIntoView({block:'center'}));await nap(200);await shot(W,'peek-'+k);
 const o=['b1','b2'].find(x=>x!=b),em=()=>W.evaluate(()=>[...document.querySelectorAll('[data-q]')].find(x=>!x.querySelector('.tc')).click()),tc=()=>W.evaluate(()=>(document.querySelector('#toasts').textContent.match(/No ticket in this binder/g)||[]).length);await W.click(`[data-t=${o}]`);await nap(300);await em();await nap(100);await em();await nap(200);T('wrong binder says so once',await tc()==1);
 await W.click('#tgtk');await nap(200);await shot(W,'hint0-'+k);await W.click('#tgm [data-v="1"]');await nap(200);const seen=new Set;for(let i=0;i<5;i++){seen.add(await txt(W,'#tgm p'));if(!i)await shot(W,'hint-'+k);await W.click('#tgm [data-v="1"]');await nap(120)}T('5 different hints',seen.size==5&&![...seen].some(x=>/undefined/.test(x)),[...seen].join(' | '));await W.click('#tgm [data-v="0"]');
