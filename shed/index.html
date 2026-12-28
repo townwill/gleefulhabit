@@ -403,6 +403,7 @@ input[type=search]{min-width:0;flex:1 1 160px}
 .n27grid{width:100%;box-sizing:border-box;display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px;margin:12px 0;max-height:60vh;overflow:auto}.n27c{text-align:center;font-size:.72rem;color:var(--muted,#9aa3bd);cursor:pointer}.n27c canvas{border-radius:6px;display:block;width:100%!important;height:auto}.n27c.miss canvas{filter:grayscale(1) brightness(.28);opacity:.8}.n27c.miss{cursor:default}
 .w-vintage{background:repeating-linear-gradient(135deg,#d44a2a 0 16px,#e8c24a 16px 32px)}
 .w-vintage b{color:#fff5d6}
+.w-waxbox{width:180px;height:150px;border:5px solid #f3e6c4}.w-waxbox b{color:#fff5d6}.w-waxbox.packlet{border:0}
 .pk h4{margin:0;font-size:20px}
 .pk p{margin:0;color:var(--muted);font-size:15px}
 .shake{animation:shake .5s ease-in-out infinite}
@@ -5726,6 +5727,12 @@ const PACKS = [
   {id:'dnhl',sport:'nhl',kind:'delight',box:true,cls:'w-box w-delight w-delighth',title:"BREAKER'S DELIGHT",sub:'Hockey',name:"Breaker's Delight: Hockey",cost:4000,n:10,lv:3,desc:'10 cards, every one numbered, autographed or a relic, from today\'s stars. About 1 box in 40 has a Superfractor 1/1.'},
   {id:'dnfl',sport:'nfl',kind:'delight',box:true,cls:'w-box w-delight w-delightf',title:"BREAKER'S DELIGHT",sub:'Football',name:"Breaker's Delight: Football",cost:4000,n:10,lv:3,desc:'10 cards, every one numbered, autographed or a relic, from today\'s stars. About 1 box in 40 has a Superfractor 1/1.'},
 ];
+// Vintage wax (Colton's idea, back 2026-12-27 after leaving the shop on 12-18): packs of 10 plus a new box of 12 packs per sport. Only cards from WAX_ERA years; no modern inserts.
+const WAX_ERA={nba:[1970,1989],mlb:[1952,1979],nfl:[1950,1979],nhl:[1950,1979],soc:[1950,1979],ns:[1920,1969]},WAX_PK=12;
+const isWax=pk=>!!pk&&((pk.kind||pk.id)==='vintage'||pk.kind==='waxbox');
+[['retail','','nba','Basketball','TIP-OFF',60,'from the 70s and 80s. Comes with a stick of gum. Do not chew the gum.'],['bretail','b','mlb','Baseball','GRANDSTAND',90,'from the 50s, 60s and 70s, the golden age. The gum is older than your dad.'],['fretail','f','nfl','Football','LEATHERHEAD',90,'from the 50s, 60s and 70s. Smells like a locker room.'],['nretail','n','ns','Non-sports','VICTROLA',90,'from the 1920s to the 60s: jazz, early rock & roll, old Hollywood and the presidents of the day.'],['sretail','s','soc','Soccer','TOUCHLINE',90,'from the 50s, 60s and 70s. Pele, Eusebio and Best live in here.'],['hretail','h','nhl','Hockey','FACEOFF',90,'from the 50s, 60s and 70s. Original Six legends live in here.']].forEach(([after,x,sport,nm,title,cost,d])=>{const e=WAX_ERA[sport],cls='w-'+x+'vintage',at=id=>PACKS.findIndex(p=>p.id===id)+1;
+  PACKS.splice(at(after),0,{id:x+'vintage',sport,kind:'vintage',cls,title,sub:`${nm} ${e[0]}–${e[1]}`,name:nm+' Vintage Wax',cost,n:10,lv:3,desc:`10 ${nm.toLowerCase()} cards ${d}`});
+  PACKS.splice(at(x+'hobbybox'),0,{id:x+'waxbox',sport,kind:'waxbox',box:true,cls:'w-box '+cls+' w-waxbox',title,sub:nm+' wax box',name:nm+' Vintage Wax Box',cost:cost*WAX_PK,n:10*WAX_PK,lv:3,desc:`${WAX_PK} wax packs, ${10*WAX_PK} ${nm.toLowerCase()} cards, all from ${e[0]} to ${e[1]}. 1 card signed in person and 1 rare numbered card guaranteed, plus 10 sticker inserts and 5 error cards.`})});
 // cases (Colton's idea, Nov 2026): a sealed case of 8 Breaker's Delight boxes, opened all at once. Exactly 8x the box price, no case discount.
 const CASE_BOXES=8;
 // Jumbo Boxes (Colton's idea, Nov 2026): pricier than a hobby box with fewer, better cards (stars only, 4 autos + 2 relics + ~15 numbered)
@@ -5935,6 +5942,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:113,d:'Dec 27',t:'Vintage wax is back',items:['🕰️ Colton\'s idea! Lenny is selling vintage wax packs again: 10 old cards in each. Basketball, baseball, football, hockey, soccer and non-sports, once you open their rooms.','📦 New: Vintage Wax Boxes! 12 packs, 120 old cards, with 1 signed card and 1 rare numbered card for sure.','🍬 Please still do not chew the gum.']},
   {id:112,fam:1,d:'Dec 27',t:'Loose Mega Packs',items:['🎟️ Only 1 ticket? Now you can get 2 Mega Packs with it. Look in the Card Shop.','🃏 Each pack has 6 cards, and half the time 2 of them are special.','📦 A Mega Box is still the better deal: 10 packs for 4 tickets, with 2 or 3 numbered or auto cards for sure.']},
   {id:111,fam:1,d:'Dec 27',t:'Bigger Mega Boxes',items:['📦 Mega Boxes now have 10 packs with 6 cards in each. That is 60 cards!','✨ Half of the Mega packs have 2 special cards. They are always at the back.','🎟️ You each get 4 tickets to try one. Open the Gallery to get them.','👍 If you already have a sealed Mega Box, it still opens with 12 packs of 4.']},
   {id:110,fam:1,d:'Dec 27',t:'Player frames',items:['🖼️ Tap a frame in the big room and pick a player. The frame shows your best card of that player.','⬆️ Get a better one? The frame changes by itself.','⏳ You can pick a player you don\'t have yet, and the frame waits for them.','👆 You can still pick one card yourself, and it stays put.']},
@@ -7508,8 +7516,8 @@ function oneHint(){const rb=boxedRoom(S.loc)&&roomBoxes(S.loc);
   if(rb){const bs=rb.filter(b=>b.left>0&&((b.aones||[]).length||(b.wones||[]).length||(b.gones||[]).length||(b.uones||[]).length||b.one));if(bs.length){const b=bs[Math.floor(Math.random()*bs.length)];return `A 1/1 is waiting at the bottom of “${b.label}”.`}}
   if(S.oneLeft!=null&&S.oneLeft>=0&&S.pile>0){const n=Math.max(500,Math.ceil((S.oneLeft+1)/500)*500);return `The 1/1 in the ${LOCS[S.loc].name.toLowerCase()} is somewhere in the next ${num(Math.min(n,S.pile))} cards.`}
   return null}
-// the single hobby packs and vintage wax packs were removed 2026-12-18; sealed ones in old saves/gifts become that sport's hanger pack
-const OLD_PACKS={hobby:'retail',vintage:'retail',bhobby:'bretail',bvintage:'bretail',fhobby:'fretail',fvintage:'fretail',ohobby:'oretail',nhobby:'nretail',nvintage:'nretail',shobby:'sretail',svintage:'sretail',hhobby:'hretail',hvintage:'hretail'};
+// the single hobby packs were removed 2026-12-18 (the vintage wax packs too, but those came back 2026-12-27); sealed ones in old saves/gifts become that sport's hanger pack
+const OLD_PACKS={hobby:'retail',bhobby:'bretail',fhobby:'fretail',ohobby:'oretail',nhobby:'nretail',shobby:'sretail',hhobby:'hretail'};
 const newPackId=id=>OLD_PACKS[id]||id;
 function packsMoved(){if(!PROFILE||!Array.isArray(S.giftPacks))return;let n=0;S.giftPacks.forEach(g=>{if(OLD_PACKS[g.id]){g.id=OLD_PACKS[g.id];n++}});if(n)save('now')}
 function freePack(kind){const sp=(LOCS[S.loc]&&LOCS[S.loc].sport)||'nba';return (PACKS.find(p=>(p.sport||'nba')===sp&&(p.kind||p.id)===kind)||PACKS.find(p=>(p.kind||p.id)===kind)||{}).id}
@@ -9959,6 +9967,9 @@ const BOX_CFG={
 };
 function genBox(pk){
   const sport=pk.sport||'nba',cfg=BOX_CFG[pk.kind];
+  if(pk.kind==='waxbox'){const pars=[7,wpick([3,4,5],x=>({3:12,4:3,5:.6})[x]),...Array(10).fill(1),...Array(5).fill(2)];
+    const cards=Array.from({length:pk.n},(_,i)=>waxCard(sport,pars[i],true));
+    for(let i=cards.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[cards[i],cards[j]]=[cards[j],cards[i]]}return cards}
   if(pk.kind==='delight'){const cards=[];for(let i=0;i<pk.n;i++){const c=rollCard({sport,yLo:2016,filter:p=>p.end>=2016&&p.tier>=3,tw:sport==='nba'?[0,0,36,40,24]:[0,0,32,42,26],par:0});
     c.par=Math.random()<.0025?10:wpick([3,4,5,7,8,9],x=>({3:25,4:20,5:10,7:20,8:15,9:10})[x]);if(c.par===8&&c.year<1997)c.par=7;cards.push(c)}return cards}
   const cards=[];for(let i=0;i<pk.n;i++)cards.push(rollCard({sport,yLo:2016,filter:cfg.tw?p=>p.end>=2016&&p.tier>=1:p=>p.end>=2016,par:0,...(cfg.tw?{tw:cfg.tw}:{})}));
@@ -9976,18 +9987,18 @@ const SFG_STARS={'Buster Posey':4,'Madison Bumgarner':4,'Tim Lincecum':3,'Pablo 
 function giantsCard(champ){const yr=pick([2010,2012,2014]);const n=wpick(SFG_RINGS[yr],x=>SFG_STARS[x]||1);const p=BY_NAME[n];
   let par=champ?11:rollPar(1.5);if(par===6||par===10)par=2;if(par===9&&yr<2000)par=7;return {pid:p.id,year:yr,par}}
 // Will's a Giants fan: dynasty cards turn up in his baseball packs and the attic
-function giantsBoost(pk,cards){if((pk.sport||'nba')!=='mlb'||pk.kind==='sfg')return cards;const ch=isWill()?.07:.012;
+function giantsBoost(pk,cards){if((pk.sport||'nba')!=='mlb'||pk.kind==='sfg'||isWax(pk))return cards;const ch=isWill()?.07:.012;
   return cards.map(c=>Math.random()<ch?giantsCard(Math.random()<.3):c)}
 function wiltBoost(pk,cards){
-  if(!isColton()||(pk.sport||'nba')!=='nba'||pk.kind==='gscle')return cards;const W=BY_NAME['Wilt Chamberlain'];const modern=pk.box||(pk.kind||pk.id)==='retail';
-  return cards.map(c=>{if(Math.random()>=.055)return c;const year=Math.random()<.2?W.start:W.start+Math.floor(Math.random()*(W.end-W.start+1));
+  if(!isColton()||(pk.sport||'nba')!=='nba'||pk.kind==='gscle')return cards;const W=BY_NAME['Wilt Chamberlain'];const wax=isWax(pk),modern=!wax&&(pk.box||(pk.kind||pk.id)==='retail');
+  return cards.map(c=>{if(Math.random()>=.055)return c;const w0=wax?Math.max(W.start,WAX_ERA.nba[0]):W.start,year=Math.random()<.2?w0:w0+Math.floor(Math.random()*(W.end-w0+1));
     let par=c.par;if(modern&&par===0)par=1;if(par===8||par===9)par=7;return {pid:W.id,year,par}});
 }
 function genPack(pk){if(pk.n27)return genN27Pack(pk);if(pk.caseOf){const b=PACKS.find(x=>x.id===pk.caseOf);const out=[];for(let i=0;i<pk.boxes;i++)out.push(...genPack(b));return out}return giantsBoost(pk,wiltBoost(pk,rookieRush(pk,genPackRaw(pk))))}
 // basketball packs are loaded with the last two rookie classes
 const NBA_ROOKIES=()=>P.filter(p=>p.sport==='nba'&&p.start>=2025&&p.start<=2026);
 function rookieRush(pk,cards){
-  if((pk.sport||'nba')!=='nba'||(pk.kind||pk.id)==='vintage'||pk.kind==='gscle')return cards;
+  if((pk.sport||'nba')!=='nba'||isWax(pk)||pk.kind==='gscle')return cards;
   const R=NBA_ROOKIES(),chance=pk.kind==='delight'?.45:.35;
   return cards.map(c=>{if(Math.random()>=chance)return c;const p=wpick(R,q=>[0,0,4,4,3,2][q.tier]);let par=c.par;if(par===6)par=2;
     return {pid:p.id,year:Math.random()<.75?p.start:2026,par}})}
@@ -10001,6 +10012,9 @@ function genAllMega(pk){const sp=()=>wpick(Object.keys(MEGA_SPORTS),k=>MEGA_SPOR
   cards.forEach(c=>{if(c.year<2000&&(c.par===8||c.par===9||c.par===17))c.par=7});
   for(let i=cards.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[cards[i],cards[j]]=[cards[j],cards[i]]}
   return cards}
+// box-only star weights, tuned over thousands of boxes so a wax box is worth about 1.0-1.2x its price on average (with the pack weights non-sports paid 1.9x)
+const WAX_TW={nba:[21,30,25,15,9],mlb:[30,30,20,12,8],nfl:[31,30,19,12,8],nhl:[26,30,22,13,9],soc:[5,50,28,11,6],ns:[5,60,24,7,4]};
+function waxCard(sport,par,box){const [yLo,yHi]=WAX_ERA[sport];return rollCard({sport,yLo,yHi,filter:p=>p.start<=yHi&&p.end>=yLo,tw:box?WAX_TW[sport]:sport==='ns'||sport==='soc'?[5,40,30,15,10]:[35,30,18,11,6],...(par===undefined?{}:{par})})}
 function genPackRaw(pk){
   if(pk.allmega)return genAllMega(pk);
   if(pk.box)return genBox(pk);
@@ -10011,16 +10025,11 @@ function genPackRaw(pk){
     const sport=pk.sport||'nba',kind=pk.kind||pk.id;
     if(kind==='retail')cards.push(rollCard({sport,yLo:1996,filter:p=>p.end>=1996,parMul:2}));
     else if(kind==='hobby')cards.push(i===pk.n-1?rollCard({sport,par:wpick([2,3,4,5,7,8,9],x=>({2:48,3:20,4:9,5:3,7:8,8:10,9:2})[x]),tw:[30,30,20,13,7]}):rollCard({sport,parMul:1.5}));
-    else if(sport==='nfl')cards.push(rollCard({sport,yLo:1950,yHi:1979,filter:p=>p.start<=1979&&p.end>=1950,tw:[35,30,18,11,6]}));
-    else if(sport==='ns')cards.push(rollCard({sport,yLo:1920,yHi:1969,filter:p=>p.start<=1969&&p.end>=1920,tw:[5,40,30,15,10]}));
-    else if(sport==='soc')cards.push(rollCard({sport,yLo:1950,yHi:1979,filter:p=>p.start<=1979&&p.end>=1950,tw:[5,40,30,15,10]}));
-    else if(sport==='nhl')cards.push(rollCard({sport,yLo:1950,yHi:1979,filter:p=>p.start<=1979&&p.end>=1950,tw:[35,30,18,11,6]}));
-    else if(sport==='mlb')cards.push(rollCard({sport,yLo:1952,yHi:1979,filter:p=>p.start<=1979&&p.end>=1952,tw:[35,30,18,11,6]}));
-    else cards.push(rollCard({yLo:1970,yHi:1989,filter:p=>p.start<=1989&&p.end>=1970,tw:[35,30,18,11,6]}));
+    else cards.push(waxCard(sport));
   }
   return cards;
 }
-const PACK_MAX={n27retail:6,n27hobby:3,n27blaster:3,n27hobbybox:1,amega:2,oretail:6,ohobby:3,oblaster:3,ohobbybox:1,doly:1,nretail:6,nhobby:3,nvintage:2,nblaster:3,nmega:2,nhobbybox:1,dns:1,sretail:6,shobby:3,svintage:2,sblaster:3,smega:2,shobbybox:1,dsoc:1,dnfl:1,gscle:3,hretail:6,hhobby:3,hvintage:2,hblaster:3,hmega:2,hhobbybox:1,dnhl:1,sfg:3,dnba:1,dmlb:1,retail:6,hobby:3,vintage:2,bretail:6,bhobby:3,bvintage:2,fretail:6,fhobby:3,fvintage:2,fblaster:3,fmega:2,fhobbybox:1,blaster:3,mega:2,hobbybox:1,bblaster:3,bmega:2,bhobbybox:1},RESTOCK=150;
+const PACK_MAX={waxbox:1,bwaxbox:1,fwaxbox:1,nwaxbox:1,swaxbox:1,hwaxbox:1,n27retail:6,n27hobby:3,n27blaster:3,n27hobbybox:1,amega:2,oretail:6,ohobby:3,oblaster:3,ohobbybox:1,doly:1,nretail:6,nhobby:3,nvintage:2,nblaster:3,nmega:2,nhobbybox:1,dns:1,sretail:6,shobby:3,svintage:2,sblaster:3,smega:2,shobbybox:1,dsoc:1,dnfl:1,gscle:3,hretail:6,hhobby:3,hvintage:2,hblaster:3,hmega:2,hhobbybox:1,dnhl:1,sfg:3,dnba:1,dmlb:1,retail:6,hobby:3,vintage:2,bretail:6,bhobby:3,bvintage:2,fretail:6,fhobby:3,fvintage:2,fblaster:3,fmega:2,fhobbybox:1,blaster:3,mega:2,hobbybox:1,bblaster:3,bmega:2,bhobbybox:1},RESTOCK=150;
 function packMax(id){return PACK_MAX[id]+2*up('vip')}
 function packCost(pk){return Math.round(pk.cost*(up('vip')?.8:1)*(1-cuAmt('packs')/100)*100)/100}
 const NO_LIMIT={has:()=>true}; // Lenny never runs out of anything
@@ -10040,9 +10049,9 @@ function godFrom(orig,last){const op=P[orig.pid]||{},sp=BY_TIER_S[op.sport]?op.s
 const godFirstOk=()=>!!PROFILE&&['colton','will'].includes((PROFILE.name||'').trim().toLowerCase())&&!S.godFirst;
 function godRoll(pk,cards){if(pk.n27)return {godN:0,godSet:new Set()};let godN=0;const godSet=new Set();
   const segs=pk.caseOf?pk.boxes:1,len=cards.length/segs;
-  for(let g=0;g<segs;g++){const force=g===0&&godFirstOk();if(force)S.godFirst=1;if(force||Math.random()<GOD_ODDS){godN++;godSet.add(g);for(let j=0;j<len;j++){const k=g*len+j;cards[k]=godFrom(cards[k],j===len-1)}}}
+  for(let g=0;g<segs;g++){const force=g===0&&godFirstOk();if(force)S.godFirst=1;if(force||Math.random()<GOD_ODDS){godN++;godSet.add(g);for(let j=0;j<len;j++){const k=g*len+j;let c=godFrom(cards[k],j===len-1);if(isWax(pk)){const [a,b]=WAX_ERA[pk.sport];for(let t=0;t<60&&(c.year<a||c.year>b);t++)c=godFrom({pid:cards[k].pid,year:a+Math.floor(Math.random()*(b-a+1))},j===len-1)}cards[k]=c}}}
   if(godN)S.stats.gods=(S.stats.gods||0)+godN;
-  palRoll(cards,godSet,segs,len,pk);teamRoll(cards,godSet,segs,len,pk);snowRoll(cards,godSet,segs,len,pk);
+  if(!isWax(pk)){palRoll(cards,godSet,segs,len,pk);teamRoll(cards,godSet,segs,len,pk);snowRoll(cards,godSet,segs,len,pk)}
   return {godN,godSet}}
 // open every sealed gift pack of one kind (or all of them) in one go: no flipping, one haul screen
 function ripAllGifts(onlyId){_palMute=true;setTimeout(()=>{_palMute=false},0);const list=(S.giftPacks||[]).filter(x=>PACKS.find(p=>p.id===x.id)&&(!onlyId||x.id===onlyId));if(list.length<1)return;
@@ -10065,7 +10074,7 @@ function openPack(id,free){
   // God Packs: one 1-in-1,000 roll per pack or box opened (a hobby box is one roll, a case is one roll per box)
   const {godN,godSet}=godRoll(pk,cards);
   // split into packs; inside each pack the base cards come first and the good stuff sits at the back
-  const per=pk.caseOf?cards.length/pk.boxes:pk.per||{blaster:4,mega:10,hobbybox:12,jumbo:12}[pk.kind]||cards.length;const unit=pk.caseOf?'box':'pack';
+  const per=pk.caseOf?cards.length/pk.boxes:pk.per||{blaster:4,mega:10,hobbybox:12,jumbo:12,waxbox:10}[pk.kind]||cards.length;const unit=pk.caseOf?'box':'pack';
   const packs=[];for(let a=0;a<cards.length;a+=per)packs.push(cards.slice(a,a+per).sort((x,y)=>valueOf(x)-valueOf(y)));
   let pi=0,i=-1;
   const godFlashed={};const isGod=n=>pk.caseOf?godSet.has(n):godN>0;
@@ -11947,7 +11956,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-27.1821';
+const APP_VERSION = '2026-12-27.1933';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
