@@ -5481,7 +5481,7 @@ const SETS = [
   {id:'tcards',vpar:20,name:'Team Cards',hint:'One card for every NBA team, with its best players on it.',m:P.filter(q=>q.tc).map(q=>q.name)},
   {id:'wtcards',vpar:20,name:'WNBA Team Cards',hint:'One card for every WNBA team, old and new, with its best players on it. They turn up in the WNBA Arena.',m:P.filter(q=>q.wtc).map(q=>q.name)},
   {id:'thunder',vpar:27,name:'Thunder Blast',hint:'Lightning, storm clouds and the biggest stars. Any version of a player counts.',m:TB_NAMES},
-  {id:'snow',vpar:26,name:'Snowmen',hint:'Snowmen in basketball jerseys, with the player\'s number on the front.',m:SNOW_NAMES},
+  {id:'snowmen',vpar:26,name:'Snowmen',hint:'Snowmen in basketball jerseys, with the player\'s number on the front.',m:SNOW_NAMES},
   {id:'pals',pal:1,vpar:19,name:'Squish Pals',hint:'Big heads, tiny bodies. Where did these come from?',m:PAL_NAMES},
 ].map(s=>({...s,pids:s.m.map(n=>{const [nm,tm]=n.split('@');return tm?P.find(p=>p.name===nm&&p.team===tm)?.id:BY_NAME[nm]?.id}).filter(v=>v!==undefined)}));
 const SETD=Object.fromEntries(SETS.map(s=>[s.id,s]));
@@ -5667,7 +5667,7 @@ function viewDefs(id){const D=n27Defs();
   const s=N27_INS.find(x=>x.id===id);if(s)return {name:s.name,cards:D.ins.filter(x=>x.set===id).map(x=>({c:{pid:x.pid,year:x.year,par:x.par},no:x.no}))};
   if(id==='pals')return {name:'Squish Pals',cards:PAL_NAMES.map((n,i)=>{const [nm,tm]=n.split('@');const p=tm?P.find(q=>q.name===nm&&q.team===tm):BY_NAME[nm];return p?{c:{pid:p.id,year:PAL_YEAR,par:19},no:i+1}:null}).filter(Boolean)};
   if(id==='thunder')return {name:'Thunder Blast',cards:[0,1,2,3,4,5].flatMap(v=>tbPids().map((p,i)=>({c:{pid:p.id,year:TB_YEAR,par:27+v},no:(i+1)+['',' /50',' /25',' /10',' /5',' 1/1'][v]})))};
-  if(id==='snow')return {name:'Snowmen',cards:SNOW_NAMES.map((n,i)=>{const [nm,tm]=n.split('@');const p=P.find(q=>q.name===nm&&q.team===tm);return p?{c:{pid:p.id,year:SNOW_YEAR,par:26},no:i+1}:null}).filter(Boolean)};
+  if(id==='snowmen')return {name:'Snowmen',cards:SNOW_NAMES.map((n,i)=>{const [nm,tm]=n.split('@');const p=P.find(q=>q.name===nm&&q.team===tm);return p?{c:{pid:p.id,year:SNOW_YEAR,par:26},no:i+1}:null}).filter(Boolean)};
   if(id==='tcards')return {name:'Team Cards',cards:P.filter(q=>q.tc).map((p,i)=>({c:{pid:p.id,year:TC_YEAR,par:20},no:i+1}))};
   return null}
 function setViewer(id){const V=viewDefs(id);if(!V)return;const own=n27Own(),k0=c=>c.pid+'.'+c.year+'.'+c.par;const found=V.cards.filter(x=>own.has(k0(x.c))).length;
@@ -5989,6 +5989,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:122,d:'Dec 30',t:'Snowman fixes',items:['⛄ Every new Snowman card now gets its pop-up, even if you already have other cards of that player.','📚 The Snowmen set and the soccer set "The Kids Running the World Now" no longer get mixed up, so you can finish and claim both.']},
   {id:121,fam:1,d:'Dec 30',t:'Search and helping',items:["🔍 Townsend Classics: search for a player, team or color when you trade or send cards. (Colton's idea!)","🧰 Dad can help Colton sort now! Will's game has a Help Colton sort button, with the same deal: he keeps the bulk cash and earns $2 a card. (Colton's idea!)"]},
   {id:120,d:'Dec 30',t:'Thunder Blast cards',items:["⚡ Thunder Blast cards are here! 26 basketball stars in a lightning storm. Find them in basketball packs and boxes. (Colton's idea!)","🌩️ Every player comes six ways: base, /50, /25, /10, /5 and a 1/1. Any version counts for the Thunder Blast set in the Sets tab."]},
   {id:119,fam:1,d:'Dec 29',t:'Newest numbered cards',items:['🔢 See the latest numbered cards you both have! In the Gallery, tap Cards, then Newest numbered cards. Yours are on top, and the other player\'s are right below.']},
@@ -9369,7 +9370,7 @@ function addCard(c,src){
   if(c.par===20&&src==='pack'&&!_palMute&&!S.owned[c.pid])setTimeout(()=>celebrate(c,()=>{},{kicker:'A NEW TEAM CARD',title:'TEAM CARD!',sub:`${esc(cardTitle(c))} · ${valTxt(c)}`,btn:'Into my binder!'}),400);
   if(c.par>=22&&c.par<=25&&!_palMute&&['pack','hand','auto'].includes(src)){const s27=N27_INS.find(x=>x.par===c.par),isNew=!n27Own().has(c.pid+'.'+c.year+'.'+c.par),T27={22:['A NEW INSERT','BREAK GLASS!'],23:['A NEW INSERT','FOCUS LOCKED!'],24:['A NEW INSERT','SSP PHOTO VARIATION!'],25:['A NEW INSERT','TEAM LOGO BORDER!']}[c.par];if(isNew){S.stats.n27ins=(S.stats.n27ins||0)+1;setTimeout(()=>celebrate(c,()=>{},{kicker:'All Time · '+s27.name.toUpperCase(),title:T27[1],sub:`${esc(cardTitle(c))} · ${valTxt(c)} · ${S.stats.n27ins} of 40 found`,btn:'Into my binder!'}),400)}else toast(`${s27.name}: ${P[c.pid].name} (a copy)!`,'gold',4000)}
   if(isTb(c)&&src==='pack'&&!_palMute&&!VK[c.pid+'.'+c.year+'.'+c.par])setTimeout(()=>celebrate(c,()=>{},{kicker:c.par===32?'ONE OF ONE':c.par>27?'NUMBERED '+serialText(c):'A NEW INSERT',title:c.par===32?'THUNDER BLAST 1/1!':'THUNDER BLAST!',sub:`${esc(cardTitle(c))} · ${valTxt(c)}`,btn:c.par===32?'Into my PC!':'Into my binder!'}),400);
-  if(c.par===26&&src==='pack'&&!_palMute&&!S.owned[c.pid])setTimeout(()=>celebrate(c,()=>{},{kicker:'A NEW SNOWMAN',title:'SNOWMAN CARD!',sub:`${esc(cardTitle(c))} · ${valTxt(c)}`,btn:'Into my binder!'}),400);
+  if(c.par===26&&src==='pack'&&!_palMute&&!VK[c.pid+'.26'])setTimeout(()=>celebrate(c,()=>{},{kicker:'A NEW SNOWMAN',title:'SNOWMAN CARD!',sub:`${esc(cardTitle(c))} · ${valTxt(c)}`,btn:'Into my binder!'}),400);
   if(c.par===19&&src==='pack'&&!_palMute)setTimeout(()=>celebrate(c,()=>{},{kicker:P[c.pid].sp?'A SECRET SHORT PRINT':'A SECRET INSERT',title:P[c.pid].sp?'SHORT PRINT SQUISH PAL!':'SQUISH PAL!',sub:`${esc(cardTitle(c))} · ${valTxt(c)}`,btn:'Into my binder!'}),400);
   if(src!=='grade'&&src!=='test'&&surOn('confetti')&&isHit(c))surBurst();
   // about half the 1/1s found from now on are million-dollar cards (more often for the biggest stars)
@@ -10568,6 +10569,7 @@ god|b|g|1|🌟|God Packs|1 in 1,000 packs is all hits
 pals|b|g|1|🧸|Squish Pals|Big-head insert cards
 teamc|b|g|1|🏀|Team Cards|One card for every team, with its best players
 thunder|b|g|1|⚡|Thunder Blast cards|Stormy stars, from base to 1/1
+snowfix|f|g|0|⛄|Snowman fixes|Every new Snowman gets its pop-up
 snowm|b|g|1|⛄|Snowman cards|Stars as snowmen
 debut|b|g|1|🟦|Debut Patch 1/1s|A patch from a rookie's first game
 irl|b|g|1|📸|IRL to Digital|Your real cards in the game
@@ -12252,7 +12254,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-30.0705';
+const APP_VERSION = '2026-12-30.0713';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
