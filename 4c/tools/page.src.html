@@ -26,7 +26,7 @@ button{min-height:44px;padding:8px 16px;border:1px solid var(--line);background:
 </head>
 <body>
 <style>
-#intro{min-height:100%;display:grid;grid-template-rows:auto 1fr auto}
+#intro{min-height:100%;display:grid;grid-template-rows:auto auto minmax(340px,1fr) auto}
 #intro header{padding:26px max(4vw,16px) 20px;display:flex;flex-wrap:wrap;gap:8px 40px;align-items:end;justify-content:space-between}
 #intro h1{font-size:clamp(38px,5.4vw,60px)}#intro header p{margin:0;max-width:56ch;color:var(--soft)}
 .halves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-height:340px}

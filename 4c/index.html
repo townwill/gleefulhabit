@@ -26,7 +26,7 @@ button{min-height:44px;padding:8px 16px;border:1px solid var(--line);background:
 </head>
 <body>
 <style>
-#intro{min-height:100%;display:grid;grid-template-rows:auto 1fr auto}
+#intro{min-height:100%;display:grid;grid-template-rows:auto auto minmax(340px,1fr) auto}
 #intro header{padding:26px max(4vw,16px) 20px;display:flex;flex-wrap:wrap;gap:8px 40px;align-items:end;justify-content:space-between}
 #intro h1{font-size:clamp(38px,5.4vw,60px)}#intro header p{margin:0;max-width:56ch;color:var(--soft)}
 .halves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-height:340px}
@@ -118,7 +118,7 @@ return{doc:path=>{const r=F.doc(fs,'apps/ny4c/'+path);return{get:()=>F.getDoc(r)
 </script>
 <script>
 /* version + update check (GitHub Pages) */
-const APP_VERSION = '2026-12-29.2007';
+const APP_VERSION = '2026-12-29.2009';
 {let shown=false;const onPages=/github\.io$|townwill\.com$/.test(location.hostname);
 const note=(t,btn)=>{const b=document.createElement(btn?'button':'div');b.textContent=t;b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translateX(-50%);z-index:200;background:#ffa94d;color:#1c120c;border:2px solid #1c120c;border-radius:4px;padding:10px 16px;font:600 16px Newsreader,Georgia,serif";document.body.appendChild(b);return b};
 const check=async()=>{if(shown||!onPages)return;try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APP_VERSION = '([^']+)'/);if(!m||m[1]<=APP_VERSION)return;shown=true;note('New version ready. Tap to update',true).onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash)}catch(e){}};
