@@ -1,0 +1,18 @@
+// Add this inside the existing  match /databases/{database}/documents { ... }
+// It only opens game rooms for Then and Now: 4C. Everything else stays as it is.
+match /apps/ny4c/rooms/{code} {
+  allow get: if true;
+  allow create, update: if code.matches('^[A-HJ-NP-Z2-9]{6}$')
+    && request.resource.data.keys().hasOnly(['n','box','env','pad','tool','K','W','G','M','P','N','ask','dT','dN','hT','hN'])
+    && request.resource.data.P.size() <= 24
+    && request.resource.data.N.size() <= 20
+    && request.resource.data.ask.size() <= 200
+    && request.resource.data.dT.size() <= 20
+    && request.resource.data.dN.size() <= 20;
+  match /notes/{year} {
+    allow get: if true;
+    allow create, update: if year in ['then', 'now']
+      && request.resource.data.keys().hasOnly(['n','t'])
+      && request.resource.data.t.size() <= 8000;
+  }
+}

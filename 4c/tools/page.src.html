@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Then and Now: 4C</title>
+<meta name="claude:search" content="Then and Now: 4C is a two-player co-op mystery for two computers, set in a New York apartment in 1977 and 2026. One player explores the past and can change it, the other sees the present rewrite itself, and both keep notes. A 3D point-and-click apartment with two rooms, like an escape room or split-clue detective game with time travel.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Apartment 4C">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%233f6b62'/%3E%3Crect x='14' y='20' width='36' height='24' rx='3' fill='%23c9a659'/%3E%3Ctext x='32' y='39' font-family='Georgia' font-weight='700' font-size='20' text-anchor='middle' fill='%231a120a'%3E4C%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Courier+Prime&family=Limelight&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#17100f;--ink:#f8ead2;--soft:#d2b896;--panel:#291a17;--line:#604032;--hot:#ffa94d}
+body.now{--bg:#151a1b;--ink:#eaf0ec;--soft:#b2c1bb;--panel:#1f2829;--line:#42565a;--hot:#b9e4d5}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Newsreader,Georgia,serif}
+h1,h2,h3{font-weight:400;line-height:1.1;margin:0;text-wrap:balance}h1,h2{font-family:Limelight,Georgia,serif}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--panel);border-radius:3px;cursor:pointer}button:hover{border-color:var(--hot)}
+.go{background:var(--hot);border-color:var(--hot);color:#1c120c;font-weight:600}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#intro{min-height:100%;display:grid;grid-template-rows:auto auto minmax(340px,1fr) auto}
+#intro header{padding:26px max(4vw,16px) 20px;display:flex;flex-wrap:wrap;gap:8px 40px;align-items:end;justify-content:space-between}
+#intro h1{font-size:clamp(38px,5.4vw,60px)}#intro header p{margin:0;max-width:56ch;color:var(--soft)}
+.halves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-height:340px}
+.half{border:0;border-radius:0;padding:28px 4vw;text-align:left;display:flex;flex-direction:column;justify-content:end;gap:8px;position:relative;overflow:hidden;color:#fff}
+.half svg{position:absolute;inset:0;width:100%;height:100%}.half b,.half span{position:relative}
+.half b{font:400 clamp(48px,8vw,104px)/.9 Limelight,serif}.half:hover b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:10px}
+#intro footer{padding:22px max(4vw,16px) 34px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:12px 34px}#intro footer p{margin:0}
+</style>
+<section id="intro">
+<header><h1>Then and Now: 4C</h1><p>New York, July 13, 1977. In less than an hour the whole city will go dark. By morning, the woman who lives in 4C will be dead.</p></header>
+<style>
+#lobby{padding:16px max(4vw,16px);background:#ffa94d;color:#1c120c;display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
+#lobby>div{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}#lobby p{margin:0}#lobby button{background:#1c120c;color:#fff;border-color:#1c120c}#lobby button.q{background:#0000;color:#1c120c}
+#fJoin{display:flex;gap:8px;align-items:center}#jc{width:140px;min-height:44px;padding:4px 10px;font-size:20px;letter-spacing:.14em;text-transform:uppercase;background:#fff;color:#1c120c;border:1px solid #1c120c;border-radius:3px}
+#mycode{font:400 34px/1 Limelight,serif;letter-spacing:.08em}#lmsg.bad{font-weight:600;background:#1c120c;color:#fff;padding:6px 12px}.half em{position:relative;font-style:normal;font-weight:600}.half em:empty{display:none}
+</style>
+<div id="lobby" hidden>
+<div id="nocode"><button id="bNew">Start a new game</button><form id="fJoin"><label for="jc">or join one:</label><input id="jc" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="CODE"><button>Join</button></form><button id="bLast" class="q" hidden></button></div>
+<div id="hascode" hidden><p>Your game code</p><p id="mycode"></p><button id="bCopy">Copy link for your partner</button><button id="bLeave" class="q">Use a different code</button></div>
+<p id="lmsg" role="status"></p></div>
+<div class="halves">
+<button class="half" id="pickThen" style="background:#2a1a3a"><svg viewBox="0 0 600 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true" id="artT"></svg><b>1977</b><span>You can change things. You can’t see what they do.</span><em id="tThen"></em></button>
+<button class="half" id="pickNow" style="background:#6f868a"><svg viewBox="0 0 600 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true" id="artN"></svg><b>2026</b><span>You see what changed. Only you remember how it was.</span><em id="tNow"></em></button>
+</div>
+<footer><p>One of you starts a game, and the other joins with the code. Take one year each. Talk constantly, and don’t look at each other’s screen.</p><p>Drag to look around, or use the curved arrows to turn. Scroll to lean in, and use W A S D to move a few steps. Click on anything. Nothing is marked.</p><p>When history changes, everything 2026 found can vanish. Your notes are the one thing that survives.</p></footer>
+</section>
+
+<style>
+#game{height:100%;display:flex;flex-direction:column}
+#bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px}
+#bar h2{font-size:27px;margin-right:4px}#where{color:var(--soft);margin-right:auto}
+#main{flex:1;min-height:0;display:flex}
+#nb{width:290px;flex:none;background:var(--panel);display:flex;flex-direction:column;padding:12px 14px 14px;gap:6px}
+#nb h3{font-size:21px}#nb p{margin:0;font-size:14px;color:var(--soft)}
+#note{flex:1;resize:none;background:#f3e9cf repeating-linear-gradient(#0000 0 27px,#b9a98455 27px 28px);color:#2b211a;border:0;border-radius:2px;padding:2px 12px;font:500 21px/28px Caveat,cursive}
+#view{flex:1;position:relative;overflow:hidden;background:#000;outline-offset:-4px}
+#view canvas{display:block;width:100%!important;height:100%!important;touch-action:none;cursor:default}
+#view::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 160px #000a}
+#view.kb::before{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:9px;background:#fffc;z-index:2;pointer-events:none}
+#pad{position:absolute;left:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,44px);gap:4px;z-index:3}#pad button{padding:0;background:#0007;border-color:#fff4;color:#fff}
+#card{position:absolute;right:14px;top:14px;width:min(410px,calc(100% - 28px));max-height:calc(100% - 28px);overflow:auto;background:var(--panel);padding:18px 20px 20px;z-index:4;box-shadow:0 14px 50px #000b}
+#card h2{font-size:25px;padding-right:50px;margin-bottom:10px}#card h3{font-size:20px;margin:16px 0 6px}#card p{margin:0 0 11px}
+#x{position:absolute;right:10px;top:10px;width:44px;padding:0;font-size:22px;line-height:1}
+.doc{background:#efe4c8;color:#2a2019;padding:14px 16px;margin:0 0 12px;box-shadow:2px 4px 0 #0005}.doc h3{margin:0 0 6px!important;font:600 21px/1.1 Newsreader,serif}.doc p:last-child{margin:0!important}
+.hand{font:500 22px/1.22 Caveat,cursive}.type{font:16px/1.4 "Courier Prime",monospace}.news{background:#dcd3b8}.big{font:500 34px/1.1 Caveat,cursive}
+.gls{display:flex;flex-wrap:wrap;gap:4px 10px;background:#efe4c8;color:#26305a;padding:12px 14px;margin:0 0 12px}.gl{flex:none}
+.chart{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#efe4c8;color:#26305a;padding:10px}.chart div{display:grid;justify-items:center;font-size:15px}
+.shelf{display:grid;gap:5px;margin-bottom:10px}.shelf button{text-align:left;font-style:italic}
+#card form{display:grid;gap:9px;margin-bottom:8px}#card label{display:grid;gap:4px}#card input{min-height:44px;padding:6px 12px;background:#0005;border:1px solid var(--line);border-radius:3px;font-size:18px;width:100%}#code{letter-spacing:.3em}
+.msg:empty{display:none}.msg{color:var(--hot)}
+#ask{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);width:min(560px,calc(100% - 28px));background:var(--hot);color:#1c120c;padding:16px 20px;z-index:6;box-shadow:0 12px 50px #000c}#ask p{margin:0 0 12px}#ask .row{display:flex;flex-wrap:wrap;gap:8px}#ask button{background:#1c120c;color:#fff;border-color:#1c120c}#ask button.q{background:#0000;color:#1c120c}
+#toast{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100% - 28px));background:#120c0aee;color:#fff;padding:12px 18px;z-index:7;text-align:center}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:5}#flash.on{animation:fl 2.2s ease-out}@keyframes fl{0%{opacity:0}18%{opacity:1}34%{opacity:.96}100%{opacity:0}}
+#link{font-size:14px;color:var(--soft);padding:0 14px 7px;margin:0}
+#end{position:absolute;inset:0;overflow:auto;z-index:9;background:var(--bg);padding:7vh max(8vw,18px)}#end h2{font-size:clamp(36px,6vw,64px);margin-bottom:24px}#end p{max-width:58ch;font-size:20px;margin:0 0 16px}
+#card.wide{width:min(860px,calc(100% - 28px))}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:20px 16px;background:#a9814e;border:8px solid #5a3820;padding:22px 16px}
+.pin{position:relative;background:#efe6cf;color:#2a2019;padding:14px;box-shadow:2px 5px 0 #0004;align-self:start}.pin::before{content:"";position:absolute;left:50%;top:-7px;width:14px;height:14px;margin-left:-7px;border-radius:9px;background:#b3261e;box-shadow:0 2px 3px #0007}
+.pin.news{background:#dcd3b8}.pin svg{width:100%;height:auto;margin-bottom:8px}.pin h3{margin:0 0 6px!important;font:600 20px/1.1 Newsreader,serif}.pin p:last-child{margin:0!important}
+@media(max-width:820px){#main{flex-direction:column-reverse}#nb{width:auto;height:180px}#card{top:auto;bottom:10px;right:10px;max-height:72%}#where{flex-basis:100%;order:-1;display:none}}
+</style>
+<section id="game" hidden>
+<div id="bar"><h2 id="yr"></h2><span id="where"></span><button id="bRoom" class="go"></button><button id="bCase">The case</button><button id="bNote" aria-pressed="true">Notes</button><button id="bHint">Hint</button><button id="bNight">Let the night happen</button><button id="bMenu">Menu</button></div>
+<p id="link" role="status"></p>
+<div id="main"><aside id="nb"><h3>Your notes</h3><p id="nbt"></p><textarea id="note" aria-label="Your notes" maxlength="8000" spellcheck="false"></textarea></aside>
+<div id="view" tabindex="0" role="application" aria-label="The apartment. Arrow keys look, W A S D moves, Enter examines what is in the middle of the view.">
+<div id="pad"><button data-t="1" aria-label="Turn left">↶</button><button data-w="1,0" aria-label="Step forward">↑</button><button data-t="-1" aria-label="Turn right">↷</button><button data-w="0,-1" aria-label="Step left">←</button><button data-w="-1,0" aria-label="Step back">↓</button><button data-w="0,1" aria-label="Step right">→</button></div>
+<div id="card" hidden><button id="x" aria-label="Close">×</button><div id="body" aria-live="polite"></div></div>
+<div id="flash"></div><div id="ask" role="alertdialog" aria-label="A change to history" hidden></div><div id="toast" role="status" hidden></div><div id="end" hidden></div></div></div>
+</section>
+<script>{const sky=(t)=>{let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;let o=`<defs><linearGradient id="k${t}" x2="0" y2="1"><stop stop-color="${t?'#231c4a':'#7d979d'}"/><stop offset="1" stop-color="${t?'#d9663f':'#d5d9cd'}"/></linearGradient><linearGradient id="z${t}" x2="0" y2="1"><stop offset=".4" stop-opacity="0"/><stop offset="1" stop-opacity=".7"/></linearGradient></defs><rect width="600" height="420" fill="url(#k${t})"/>`;[[t?'#5b3355':'#a5b4b4',190,60],[t?'#33203f':'#7c8c8d',250,70],[t?'#170f20':'#4b5759',310,90]].forEach(([c,y,w],L)=>{let x=-10;while(x<600){const bw=w*(.6+r()*.7),y0=y-r()*110;o+=`<rect x="${x}" y="${y0}" width="${bw}" height="420" fill="${c}"/>`;if(L&&r()>.5)o+=`<path d="M${x+bw*.3} ${y0}v-16h4v16m14 0v-16h4v16M${x+bw*.3-3} ${y0-16}h28v-20l-14-9l-14 9z" fill="${c}"/>`;for(let yy=y0+12;yy<410;yy+=17)for(let xx=x+8;xx<x+bw-10;xx+=14)if(r()>(t?.5:.35))o+=`<rect x="${xx|0}" y="${yy|0}" width="6" height="9" fill="${t?'#ffc66b':'#2f3b3e'}" opacity="${t?.3+L*.33:.35}"/>`;x+=bw+2}});if(!t)o+='<path d="M420 420V40l64-18v398z" fill="#bcd3d6"/><path d="M420 40l64-18M420 80l64-14M420 120l64-10M420 160h64M420 200h64M420 240h64M420 280h64" stroke="#fff8" stroke-width="2"/>';return o+`<rect width="600" height="420" fill="url(#z${t})"/>`};document.getElementById('artT').innerHTML=sky(1);document.getElementById('artN').innerHTML=sky(0)}</script>
+<script>/*THREE*/</script>
+<script>
+/* Two-computer link: small rooms in Will's Firebase under apps/ny4c/rooms/<code>. No sign-in; the code is the key. */
+window.NYROOM=(()=>{const G='https://www.gstatic.com/firebasejs/13.2.0/',cfg={apiKey:"AIzaSyCQHJfUE5mPvy6KgTb128wuomkkSgad4mM",authDomain:"townwill-4cf01.firebaseapp.com",projectId:"townwill-4cf01",storageBucket:"townwill-4cf01.firebasestorage.app",messagingSenderId:"549139097198",appId:"1:549139097198:web:5d5a7e09a376a85c3da87f"};let p=null;
+const open=()=>p=p||Promise.all([import(G+'firebase-app.js'),import(G+'firebase-firestore.js')]).then(([A,F])=>{const fs=F.initializeFirestore(A.initializeApp(cfg),{ignoreUndefinedProperties:true}),wrap=s=>({exists:s.exists(),fromCache:!!(s.metadata&&s.metadata.fromCache),data:()=>s.data()});
+return{doc:path=>{const r=F.doc(fs,'apps/ny4c/'+path);return{get:()=>F.getDoc(r).then(wrap),set:d=>F.setDoc(r,d),update:d=>F.updateDoc(r,d),onSnapshot:(n,e)=>F.onSnapshot(r,s=>n(wrap(s)),e)}}}}).catch(e=>{p=null;throw e});return{open}})();
+</script>
+<script>
+/* The story is packed so nobody reads the solution by accident. */
+{const pack="/*PACK*/",t=new TextDecoder().decode(Uint8Array.from(atob(pack),c=>c.charCodeAt(0)));for(const src of JSON.parse(t)){const s=document.createElement('script');s.textContent=src;document.body.appendChild(s)}}
+</script>
+<script>
+/* version + update check (GitHub Pages) */
+const APP_VERSION = '__VERSION__';
+{let shown=false;const onPages=/github\.io$|townwill\.com$/.test(location.hostname);
+const note=(t,btn)=>{const b=document.createElement(btn?'button':'div');b.textContent=t;b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translateX(-50%);z-index:200;background:#ffa94d;color:#1c120c;border:2px solid #1c120c;border-radius:4px;padding:10px 16px;font:600 16px Newsreader,Georgia,serif";document.body.appendChild(b);return b};
+const check=async()=>{if(shown||!onPages)return;try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APP_VERSION = '([^']+)'/);if(!m||m[1]<=APP_VERSION)return;shown=true;note('New version ready. Tap to update',true).onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash)}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
+let last=null;try{last=localStorage.getItem('ny4c-version');localStorage.setItem('ny4c-version',APP_VERSION)}catch(e){}
+if(last&&last!==APP_VERSION){const t=note('Updated to version '+APP_VERSION);setTimeout(()=>t.remove(),3000)}
+if(location.search.includes('v='))history.replaceState(null,'',location.pathname+location.hash);check()}
+</script>
+</body>
+</html>
