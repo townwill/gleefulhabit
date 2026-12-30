@@ -5949,6 +5949,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:118,fam:1,d:'Dec 29',t:'A gift for Colton',items:['⚽ Colton asked for a special soccer rookie card, and Dad said yes. Colton, watch for the pop-up, then find it in your Binder!']},
   {id:117,fam:1,d:'Dec 29',t:'Trade your doubles',items:['☑️ When you pick what to give in a trade, check the box to only see cards the other player needs that you have more than one of. It stays checked for next time.']},
   {id:116,fam:1,d:'Dec 29',t:'Who has each 1 of 1',items:['👑 Look in the Superfractor and Autographs binders. If the other player found a 1 of 1, it says so, because nobody else can pull it.','🔄 Trades now show every card you need, not just base cards: Diamond, Sparkle, inserts, numbered cards and more.','🎁 When you pick what to give, the cards the other player needs come first too.']},
   {id:115,fam:1,d:'Dec 27',t:'The Tier List',items:['🏆 Colton\'s idea! A new Tier List tab where Colton ranks everything in both games: S, A, B, C, D, E, F or Remove.','📬 When he is done, he sends it to Dad.','🔘 Dad can ask to turn a feature off. It only happens if Colton says yes, and either of you can turn it back on any time.','💾 Turning something off never deletes any cards or cash.']},
@@ -6152,6 +6153,10 @@ function cousyGift2(){if(!PROFILE||!isColton()||S.cousyGift2||!S.cousyGift)retur
 function ctGift(){if(!PROFILE||!isColton()||S.ctProof)return;const pl=P.find(x=>x&&x.name==='Colton Townsend'&&x.sport==='oly');if(!pl)return;S.ctProof=1;
   const c={pid:pl.id,year:2026,par:5};addCard(c,'gift');save('now');mailLog('🃏 Dad printed you a Colton Townsend Uncut Proof. It is in your Binder.');
   queueModal(()=>showCardModal(c,{title:'Colton Townsend Uncut Proof',sub:'Straight from the printing plant: an uncut proof sheet card of YOU. Grandpa says there is only one in the whole shed.',reveal:true}))}
+// Colton asked for it, Will approved it as a free gift (Dec 29 2026, once, flag smProof). Source 'dadgift' keeps the Auto Grader from whisking it away
+function smGift(){if(!PROFILE||!isColton()||S.smProof)return;const pl=P.find(x=>x&&x.name==='Stanley Matthews'&&x.sport==='soc');if(!pl)return;S.smProof=1;
+  const c={pid:pl.id,year:pl.start,par:5};addCard(c,'dadgift');save('now');mailLog('⚽ Dad gave you a Stanley Matthews rookie Uncut Proof. It is in your Binder.');
+  queueModal(()=>showCardModal(c,{title:'Stanley Matthews Uncut Proof',sub:"A gift from Dad: the rookie card you asked for, from 1932, before it was ever cut from the printing sheet. It's yours to keep, grade, trade or sell.",reveal:true}))}
 const GP_NICE=['You are doing a great job, kiddo.','I am proud of you, Colton.','Good sorting! Your eyes are sharp.','Remember to drink some water.','You make this old shed feel like home.','Your grandma would love watching you play.','Patience always pays off. Just like in the shed.','You are the best partner a grandpa could have.','Be kind to your dad today. He loves you a lot.','Take a deep breath. You are doing fine.','I bet you will find something amazing today.','Smart kids like you go far.','Thanks for keeping my shed alive.','Every card has a story. So do you.','You are braver than you think.','Stretch your legs a little. Good for the cards, good for you.'];
 let _gpNext=0;
 function gpTick(){if(!PROFILE||!fOn('nice')||!isColton()||document.hidden||modalOpen)return;const now=Date.now();if(!_gpNext){_gpNext=now+(2+Math.random()*3)*60000;return}if(now<_gpNext)return;_gpNext=now+(4+Math.random()*4)*60000;toast('👴 Grandpa: '+GP_NICE[Math.floor(Math.random()*GP_NICE.length)],'',7000)}
@@ -6163,7 +6168,7 @@ function irlGift(){if(!PROFILE||!isColton()||!fOn('irl'))return;S.irl=S.irl||{n:
   const c={pid:pl.id,year:r.year,par:18};addCard(c,'gift');save('now');mailLog(`🃏 IRL to Digital: ${r.note} It's in your Binder.`);
   queueModal(()=>showCardModal(c,{title:'IRL to Digital',sub:`Dad scanned a real card from your collection into the game: ${r.note} It's invaluable, so it can't be sold or traded, but you can grade it. Another one tomorrow!`,reveal:true}))}
 async function choose(p){
-  setTimeout(steamMove,1200);setTimeout(packsMoved,1300);setTimeout(notesCheck,2500);setTimeout(tgGift,3500);setTimeout(cousyGift,4000);setTimeout(cousyGift2,4800);setTimeout(deniGift,5200);setTimeout(splashGift,6000);setTimeout(surPicksInit,3000);setTimeout(irlGift,5600);setTimeout(ctGift,6400);setTimeout(gameDayNote,8000);setTimeout(snowTick,3000);
+  setTimeout(steamMove,1200);setTimeout(packsMoved,1300);setTimeout(notesCheck,2500);setTimeout(tgGift,3500);setTimeout(cousyGift,4000);setTimeout(cousyGift2,4800);setTimeout(deniGift,5200);setTimeout(splashGift,6000);setTimeout(surPicksInit,3000);setTimeout(irlGift,5600);setTimeout(ctGift,6400);setTimeout(smGift,7000);setTimeout(gameDayNote,8000);setTimeout(snowTick,3000);
   if(PROFILE&&PROFILE.id!==p.id)save('now');
   PROFILE=null;await freshCloud(p.id);
   PROFILE={id:p.id,name:p.name,color:p.color};
@@ -9660,7 +9665,7 @@ function gradeReady(){return (S.grading||[]).filter(x=>!x.wait&&Date.now()>=x.re
 const AG_MIN=450;let agT=0,agLast=0;
 const agOn=()=>up('autograde')&&!S.agOff;
 function agWant(k){if(!fOn('autog')||!agOn()||!S.stacks[k])return false;const c=fromKey(k);return !c.g&&!isOne(c)&&!S.pc[k]&&valueOf(c)>=AG_MIN}
-function agQueue(k,src){if(src==='grade'||src==='test'||src==='trash'||!agOn())return;S.agPend=S.agPend||[];if(S.agPend.length<200)S.agPend.push(k);if(!agT)agT=setTimeout(agFlush,1200)}
+function agQueue(k,src){if(src==='grade'||src==='test'||src==='trash'||src==='dadgift'||!agOn())return;S.agPend=S.agPend||[];if(S.agPend.length<200)S.agPend.push(k);if(!agT)agT=setTimeout(agFlush,1200)}
 function agFlush(){agT=0;agLast=Date.now();const p=S.agPend||[];if(!p.length)return;const left=[],names=[];let why='';
   for(const k of p){if(!agWant(k))continue;const r=sendToGrader(k,{quiet:true});if(r===true)names.push(P[fromKey(k).pid].name);else if(r==='full'||r==='cash'){left.push(k);why=r}}
   S.agPend=left.slice(0,200);
@@ -12195,7 +12200,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-29.1918';
+const APP_VERSION = '2026-12-29.1925';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
