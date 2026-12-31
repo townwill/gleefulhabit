@@ -6033,6 +6033,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:129,fam:1,d:'Dec 31',t:'More NBA Today cards',items:["🗞️ You can now buy up to 20 of each NBA Today card. It was 5.","🏀 The Anthony Davis card is still 1 ticket, and it's on sale until Saturday night."]},
   {id:128,fam:1,d:'Dec 31',t:'Bigger wall cards and two new binders',items:["🖼️ The frames are gone from the Gallery wall, so your cards and slabs hang much bigger!","➕ Empty spots have a thin dashed outline. Tap one to hang a card.","📚 The Inserts binder is now two binders: Sketches and Comet Shot."]},
   {id:127,d:'Dec 31',t:'Trade totals',items:["⚖️ When you trade, the game adds up what you give and what you get, and tells you the difference.","👀 You see it while you pick cards, on offers you get and on offers you sent."]},
   {id:126,d:'Dec 31',t:'No photos in profile pictures',items:["🖼️ Profile pictures are cards and emojis only now. We keep photos of people off the internet.","🃏 Did you use a card? Please pick it one more time."]},
@@ -12312,7 +12313,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-31.1311';
+const APP_VERSION = '2026-12-31.1319';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -12651,7 +12652,7 @@ async function buy(t,free){const g=G(),B=BOX[t];if(buying||!show())return false;
 /* ---------- NBA Today (Will, 2026-12-31): one card about real NBA news, sold straight from the Card Shop for a few days, never in packs ----------
    New card: art with gallery/src/now.py, the player's name at the end of INS.n, a line at the end of NOW. end = the last day it is on sale. Never reorder either list.
    g.now[n] = how many this player bought. gallery/claims holds the serials like any numbered card, and 'now<n>:<player>' = how many were made. */
-const NOW=[{n:1,h:'Warriors acquire Anthony Davis',end:'2027-01-02',day:'Saturday'}],NOWMAX=5,NOWO=[[6,.02],[5,.02],[4,.03],[3,.05],[2,.08]];
+const NOW=[{n:1,h:'Warriors acquire Anthony Davis',end:'2027-01-02',day:'Saturday'}],NOWMAX=20,NOWO=[[6,.02],[5,.02],[4,.03],[3,.05],[2,.08]];
 const nowOn=()=>{const q=NOW.at(-1);return fOn('tcnow')&&dkey()<=q.end?q:null},nowMine=q=>(G().now||{})[q.n]||0;
 let nwMade={},nwAt=0;const nowSold=q=>dkey()>q.end&&nwMade[q.n]?`. Only ${nwMade[q.n]} made`:'';
 // how many were made is only told once the sale is over
