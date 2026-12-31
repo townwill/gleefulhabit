@@ -5937,23 +5937,23 @@ function allProfiles(){
   return Object.values(map);
 }
 /* ---------- profile pictures (Will's idea, Colton said yes, 2026-12-31) ----------
-   S.pic is '' (initials), 'e:<emoji>' or a small round-cropped jpeg data URL (a photo, or one of your cards). It goes online inside the save's `summary`,
-   so the family sees it; the last one seen for each player is kept on the device in raw 'grandpas-shed-pics'. Photos are shrunk to PIC_PX here and the original is never kept. */
+   S.pic is '' (initials), 'e:<emoji>' or 'c:' + a small jpeg data URL cropped from one of the game's own cards. It goes online inside the save's `summary`,
+   so the family sees it; the last one seen for each player is kept on the device in raw 'grandpas-shed-pics'.
+   NO PHOTOS, ever (Will, 2026-12-31: no pictures of the kids online). For a few hours photos were allowed, saved as a bare 'data:' URL: okPic refuses those and picScrub erases them. */
 const LS_PICS='grandpas-shed-pics',PIC_PX=192,PIC_MAX=60000,PIC_EMO=[...'🏀⚾🏈🏒⚽🏊🥇🏆👑🔥⚡🌟🚀🎮🎸🦁🐯🐻🦊🐶🐱🐼🦖🦈🐙🦅🐸🤖👽😎⛄🍕'];
-const okPic=x=>typeof x==='string'&&(/^e:[^<>&"']{1,12}$/u.test(x)||x.length<PIC_MAX&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x))?x:'';
+const okPic=x=>typeof x==='string'&&(/^e:[^<>&"']{1,12}$/u.test(x)||x.length<PIC_MAX&&/^c:data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x))?x:'';
 function picOf(p){if(!p||!fOn('pics'))return '';if(PROFILE&&p.id===PROFILE.id)return okPic(S.pic);const c=cloudProfiles[p.id]&&cloudProfiles[p.id].summary,L=lsGet(LS_PICS)||{};
   if(c&&'pic' in c){const v=okPic(c.pic);if((L[p.id]||'')!==v){L[p.id]=v;lsSet(LS_PICS,L)}return v}return okPic(L[p.id])}
-function avHTML(p,cls='',pic=picOf(p)){const e=pic.startsWith('e:');return `<span class="av ${cls}${e?' em':''}" style="background:${esc(p.color||'#888')}">${e?esc(pic.slice(2)):pic?`<img alt="" src="${pic}">`:esc(p.name.slice(0,2).toUpperCase())}</span>`}
+function avHTML(p,cls='',pic=picOf(p)){const e=pic.startsWith('e:');return `<span class="av ${cls}${e?' em':''}" style="background:${esc(p.color||'#888')}">${e?esc(pic.slice(2)):pic?`<img alt="" src="${pic.slice(2)}">`:esc(p.name.slice(0,2).toUpperCase())}</span>`}
 function headAv(){const a=$('#pAv');if(!a||!PROFILE)return;a.outerHTML=avHTML(PROFILE).replace('<span','<span id="pAv"')}
 function picSet(v){if(!PROFILE)return;S.pic=okPic(v);const L=lsGet(LS_PICS)||{};L[PROFILE.id]=S.pic;lsSet(LS_PICS,L);headAv();save('now');toast(S.pic?'🖼️ New profile picture!':'Your initials are back.','good');picModal()}
 function picModal(){if(!PROFILE||!fOn('pics'))return;
   const m=modal(`<h2>🖼️ Profile picture</h2>${avHTML(PROFILE,'big')}<p>Everyone in the family sees it next to your name.</p>
-    <div class="row2"><button class="btn go" id="ppPhoto">📷 Use a photo</button><button class="btn go" id="ppCard">🃏 Use one of my cards</button></div><input type="file" id="ppFile" accept="image/*" hidden>
+    <div class="row2"><button class="btn go" id="ppCard">🃏 Use one of my cards</button></div>
     <h3 class="sech">Or pick one of these</h3><div class="ppgrid">${PIC_EMO.map(e=>`<button data-em="${e}" aria-label="Use ${e}">${e}</button>`).join('')}</div>
     <div class="row2">${okPic(S.pic)?'<button class="btn" id="ppNone">Use my initials</button>':''}<button class="btn" data-close>Done</button></div>`);
   m.querySelectorAll('[data-em]').forEach(b=>b.onclick=()=>picSet('e:'+b.dataset.em));{const n=$('#ppNone',m);if(n)n.onclick=()=>picSet('')}
-  $('#ppCard',m).onclick=()=>picCards();$('#ppPhoto',m).onclick=()=>$('#ppFile',m).click();
-  $('#ppFile',m).onchange=async e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();try{im.src=u;await im.decode();const k=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,im.naturalWidth*k);c.height=Math.max(1,im.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);if(document.contains(e.target))picCrop(c)}catch(x){toast("That picture couldn't be opened. Try another one.")}finally{URL.revokeObjectURL(u)}}}
+  $('#ppCard',m).onclick=()=>picCards()}
 // your 24 best cards, or the best 24 that match what you type
 function picCards(){const all=Object.keys(S.stacks).filter(k=>S.stacks[k]>0).map(k=>[k,valueOf(fromKey(k))]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
   const m=modal(`<h2>🃏 Pick a card</h2><input id="ppQ" placeholder="Search a player" aria-label="Search a player" autocomplete="off" style="width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border-radius:10px;background:var(--panel2);color:inherit;border:1px solid var(--line)"><div class="ppcards" id="ppL"></div><div class="row2"><button class="btn" id="ppBk">Back</button></div>`);
@@ -5966,7 +5966,17 @@ function picCrop(src,z=1,fy=.42){const N=520,W=src.width,H=src.height,b0=Math.mi
   const paint=(c,n)=>{const s=b0/z;cx=Math.max(s/2,Math.min(W-s/2,cx));cy=Math.max(s/2,Math.min(H-s/2,cy));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,n,n);x.drawImage(src,cx-s/2,cy-s/2,s,s,0,0,n,n)};paint(cv,N);
   let d=null;cv.onpointerdown=e=>{d=[e.clientX,e.clientY];try{cv.setPointerCapture(e.pointerId)}catch(x){}};cv.onpointermove=e=>{if(!d)return;const k=b0/z/cv.clientWidth;cx-=(e.clientX-d[0])*k;cy-=(e.clientY-d[1])*k;d=[e.clientX,e.clientY];paint(cv,N)};cv.onpointerup=cv.onpointercancel=()=>d=null;
   $('#ppZ',m).oninput=e=>{z=+e.target.value;paint(cv,N)};$('#ppBk',m).onclick=()=>picModal();
-  $('#ppOk',m).onclick=()=>{const c=document.createElement('canvas');c.width=c.height=PIC_PX;paint(c,PIC_PX);let q=.86,u;do{u=c.toDataURL('image/jpeg',q);q-=.12}while(u.length>=PIC_MAX&&q>.2);picSet(u)}}
+  $('#ppOk',m).onclick=()=>{const c=document.createElement('canvas');c.width=c.height=PIC_PX;paint(c,PIC_PX);let q=.86,u;do{u=c.toDataURL('image/jpeg',q);q-=.12}while(u.length>=PIC_MAX&&q>.2);picSet('c:'+u)}}
+const badPic=x=>typeof x==='string'&&x.startsWith('data:');
+// photos saved on Dec 31: out of every save on this device, then out of the online profiles and backups (once per device, tried again next time if the internet fails)
+function picScrubLocal(){try{const L=lsGet(LS_PICS);if(L){let c=0;for(const id in L)if(badPic(L[id])){delete L[id];c=1}if(c)lsSet(LS_PICS,L)}
+  for(const p of localProfiles())for(const k of [LS_SAVE+p.id,LS_SAVE+p.id+':backup']){const st=lsGet(k);if(st&&badPic(st.pic)){st.pic='';lsSet(k,st)}}}catch(e){}}
+async function picScrub(){if(!dbNS||!dbNS.tx||!PROFILE||lsGet('gs-picfix'))return;try{
+  for(const {id} of allProfiles()){const c=cloudProfiles[id];if(c&&c.summary&&badPic(c.summary.pic))c.summary={...c.summary,pic:''};
+    await dbNS.tx('profiles/'+id,d=>d&&d.summary&&badPic(d.summary.pic)?{set:{...d,summary:{...d.summary,pic:''}},out:1}:{out:0});
+    for(let i=0;i<BK_SLOTS;i++){const path='backups/'+id+'-'+i,d=await dbNS.doc(path).get();if(!d.exists)continue;const x=d.data(),st=x.state?JSON.parse(JSON.stringify(x.state)):x.z?JSON.parse(await unpackStr(x.enc,x.z)):null;if(!st||!badPic(st.pic))continue;st.pic='';
+      const nx=x.state?{state:st}:await packStr(JSON.stringify(st)).then(q=>({enc:q.enc,z:q.s}));await dbNS.tx(path,n=>n&&n.updated===x.updated?{set:{...n,...nx},out:1}:{out:0})}}
+  lsSet('gs-picfix',1)}catch(e){}}
 function summaryFor(p){
   const loc=lsGet(LS_SAVE+p.id),cl=cloudProfiles[p.id];
   const st=(cl&&(!loc||(cl.updated||0)>(loc._t||0)))?cl.summary:(loc?{level:loc.level,cash:loc.cash,pile:loc.pile}:null);
@@ -6023,7 +6033,8 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
-  {id:125,d:'Dec 31',t:'Profile pictures',items:["🖼️ Pick your own profile picture! Use a photo, one of your cards, or an emoji. (Dad's idea, and Colton said yes!)","👆 Tap Profile picture at the bottom of the game, or tap your name at the top.","👀 It shows at the top, on Who's sorting today, and next to your name when the family trades."]},
+  {id:126,d:'Dec 31',t:'No photos in profile pictures',items:["🖼️ Profile pictures are cards and emojis only now. We keep photos of people off the internet.","🃏 Did you use a card? Please pick it one more time."]},
+  {id:125,d:'Dec 31',t:'Profile pictures',items:["🖼️ Pick your own profile picture! Use one of your cards or an emoji. (Dad's idea, and Colton said yes!)","👆 Tap Profile picture at the bottom of the game, or tap your name at the top.","👀 It shows at the top, on Who's sorting today, and next to your name when the family trades."]},
   {id:124,fam:1,d:'Dec 31',t:'NBA Today cards',items:["🗞️ New in Townsend Classics: NBA Today cards! When something big happens in the NBA, it gets its own card.","🏀 Card 1: Warriors acquire Anthony Davis. It's in the Card Shop for 1 ticket, and you can buy up to 5.","⏳ It's only on sale until Saturday night, then it's gone for good. About 1 in 5 is numbered, and there's one Superfractor!"]},
   {id:123,fam:1,d:'Dec 30',t:'See every numbered copy',items:['🔢 Have two of the same numbered card? The binder now shows both numbers, like 3/10 · 7/10. Tap the card, then tap a number to see that copy.']},
   {id:122,d:'Dec 30',t:'Snowman fixes',items:['⛄ Every new Snowman card now gets its pop-up, even if you already have other cards of that player.','📚 The Snowmen set and the soccer set "The Kids Running the World Now" no longer get mixed up, so you can finish and claim both.']},
@@ -6249,7 +6260,7 @@ function irlGift(){if(!PROFILE||!isColton()||!fOn('irl'))return;S.irl=S.irl||{n:
   const c={pid:pl.id,year:r.year,par:18};addCard(c,'gift');save('now');mailLog(`🃏 IRL to Digital: ${r.note} It's in your Binder.`);
   queueModal(()=>showCardModal(c,{title:'IRL to Digital',sub:`Dad scanned a real card from your collection into the game: ${r.note} It's invaluable, so it can't be sold or traded, but you can grade it. Another one tomorrow!`,reveal:true}))}
 async function choose(p){
-  setTimeout(steamMove,1200);setTimeout(packsMoved,1300);setTimeout(notesCheck,2500);setTimeout(tgGift,3500);setTimeout(cousyGift,4000);setTimeout(cousyGift2,4800);setTimeout(deniGift,5200);setTimeout(splashGift,6000);setTimeout(surPicksInit,3000);setTimeout(irlGift,5600);setTimeout(ctGift,6400);setTimeout(smGift,7000);setTimeout(gameDayNote,8000);setTimeout(snowTick,3000);
+  setTimeout(steamMove,1200);setTimeout(picScrub,9000);setTimeout(packsMoved,1300);setTimeout(notesCheck,2500);setTimeout(tgGift,3500);setTimeout(cousyGift,4000);setTimeout(cousyGift2,4800);setTimeout(deniGift,5200);setTimeout(splashGift,6000);setTimeout(surPicksInit,3000);setTimeout(irlGift,5600);setTimeout(ctGift,6400);setTimeout(smGift,7000);setTimeout(gameDayNote,8000);setTimeout(snowTick,3000);
   if(PROFILE&&PROFILE.id!==p.id)save('now');
   PROFILE=null;await freshCloud(p.id);
   PROFILE={id:p.id,name:p.name,color:p.color};
@@ -10662,7 +10673,7 @@ tcbind|b|t|0|📚|The binder shelf|A binder for each set
 tcxmas|b|t|0|🎄|Christmas room|A tree, lights and garland
 tchide|b|t|1|🔍|Hidden tickets|5 to find every day
 tcmorn|b|t|1|🌅|Free morning Blaster|A free box every day at 6
-pics|b|g|1|🖼️|Profile pictures|A photo, a card or an emoji next to your name
+pics|b|g|1|🖼️|Profile pictures|A card or an emoji next to your name
 tcnow|b|t|1|🗞️|NBA Today cards|Real NBA news on a card, for a few days only
 tcsend|b|t|1|💌|Send cards|Give away your base doubles
 tcloose|s|t|1|🎴|2 Mega Packs for 1 ticket|Loose packs in the Card Shop
@@ -12294,7 +12305,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-31.0802';
+const APP_VERSION = '2026-12-31.0818';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -12322,7 +12333,7 @@ let resizeT;window.addEventListener('resize',()=>{clearTimeout(resizeT);resizeT=
 function applyState(saved){
   // always work on our own copy: saves read back from the cloud can be read-only, which broke grade reveals
   try{saved=saved?JSON.parse(JSON.stringify(saved)):null}catch(e){}
-  S=Object.assign(freshState(),saved||{});hand=[];phase='empty';acc=0;
+  S=Object.assign(freshState(),saved||{});if(badPic(S.pic))S.pic='';hand=[];phase='empty';acc=0;
   syncArt();
   ensureChals();
   setTimeout(()=>{ensureBoxes();reconcileBoxes('attic');reconcileBoxes('barn');if(tab==='shed'&&PROFILE)render()},0);
@@ -12374,6 +12385,7 @@ async function connectDb(){
   }catch(e){const n=$('#syncNote');if(n)n.textContent='Games save in this browser.'}
 }
 function start(data){
+  picScrubLocal();
   renderTabs();
   if(data&&data.S&&data.PROFILE){PROFILE=data.PROFILE;applyState(data.S);headAv();$('#pName').textContent=PROFILE.name;renderTabs();render();updateHeader()}
   else{$('#view').innerHTML='';showPicker()}

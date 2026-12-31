@@ -23,15 +23,10 @@ const src=(p,s)=>p.evaluate(s=>{const a=document.querySelector(s);return a?(a.qu
 const show=p=>p.addStyleTag({content:'#modal{display:grid!important}'}),open=p=>p.evaluate(()=>{document.querySelector('#picBtn').click()});for(const [,p] of both){await show(p);await p.evaluate(()=>{modalQ=[];closeModal(true);S.introSeen=true;['Stephen Curry','Michael Jordan'].forEach(n=>{const q=P.find(x=>x.name===n&&!x.hide);addCard({pid:q.id,year:2016>q.y2?1996:2016,par:0},'hand')});modalQ=[];closeModal(true)})}
 T('starts with initials',await src(C,'#pAv')=='CO');
 await open(C);await nap(200);await shot(C,'pick');await C.click('[data-em="🦖"]');await nap(300);T('emoji in the header',await src(C,'#pAv')=='🦖');T('emoji on the picture screen',await src(C,'.mbox .av')=='🦖');
-// a real photo: 3000x2000, left half red, right half blue
-const png=Buffer.from((await C.evaluate(()=>{const c=document.createElement('canvas');c.width=3000;c.height=2000;const x=c.getContext('2d');x.fillStyle='#d00';x.fillRect(0,0,1500,2000);x.fillStyle='#00d';x.fillRect(1500,0,1500,2000);return c.toDataURL('image/png')})).split(',')[1],'base64');
-await W.evaluate(()=>picModal());await W.setInputFiles('#ppFile',{name:'me.png',mimeType:'image/png',buffer:png});await W.waitForSelector('#ppCv');await nap(200);const px=(p,s,x,y)=>p.evaluate(([s,x,y])=>{const c=document.querySelector(s);return [...c.getContext('2d').getImageData(x,y,1,1).data].slice(0,3)},[s,x,y]);
-const l=await px(W,'#ppCv',60,260),r=await px(W,'#ppCv',460,260);T('photo is centered',l[0]>150&&r[2]>150,l+' / '+r);
-const bx=await W.locator('#ppCv').boundingBox();await W.mouse.move(bx.x+200,bx.y+130);await W.mouse.down();await W.mouse.move(bx.x+20,bx.y+130,{steps:5});await W.mouse.up();const l2=await px(W,'#ppCv',230,260);T('drag moves it',l2[2]>150&&l2[0]<60,''+l2);
-await W.evaluate(()=>{const z=document.querySelector('#ppZ');z.value=3;z.dispatchEvent(new Event('input'))});await W.click('#ppOk');await nap(500);const ph=await src(W,'#pAv');T('photo saved small',ph.startsWith('data:image/jpeg')&&ph.length<60000,ph.length);await W.evaluate(()=>closeModal());
-await W.evaluate(()=>picModal());await W.setInputFiles('#ppFile',{name:'x.png',mimeType:'image/png',buffer:Buffer.from('nope')});await nap(400);T('a broken file is refused kindly',await W.evaluate(()=>document.querySelector('#toasts').innerText.includes("couldn't be opened"))&&await src(W,'#pAv')==ph);await W.evaluate(()=>closeModal());
+T('no way to add a photo',await C.locator('input[type=file],#ppPhoto').count()==0);
+await W.evaluate(()=>picSet('e:🐻'));const ph='🐻';await W.evaluate(()=>closeModal());
 await C.click('#ppCard');await C.waitForSelector('.ppcards button');await C.fill('#ppQ','curry');await nap(500);await shot(C,'cards');T('search my cards',await C.evaluate(()=>{const n=[...document.querySelectorAll('.ppcards button')].map(b=>b.getAttribute('aria-label'));return n.length>0&&n.every(x=>/curry/i.test(x))}));await C.locator('.ppcards button').first().click();await C.waitForSelector('#ppCv');await nap(200);await shot(C,'crop');await C.click('#ppOk');await nap(500);const cd=await src(C,'#pAv');T('card picture',cd.startsWith('data:image/jpeg'),cd.length);await shot(C,'set');await C.click('.mbox [data-close]');await nap(300);await shot(C,'head');
-await nap(1500);T('online summary carries both',M.get('profiles/will').d.summary.pic==ph&&M.get('profiles/colton').d.summary.pic==cd);
+await nap(1500);T('online summary carries both',M.get('profiles/will').d.summary.pic=='e:'+ph&&M.get('profiles/colton').d.summary.pic=='c:'+cd);
 await C.evaluate(()=>showPicker());await nap(1500);T("Colton sees Dad's photo",await src(C,'[data-pid=will] .av')==ph);T('and his own',await src(C,'[data-pid=colton] .av')==cd);await shot(C,'who');T('change button there',await C.locator('#ppGo').count()==1);
 await C.evaluate(()=>{closeModal(true);tab='trade';renderTabs();render()});await nap(600);T('in the trade mailbox',await src(C,'.mail .av')==ph);
 await C.evaluate(()=>buddyModal());await nap(300);T('in Sort together',await src(C,'[data-bud=will] .av')==ph);await C.evaluate(()=>closeModal(true));
@@ -39,7 +34,17 @@ await C.evaluate(()=>TG.open('trade'));await nap(900);T('in the Gallery trade ta
 // reload: still there, before and after picking
 await go(C,'colton','Colton');T('kept after a reload',await src(C,'#pAv')==cd);
 // bad data from the net never reaches the page
-T('junk is ignored',await C.evaluate(()=>['e:<img src=x>','javascript:1','data:text/html;base64,AAAA','data:image/jpeg;base64,AA" onerror="x',5,null].every(x=>okPic(x)==='')));
+T('junk is ignored',await C.evaluate(()=>['e:<img src=x>','javascript:1','data:image/jpeg;base64,AAAA','c:data:text/html;base64,AAAA','c:data:image/jpeg;base64,AA" onerror="x',5,null].every(x=>okPic(x)==='')));
 await C.evaluate(()=>{TL.sw={...TL.sw,pics:'off'};featApply()});T('switch off brings back initials',await src(C,'#pAv')=='CO'&&await C.evaluate(()=>getComputedStyle(document.querySelector('#picBtn')).display=='none'));await C.evaluate(()=>{delete TL.sw.pics;featApply()});T('and on again',await src(C,'#pAv')==cd);
 await C.evaluate(()=>picSet(''));T('use my initials',await src(C,'#pAv')=='CO');
+// photos saved while they were allowed are wiped everywhere: this device, the online profiles, the backups; nothing else in the save changes
+await nap(500);const old='data:image/jpeg;base64,PHOTOPHOTO';const packed=await C.evaluate(async b=>{const st={...S,pic:b,cash:4321};return{...await packStr(JSON.stringify(st))}},old);
+for(const who of ['will','colton'])for(const n of [0,3])M.set('backups/'+who+'-'+n,{v:1,d:{who,slot:n,updated:5,enc:packed.enc,z:packed.s,summary:{level:1}}});
+for(const who of ['will','colton'])M.get('profiles/'+who).d.summary.pic=old;
+await C.evaluate(b=>{localStorage.removeItem('gs-picfix');const k=LS_SAVE+'colton',s=lsGet(k);s.pic=b;s._t=Date.now()+1e6;s.stats.flips+=5;lsSet(k,s);lsSet(k+':backup',{...s});lsSet(LS_PICS,{will:b,colton:b});PROFILE=null},old);
+await go(C,'colton','Colton');T('photo gone from the header',await src(C,'#pAv')=='CO');T('save itself kept',await C.evaluate(()=>S.stats.flips>=5));await nap(11000);
+T('gone from this device',await C.evaluate(()=>!JSON.stringify({...localStorage}).includes('PHOTOPHOTO')));
+T('gone from the online profiles',['will','colton'].every(x=>!JSON.stringify(M.get('profiles/'+x)).includes('PHOTOPHOTO')));
+const bk=[];for(const who of ['will','colton'])for(const n of [0,3]){const d=M.get('backups/'+who+'-'+n).d;bk.push(await C.evaluate(async d=>{const s=JSON.parse(await unpackStr(d.enc,d.z));return [s.pic,s.cash]},d))}
+T('gone from the backups, which still work',bk.every(x=>!x[0])&&bk.filter(x=>x[1]==4321).length>=3,JSON.stringify(bk));T('runs once',await C.evaluate(()=>lsGet('gs-picfix')==1));
 T('no errors',!err.length,err.join(' | '));console.log(bad?bad+' FAILED':'ALL OK');await br.close();srv.close()})().catch(e=>{console.log('CRASH',e);process.exit(1)});
