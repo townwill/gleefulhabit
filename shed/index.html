@@ -19,7 +19,7 @@
   --type:'Special Elite', 'Courier New', Courier, monospace;
 }
 /* tier list + feature switches (2026-12-27) */
-body.off-wheel #wheelBtn,body.off-puz #puzBtn,body.off-auc #aucBtn,body.off-brkm #brkBtn,body.off-memo #memoBtn,body.off-mem #memBtn,body.off-joke #jokeBtn,body.off-sur #surBtn,body.off-sur #surInfo,body.off-help #helpBtn,body.off-style #styleBtn,body.off-gradep #gradePBtn,body.off-bulkp #bulkPBtn,body.off-buddy #buddyInfo,body.off-grab #trAll,body.off-flip16 #bbFlip16,body.off-sim [data-ca="sim"],body.off-sim [data-s="sim"],body.off-trash [data-ca="trash"],body.off-trash [data-s="trash"],body.off-basech .bviews [data-f="base"],body.off-openall [data-gripall],body.off-cases .fcase,body.off-tcsend #tg [data-sd],body.off-tcframe #tg [data-hm="p"],body.off-tcregr #tg #xr,body.off-tchint #tg .bdr .pk{display:none!important}
+body.off-wheel #wheelBtn,body.off-puz #puzBtn,body.off-auc #aucBtn,body.off-brkm #brkBtn,body.off-memo #memoBtn,body.off-pics #picBtn,body.off-pics #ppGo,body.off-mem #memBtn,body.off-joke #jokeBtn,body.off-sur #surBtn,body.off-sur #surInfo,body.off-help #helpBtn,body.off-style #styleBtn,body.off-gradep #gradePBtn,body.off-bulkp #bulkPBtn,body.off-buddy #buddyInfo,body.off-grab #trAll,body.off-flip16 #bbFlip16,body.off-sim [data-ca="sim"],body.off-sim [data-s="sim"],body.off-trash [data-ca="trash"],body.off-trash [data-s="trash"],body.off-basech .bviews [data-f="base"],body.off-openall [data-gripall],body.off-cases .fcase,body.off-tcsend #tg [data-sd],body.off-tcframe #tg [data-hm="p"],body.off-tcregr #tg #xr,body.off-tchint #tg .bdr .pk{display:none!important}
 .tlb{display:grid;gap:4px;margin-top:12px}.tlr{display:grid;grid-template-columns:62px 1fr;min-height:64px;background:var(--panel);border-radius:8px;overflow:hidden}.tlr>b{display:grid;place-items:center;color:#15181e;font:400 26px var(--display)}.tlr>b.x{font-family:inherit;font-weight:700;font-size:15px}.tlr>div,.tlw{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;padding:6px;align-content:start}.tlw{padding:12px 0}.tlr.hot,.tlp.hot{box-shadow:inset 0 0 0 3px var(--bulb)}
 .tlt{position:relative;min-width:0;min-height:84px;padding:7px 5px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--ink);font-family:inherit;font-weight:600;font-size:13px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;text-align:center;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y;cursor:pointer}.tlt i{font-style:normal;font-size:22px;line-height:1.1}.tlt small{margin-top:auto;font-weight:500;font-size:11.5px;color:var(--muted)}.tlt.off{opacity:.5}.tlt.lift{opacity:.25}.tlt.gh{position:fixed;z-index:70;transform:translate(-50%,-60%) scale(1.06);pointer-events:none;box-shadow:0 12px 26px #000a}.tlt:disabled{cursor:default;opacity:.62}.tlt.can::after{content:"";position:absolute;top:6px;right:6px;width:13px;height:13px;border:2px solid var(--muted);border-radius:50%}.tlt.can.on{border-color:var(--bulb);box-shadow:0 0 0 1px var(--bulb)}.tlt.can.on::after{background:var(--bulb);border-color:var(--bulb)}
 .tls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0}.tlgo{position:sticky;bottom:-22px;background:var(--panel);padding:12px 0;margin-top:14px}
@@ -429,6 +429,8 @@ input[type=search]{min-width:0;flex:1 1 160px}
 .shelfslot.emptyslot{border:2px dashed rgba(255,255,255,.12);border-radius:8px;min-height:150px;justify-content:center;color:var(--dim);font-family:var(--type)}
 .cust{display:flex;flex-direction:column;gap:12px}
 .who{display:flex;gap:12px;align-items:center}
+.av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.av.em{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;line-height:1}.player .av.em{font-size:19px}.pcard .av.em{font-size:33px}.av.mini{width:26px;height:26px;font-size:10px;display:inline-grid;vertical-align:middle}.av.mini.em{font-size:16px}.av.tgav{width:64px;height:64px}.av.tgav.em{font-size:38px}.av.big{width:112px;height:112px;font-size:40px}.av.big.em{font-size:66px}
+.ppgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;width:100%}.ppgrid button{height:52px;font-size:29px;line-height:1;border-radius:12px;background:var(--panel2);border:1px solid var(--line);padding:0}.ppcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;width:100%;max-height:52vh;overflow:auto;-webkit-overflow-scrolling:touch}.ppcards button{padding:0;background:none;border:0}.ppcards canvas{width:100%;display:block;border-radius:6px}#ppCv{width:260px;height:260px;border-radius:50%;touch-action:none;cursor:grab;background:#0004;box-shadow:0 0 0 3px var(--bulb)}
 .av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-size:18px;color:#1a1a1a;flex:none}
 .bubble{background:#fff6e2;color:#2e2518;border-radius:12px;padding:12px 14px;font-size:17px;position:relative}
 .bubble::before{content:"";position:absolute;top:-8px;left:22px;border:8px solid transparent;border-top:0;border-bottom-color:#fff6e2}
@@ -616,7 +618,7 @@ body.bkopen{overflow:hidden}
   <div id="gdBar" style="display:none;margin:6px 0;padding:6px 12px;border-radius:10px;background:linear-gradient(90deg,#1d428a,#ffc72c);color:#fff;font-weight:700;text-align:center;font-size:14px;text-shadow:0 1px 2px #0006"></div>
   <nav class="tabs" id="tabs" role="tablist"></nav>
   <main id="view"></main>
-  <div class="foot"><span id="savedNote">Saving…</span><span id="saveSize"></span><span id="gdInfo"></span><button id="saveBtn">💾 Save now</button><button id="bkBtn">Backups</button><button id="styleBtn">Card art: Arcade</button><button id="memoBtn">🏆 Memorabilia room</button><button id="notesBtn">📜 What's new</button><button id="jokeBtn">😄 Joke</button><button id="surBtn" style="display:none">🎁 Surprises</button><span id="surInfo" class="note"></span><button id="memBtn" style="display:none">🃏 Memory</button><button id="helpBtn" style="display:none">🧰 Help Dad sort</button><button id="switchBtn">Switch player</button><span id="vtag" style="opacity:.6"></span></div>
+  <div class="foot"><span id="savedNote">Saving…</span><span id="saveSize"></span><span id="gdInfo"></span><button id="saveBtn">💾 Save now</button><button id="bkBtn">Backups</button><button id="styleBtn">Card art: Arcade</button><button id="memoBtn">🏆 Memorabilia room</button><button id="picBtn">🖼️ Profile picture</button><button id="notesBtn">📜 What's new</button><button id="jokeBtn">😄 Joke</button><button id="surBtn" style="display:none">🎁 Surprises</button><span id="surInfo" class="note"></span><button id="memBtn" style="display:none">🃏 Memory</button><button id="helpBtn" style="display:none">🧰 Help Dad sort</button><button id="switchBtn">Switch player</button><span id="vtag" style="opacity:.6"></span></div>
 </div>
 <div id="toasts" aria-live="polite"></div>
 <div id="modal" hidden></div>
@@ -5868,7 +5870,7 @@ function pushCloud(force){
   const id=PROFILE.id;if(js===lastCloudJSON[id])return;
   // snapshot now, so switching players can never mix up whose game gets written
   const stamp=S._t||Date.now();
-  cloudQ[id]={js,stamp,force:!!force,found:S.oneFound.length,doc:{sess:SESS,restoreId:S._restoreId||null,name:PROFILE.name,color:PROFILE.color,updated:stamp,summary:{level:S.level,cash:Math.round(S.cash),pile:S.pile,found:S.oneFound.length,loc:S.loc,room:(LOCS[S.loc]&&LOCS[S.loc].long)||''},state:JSON.parse(JSON.stringify(S))}};
+  cloudQ[id]={js,stamp,force:!!force,found:S.oneFound.length,doc:{sess:SESS,restoreId:S._restoreId||null,name:PROFILE.name,color:PROFILE.color,updated:stamp,summary:{level:S.level,cash:Math.round(S.cash),pile:S.pile,found:S.oneFound.length,loc:S.loc,room:(LOCS[S.loc]&&LOCS[S.loc].long)||'',pic:okPic(S.pic)},state:JSON.parse(JSON.stringify(S))}};
   runCloud();
 }
 /* ---------- backups: every 15 minutes of saves, a copy goes into one of 6 online backup slots ---------- */
@@ -5934,6 +5936,37 @@ function allProfiles(){
   for(const id in cloudProfiles){const c=cloudProfiles[id];map[id]={...(map[id]||{}),id,name:c.name||map[id]?.name||id,color:c.color||map[id]?.color||PCOLORS[0]}}
   return Object.values(map);
 }
+/* ---------- profile pictures (Will's idea, Colton said yes, 2026-12-31) ----------
+   S.pic is '' (initials), 'e:<emoji>' or a small round-cropped jpeg data URL (a photo, or one of your cards). It goes online inside the save's `summary`,
+   so the family sees it; the last one seen for each player is kept on the device in raw 'grandpas-shed-pics'. Photos are shrunk to PIC_PX here and the original is never kept. */
+const LS_PICS='grandpas-shed-pics',PIC_PX=192,PIC_MAX=60000,PIC_EMO=[...'🏀⚾🏈🏒⚽🏊🥇🏆👑🔥⚡🌟🚀🎮🎸🦁🐯🐻🦊🐶🐱🐼🦖🦈🐙🦅🐸🤖👽😎⛄🍕'];
+const okPic=x=>typeof x==='string'&&(/^e:[^<>&"']{1,12}$/u.test(x)||x.length<PIC_MAX&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x))?x:'';
+function picOf(p){if(!p||!fOn('pics'))return '';if(PROFILE&&p.id===PROFILE.id)return okPic(S.pic);const c=cloudProfiles[p.id]&&cloudProfiles[p.id].summary,L=lsGet(LS_PICS)||{};
+  if(c&&'pic' in c){const v=okPic(c.pic);if((L[p.id]||'')!==v){L[p.id]=v;lsSet(LS_PICS,L)}return v}return okPic(L[p.id])}
+function avHTML(p,cls='',pic=picOf(p)){const e=pic.startsWith('e:');return `<span class="av ${cls}${e?' em':''}" style="background:${esc(p.color||'#888')}">${e?esc(pic.slice(2)):pic?`<img alt="" src="${pic}">`:esc(p.name.slice(0,2).toUpperCase())}</span>`}
+function headAv(){const a=$('#pAv');if(!a||!PROFILE)return;a.outerHTML=avHTML(PROFILE).replace('<span','<span id="pAv"')}
+function picSet(v){if(!PROFILE)return;S.pic=okPic(v);const L=lsGet(LS_PICS)||{};L[PROFILE.id]=S.pic;lsSet(LS_PICS,L);headAv();save('now');toast(S.pic?'🖼️ New profile picture!':'Your initials are back.','good');picModal()}
+function picModal(){if(!PROFILE||!fOn('pics'))return;
+  const m=modal(`<h2>🖼️ Profile picture</h2>${avHTML(PROFILE,'big')}<p>Everyone in the family sees it next to your name.</p>
+    <div class="row2"><button class="btn go" id="ppPhoto">📷 Use a photo</button><button class="btn go" id="ppCard">🃏 Use one of my cards</button></div><input type="file" id="ppFile" accept="image/*" hidden>
+    <h3 class="sech">Or pick one of these</h3><div class="ppgrid">${PIC_EMO.map(e=>`<button data-em="${e}" aria-label="Use ${e}">${e}</button>`).join('')}</div>
+    <div class="row2">${okPic(S.pic)?'<button class="btn" id="ppNone">Use my initials</button>':''}<button class="btn" data-close>Done</button></div>`);
+  m.querySelectorAll('[data-em]').forEach(b=>b.onclick=()=>picSet('e:'+b.dataset.em));{const n=$('#ppNone',m);if(n)n.onclick=()=>picSet('')}
+  $('#ppCard',m).onclick=()=>picCards();$('#ppPhoto',m).onclick=()=>$('#ppFile',m).click();
+  $('#ppFile',m).onchange=async e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();try{im.src=u;await im.decode();const k=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,im.naturalWidth*k);c.height=Math.max(1,im.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);if(document.contains(e.target))picCrop(c)}catch(x){toast("That picture couldn't be opened. Try another one.")}finally{URL.revokeObjectURL(u)}}}
+// your 24 best cards, or the best 24 that match what you type
+function picCards(){const all=Object.keys(S.stacks).filter(k=>S.stacks[k]>0).map(k=>[k,valueOf(fromKey(k))]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+  const m=modal(`<h2>🃏 Pick a card</h2><input id="ppQ" placeholder="Search a player" aria-label="Search a player" autocomplete="off" style="width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border-radius:10px;background:var(--panel2);color:inherit;border:1px solid var(--line)"><div class="ppcards" id="ppL"></div><div class="row2"><button class="btn" id="ppBk">Back</button></div>`);
+  const draw=()=>{const q=$('#ppQ',m).value.trim().toLowerCase(),L=[];for(const k of all){if(L.length>=24)break;const p=P[fromKey(k).pid];if(p&&(!q||p.name.toLowerCase().includes(q)))L.push(k)}
+    $('#ppL',m).innerHTML=L.map(k=>`<button data-k="${k}" aria-label="${esc(P[fromKey(k).pid].name)}"><canvas></canvas></button>`).join('')||`<p class="note" style="grid-column:1/-1">${all.length?"You don't have a card of that player yet.":'You have no cards in your Binder yet.'}</p>`;
+    m.querySelectorAll('#ppL [data-k]').forEach(b=>{drawCard($('canvas',b),fromKey(b.dataset.k),110);b.onclick=()=>{const c=document.createElement('canvas');c.width=750;c.height=1050;const x=c.getContext('2d');x.setTransform(3,0,0,3,0,0);const d=fromKey(b.dataset.k);delete d.g;renderCard(x,d);picCrop(c,1.35,.36)}})};
+  let t=0;$('#ppQ',m).oninput=()=>{clearTimeout(t);t=setTimeout(draw,200)};$('#ppBk',m).onclick=()=>picModal();draw()}
+function picCrop(src,z=1,fy=.42){const N=520,W=src.width,H=src.height,b0=Math.min(W,H);let cx=W/2,cy=H*fy;
+  const m=modal(`<h2>Line it up</h2><p>Drag to move it. Use the slider to zoom.</p><canvas id="ppCv" width="${N}" height="${N}"></canvas><input type="range" id="ppZ" min="1" max="4" step="0.01" value="${z}" aria-label="Zoom" style="width:260px;height:44px"><div class="row2"><button class="btn go" id="ppOk">Use this picture</button><button class="btn" id="ppBk">Back</button></div>`,{locked:true}),cv=$('#ppCv',m);
+  const paint=(c,n)=>{const s=b0/z;cx=Math.max(s/2,Math.min(W-s/2,cx));cy=Math.max(s/2,Math.min(H-s/2,cy));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,n,n);x.drawImage(src,cx-s/2,cy-s/2,s,s,0,0,n,n)};paint(cv,N);
+  let d=null;cv.onpointerdown=e=>{d=[e.clientX,e.clientY];try{cv.setPointerCapture(e.pointerId)}catch(x){}};cv.onpointermove=e=>{if(!d)return;const k=b0/z/cv.clientWidth;cx-=(e.clientX-d[0])*k;cy-=(e.clientY-d[1])*k;d=[e.clientX,e.clientY];paint(cv,N)};cv.onpointerup=cv.onpointercancel=()=>d=null;
+  $('#ppZ',m).oninput=e=>{z=+e.target.value;paint(cv,N)};$('#ppBk',m).onclick=()=>picModal();
+  $('#ppOk',m).onclick=()=>{const c=document.createElement('canvas');c.width=c.height=PIC_PX;paint(c,PIC_PX);let q=.86,u;do{u=c.toDataURL('image/jpeg',q);q-=.12}while(u.length>=PIC_MAX&&q>.2);picSet(u)}}
 function summaryFor(p){
   const loc=lsGet(LS_SAVE+p.id),cl=cloudProfiles[p.id];
   const st=(cl&&(!loc||(cl.updated||0)>(loc._t||0)))?cl.summary:(loc?{level:loc.level,cash:loc.cash,pile:loc.pile}:null);
@@ -5942,12 +5975,13 @@ function summaryFor(p){
 function showPicker(){
   if(PROFILE){save('now')}
   const list=allProfiles(),delOk=lsGet('grandpas-shed-unlock')===PW_HASH||(PROFILE&&isWill());
-  const m=modal(`<h2>Who's sorting today?</h2><p>Everyone gets their own shed, binder and cash.</p><div class="pgrid">${list.map(p=>`<button class="pcard" data-pid="${esc(p.id)}"><span class="av" style="background:${esc(p.color)}">${esc(p.name.slice(0,2).toUpperCase())}</span><b>${esc(p.name)}</b><span>${esc(summaryFor(p))}</span></button>`).join('')}</div>
+  const m=modal(`<h2>Who's sorting today?</h2><p>Everyone gets their own shed, binder and cash.</p><div class="pgrid">${list.map(p=>`<button class="pcard" data-pid="${esc(p.id)}">${avHTML(p)}<b>${esc(p.name)}</b><span>${esc(summaryFor(p))}</span></button>`).join('')}</div>
     <form class="newp" id="newpForm"><input id="newpName" maxlength="20" placeholder="New player's name" aria-label="New player's name"><button class="btn" type="submit">Add player</button></form>
-    <p class="note" id="syncNote" style="font-size:14px">${dbNS?'Games save to your Google account, so you can keep playing on the iPad or phone.':'Checking for saved games…'}</p>${lsGet('grandpas-shed-unlock')?'<button class="btn sm" id="pwLock" type="button">🔒 Lock Will\'s game on this device</button>':''}${delOk?' <button class="btn sm" id="delP" type="button">🗑️ Delete a player</button>':''}`,{locked:true});
+    <p class="note" id="syncNote" style="font-size:14px">${dbNS?'Games save to your Google account, so you can keep playing on the iPad or phone.':'Checking for saved games…'}</p>${PROFILE&&fOn('pics')?`<button class="btn sm" id="ppGo" type="button">🖼️ Change ${esc(PROFILE.name)}'s picture</button> `:''}${lsGet('grandpas-shed-unlock')?'<button class="btn sm" id="pwLock" type="button">🔒 Lock Will\'s game on this device</button>':''}${delOk?' <button class="btn sm" id="delP" type="button">🗑️ Delete a player</button>':''}`,{locked:true});
+  {const pp=$('#ppGo',m);if(pp)pp.onclick=()=>picModal()}
   {const dp=$('#delP',m);if(dp)dp.onclick=()=>{closeModal(true);delProfileModal()}}
   {const lk=$('#pwLock',m);if(lk)lk.onclick=()=>{localStorage.removeItem('grandpas-shed-unlock');lk.remove();toast("Will's game is locked on this device.")}}
-  if(dbNS)dbNS.collection('profiles').get().then(snap=>{snap.docs.forEach(d=>{if(d.exists)cloudProfiles[d.id]=d.data()});m.querySelectorAll('[data-pid]').forEach(b=>{const p=allProfiles().find(x=>x.id===b.dataset.pid);const sp=b.querySelector('span:last-child');if(p&&sp)sp.textContent=summaryFor(p)})}).catch(()=>{});
+  if(dbNS)dbNS.collection('profiles').get().then(snap=>{snap.docs.forEach(d=>{if(d.exists)cloudProfiles[d.id]=d.data()});m.querySelectorAll('[data-pid]').forEach(b=>{const p=allProfiles().find(x=>x.id===b.dataset.pid);const sp=b.querySelector('span:last-child');if(p&&sp){sp.textContent=summaryFor(p);b.querySelector('.av').outerHTML=avHTML(p)}})}).catch(()=>{});
   m.querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>{const p=allProfiles().find(x=>x.id===b.dataset.pid);if(!p)return;closeModal(true);if(pwLocked(p))askPw(p);else choose(p)});
   $('#newpForm',m).onsubmit=e=>{e.preventDefault();const n=$('#newpName',m).value.trim();if(!n)return;if(/^\s*will\s*$/i.test(n)){toast('That name is taken.');return}
     const list=localProfiles();let id=slug(n);if(allProfiles().some(p=>p.id===id))id+='-'+Math.random().toString(36).slice(2,6);
@@ -5955,7 +5989,7 @@ function showPicker(){
 }
 // Will only: delete a player (needs Will unlocked on this device or Will's game open; typing the name confirms)
 function delProfileModal(){const list=allProfiles().filter(p=>(p.name||'').trim().toLowerCase()!=='will'&&p.id!=='will');
-  const m=modal(`<h2>🗑️ Delete a player</h2><p>This erases their save, backups and online copy for good. It can't be undone.</p>${list.length?`<div class="pgrid">${list.map(p=>`<button class="pcard" data-del="${esc(p.id)}"><span class="av" style="background:${esc(p.color)}">${esc(p.name.slice(0,2).toUpperCase())}</span><b>${esc(p.name)}</b><span>${esc(summaryFor(p))}</span></button>`).join('')}</div>`:'<p class="note">There is nobody else to delete.</p>'}<div class="row2"><button class="btn" id="delBack">Back</button></div>`,{locked:true});
+  const m=modal(`<h2>🗑️ Delete a player</h2><p>This erases their save, backups and online copy for good. It can't be undone.</p>${list.length?`<div class="pgrid">${list.map(p=>`<button class="pcard" data-del="${esc(p.id)}">${avHTML(p)}<b>${esc(p.name)}</b><span>${esc(summaryFor(p))}</span></button>`).join('')}</div>`:'<p class="note">There is nobody else to delete.</p>'}<div class="row2"><button class="btn" id="delBack">Back</button></div>`,{locked:true});
   $('#delBack',m).onclick=()=>{closeModal(true);showPicker()};
   m.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const p=allProfiles().find(x=>x.id===b.dataset.del);if(!p)return;closeModal(true);
     const m2=modal(`<h2>Delete ${esc(p.name)}?</h2><p>${esc(summaryFor(p))}. Everything for <b>${esc(p.name)}</b> will be erased. Type their name to confirm.</p><input id="delIn" aria-label="Type the name" placeholder="${esc(p.name)}" style="width:100%;font:inherit;font-size:16px;padding:10px;border-radius:10px;background:var(--panel2);color:inherit;border:1px solid var(--line)"><p class="note" id="delMsg"></p><div class="row2"><button class="btn" id="delGo">Delete for good</button><button class="btn go" id="delNo">Keep them</button></div>`,{locked:true});
@@ -5989,6 +6023,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:125,d:'Dec 31',t:'Profile pictures',items:["🖼️ Pick your own profile picture! Use a photo, one of your cards, or an emoji. (Dad's idea, and Colton said yes!)","👆 Tap Profile picture at the bottom of the game, or tap your name at the top.","👀 It shows at the top, on Who's sorting today, and next to your name when the family trades."]},
   {id:124,fam:1,d:'Dec 31',t:'NBA Today cards',items:["🗞️ New in Townsend Classics: NBA Today cards! When something big happens in the NBA, it gets its own card.","🏀 Card 1: Warriors acquire Anthony Davis. It's in the Card Shop for 1 ticket, and you can buy up to 5.","⏳ It's only on sale until Saturday night, then it's gone for good. About 1 in 5 is numbered, and there's one Superfractor!"]},
   {id:123,fam:1,d:'Dec 30',t:'See every numbered copy',items:['🔢 Have two of the same numbered card? The binder now shows both numbers, like 3/10 · 7/10. Tap the card, then tap a number to see that copy.']},
   {id:122,d:'Dec 30',t:'Snowman fixes',items:['⛄ Every new Snowman card now gets its pop-up, even if you already have other cards of that player.','📚 The Snowmen set and the soccer set "The Kids Running the World Now" no longer get mixed up, so you can finish and claim both.']},
@@ -6227,7 +6262,7 @@ async function choose(p){
   const pushMine=st===loc&&loc&&cl&&cl.state&&fl(loc)>fl(cl.state);
   lastCloudJSON[p.id]='';cust=null;tab='shed';seen[p.id]=(cl&&cl.updated)||0;
   applyState(st&&st.v===1?st:null);
-  $('#pAv').textContent=p.name.slice(0,2).toUpperCase();$('#pAv').style.background=p.color;$('#pName').textContent=p.name;
+  headAv();$('#pName').textContent=p.name;
   featApply();render();
   // the 20-minute play clock starts fresh each time the game is launched (a break already running still finishes)
   if(!LAUNCHED.has(p.id)){LAUNCHED.add(p.id);S.playMs=0;S.breakAt=null;S.breakWarned=false}
@@ -10627,6 +10662,7 @@ tcbind|b|t|0|📚|The binder shelf|A binder for each set
 tcxmas|b|t|0|🎄|Christmas room|A tree, lights and garland
 tchide|b|t|1|🔍|Hidden tickets|5 to find every day
 tcmorn|b|t|1|🌅|Free morning Blaster|A free box every day at 6
+pics|b|g|1|🖼️|Profile pictures|A photo, a card or an emoji next to your name
 tcnow|b|t|1|🗞️|NBA Today cards|Real NBA news on a card, for a few days only
 tcsend|b|t|1|💌|Send cards|Give away your base doubles
 tcloose|s|t|1|🎴|2 Mega Packs for 1 ticket|Loose packs in the Card Shop
@@ -10721,7 +10757,7 @@ let TL=(()=>{const x=lsGet(LS_TL)||{};return {rank:x.rank||{},sw:x.sw||{},sent:x
 function fOn(id){return !((tlKid()||tlDad())&&TL.sw[id]==='off')}
 const shopOn=pk=>fOn(isWax(pk)?'wax':pk.caseOf?'cases':pk.kind==='jumbo'?'jumbo':pk.kind==='delight'?'delight':pk.id==='amega'?'amega':'');
 function tlKeep(){lsSet(LS_TL,{...TL,pend:tlPend})}
-function featApply(){const b=document.body;FEATS.forEach(f=>{if(f.sw)b.classList.toggle('off-'+f.id,!fOn(f.id))});if(!PROFILE)return;
+function featApply(){const b=document.body;FEATS.forEach(f=>{if(f.sw)b.classList.toggle('off-'+f.id,!fOn(f.id))});if(!PROFILE)return;headAv();
   const gone={sally:'sally',trash:'trash',show:'show'}[tab];if(gone&&!fOn(gone))tab='shed';if(!fOn('basech'))binderF.fs=(binderF.fs||[]).filter(x=>x!=='base');
   snowTick();surApply();updateHeader();renderTabs()}
 async function tlTx(fn){if(!dbNS||!dbNS.tx)throw new Error('offline');return dbNS.tx(TL_DOC,d=>{const x={...(d||{}),rank:{...((d||{}).rank||{})},sw:{...((d||{}).sw||{})},at:Date.now()};fn(x);return {set:x,out:x}})}
@@ -10972,7 +11008,7 @@ function renderMailbox(el){const me=PROFILE.id,others=allProfiles().filter(p=>p.
   (S.inbox||[]).forEach((o,i)=>{const b=botInfo(o.bot);rows.push(offerRowHTML({who:`${b.n} wants to trade`,ico:b.ico,note:o.note,give:o.want,get:o.get,btns:`<button class="btn go sm" data-ba="${i}">Trade</button><button class="btn sm" data-bc="${i}">Counter</button><button class="btn sm" data-bp="${i}">Pass</button>`}))});
   OFF_IN.filter(o=>o.status==='open'&&!o.gift&&!o.kind).forEach(o=>rows.push(offerRowHTML({who:`${o.fromName} wants to trade`,ico:'📨',give:o.want,get:o.give,btns:`<button class="btn go sm" data-pa="${o.id}">Trade</button><button class="btn sm" data-pc="${o.id}">Counter</button><button class="btn sm" data-pp="${o.id}">Pass</button>`})));
   const sent=OFF_OUT.filter(o=>o.status==='open'&&!o.gift&&!o.kind).map(o=>offerRowHTML({who:`Waiting for ${o.toName}`,ico:'⏳',give:o.give,get:o.want,btns:`<button class="btn sm" data-px="${o.id}">Cancel offer</button>`}));
-  const pBtns=!dbNS?'<p class="note">Trading between players needs the online save.</p>':others.length?others.map(p=>`<button class="btn go" data-gift="${esc(p.id)}">🎁 Send ${esc(p.name)} a gift box</button><button class="btn go" data-cash="${esc(p.id)}">💵 Send cash to ${esc(p.name)}</button><button class="btn go" data-prop="${esc(p.id)}">🔄 Trade with ${esc(p.name)}</button>`).join(''):'<p class="note">Add another player to trade with them.</p>';
+  const pBtns=!dbNS?'<p class="note">Trading between players needs the online save.</p>':others.length?others.map(p=>`<div style="display:flex;align-items:center;gap:8px;width:100%;margin-top:4px">${avHTML(p,'mini')}<b>${esc(p.name)}</b></div><button class="btn go" data-gift="${esc(p.id)}">🎁 Send ${esc(p.name)} a gift box</button><button class="btn go" data-cash="${esc(p.id)}">💵 Send cash to ${esc(p.name)}</button><button class="btn go" data-prop="${esc(p.id)}">🔄 Trade with ${esc(p.name)}</button>`).join(''):'<p class="note">Add another player to trade with them.</p>';
   el.innerHTML=`<div class="panel mail"><h3 class="sech" style="margin:0 0 6px">📬 Trade mailbox</h3>
     <div class="mbtns" style="margin-bottom:8px">${pBtns}</div>
     ${rows.length?rows.join(''):'<p class="note">No offers right now. Traders send offers every so often while you play.</p>'}
@@ -12204,7 +12240,7 @@ async function helpSend(m,ask){if(ask===undefined){helpReview(m);return}const j=
 function buddyModal(){const others=allProfiles().filter(p=>p.id!==PROFILE.id);if(!others.length){toast('There is nobody else in the family to sort with yet.');return}
   const sel=new Set(buddyList());
   const draw=()=>{const m=modal(`<h2>👥 Sort together</h2><p>Pick up to ${BUDDY_MAX} family players to help sort your pile. They find cards for you, and every ${BUDDY_PAY_EVERY} cards they sort, they get ${money(BUDDY_PAY_EVERY*BUDDY_PAY_PER)} as a thank-you. Higher levels sort faster.</p>
-    <div style="display:flex;flex-direction:column;gap:8px;width:100%">${others.map(p=>{const on=sel.has(p.id);return `<button class="btn${on?' go':''}" data-bud="${esc(p.id)}" style="display:flex;align-items:center;gap:10px;justify-content:flex-start"><span style="width:22px;height:22px;border-radius:50%;background:${esc(p.color||'#888')};flex:none"></span><span style="flex:1;text-align:left">${esc(isColton()&&/^will$/i.test(p.name)?'Dad':p.name)} <small>Level ${num(buddyLevel(p.id))} · ${Math.round(buddyRateOf(p.id)*60)} cards/min</small></span><b>${on?'✓ Sorting':'Ask'}</b></button>`}).join('')}</div>
+    <div style="display:flex;flex-direction:column;gap:8px;width:100%">${others.map(p=>{const on=sel.has(p.id);return `<button class="btn${on?' go':''}" data-bud="${esc(p.id)}" style="display:flex;align-items:center;gap:10px;justify-content:flex-start">${avHTML(p,'mini')}<span style="flex:1;text-align:left">${esc(isColton()&&/^will$/i.test(p.name)?'Dad':p.name)} <small>Level ${num(buddyLevel(p.id))} · ${Math.round(buddyRateOf(p.id)*60)} cards/min</small></span><b>${on?'✓ Sorting':'Ask'}</b></button>`}).join('')}</div>
     <div class="row2"><button class="btn go" data-close>Done</button></div>`);
     m.querySelectorAll('[data-bud]').forEach(b=>b.onclick=()=>{const id=b.dataset.bud;if(sel.has(id)){sel.delete(id);buddyStop(id);toast(`${buddyName(id)} stopped sorting with you.`)}else{if(sel.size>=BUDDY_MAX){toast(`You can sort with ${BUDDY_MAX} buddies at a time.`);return}sel.add(id);S.buddies=[...sel];toast(`👥 ${buddyName(id)} is sorting with you!`,'good')}save(true);draw();updatePile()})};
   draw()}
@@ -12258,7 +12294,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-31.0008';
+const APP_VERSION = '2026-12-31.0802';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -12273,7 +12309,7 @@ setInterval(checkForUpdate,5*60000);
 // quiet autosave every few seconds so a refresh or device switch loses almost nothing
 document.addEventListener('click',e=>{if(e.target&&e.target.id==='bkBtn'){showBackups();return}if(e.target&&e.target.id==='saveBtn'){save('now');const b=e.target;b.textContent='✓ Saved';setTimeout(()=>{b.textContent='💾 Save now'},1800)}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save('now')});
-$('#playerBtn').onclick=showPicker;$('#switchBtn').onclick=showPicker;$('#notesBtn').onclick=()=>notesModal();$('#memoBtn').onclick=()=>memoRoom();$('#jokeBtn').onclick=()=>jokeModal();$('#surBtn').onclick=()=>surHub();$('#memBtn').onclick=()=>memOpen();$('#helpBtn').onclick=()=>helpModal();
+$('#playerBtn').onclick=showPicker;$('#switchBtn').onclick=showPicker;$('#picBtn').onclick=()=>picModal();$('#notesBtn').onclick=()=>notesModal();$('#memoBtn').onclick=()=>memoRoom();$('#jokeBtn').onclick=()=>jokeModal();$('#surBtn').onclick=()=>surHub();$('#memBtn').onclick=()=>memOpen();$('#helpBtn').onclick=()=>helpModal();
 function syncArt(){CARD_CACHE.clear();cacheBytes=0;ART=S.art==='classic'?'classic':'arcade';const b=$('#styleBtn');if(b)b.textContent='Card art: '+(ART==='arcade'?'Arcade':'Classic')}
 $('#styleBtn').onclick=()=>{if(!PROFILE)return;S.art=ART==='arcade'?'classic':'arcade';syncArt();save(true);if(tab==='shed')renderHand();else render();toast(`Card art switched to ${ART==='arcade'?'Arcade':'Classic'}`)};
 function intro(){
@@ -12339,7 +12375,7 @@ async function connectDb(){
 }
 function start(data){
   renderTabs();
-  if(data&&data.S&&data.PROFILE){PROFILE=data.PROFILE;applyState(data.S);$('#pAv').textContent=PROFILE.name.slice(0,2).toUpperCase();$('#pAv').style.background=PROFILE.color;$('#pName').textContent=PROFILE.name;renderTabs();render();updateHeader()}
+  if(data&&data.S&&data.PROFILE){PROFILE=data.PROFILE;applyState(data.S);headAv();$('#pName').textContent=PROFILE.name;renderTabs();render();updateHeader()}
   else{$('#view').innerHTML='';showPicker()}
   setInterval(loop,100);
   connectDb();
@@ -12942,7 +12978,7 @@ const listOf=(b,it)=>[...it.map(o=>({r:o.i,c:o.c,n:o.n,g:o.g,rd:o.rd,kp:o.kp,l:o
 const strip=a=>`<div class="tgg" style="grid-template-columns:repeat(auto-fill,minmax(76px,96px));margin:8px 0">${a.map(o=>`<div>${cardH({...o,l:o.g?'a':''})}<small>${full(o)}</small></div>`).join('')||'<p>Nothing</p>'}</div>`;
 function trade(){top_('Trade');const ps=allProfiles().filter(p=>p.id!=PROFILE.id&&FAM.includes(p.id)),nm=p=>isColton()&&(p.name||'').trim().toLowerCase()=='will'?'Dad':p.name;
   if(!TG_LIVE||!dbNS||!ps.length){V.innerHTML=`<div class="tgs"><div class="tgi"><div class="pan" style="text-align:center"><h3>Trading</h3><p style="margin-top:7px">${!TG_LIVE?'Trading turns on when Colton has the Gallery too. You will be able to offer any of your cards for any of his.':'Trading needs the online save, on both of your devices.'}</p></div></div></div>`;return}
-  if(draft)return pickT();if(sd)return sendT();V.innerHTML=`<div class="tgs"><div class="tgi">${inbox.map(o=>`<div class="pan"><h3>${esc(o.fromName)} wants to trade</h3><p style="margin-top:8px">You get</p>${strip(o.give)}<p>You give</p>${strip(o.want)}${o.want.some(w=>keep(G().items.find(x=>x.i==w.r)))?'<p style="margin-top:6px">You made one of these a keeper. Switch it to open first if you want to trade it.</p>':''}<div class="xb" style="justify-content:flex-start"><button class="gd" data-y="${o.id}" ${o.want.every(w=>hasR(w.r))?'':'disabled'}>Accept</button><button class="bk" data-n="${o.id}">No thanks</button></div></div>`).join('')}${ps.map(p=>`<div class="pan" style="text-align:center"><button class="gd" data-p="${esc(p.id)}">Offer ${esc(nm(p))} a trade</button><div style="height:12px"></div><button class="bk" data-sd="${esc(p.id)}">Send ${esc(nm(p))} cards</button></div>`).join('')}${outbox.map(o=>o.send?`<div class="pan"><h3>On the way to ${esc(callOf(o.to,o.toName))}</h3>${strip(o.give)}<p>${esc(callOf(o.to,o.toName))} gets them the next time the game is open.</p></div>`:`<div class="pan"><h3>Waiting on ${esc(o.toName)}</h3><p style="margin-top:8px">You offered</p>${strip(o.give)}<p>For</p>${strip(o.want)}<button class="bk" data-c="${o.id}">Take it back</button></div>`).join('')}</div></div>`;
+  if(draft)return pickT();if(sd)return sendT();V.innerHTML=`<div class="tgs"><div class="tgi">${inbox.map(o=>`<div class="pan"><h3>${esc(o.fromName)} wants to trade</h3><p style="margin-top:8px">You get</p>${strip(o.give)}<p>You give</p>${strip(o.want)}${o.want.some(w=>keep(G().items.find(x=>x.i==w.r)))?'<p style="margin-top:6px">You made one of these a keeper. Switch it to open first if you want to trade it.</p>':''}<div class="xb" style="justify-content:flex-start"><button class="gd" data-y="${o.id}" ${o.want.every(w=>hasR(w.r))?'':'disabled'}>Accept</button><button class="bk" data-n="${o.id}">No thanks</button></div></div>`).join('')}${ps.map(p=>`<div class="pan" style="text-align:center">${picOf(p)?`<div style="display:grid;place-items:center;margin-bottom:12px">${avHTML(p,'tgav')}</div>`:''}<button class="gd" data-p="${esc(p.id)}">Offer ${esc(nm(p))} a trade</button><div style="height:12px"></div><button class="bk" data-sd="${esc(p.id)}">Send ${esc(nm(p))} cards</button></div>`).join('')}${outbox.map(o=>o.send?`<div class="pan"><h3>On the way to ${esc(callOf(o.to,o.toName))}</h3>${strip(o.give)}<p>${esc(callOf(o.to,o.toName))} gets them the next time the game is open.</p></div>`:`<div class="pan"><h3>Waiting on ${esc(o.toName)}</h3><p style="margin-top:8px">You offered</p>${strip(o.give)}<p>For</p>${strip(o.want)}<button class="bk" data-c="${o.id}">Take it back</button></div>`).join('')}</div></div>`;
   const st=(id,s)=>dbNS.tx(COL+'/'+id,d=>d&&d.status=='open'?{set:{...d,status:s,done:Date.now()},out:{...d,status:s}}:{out:null});const oops=()=>say('<h3>That didn\'t go through</h3><p>The offer changed, or the game couldn\'t reach the internet. Nothing was traded.</p>',[['OK',1]]);
   V.querySelectorAll('[data-y]').forEach(b=>b.onclick=async()=>{b.disabled=true;const o=inbox.find(x=>x.id==b.dataset.y);if(!o||!o.want.every(w=>hasR(w.r)))return trade();try{const r=await st(o.id,'yes');if(!r)return oops();applyIn(r);chime([523,659,784]);pubSoon();await sets();trade()}catch{oops()}});
   V.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{b.disabled=true;st(b.dataset.n,'no').catch(oops)});V.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{b.disabled=true;st(b.dataset.c,'gone').catch(oops)});
