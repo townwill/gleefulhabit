@@ -452,7 +452,7 @@ const V2_KEY = 'gh2';
 const V1_KEY = 'habitflow';
 const LAUNCH = '2026-11-30';       // 3.0 day one (a Monday): the training plan and the packs start here
 const LEGACY_END = '2026-11-29';   // the old spending money stops here; it stays in History, read-only
-const APP_VERSION = '2026-12-04.1340';
+const APP_VERSION = '2027-01-01.1200';
 const HABITS = ['workout','protein','wind','sleep'];                 // the four on the main page. Less sugar is switched off (its data is kept) until January 2027.
 const LEGACY_HABITS = ['workout','protein','wind','sugar'];          // what 2.0 counted, for days before LAUNCH
 const SUGAR_CUTOFF_HOUR = 22;   // (2.0) Less sugar settled at 10pm
@@ -973,10 +973,11 @@ function startSession(dk) {
 }
 const lenFor = mins => mins < 20 ? '<20m' : mins < 40 ? '20–40' : mins < 60 ? '40–60' : '60+';
 /* Fix the minutes of a finished bike ride (same day rules as any log: today, or yesterday before noon). */
-function editBikeMins(dk, d) {
+function editBikeMins(dk, v) {
   const w = S.days[dk] && S.days[dk].workout;
   if (!w || w.kind !== 'workout' || w.plan !== 'bike' || !canLog(dk)) return false;
-  w.mins = Math.max(5, Math.min(180, (w.mins || 30) + d)); w.len = lenFor(w.mins);
+  const m = parseMins(v); if (m == null) { toast('Enter the minutes, like 35'); return false; }
+  w.mins = m; w.len = lenFor(w.mins);
   for (let i = S.training.log.length - 1; i >= 0; i--) if (S.training.log[i].dk === dk && S.training.log[i].kind === 'bike') { S.training.log[i].mins = w.mins; break; }
   save(); render(); return true;
 }
@@ -2058,10 +2059,18 @@ function setToggle(id, i) {
   if (c.sets[id][i]) startRest();
   render();
 }
-function bikeAdj(d) { const c = S.training.cur; if (!c) return; c.mins = Math.max(5, Math.min(180, c.mins + d)); save(); render(); }
+/* Minutes from what was typed: "35", "35 min", or "1:05". Null when it isn't a sensible length (5 to 240). */
+function parseMins(v) {
+  const t = String(v == null ? '' : v).trim().toLowerCase(); if (!t) return null;
+  const hm = t.match(/^(\d+)\s*(?::|h)\s*(\d*)/);
+  const n = hm ? (+hm[1]) * 60 + (+hm[2] || 0) : (/^\d+(\.\d+)?/.test(t) ? Math.round(parseFloat(t)) : NaN);
+  return isFinite(n) && n >= 5 && n <= 240 ? n : null;
+}
+function bikeSet(v) { const c = S.training.cur; if (!c) return false; const m = parseMins(v); if (m == null) { toast('Enter the minutes, like 35'); return false; } c.mins = m; save(); return true; }
 function onStartSession() { if (startSession(todayKey())) toast('Session started'); }
 function onFinishSession() {
   const c = S.training.cur; if (!c) return;
+  if (c.kind === 'bike') { const el = $('bikeMin'); if (el && !bikeSet(el.value)) return; }
   const names = {}; LIFTS.forEach(l => { names[l.id] = l.name; });
   const r = finishSession();
   if (!r.ok) return;
@@ -2084,10 +2093,10 @@ function sessionHTML(c) {
     const tgt = p.wild ? null : bikeTarget(p.week);
     return `<div class="panel"><h2 class="ph">${p.wild ? 'Wild card ride' : 'Bike · Zone 2'}</h2>
       <p class="pt">${p.wild ? 'No fixed time today: ride what feels right.' : `Target ${tgt} minutes.`}</p>
-      <div class="st-v num st-big">${c.mins}<small> min</small></div>
-      <div class="st4">${[-5, -1, 1, 5].map(d => `<button aria-label="${Math.abs(d)} minute${Math.abs(d) > 1 ? 's' : ''} ${d < 0 ? 'less' : 'more'}" onclick="bikeAdj(${d})">${d < 0 ? '−' : '+'}${Math.abs(d)}</button>`).join('')}</div>
+      <label class="flab" for="bikeMin">Minutes ridden</label>
+      <input class="field num" id="bikeMin" type="text" inputmode="numeric" autocomplete="off" value="${c.mins}" onchange="bikeSet(this.value)">
       <p class="pn">${ZONE_NOTE}</p></div>
-      <button class="btn primary big" onclick="onFinishSession()">Finish ride · ${c.mins} min</button>
+      <button class="btn primary big" onclick="onFinishSession()">Finish ride</button>
       <button class="linkbtn" onclick="cancelSession()">Cancel session</button>`;
   }
   const done = sessionSetsDone(c), total = LIFTS.length * LIFT_SETS;
@@ -2104,7 +2113,7 @@ function workoutTabHTML() {
   let body;
   if (st.st === 'paused') body = `<div class="panel"><h2 class="ph">Workout is paused</h2><p class="pt">Day ${pauseDayN(st.pause, dk)}. Your plan is waiting when you are.</p><button class="btn primary" onclick="onPauseTap('workout')">Resume</button></div>`;
   else if (hasWorkout(dk)) { const w = S.days[dk].workout; body = `<div class="panel"><h2 class="ph">Done for today</h2><p class="pt">${esc(w.plan === 'bike' ? 'Bike' : w.plan === 'strength' ? 'Weights' : (w.what || 'Workout'))}${w.mins ? ' · ' + w.mins + ' min' : ''}. A pack is waiting in Rewards.</p>
-    ${w.plan === 'bike' && canLog(dk) ? `<div class="slabel" style="margin-top:6px">Fix the time</div><div class="st-v num st-big">${w.mins || 30}<small> min</small></div><div class="st4">${[-5, -1, 1, 5].map(d => `<button aria-label="${Math.abs(d)} minute${Math.abs(d) > 1 ? 's' : ''} ${d < 0 ? 'less' : 'more'}" onclick="editBikeMins('${dk}',${d})">${d < 0 ? '−' : '+'}${Math.abs(d)}</button>`).join('')}</div>` : ''}</div>`; }
+    ${w.plan === 'bike' && canLog(dk) ? `<label class="flab" for="bikeFix" style="margin-top:6px">Fix the time (minutes)</label><input class="field num" id="bikeFix" type="text" inputmode="numeric" autocomplete="off" value="${w.mins || 30}" onkeydown="if(event.key==='Enter')editBikeMins('${dk}',this.value)"><button class="btn primary" style="margin:8px 0 0" onclick="editBikeMins('${dk}',$('bikeFix').value)">Update time</button>` : ''}</div>`; }
   else if (p.kind === 'rest') body = `<div class="panel"><h2 class="ph">Rest day</h2><p class="pt">${DOW_NAMES[parseDk(dk).getDay()] === 'Thu' ? 'Thursday' : 'Saturday'} is for recovering. Nothing to log.</p></div>`;
   else if (p.kind === 'strength') body = `<div class="panel"><h2 class="ph">Weights · week ${p.week}</h2><p class="pt">Warm-up, then six lifts at three sets each.</p>
     ${LIFTS.map(l => `<div class="lf-pre"><b>${l.name}</b><span>${liftTarget(l.id)}</span></div>`).join('')}
@@ -2115,8 +2124,7 @@ function workoutTabHTML() {
 }
 
 /* ── Sleep tab ── */
-let SLP = { h:null, wk:null };
-const SLEEP_HOURS = [4, 5, 6, 7, 8, 9, 10], SLEEP_MINS = [0, 10, 20, 30, 40, 50];
+let SLP = { wk:null };
 let sleepDay = null;
 function sleepTarget() { const t = todayKey(); return sleepDay && canLogSleep(sleepDay) ? sleepDay : t; }
 const DOW3 = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -2125,13 +2133,16 @@ function nightsHTML(sel) {
   return `<div class="nights" role="group" aria-label="Which night">${[7, 6, 5, 4, 3, 2, 1].map(i => { const night = addDays(t, -i), wake = addDays(night, 1), on = wake === sel, got = typeof S.sleep[wake] === 'number', nm = DOW3[parseDk(night).getDay()];
     return `<button class="${on ? 'on' : ''}" aria-pressed="${on}" aria-label="${i === 1 ? 'Last night, ' : 'Night of '}${nm} ${fmtShort(night)}${got ? ', logged' : ''}" onclick="sleepDaySet('${wake}')"><span>${nm}</span><b>${+night.slice(8)}</b><i class="${got ? 'got' : ''}"></i></button>`; }).join('')}</div>`;
 }
-function sleepPickH(h) { SLP.h = SLP.h === h ? null : h; render(); }
-function sleepPickM(m) {
-  if (SLP.h == null) { toast('Pick the hours first'); return; }
-  const dk = sleepTarget(), mins = SLP.h * 60 + m;
-  if (setSleep(dk, mins)) { SLP.h = null; toast(`Saved ${fmtHM(mins)}`); }
+function sleepSave() {
+  const hEl = $('slH'), mEl = $('slM'), hs = String(hEl ? hEl.value : '').replace(',', '.').trim(), ms = String(mEl ? mEl.value : '').trim();
+  if (!hs && !ms) { toast('Enter the hours you slept'); return false; }
+  const h = hs ? parseFloat(hs) : 0, m = ms ? parseInt(ms, 10) : 0;
+  if (!isFinite(h) || h < 0 || h > 16 || !isFinite(m) || m < 0 || m > 59) { toast('Hours 0–16, minutes 0–59'); return false; }
+  const mins = Math.round(h * 60) + m;
+  if (setSleep(sleepTarget(), mins)) { toast(`Saved ${fmtHM(mins)}`); return true; }
+  return false;
 }
-function sleepDaySet(dk) { sleepDay = dk; SLP.h = null; render(); }
+function sleepDaySet(dk) { sleepDay = dk; render(); }
 function sleepNav(n) { SLP.wk = addDays(SLP.wk || weekStart(addDays(todayKey(), -1)), 7 * n); render(); }
 function sleepChartHTML(w) {
   const W = 340, H = 168, pl = 30, pr = 8, pt = 10, pb = 26, max = 600, bw = 28, gap = (W - pl - pr - bw * 7) / 6;
@@ -2153,9 +2164,10 @@ function sleepTabHTML() {
   const status = w.avg == null ? 'No nights logged this week' : w.avg > SLEEP_GOAL_MIN ? 'Over 6 hours — on track' : `${fmtHM(SLEEP_GOAL_MIN - w.avg)} short of the 6-hour goal`;
   const picker = st.st === 'paused' ? `<p class="pt">Sleep is paused.</p><button class="btn primary" onclick="onPauseTap('sleep')">Resume</button>` : `
     ${nightsHTML(dk)}
-    <div class="slabel">Hours</div><div class="sgrid h">${SLEEP_HOURS.map(h => `<button class="sq${SLP.h === h ? ' on' : ''}" onclick="sleepPickH(${h})">${h}</button>`).join('')}</div>
-    <div class="slabel">Minutes</div><div class="sgrid m">${SLEEP_MINS.map(m => `<button class="sq${SLP.h == null ? ' dim' : ''}${cur != null && SLP.h == null && cur % 60 === m ? ' cur' : ''}" onclick="sleepPickM(${m})">${pad(m)}</button>`).join('')}</div>
-    ${cur != null ? `<p class="pn">${dk === t ? 'Last night' : 'That night'}: <b>${fmtHM(cur)}</b>. Pick hours and minutes again to change it. <button class="inl" onclick="clearSleep('${dk}')">Clear</button></p>` : '<p class="pn">Two taps: the hours, then the minutes. The day is the night you went to bed.</p>'}`;
+    <div class="row2" style="margin-top:10px"><div><label class="flab" for="slH">Hours</label><input class="field num" id="slH" type="text" inputmode="decimal" autocomplete="off" placeholder="7" value="${cur != null ? Math.floor(cur / 60) : ''}"></div>
+      <div><label class="flab" for="slM">Minutes</label><input class="field num" id="slM" type="text" inputmode="numeric" autocomplete="off" placeholder="30" value="${cur != null ? cur % 60 : ''}" onkeydown="if(event.key==='Enter')sleepSave()"></div></div>
+    <button class="btn primary" style="margin:8px 0 0" onclick="sleepSave()">${cur != null ? 'Update' : 'Log'} sleep</button>
+    ${cur != null ? `<p class="pn">${dk === t ? 'Last night' : 'That night'}: <b>${fmtHM(cur)}</b>. Change the numbers above to fix it. <button class="inl" onclick="clearSleep('${dk}')">Clear</button></p>` : '<p class="pn">Type the hours and minutes. The day is the night you went to bed.</p>'}`;
   return `<div class="panel"><h2 class="ph">${dk === t ? 'Last night' : 'Night of ' + DOW3[parseDk(addDays(dk, -1)).getDay()] + ' ' + fmtShort(addDays(dk, -1))}</h2>${picker}</div>
     <div class="panel avgp"><div class="slabel" style="margin-top:0">Week average</div><div class="avg num">${w.avg == null ? '—' : fmtHM(w.avg)}</div><div class="pn" style="margin:2px 0 0">${status}${w.n ? ` · ${w.n} night${w.n === 1 ? '' : 's'}` : ''}</div><div class="pn" style="margin:2px 0 0">December goal: average over 6 hours a night.</div></div>
     <div class="panel"><div class="wknav"><button aria-label="Previous week" onclick="sleepNav(-1)">‹</button><b>${thisWk ? 'This week' : fmtShort(wk) + ' – ' + fmtShort(addDays(wk, 6))}</b><button aria-label="Next week" ${thisWk ? 'disabled' : ''} onclick="sleepNav(1)">›</button></div>${sleepChartHTML(w)}</div>`;
@@ -3227,20 +3239,18 @@ function weightHTML() {
   return `<div class="balance" style="padding-bottom:4px"><div class="big num" style="font-size:44px">${last ? last.val : '—'}<span style="font-size:18px;color:var(--muted);font-weight:600"> ${last ? u : ''}</span></div>
       <div class="sub">${last ? `last weigh-in ${fmtShort(last.dk)}${delta ? ' · ' + delta : ''}` : 'No weigh-ins yet'}</div></div>
     ${daySeg(dk, 'wDaySet')}
-    <div class="wstep"><div class="wrow"><button aria-label="1 less" onclick="wAdj(-1)">−1</button><button aria-label="0.1 less" onclick="wAdj(-0.1)">−.1</button><div class="wv num" id="wVal">${wPendVal(dk)}<small> ${u}</small></div><button aria-label="0.1 more" onclick="wAdj(0.1)">+.1</button><button aria-label="1 more" onclick="wAdj(1)">+1</button></div>
-      <button class="btn primary" style="margin:8px 0 0" onclick="wSave()">${cur != null ? 'Update ' : 'Save '}${dk === t ? 'today’s' : 'yesterday’s'} weight</button></div>
+    <div class="card wentry"><label class="flab" for="wIn">${dk === t ? 'Today’s' : 'Yesterday’s'} weight (${u})</label>
+      <input class="field num" id="wIn" type="text" inputmode="decimal" autocomplete="off" placeholder="${last ? last.val : 'e.g. 198.4'}" value="${cur != null ? cur : ''}" onkeydown="if(event.key==='Enter')wSave()">
+      <button class="btn primary" style="margin:8px 0 0" onclick="wSave()">${cur != null ? 'Update' : 'Save'} weight</button></div>
     <div class="card" style="margin-top:6px"><h3>Last 12 weeks</h3>${weightChartHTML()}</div>
     <div class="card"><h3>Monthly averages</h3>${months.length ? months.map((m, i) => { const prev = months[i + 1], d = prev ? round1(m.avg - prev.avg) : null;
       return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-top:${i ? '1px solid var(--line)' : '0'}"><span>${monthName(m.ym)}</span><span class="num"><b>${m.avg}</b> ${u}${d != null ? ` <span class="muted small">${d > 0 ? '+' : ''}${d}</span>` : ''} <span class="muted small">· ${m.n} weigh-in${m.n === 1 ? '' : 's'}</span></span></div>`; }).join('') : '<p class="muted small">Nothing yet.</p>'}</div>
     <p class="small muted" style="text-align:center;margin:0 0 14px">Weight never earns or costs anything. It's just a number.</p>`;
 }
-let wPend = null;
-function wPendVal(dk) { if (wPend == null) { const c = S.weight.logs[dk], l = latestWeight(); wPend = c != null ? c : l ? l.val : 180; } return round1(wPend); }
-function wAdj(d) { wPend = round1(wPendVal(wDay && canLog(wDay) ? wDay : todayKey()) + d); const el = $('wVal'); if (el) el.innerHTML = `${wPend}<small> ${S.weight.unit || 'lbs'}</small>`; else refresh(); }
-function wDaySet(dk) { wDay = dk; wPend = null; refresh(); }
+function wDaySet(dk) { wDay = dk; refresh(); }
 function wSave() {
-  const dk = wDay && canLog(wDay) ? wDay : todayKey();
-  if (logWeight(dk, wPendVal(dk))) toast('Weight saved');
+  const dk = wDay && canLog(wDay) ? wDay : todayKey(), el = $('wIn');
+  if (logWeight(dk, String(el ? el.value : '').replace(',', '.').trim())) toast('Weight saved');
 }
 
 /* ── History ── */

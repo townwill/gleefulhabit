@@ -17,31 +17,36 @@ ok('progressLift never changes the original', (() => { const l = { reps: 10, lb:
 fresh('2026-12-01T18:00:00'); // Tue, plan week 1
 ok('Tue starts a bike session with the week-1 target', startSession('2026-12-01') === true && S.training.cur.kind === 'bike' && S.training.cur.mins === 25);
 ok('a second start is refused while one is in progress', startSession('2026-12-01') === false);
-bikeAdj(5); bikeAdj(-100);
-ok('bike minutes adjust in steps and never go below 5', S.training.cur.mins === 5);
-bikeAdj(30);
-let r = finishSession();
+$('bikeMin').value = '35'; onFinishSession();
+let r = { ok: S.training.cur === null };
+ok('the ride has a minutes field that starts at the target', /id="bikeMin"[^>]*value="25"/.test((startSession('2026-12-01'), sessionHTML(S.training.cur))) && !/bikeAdj/.test(sessionHTML(S.training.cur)));
+cancelSession(); startSession('2026-12-01');
+ok('typing minutes and tapping Finish logs exactly those minutes', ($('bikeMin').value = '35', onFinishSession(), S.days['2026-12-01'].workout.mins === 35));
+fresh('2026-12-01T18:00:00'); startSession('2026-12-01'); bikeSet('35'); r = finishSession();
 ok('finishing a bike session ticks the Workout habit, with the minutes', r.ok && habitState('workout', '2026-12-01').st === 'done' && S.days['2026-12-01'].workout.plan === 'bike' && S.days['2026-12-01'].workout.mins === 35 && S.days['2026-12-01'].workout.len === '20–40');
 ok('...clears the session, logs it, and a bike day never touches the lifts', S.training.cur === null && S.training.log.length === 1 && S.training.log[0].mins === 35 && S.training.lifts.goblet.reps === 10);
 ok('finishing with nothing in progress is a no-op', finishSession().ok === false);
 
+// ---- typing the minutes ----
+ok('parseMins reads "35", "35 min", "1:05", "1h30" and "40.4"', parseMins('35') === 35 && parseMins(' 35 min ') === 35 && parseMins('1:05') === 65 && parseMins('1h30') === 90 && parseMins('40.4') === 40);
+ok('...and refuses blanks, words, and silly lengths', parseMins('') === null && parseMins('abc') === null && parseMins('3') === null && parseMins('999') === null && parseMins(null) === null);
+fresh('2026-12-01T18:00:00'); startSession('2026-12-01');
+ok('a bad entry while riding is refused and keeps the old minutes', bikeSet('abc') === false && S.training.cur.mins === 25);
+$('bikeMin').value = 'abc'; onFinishSession();
+ok('...and Finish does not finish on a bad entry', S.training.cur !== null && !S.days['2026-12-01']);
+$('bikeMin').value = '1:10'; onFinishSession();
+ok('"1:10" finishes as 70 minutes in the 60+ band', S.days['2026-12-01'].workout.mins === 70 && S.days['2026-12-01'].workout.len === '60+');
+
 // ---- fixing the minutes of a finished ride ----
 fresh('2026-12-01T18:00:00'); startSession('2026-12-01'); finishSession();
-ok('a finished 25-minute ride can be edited by 1 or 5', editBikeMins('2026-12-01', 1) && S.days['2026-12-01'].workout.mins === 26 && editBikeMins('2026-12-01', 5) && S.days['2026-12-01'].workout.mins === 31);
-ok('...the length band and the training log follow', S.days['2026-12-01'].workout.len === '20–40' && S.training.log[0].mins === 31 && (editBikeMins('2026-12-01', 10), S.days['2026-12-01'].workout.len === '40–60'));
-for (let i = 0; i < 40; i++) editBikeMins('2026-12-01', -5);
-ok('...never below 5 minutes', S.days['2026-12-01'].workout.mins === 5 && S.days['2026-12-01'].workout.len === '<20m');
-for (let i = 0; i < 80; i++) editBikeMins('2026-12-01', 5);
-ok('...never above 180', S.days['2026-12-01'].workout.mins === 180);
-ok('the Done card offers the four time buttons', /Fix the time/.test(workoutTabHTML()) && (workoutTabHTML().match(/editBikeMins\('2026-12-01',/g) || []).length === 4);
-fresh('2026-12-01T18:00:00'); startSession('2026-12-01');
-ok('while riding, the stepper has −5 −1 +1 +5', (sessionHTML(S.training.cur).match(/bikeAdj\(/g) || []).length === 4);
-bikeAdj(1); bikeAdj(-1); bikeAdj(1);
-ok('±1 minute works', S.training.cur.mins === 26);
+ok('a finished ride\'s time can be retyped', editBikeMins('2026-12-01', '31') && S.days['2026-12-01'].workout.mins === 31 && S.days['2026-12-01'].workout.len === '20–40' && S.training.log[0].mins === 31);
+ok('...the length band follows', (editBikeMins('2026-12-01', '45'), S.days['2026-12-01'].workout.len === '40–60') && (editBikeMins('2026-12-01', '12'), S.days['2026-12-01'].workout.len === '<20m'));
+ok('...a bad entry changes nothing', editBikeMins('2026-12-01', 'x') === false && editBikeMins('2026-12-01', '500') === false && S.days['2026-12-01'].workout.mins === 12);
+ok('the Done card has a text field and an Update button, no stepper', /id="bikeFix"[^>]*value="12"/.test(workoutTabHTML()) && /Update time/.test(workoutTabHTML()) && !/st4/.test(workoutTabHTML()));
 fresh('2026-12-05T10:00:00'); S.days['2026-12-01'] = { workout: { kind: 'workout', what: 'Bike', len: '20–40', hard: 'Solid', at: 1, plan: 'bike', mins: 25 }, windDown: null, foods: [] };
-ok('a locked day (3 days ago) cannot be edited', editBikeMins('2026-12-01', 5) === false && S.days['2026-12-01'].workout.mins === 25);
+ok('a locked day (3 days ago) cannot be edited', editBikeMins('2026-12-01', '40') === false && S.days['2026-12-01'].workout.mins === 25);
 fresh('2026-12-01T18:00:00'); S.days['2026-12-01'] = { workout: { kind: 'workout', what: 'Kettlebell', len: '20–40', hard: 'Solid', at: 1, plan: 'strength', mins: 40, sets: 18 }, windDown: null, foods: [] };
-ok('a weights session has no time edit', editBikeMins('2026-12-01', 5) === false && !/Fix the time/.test(workoutTabHTML()));
+ok('a weights session has no time edit', editBikeMins('2026-12-01', '45') === false && !/Fix the time/.test(workoutTabHTML()));
 
 // ---- Sunday wild card defaults to 30 ----
 fresh('2026-12-06T10:00:00');

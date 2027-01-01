@@ -50,16 +50,18 @@ ok('monthly averages, newest first, with counts', ma.length === 3 && ma[0].ym ==
 ok('latest weight + first weight', latestWeight().val === 208 && latestWeight().first === 218);
 let threw = null; try { render(); weightHTML(); } catch (e) { threw = e; console.log(e); }
 ok('weight page renders', !threw && weightHTML().includes('Last 12 weeks') && weightHTML().includes('Monthly averages') && weightHTML().includes('never earns or costs anything'));
-// tap-only entry
-world('2026-12-02T13:00:00'); wPend = null; wDay = null; S.weight.logs['2026-11-30'] = 200;
-ok('the stepper starts from the last weigh-in, no typing field', wPendVal('2026-12-02') === 200 && !/<input[^>]*type="(text|number)"/.test(weightHTML()));
-wAdj(1); wAdj(-0.1); wAdj(-0.1);
-ok('the +/- buttons step by 1 and 0.1', wPendVal('2026-12-02') === 200.8);
-wSave();
-ok('Save logs the stepped value for today', S.weight.logs['2026-12-02'] === 200.8);
-wPend = null; world('2026-12-02T13:00:00');
-ok('with no history the stepper starts at 180', wPendVal('2026-12-02') === 180);
-wPend = null;
+// a text field
+world('2026-12-02T13:00:00'); wDay = null; S.weight.logs['2026-11-30'] = 200;
+let wh = weightHTML();
+ok('the weight page has one text field and a Save button, no stepper', /id="wIn"[^>]*inputmode="decimal"/.test(wh) && /onclick="wSave\(\)"/.test(wh) && !/wAdj|wrow/.test(wh));
+ok('the field hints the last weigh-in', /placeholder="200"/.test(wh));
+$('wIn').value = '198.4'; wSave();
+ok('typing 198.4 and saving logs it for today', S.weight.logs['2026-12-02'] === 198.4);
+$('wIn').value = '197,6'; wSave();
+ok('a comma works as a decimal point (and replaces today\'s)', S.weight.logs['2026-12-02'] === 197.6);
+$('wIn').value = ''; wSave(); $('wIn').value = 'abc'; wSave(); $('wIn').value = '5'; wSave();
+ok('blank, words and impossible weights are refused and change nothing', S.weight.logs['2026-12-02'] === 197.6);
+ok('once logged, the field shows today\'s value and the button says Update', /id="wIn"[^>]*value="197.6"/.test(weightHTML()) && /Update weight/.test(weightHTML()));
 
 // ================= Wind-down vs lights-out =================
 world('2026-10-24T13:00:00');

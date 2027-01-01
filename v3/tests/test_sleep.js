@@ -21,12 +21,12 @@ ok('...and so is any of the last 7 mornings', setSleep('2026-11-26', 410) === tr
 ok('...but the 8th morning back is closed', setSleep('2026-11-25', 410) === false && clearSleep('2026-11-25') === false);
 ok('logging an earlier night ticks that day\'s Sleep habit', habitState('sleep', '2026-12-01').st === 'done');
 _setFakeNow(new Date('2026-12-04T12:03:00').getTime());
-sleepDay = null; SLP.h = null;
+sleepDay = null;
 ok('Friday just after noon: the picker is on last night (today\'s wake date)', sleepTarget() === '2026-12-04');
 sleepDaySet('2026-12-03');
 ok('...tapping the Wed chip (night of Wed 2 Dec, woke Thu 3 Dec) works even after noon', sleepTarget() === '2026-12-03' && /Night of Wed Dec 2/.test(sleepTabHTML()));
-sleepPickH(6); sleepPickM(20);
-ok('...two taps store it under the morning you woke (Thu), not Friday', S.sleep['2026-12-03'] === 380 && !('2026-12-04' in S.sleep));
+$('slH').value = '6'; $('slM').value = '20'; sleepSave();
+ok('...typing 6 and 20 stores it under the morning you woke (Thu), not Friday', S.sleep['2026-12-03'] === 380 && !('2026-12-04' in S.sleep));
 ok('the day chips show seven mornings with a dot on the ones logged', (sleepTabHTML().match(/onclick="sleepDaySet\(/g) || []).length === 7 && /<i class="got">/.test(sleepTabHTML()));
 sleepDay = null;
 
@@ -58,8 +58,20 @@ _setFakeNow(new Date('2026-12-04T12:43:00').getTime());
 // ---- tab render ----
 const html = sleepTabHTML();
 ok('the Sleep tab renders, with the picker and the week', /sleep/i.test(html) && html.length > 500);
-ok('...with no typing field (tap-only)', !/<input[^>]*type="(text|number)"/.test(html));
+ok('...with an hours field and a minutes field', /id="slH"/.test(html) && /id="slM"/.test(html));
 
 // ---- Sleep can pause; Protein cannot pause ----
 fresh('2026-12-02T10:00:00');
 ok('Sleep is pausable, Protein is not', PAUSABLE.includes('sleep') && !PAUSABLE.includes('protein'));
+
+// ---- typing hours and minutes ----
+fresh('2026-12-04T12:43:00'); sleepDay = null;
+const typed = (h, m) => { $('slH').value = h; $('slM').value = m; return sleepSave(); };
+ok('7 hours 30 minutes saves 450', typed('7', '30') === true && S.sleep['2026-12-04'] === 450);
+ok('hours alone is fine: "6" = 6h 00m', typed('6', '') === true && S.sleep['2026-12-04'] === 360);
+ok('minutes alone is fine: "" and "45" = 45m', typed('', '45') === true && S.sleep['2026-12-04'] === 45);
+ok('a decimal hour works: 7.5 = 7h 30m (comma too)', typed('7.5', '') === true && S.sleep['2026-12-04'] === 450 && typed('6,25', '') === true && S.sleep['2026-12-04'] === 375);
+ok('both blank asks for the hours and saves nothing', (S.sleep['2026-12-04'] = 100, typed('', '') === false && S.sleep['2026-12-04'] === 100));
+ok('nonsense is refused: letters, negative, 17+ hours, 60+ minutes', typed('abc', '') === false && typed('-2', '') === false && typed('17', '') === false && typed('7', '75') === false && S.sleep['2026-12-04'] === 100);
+ok('the fields start from the saved night (7h 30m shows 7 and 30)', (S.sleep['2026-12-04'] = 450, /id="slH"[^>]*value="7"/.test(sleepTabHTML()) && /id="slM"[^>]*value="30"/.test(sleepTabHTML())));
+ok('...and the tab has no tap grids any more', !/sgrid/.test(sleepTabHTML()));

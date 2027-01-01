@@ -85,12 +85,12 @@ const small = (page, sel) => page.evaluate(sel => [...document.querySelectorAll(
 
   // ===== D. Sleep: two taps =====
   await page.click('.tabbar .tab:nth-child(3)'); await page.waitForTimeout(250);
-  await page.click('.sgrid.h .sq:has-text("7")'); await page.click('.sgrid.m .sq:has-text("30")'); await page.waitForTimeout(250);
-  check('7 then 30 saves 7h 30m for last night', await page.evaluate(() => S.sleep[todayKey()] === 450));
-  check('the Sleep tap targets are 44px or bigger', (await small(page, '.sq')).length === 0, await small(page, '.sq'));
+  await page.fill('#slH', '7'); await page.fill('#slM', '30'); await page.click('button:has-text("Log sleep")'); await page.waitForTimeout(250);
+  check('typing 7 and 30 saves 7h 30m for last night', await page.evaluate(() => S.sleep[todayKey()] === 450));
+  check('the Sleep fields and button are 44px or bigger', (await small(page, '#slH,#slM,#tabMain .btn')).length === 0, await small(page, '#slH,#slM,#tabMain .btn'));
   check('the seven day chips are 44px or bigger', (await small(page, '.nights button')).length === 0, await small(page, '.nights button'));
   await page.click('.nights button >> nth=4'); await page.waitForTimeout(200);
-  await page.click('.sgrid.h .sq:has-text("6")'); await page.click('.sgrid.m .sq:has-text("20")'); await page.waitForTimeout(250);
+  await page.fill('#slH', '6'); await page.fill('#slM', '20'); await page.click('button:has-text("Log sleep")'); await page.waitForTimeout(250);
   check('tapping an earlier morning logs that night (6h 20m two days back)', await page.evaluate(() => { const d = new Date(); d.setDate(d.getDate() - 2); const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); return S.sleep[k] === 380; }));
   await page.click('.nights button >> nth=6'); await page.waitForTimeout(200);
   await page.click('.tabbar .tab:nth-child(1)'); await page.waitForTimeout(250);
@@ -122,16 +122,15 @@ const small = (page, sel) => page.evaluate(sel => [...document.querySelectorAll(
   const bp = await open(browser, errors, { now: '2026-12-08T18:00:00' });   // Tuesday: bike
   await bp.click('.tabbar .tab:nth-child(2)'); await bp.waitForTimeout(200);
   await bp.click('button:has-text("Start ride")'); await bp.waitForTimeout(250);
-  check('a ride starts at the week-2 target (30 min) with four time buttons', (await bp.locator('.st4 button').count()) === 4 && /30/.test(await bp.textContent('.st-big')));
-  check('the time buttons are 44px or bigger', (await small(bp, '.st4 button')).length === 0, await small(bp, '.st4 button'));
-  await bp.click('.st4 button:has-text("+1")'); await bp.click('.st4 button:has-text("+5")'); await bp.click('.st4 button:has-text("−5")'); await bp.click('.st4 button:has-text("−1")'); await bp.click('.st4 button:has-text("+1")'); await bp.waitForTimeout(150);
-  check('+1, +5, −5, −1, +1 makes 31 minutes', await bp.evaluate(() => S.training.cur.mins === 31));
+  check('a ride starts at the week-2 target (30 min) in a text field', (await bp.inputValue('#bikeMin')) === '30');
+  check('the minutes field is 44px or bigger', (await small(bp, '#bikeMin')).length === 0, await small(bp, '#bikeMin'));
+  await bp.fill('#bikeMin', '31'); await bp.waitForTimeout(100);
   await bp.screenshot({ path: OUT + '/v3-bike-session.png' });
   bp.once('dialog', d => d.accept()); await bp.click('button:has-text("Finish ride")'); await bp.waitForTimeout(300);
-  check('finishing logs 31 minutes', await bp.evaluate(() => S.days[todayKey()].workout.mins === 31));
-  check('the Done card lets you fix the time', /Fix the time/.test(await bp.textContent('#tabMain')) && (await bp.locator('.st4 button').count()) === 4);
-  await bp.click('.st4 button:has-text("+5")'); await bp.click('.st4 button:has-text("+5")'); await bp.waitForTimeout(150);
-  check('...two +5 makes 41, and the log and band follow', await bp.evaluate(() => S.days[todayKey()].workout.mins === 41 && S.days[todayKey()].workout.len === '40–60' && S.training.log[0].mins === 41));
+  check('finishing logs the typed 31 minutes', await bp.evaluate(() => S.days[todayKey()].workout.mins === 31));
+  check('the Done card has a field to fix the time', /Fix the time/.test(await bp.textContent('#tabMain')) && (await bp.inputValue('#bikeFix')) === '31');
+  await bp.fill('#bikeFix', '41'); await bp.click('button:has-text("Update time")'); await bp.waitForTimeout(150);
+  check('...typing 41 updates it, and the log and band follow', await bp.evaluate(() => S.days[todayKey()].workout.mins === 41 && S.days[todayKey()].workout.len === '40–60' && S.training.log[0].mins === 41));
   await bp.screenshot({ path: OUT + '/v3-bike-done.png' });
   await bp.context().close();
 
@@ -140,8 +139,10 @@ const small = (page, sel) => page.evaluate(sel => [...document.querySelectorAll(
   const study = await page.textContent('.plank-list, .body');
   check('the Study lists Weight, History, Pantry, Backup, Sick day, Lamps', ['Weight', 'History', 'Pantry', 'Backup', 'Sick', 'Lamps'].every(t => new RegExp(t, 'i').test(study)), study.slice(0, 200));
   await page.click('#overRoot .plank:has-text("Weight")'); await page.waitForTimeout(250);
-  await page.click('[aria-label="1 more"]').catch(() => {}); await page.click('button:has-text("Save")'); await page.waitForTimeout(250);
-  check('weight saved with taps only', await page.evaluate(() => typeof S.weight.logs[todayKey()] === 'number'));
+  check('the weight page has a text field (44px or bigger)', (await small(page, '#wIn')).length === 0 && (await page.locator('#wIn').count()) === 1);
+  await page.screenshot({ path: OUT + '/v3-weight.png' });
+  await page.fill('#wIn', '198.4'); await page.click('button:has-text("Save weight")'); await page.waitForTimeout(250);
+  check('typing 198.4 saves the weight', await page.evaluate(() => S.weight.logs[todayKey()] === 198.4));
   await page.click('.bar2 .back'); await page.waitForTimeout(200);
   await page.click('#overRoot .plank:has-text("History")'); await page.waitForTimeout(250);
   check('History renders with retired spending money, no Free days card', /retired/i.test(await page.textContent('.body')) && !/Free days/.test(await page.textContent('.body')));
