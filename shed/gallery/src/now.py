@@ -54,10 +54,32 @@ def back(c):
     else: ln=(ln+' '+wd).strip()
   d.text((320*S,846*S),'2026 TOWNSEND CLASSICS',font=F('team.ttf',22),fill=(29,66,160),anchor='mm'); d.text((320*S,870*S),'© 2026 TOWNSEND CARD CO.',font=F('team.ttf',14),fill=(130,130,135),anchor='mm')
   return o.resize((640,896),1)
+def signed(c):  # n<card>-7, the one-of-one autograph (New Year 2027 gift): blue and gold burst, pearl strip signed in ink. now<N>_sign.webp = the ink mask
+  ref=Image.open(G+f'f/b{c["frame"]}-6.webp').convert('RGBA').resize((W,H),3); p,m=photo({**c,'up':c['up']+6}); w,h=p.size
+  yy,xx=np.mgrid[0:h,0:w]; cx,cy=w*.5,h*.33; an=np.arctan2(yy-cy,xx-cx); rd=np.hypot(yy-cy,xx-cx)/h; r=np.random.default_rng(30)
+  ray=np.clip((np.sin(an*18)*.5+.5-.5)*6+.5,0,1); n=np.asarray(Image.fromarray((r.random((h//2+1,w//2+1))*255).astype('uint8')).resize((w,h),2))/255.
+  gold=np.array([255,199,44])/255.; blue=np.array([20,62,170])/255.; deep=np.array([6,16,62])/255.
+  bg=blue*(1-np.clip(rd*1.1,0,1))[...,None]+deep*np.clip(rd*1.1,0,1)[...,None]; k=(ray*np.clip(.95-rd*.5,0,1))[...,None]; bg=bg*(1-k)+gold*k*(.86+.4*n[...,None])
+  bg+=np.clip(.55-rd*1.9,0,1)[...,None]*np.array([.75,.66,.4]); bg+=(n>.965)[...,None]*np.array([.55,.5,.38])*(.4+.6*ray)[...,None]; bg=Image.fromarray((np.clip(bg,0,1)*255).astype('uint8'))
+  d=ImageDraw.Draw(bg)
+  for _ in range(46):
+    x,y=r.integers(0,w),r.integers(0,int(h*.78)); q=int(r.integers(4,15)*S); col=(255,244,205)
+    d.polygon([(x,y-q),(x+q*.13,y-q*.13),(x+q,y),(x+q*.13,y+q*.13),(x,y+q),(x-q*.13,y+q*.13),(x-q,y),(x-q*.13,y-q*.13)],fill=col)
+  halo=Image.new('RGB',(w,h),(255,236,170)); bg.paste(halo,(0,0),m.filter(ImageFilter.GaussianBlur(9*S)).point(lambda v:int(v*.75))); ph=Image.composite(p,bg,m)
+  win=Image.new('L',(W,H)); ImageDraw.Draw(win).rounded_rectangle((X0,Y0,X1,Y1),13*S,fill=255); full=Image.new('RGB',(W,H)); full.paste(ph,(X0,Y0)); o=ref.copy(); o.paste(full,(0,0),win)
+  bd=Image.new('L',(W,H)); ImageDraw.Draw(bd).ellipse((461*S,30*S,546*S,115*S),fill=255); o.paste(ref,(0,0),bd)
+  sh=Image.new('RGBA',(W,H)); ImageDraw.Draw(sh).rounded_rectangle((22*S,512*S,554*S,784*S),14*S,fill=(0,0,0,170)); o.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6*S)))
+  d=ImageDraw.Draw(o); d.rounded_rectangle((22*S,506*S,554*S,778*S),14*S,fill=NAVY,outline=GOLD,width=3*S)
+  ph2=np.linspace(0,1,532*S-12*S)[None,:,None]; vv=np.linspace(0,1,172*S)[:,None,None]; pearl=np.array([250,247,238])-14*np.sin((ph2*2.2+vv*.8)*np.pi)**2*np.array([1,.8,.25]); pm=Image.new('L',(520*S,172*S)); ImageDraw.Draw(pm).rounded_rectangle((0,0,520*S-1,172*S-1),9*S,fill=255); o.paste(Image.fromarray(np.broadcast_to(pearl,(172*S,520*S,3)).astype('uint8')),(28*S,512*S),pm)
+  sg=Image.open(HERE+f'now{c["n"]}_sign.webp').convert('L'); z=506*S; sg=sg.resize((z,round(sg.height*z/sg.width)),1); ink=np.zeros((sg.height,z,3)); gx=np.linspace(0,1,z)[None,:,None]; ink[:]=np.array([20,44,150])*(1-gx)+np.array([30,70,196])*gx; o.paste(Image.fromarray(ink.astype('uint8')),(35*S,517*S),sg)
+  d.text((288*S,735*S),c['b'],font=fit(d,c['b'],'name.ttf',50,500),fill=GOLD,anchor='ms'); d.text((288*S,764*S),'AUTOGRAPH   \u2022   ONE OF ONE   \u2022   1/1',font=F('team.ttf',21),fill='white',anchor='ms')
+  d.rounded_rectangle((44*S,44*S,166*S,112*S),9*S,fill=GOLD,outline=NAVY,width=3*S); d.text((105*S,62*S),'NBA',font=F('team.ttf',23),fill=NAVY,anchor='mm'); d.text((104*S,89*S),'TODAY',font=F('name.ttf',37),fill=NAVY,anchor='mm')
+  return o.resize((576,806),1)
 if __name__=='__main__':
   A=[]
   for c in CARDS:
     for v in(0,2,3,4,5,6): o=front(c,v); A.append(o); o.save(G+f'f/n{c["n"]}-{v}.webp',quality=86,method=6); o.resize((210,294),1).save(G+f't/n{c["n"]}-{v}.webp',quality=84,method=6)
+    if os.path.exists(HERE+f'now{c["n"]}_sign.webp'): o=signed(c); o.save(G+f'f/n{c["n"]}-7.webp',quality=90,method=6); o.resize((210,294),1).save(G+f't/n{c["n"]}-7.webp',quality=86,method=6)
     b=back(c); A.append(b); b.save(G+f'b/n{c["n"]}.webp',quality=86,method=6)
   if len(sys.argv)>1:
     C=Image.new('RGB',(4*420,1180),(38,40,46))
