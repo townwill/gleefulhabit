@@ -349,6 +349,11 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--brassl)
 .setb{display:flex;align-items:center;justify-content:center;gap:9px;min-height:56px;border-radius:12px;background:linear-gradient(180deg,#3b2514,#25150a);color:#e9d6a4;border:1px solid #6e4e24;box-shadow:inset 0 1px 0 rgba(255,225,150,.2),0 2px 0 rgba(0,0,0,.4);font-family:Cinzel,serif;font-size:14px;font-weight:700}
 .setb.on{background:linear-gradient(180deg,#5b3b19,#3b240e);border-color:var(--brass);color:#fff1bb}
 .stepper{display:flex;align-items:center;justify-content:center;gap:18px;margin:8px 0}
+.ready .chips{margin:4px 0 0}
+.zoomrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.zw{text-align:center;background:var(--chipbg);border:1px solid var(--tintline);border-radius:12px;padding:8px 2px}
+.zw b{display:block;font-size:20px;line-height:1.1}.zw span{font-size:12px;color:var(--muted)}
+.zw.now{border-color:var(--brass);box-shadow:0 0 0 1px var(--brass)}
 .st-big{font-size:44px;text-align:center;margin:4px 0 10px}
 .st4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 6px}
 .st4 button{height:56px;border-radius:14px;background:linear-gradient(180deg,#3b2514,#25150a);color:#f0d98c;border:1px solid #6e4e24;font-family:Cinzel,serif;font-weight:700;font-size:20px}
@@ -485,7 +490,7 @@ const V2_KEY = 'gh2';
 const V1_KEY = 'habitflow';
 const LAUNCH = '2026-11-30';       // 3.0 day one (a Monday): the training plan and the packs start here
 const LEGACY_END = '2026-11-29';   // the old spending money stops here; it stays in History, read-only
-const APP_VERSION = '2027-01-01.1200';
+const APP_VERSION = '2027-01-01.1500';
 const HABITS = ['workout','protein','wind','sleep'];                 // the four on the main page. Less sugar is switched off (its data is kept) until January 2027.
 const LEGACY_HABITS = ['workout','protein','wind','sugar'];          // what 2.0 counted, for days before LAUNCH
 const SUGAR_CUTOFF_HOUR = 22;   // (2.0) Less sugar settled at 10pm
@@ -579,7 +584,7 @@ function seedMeals() {
 }
 /* Training plan state (hoisted: migrateState runs before the rest of the script). Targets are per set; hang and carry are seconds. */
 function blankTraining() {
-  return { planStart:LAUNCH, restSec:90, cur:null, log:[],
+  return { planStart:LAUNCH, restSec:90, cur:null, ready:null, log:[],
     lifts:{ goblet:{ reps:10, lb:26 }, deadlift:{ reps:10, lb:26 }, bench:{ reps:8, lb:20 }, row:{ reps:10, lb:20 }, hang:{ secs:15 }, carry:{ secs:30, lb:26 } } };
 }
 function cleanTraining(raw) {
@@ -593,11 +598,13 @@ function cleanTraining(raw) {
   }
   const c = t.cur;
   if (c && typeof c === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(c.dk || '') && (c.kind === 'strength' || c.kind === 'bike')) {
-    out.cur = { dk:c.dk, kind:c.kind, at:+c.at || 0, warm:Array.isArray(c.warm) ? c.warm.slice(0, 8).map(x => !!x) : [], mins:n(c.mins, 0, 300, 0), sets:{} };
+    out.cur = { dk:c.dk, kind:c.kind, light:!!c.light, at:+c.at || 0, warm:Array.isArray(c.warm) ? c.warm.slice(0, 8).map(x => !!x) : [], mins:n(c.mins, 0, 300, 0), sets:{} };
     for (const k of Object.keys(b.lifts)) { const a = c.sets && c.sets[k]; out.cur.sets[k] = Array.isArray(a) ? a.slice(0, 3).map(x => !!x) : [false, false, false]; while (out.cur.sets[k].length < 3) out.cur.sets[k].push(false); }
   }
+  const rd = t.ready;
+  out.ready = rd && typeof rd === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(rd.dk || '') && ['good', 'tired', 'wrecked'].includes(rd.v) ? { dk:rd.dk, v:rd.v } : null;
   out.log = (Array.isArray(t.log) ? t.log : []).filter(x => x && typeof x === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(x.dk || '')).slice(-200)
-    .map(x => ({ dk:x.dk, kind:x.kind === 'bike' ? 'bike' : 'strength', week:n(x.week, 1, 999, 1), mins:n(x.mins, 0, 300, 0), sets:n(x.sets, 0, 30, 0), hit:Array.isArray(x.hit) ? x.hit.filter(k => b.lifts[k]) : [] }));
+    .map(x => ({ dk:x.dk, kind:x.kind === 'bike' ? 'bike' : 'strength', week:n(x.week, 1, 999, 1), mins:n(x.mins, 0, 300, 0), sets:n(x.sets, 0, 30, 0), hit:Array.isArray(x.hit) ? x.hit.filter(k => b.lifts[k]) : [], light:!!x.light }));
   return out;
 }
 function cleanSleep(raw) {
@@ -904,7 +911,7 @@ function logWorkout(dk, v) {
   if (!canLog(dk)) { toast('That day is locked'); return false; }
   resumeIfPaused('workout', dk);
   const w = v.kind === 'rest' ? { kind:'rest', at:Date.now() } : { kind:'workout', what:v.what, len:v.len, hard:v.hard, at:Date.now() };
-  if (v.plan) { w.plan = v.plan; if (v.mins) w.mins = v.mins; if (v.sets != null) w.sets = v.sets; }
+  if (v.plan) { w.plan = v.plan; if (v.mins) w.mins = v.mins; if (v.sets != null) w.sets = v.sets; if (v.light) w.light = true; }
   dayOf(dk).workout = w;
   afterLog(dk); return true;
 }
@@ -995,14 +1002,16 @@ function progressLift(id, lift) {
   else l.reps += 1;
   return l;
 }
-function startSession(dk) {
+const LIGHT_SETS = 2, LIGHT_BIKE = 20;
+const setsPer = c => c && c.light ? LIGHT_SETS : LIFT_SETS;     // a lighter weights day is 2 sets of each lift
+function startSession(dk, light) {
   dk = dk || todayKey();
   if (S.training.cur && S.training.cur.dk !== dk) S.training.cur = null;      // a session left over from another day is dropped
   if (S.training.cur) return false;
   if (!canLog(dk)) { toast('That day is locked'); return false; }
   const p = planFor(dk); if (p.kind === 'rest') return false;
   const sets = {}; LIFTS.forEach(l => { sets[l.id] = [false, false, false]; });
-  S.training.cur = { dk, kind:p.kind, at:Date.now(), warm:WARMUP.map(() => false), mins:p.kind === 'bike' ? (p.wild ? 30 : bikeTarget(p.week)) : 0, sets };
+  S.training.cur = { dk, kind:p.kind, at:Date.now(), warm:WARMUP.map(() => false), light:!!light, mins:p.kind === 'bike' ? (light ? LIGHT_BIKE : p.wild ? 30 : bikeTarget(p.week)) : 0, sets };
   save(); refresh(); return true;
 }
 const lenFor = mins => mins < 20 ? '<20m' : mins < 40 ? '20–40' : mins < 60 ? '40–60' : '60+';
@@ -1016,19 +1025,19 @@ function editBikeMins(dk, v) {
   save(); render(); return true;
 }
 function cancelSession() { S.training.cur = null; save(); refresh(); }
-function sessionSetsDone(c) { return LIFTS.reduce((n, l) => n + c.sets[l.id].filter(Boolean).length, 0); }
+function sessionSetsDone(c) { return LIFTS.reduce((n, l) => n + c.sets[l.id].slice(0, setsPer(c)).filter(Boolean).length, 0); }
 /* Finishing: the Workout habit ticks (a pack is earned from that), the targets progress. Returns { ok, hit:[lift ids], progressed:[ids] }. */
 function finishSession() {
   const c = S.training.cur; if (!c) return { ok:false };
   const week = planWeek(c.dk), strength = c.kind === 'strength';
-  const hit = strength ? LIFTS.filter(l => c.sets[l.id].every(Boolean)).map(l => l.id) : [];
+  const hit = strength ? LIFTS.filter(l => c.sets[l.id].slice(0, setsPer(c)).every(Boolean)).map(l => l.id) : [];
   const done = strength ? sessionSetsDone(c) : 0;
   const mins = strength ? Math.max(5, Math.round((Date.now() - c.at) / 60000)) : c.mins;
   const len = lenFor(mins);
-  if (!logWorkout(c.dk, { kind:'workout', what:strength ? 'Kettlebell' : 'Bike', len, hard:'Solid', plan:c.kind, mins, sets:done })) return { ok:false };
+  if (!logWorkout(c.dk, { kind:'workout', what:strength ? 'Kettlebell' : 'Bike', len, hard:'Solid', plan:c.kind, mins, sets:done, light:c.light })) return { ok:false };
   const progressed = [];
-  if (strength && week >= 3) for (const id of hit) { S.training.lifts[id] = progressLift(id, S.training.lifts[id]); progressed.push(id); }
-  S.training.log.push({ dk:c.dk, kind:c.kind, week, mins, sets:done, hit });
+  if (strength && week >= 3 && !c.light) for (const id of hit) { S.training.lifts[id] = progressLift(id, S.training.lifts[id]); progressed.push(id); }
+  S.training.log.push({ dk:c.dk, kind:c.kind, week, mins, sets:done, hit, light:!!c.light });
   S.training.log = S.training.log.slice(-200);
   S.training.cur = null; save(); refresh();
   return { ok:true, hit, progressed };
@@ -2102,7 +2111,8 @@ function parseMins(v) {
   return isFinite(n) && n >= 5 && n <= 240 ? n : null;
 }
 function bikeSet(v) { const c = S.training.cur; if (!c) return false; const m = parseMins(v); if (m == null) { toast('Enter the minutes, like 35'); return false; } c.mins = m; save(); return true; }
-function onStartSession() { if (startSession(todayKey())) toast('Session started'); }
+function onStartSession(light) { if (startSession(todayKey(), !!light)) toast(light ? 'Lighter session started' : 'Session started'); }
+function onTakeRest() { if (logWorkout(todayKey(), { kind:'rest' })) toast('Rest day. Rest is part of the plan.'); }
 function onFinishSession() {
   const c = S.training.cur; if (!c) return;
   if (c.kind === 'bike') { const el = $('bikeMin'); if (el && !bikeSet(el.value)) return; }
@@ -2126,36 +2136,131 @@ function sessionHTML(c) {
   const p = planFor(c.dk);
   if (c.kind === 'bike') {
     const tgt = p.wild ? null : bikeTarget(p.week);
-    return `<div class="panel"><h2 class="ph">${p.wild ? 'Wild card ride' : 'Bike · Zone 2'}</h2>
-      <p class="pt">${p.wild ? 'No fixed time today: ride what feels right.' : `Target ${tgt} minutes.`}</p>
+    return `<div class="panel"><h2 class="ph">${c.light ? 'Lighter ride' : p.wild ? 'Wild card ride' : 'Bike · Zone 2'}</h2>
+      <p class="pt">${c.light ? `${LIGHT_BIKE} minutes is plenty today. It still counts.` : p.wild ? 'No fixed time today: ride what feels right.' : `Target ${tgt} minutes.`}</p>
       <label class="flab" for="bikeMin">Minutes ridden</label>
       <input class="field num" id="bikeMin" type="text" inputmode="numeric" autocomplete="off" value="${c.mins}" onchange="bikeSet(this.value)">
       <p class="pn">${ZONE_NOTE}</p></div>
       <button class="btn primary big" onclick="onFinishSession()">Finish ride</button>
       <button class="linkbtn" onclick="cancelSession()">Cancel session</button>`;
   }
-  const done = sessionSetsDone(c), total = LIFTS.length * LIFT_SETS;
-  return `<div class="panel"><h2 class="ph">Weights · week ${p.week}</h2><p class="pt">${done} of ${total} sets${p.week < 3 ? ' · targets hold for weeks 1–2' : ' · hit every set and the target goes up'}</p></div>
+  const per = setsPer(c), done = sessionSetsDone(c), total = LIFTS.length * per;
+  return `<div class="panel"><h2 class="ph">${c.light ? 'Lighter weights' : 'Weights'} · week ${p.week}</h2><p class="pt">${done} of ${total} sets${c.light ? ' · two sets of each. It still counts; targets stay put' : p.week < 3 ? ' · targets hold for weeks 1–2' : ' · hit every set and the target goes up'}</p></div>
     <div class="panel"><h3 class="ph2">Warm-up · 5 minutes</h3>${WARMUP.map((w, i) => `<button class="chk-row${c.warm[i] ? ' on' : ''}" onclick="warmToggle(${i})"><span class="mc-chk${c.warm[i] ? ' on' : ''}">${c.warm[i] ? ICON_CHECK : ''}</span>${esc(w)}</button>`).join('')}</div>
     ${LIFTS.map(l => `<div class="panel lift"><div class="lf-h"><b>${l.name}</b><span>${liftTarget(l.id)}</span></div>
-      <div class="sets">${c.sets[l.id].map((on, i) => `<button class="setb${on ? ' on' : ''}" aria-label="${l.name} set ${i + 1}${on ? ' done' : ''}" aria-pressed="${on}" onclick="setToggle('${l.id}',${i})"><i class="rv ${on ? 'on' : 'off'}"></i><span>Set ${i + 1}</span></button>`).join('')}</div></div>`).join('')}
-    <button class="btn primary big" onclick="onFinishSession()">Finish session · ${done}/${total} sets</button>
+      <div class="sets">${c.sets[l.id].slice(0, per).map((on, i) => `<button class="setb${on ? ' on' : ''}" aria-label="${l.name} set ${i + 1}${on ? ' done' : ''}" aria-pressed="${on}" onclick="setToggle('${l.id}',${i})"><i class="rv ${on ? 'on' : 'off'}"></i><span>Set ${i + 1}</span></button>`).join('')}</div></div>`).join('')}
+    <button class="btn primary big" onclick="onFinishSession()">Finish ${c.light ? 'lighter ' : ''}session · ${done}/${total} sets</button>
     <button class="linkbtn" onclick="cancelSession()">Cancel session</button>`;
 }
+/* ── Readiness: three taps plus what the app already knows (last night's sleep, her night) suggest full, lighter, or rest ── */
+const READY_OPTS = [['good', 'Good'], ['tired', 'Tired'], ['wrecked', 'Wrecked']];
+function readiness(dk) {
+  const r = S.training.ready && S.training.ready.dk === dk ? S.training.ready.v : null;
+  const sl = S.sleep[dk], her = S.goals && S.goals.nights ? S.goals.nights[dk] : null;
+  let pts = 0; const why = [];
+  if (r === 'tired') { pts += 1; why.push('you said tired'); } else if (r === 'wrecked') { pts += 2; why.push('you said wrecked'); }
+  if (typeof sl === 'number') { if (sl < 240) { pts += 2; why.push(`only ${fmtHM(sl)} of sleep`); } else if (sl < 330) { pts += 1; why.push(`${fmtHM(sl)} of sleep`); } }
+  if (her === 'stuck') { pts += 1; why.push('a broken night'); }
+  if (r === 'good') pts = Math.max(0, pts - 1);
+  const level = pts >= 3 ? 'rest' : pts >= 1 ? 'light' : 'full';
+  const joined = why.join(' and ');
+  const text = level === 'full' ? (r === 'good' ? 'You feel good and nothing says to hold back. Full plan.' : 'Nothing says to hold back. Full plan, or tell me how you feel.')
+    : level === 'light' ? `Go lighter: ${joined}. It still counts.`
+    : `Take it easy: ${joined}. Rest is part of the plan, and a 10-minute walk is plenty if you want to move.`;
+  return { level, text, r, why };
+}
+function setReady(v) {
+  const dk = todayKey(), cur = S.training.ready;
+  S.training.ready = cur && cur.dk === dk && cur.v === v ? null : { dk, v };
+  save(); render();
+}
+function readyHTML(dk) {
+  const rd = readiness(dk);
+  return `<div class="panel ready"><h3 class="ph2">How are you feeling?</h3>
+    <div class="chips">${READY_OPTS.map(([v, l]) => `<button class="chip ${rd.r === v ? 'on' : ''}" aria-pressed="${rd.r === v}" onclick="setReady('${v}')">${l}</button>`).join('')}</div>
+    <p class="pn" style="margin:8px 0 0">${esc(rd.text)}</p></div>`;
+}
+/* The start buttons: whichever one the readiness check points at is the big one. */
+function startButtons(fullLbl, lightLbl) {
+  const lvl = readiness(todayKey()).level;
+  const full = `<button class="btn ${lvl === 'full' ? 'primary big' : ''}" onclick="onStartSession()">${fullLbl}</button>`;
+  const light = `<button class="btn ${lvl === 'light' ? 'primary big' : ''}" onclick="onStartSession(true)">${lightLbl}</button>`;
+  const rest = lvl === 'rest' ? `<button class="btn primary big" onclick="onTakeRest()">Take today off</button>` : '';
+  return lvl === 'light' ? light + full : lvl === 'rest' ? rest + light + full : full + light;
+}
+
+/* ── Zoom out: a miss is one dot in a bigger picture ── */
+function plannedSoFar(wk) { const t = todayKey(); return weekDays(wk).filter(dk => PLANNED_DOWS.includes(parseDk(dk).getDay()) && dk >= LAUNCH && (dk < t || (dk === t && hasWorkout(dk)))).length; }
+function movedIn(from, to) { let n = 0; for (let dk = from; dk <= to; dk = addDays(dk, 1)) if (dk >= LAUNCH && hasWorkout(dk)) n++; return n; }
+function zoomData() {
+  const t = todayKey(), cur = weekStart(t), sum = (ws, f) => ws.reduce((a, wk) => a + f(wk), 0);
+  const last4 = [3, 2, 1, 0].map(i => addDays(cur, -7 * i)), prev4 = [7, 6, 5, 4].map(i => addDays(cur, -7 * i));
+  const rows = last4.map(wk => ({ wk, done:plannedDone(wk), planned:plannedSoFar(wk) }));
+  const y = addDays(t, -1), yp = planFor(y);
+  return { rows, done:sum(last4, plannedDone), planned:sum(last4, plannedSoFar), prevDone:sum(prev4, plannedDone), prevPlanned:sum(prev4, plannedSoFar),
+    days28:movedIn(addDays(t, -27), t), missedYesterday:y >= LAUNCH && PLANNED_DOWS.includes(parseDk(y).getDay()) && !hasWorkout(y) && !(S.days[y] && S.days[y].workout) && yp.kind !== 'rest',
+    monday:parseDk(t).getDay() === 1, quiet:movedIn(addDays(t, -9), t) === 0 && t > addDays(LAUNCH, 9) };
+}
+function zoomHTML() {
+  const z = zoomData(), t = todayKey();
+  if (!z.planned && !z.days28) return '';
+  const cmp = z.prevPlanned ? (z.done > z.prevDone ? `up from ${z.prevDone} the 4 weeks before` : z.done === z.prevDone ? 'the same as the 4 weeks before' : `down from ${z.prevDone}, and that happens`) : '';
+  const lbl = (wk, i) => i === 3 ? 'This week' : i === 2 ? 'Last week' : fmtShort(wk);
+  const note = z.monday ? 'New week: this one starts blank.' : z.quiet ? 'It has been a few days. The lighter version counts, and it is a fine way back in.' : z.missedYesterday ? 'Missed yesterday? It is one dot in a bigger picture.' : '';
+  return `<div class="panel zoom"><h3 class="ph2">Zoom out</h3>
+    <p class="pt" style="margin:0 0 8px"><b>${z.done} of ${z.planned}</b> planned sessions in the last 4 weeks${cmp ? ', ' + cmp : ''}. You moved on <b>${z.days28}</b> of the last 28 days.</p>
+    <div class="zoomrow">${z.rows.map((r, i) => `<div class="zw${i === 3 ? ' now' : ''}"><b>${r.planned ? r.done + '/' + r.planned : '–'}</b><span>${lbl(r.wk, i)}</span></div>`).join('')}</div>
+    ${note ? `<p class="pn" style="margin:8px 0 0">${esc(note)}</p>` : ''}
+    <button class="btn" style="margin:10px 0 0" onclick="openProgress()">Is it working? Your numbers ›</button></div>`;
+}
+
+/* ── Is it working? The same numbers you are already logging, start against now ── */
+function progressData() {
+  const t = todayKey(), base = blankTraining().lifts, cur = S.training.lifts;
+  const lifts = LIFTS.map(l => { const a = base[l.id], b = cur[l.id]; return { name:l.name, from:liftTarget(l.id, base), to:liftTarget(l.id, cur), up:b.reps > a.reps || b.lb > a.lb || b.secs > a.secs }; });
+  const rides = S.training.log.filter(x => x.kind === 'bike' && x.mins > 0), last3 = rides.slice(-3);
+  const bike = rides.length ? { n:rides.length, first:rides[0].mins, recent:Math.round(last3.reduce((a, x) => a + x.mins, 0) / last3.length), best:Math.max(...rides.map(x => x.mins)) } : null;
+  const w28 = movedIn(addDays(t, -27), t), p28 = movedIn(addDays(t, -55), addDays(t, -28)), total = movedIn(LAUNCH, t);
+  const lw = latestWeight(), weight = lw && lw.dk !== lw.firstDk ? { first:lw.first, latest:lw.val, change:round1(lw.val - lw.first), firstDk:lw.firstDk } : lw ? { first:lw.first, latest:lw.val, change:0, firstDk:lw.firstDk, single:true } : null;
+  const avg = (from, to) => { const v = []; for (let dk = from; dk <= to; dk = addDays(dk, 1)) if (typeof S.sleep[dk] === 'number') v.push(S.sleep[dk]); return v.length ? { avg:Math.round(v.reduce((a, b) => a + b, 0) / v.length), n:v.length } : null; };
+  const sleep = { now:avg(addDays(t, -6), t), before:avg(addDays(t, -13), addDays(t, -7)), goal:sleepGoalFor(t) };
+  return { lifts, liftsUp:lifts.filter(l => l.up).length, bike, w28, p28, total, packs:packsEarned(), weight, sleep };
+}
+function openProgress() { OV = 'progress'; renderProgressOver(true); }
+function renderProgressOver(first) {
+  const d = progressData(), u = S.weight.unit || 'lbs';
+  const delta = (n, unit, goodUp) => n === 0 ? 'no change' : `${n > 0 ? '▲' : '▼'} ${Math.abs(n)}${unit ? ' ' + unit : ''}`;
+  const sec = (h, body) => `<div class="card"><h3>${h}</h3>${body}</div>`;
+  const liftsBody = `<p class="pn" style="margin:0 0 6px">${d.liftsUp ? `<b>${d.liftsUp} of 6</b> lifts have gone up since the start.` : 'Targets start going up in plan week 3, when you hit all three sets.'}</p>${d.lifts.map(l => `<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line)" class="small"><span>${l.name}</span><span class="num">${l.up ? `${esc(l.from)} → <b>${esc(l.to)}</b> ▲` : esc(l.to)}</span></div>`).join('')}`;
+  const bikeBody = d.bike ? `<p class="pt" style="margin:0"><b>${d.bike.recent} min</b> a ride lately, up from ${d.bike.first} on your first${d.bike.first === d.bike.recent ? ' (same so far)' : ''}. Best: ${d.bike.best} min over ${d.bike.n} ride${d.bike.n === 1 ? '' : 's'}.</p>` : '<p class="pn" style="margin:0">Finish a ride and it shows up here.</p>';
+  const moveBody = `<p class="pt" style="margin:0"><b>${d.w28}</b> workout days in the last 28${d.p28 || d.total > d.w28 ? `, ${d.w28 > d.p28 ? 'up from' : d.w28 === d.p28 ? 'the same as' : 'down from'} ${d.p28} the 28 before` : ''}. ${d.total} since November 30, ${d.packs} pack${d.packs === 1 ? '' : 's'} earned.</p>`;
+  const weightBody = !d.weight ? '<p class="pn" style="margin:0">Log your weight a few times and the trend shows up here.</p>'
+    : d.weight.single ? `<p class="pt" style="margin:0"><b>${d.weight.latest} ${u}</b>. One weigh-in so far; a second one shows the direction.</p>`
+    : `<p class="pt" style="margin:0"><b>${d.weight.latest} ${u}</b> now, ${d.weight.first} at your first weigh-in on ${fmtShort(d.weight.firstDk)}: ${delta(d.weight.change, u)}.</p>`;
+  const sl = d.sleep, goalTxt = fmtGoalH(sl.goal);
+  const sleepBody = !sl.now ? '<p class="pn" style="margin:0">Log a few mornings and the average shows up here.</p>'
+    : `<p class="pt" style="margin:0"><b>${fmtHM(sl.now.avg)}</b> a night over the last week (${sl.now.n} night${sl.now.n === 1 ? '' : 's'})${sl.before ? `, ${sl.now.avg > sl.before.avg ? 'up from' : sl.now.avg === sl.before.avg ? 'the same as' : 'down from'} ${fmtHM(sl.before.avg)} the week before` : ''}. Goal: ${goalTxt} hours${sl.now.avg >= sl.goal ? ', and you are there.' : `, ${fmtHM(sl.goal - sl.now.avg)} to go.`}</p>`;
+  setOver(`<div class="bar2"><button class="back" onclick="closeOver()">‹ Back</button><h2>Is it working?</h2></div><div class="body">
+    <p class="pn" style="margin:4px 2px 10px">Progress is not always easy to see day to day. These are the numbers behind it, from what you already log.</p>
+    ${sec('Strength', liftsBody)}${sec('Bike', bikeBody)}${sec('Moving', moveBody)}${sec('Weight', weightBody)}${sec('Sleep', sleepBody)}</div>`, first);
+}
+
 function workoutTabHTML() {
   const c = S.training.cur, dk = todayKey(), p = planFor(dk), st = habitState('workout', dk);
   if (c && c.dk === dk) return sessionHTML(c);
   let body;
   if (st.st === 'paused') body = `<div class="panel"><h2 class="ph">Workout is paused</h2><p class="pt">Day ${pauseDayN(st.pause, dk)}. Your plan is waiting when you are.</p><button class="btn primary" onclick="onPauseTap('workout')">Resume</button></div>`;
-  else if (hasWorkout(dk)) { const w = S.days[dk].workout; body = `<div class="panel"><h2 class="ph">Done for today</h2><p class="pt">${esc(w.plan === 'bike' ? 'Bike' : w.plan === 'strength' ? 'Weights' : (w.what || 'Workout'))}${w.mins ? ' · ' + w.mins + ' min' : ''}. A pack is waiting in Rewards.</p>
+  else if (hasWorkout(dk)) { const w = S.days[dk].workout; body = `<div class="panel"><h2 class="ph">Done for today</h2><p class="pt">${esc(w.plan === 'bike' ? 'Bike' : w.plan === 'strength' ? 'Weights' : (w.what || 'Workout'))}${w.light ? ' (lighter)' : ''}${w.mins ? ' · ' + w.mins + ' min' : ''}. A pack is waiting in Rewards.</p>
     ${w.plan === 'bike' && canLog(dk) ? `<label class="flab" for="bikeFix" style="margin-top:6px">Fix the time (minutes)</label><input class="field num" id="bikeFix" type="text" inputmode="numeric" autocomplete="off" value="${w.mins || 30}" onkeydown="if(event.key==='Enter')editBikeMins('${dk}',this.value)"><button class="btn primary" style="margin:8px 0 0" onclick="editBikeMins('${dk}',$('bikeFix').value)">Update time</button>` : ''}</div>`; }
+  else if (S.days[dk] && S.days[dk].workout && S.days[dk].workout.kind === 'rest') body = `<div class="panel"><h2 class="ph">Resting today</h2><p class="pt">Rest is part of the plan. Tomorrow is a fresh day.</p></div>`;
   else if (p.kind === 'rest') body = `<div class="panel"><h2 class="ph">Rest day</h2><p class="pt">${DOW_NAMES[parseDk(dk).getDay()] === 'Thu' ? 'Thursday' : 'Saturday'} is for recovering. Nothing to log.</p></div>`;
   else if (p.kind === 'strength') body = `<div class="panel"><h2 class="ph">Weights · week ${p.week}</h2><p class="pt">Warm-up, then six lifts at three sets each.</p>
     ${LIFTS.map(l => `<div class="lf-pre"><b>${l.name}</b><span>${liftTarget(l.id)}</span></div>`).join('')}
-    <button class="btn primary big" onclick="onStartSession()">Start session</button></div>`;
+    ${startButtons('Start session', 'Lighter version · 2 sets of each')}</div>`;
   else body = `<div class="panel"><h2 class="ph">${p.wild ? 'Wild card ride' : 'Bike · Zone 2'}</h2><p class="pt">${p.wild ? 'No fixed time. If you miss it, skip it — don’t cram it into Monday.' : `Target ${bikeTarget(p.week)} minutes (week ${p.week}).`}</p>
-    <p class="pn">${ZONE_NOTE}</p><button class="btn primary big" onclick="onStartSession()">Start ride</button></div>`;
-  return `${weekStripHTML()}${body}<button class="linkbtn" onclick="openWorkoutSheet()">Log a different workout</button>`;
+    <p class="pn">${ZONE_NOTE}</p>${startButtons('Start ride', `Lighter ride · ${LIGHT_BIKE} minutes`)}</div>`;
+  const canStart = st.st !== 'paused' && !(S.days[dk] && S.days[dk].workout) && p.kind !== 'rest';
+  return `${weekStripHTML()}${canStart ? readyHTML(dk) : ''}${body}${zoomHTML()}<button class="linkbtn" onclick="openWorkoutSheet()">Log a different workout</button>`;
 }
 
 /* ── Sleep tab ── */
@@ -2257,6 +2362,7 @@ function studyHTML() {
   return `<div class="bar2"><button class="back" onclick="closeOver()">‹ Back</button><h2>The Study</h2></div><div class="body">
     <div class="plank-list">
       <button class="plank" onclick="openWeight()"><b>Weight</b><span>Progress only</span></button>
+      <button class="plank" onclick="openProgress()"><b>Is it working?</b><span>Lifts, bike, moving, weight and sleep: start vs now</span></button>
       <button class="plank" onclick="openHistory()"><b>History</b><span>Calendar, pauses, the old spending money</span></button>
       <button class="plank" onclick="openLarder()"><b>Pantry &amp; lists</b><span>Foods you eat, grocery list, meal goals</span></button>
       <button class="plank" onclick="openBackup()"><b>Backup &amp; restore</b><span>Export, import, 2.0 data</span></button>
@@ -2666,6 +2772,7 @@ function refresh() {
   else if (OV === 'larder') renderLarderOver();
   else if (OV === 'backup') renderBackupOver();
   else if (OV === 'plan') renderPlanOver();
+  else if (OV === 'progress') renderProgressOver();
 }
 
 function calendarCells(ym) {

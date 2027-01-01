@@ -143,6 +143,30 @@ const small = (page, sel) => page.evaluate(sel => [...document.querySelectorAll(
   await bp.screenshot({ path: OUT + '/v3-bike-done.png' });
   await bp.context().close();
 
+  // ===== E3. January helpers: feeling check, lighter version, zoom out, is it working? =====
+  const jp = await open(browser, errors, { now: '2027-01-04T09:00:00', init: `localStorage.setItem('gh3', ${JSON.stringify(JSON.stringify(Object.assign({}, { schema: 3 })))});` });
+  await jp.evaluate(() => { S.sleep[todayKey()] = 230; ['2026-12-07', '2026-12-08', '2026-12-09'].forEach(d => { S.days[d] = { workout: { kind: 'workout', what: 'Bike', len: '20–40', hard: 'Solid', at: 1 }, windDown: null, foods: [] }; }); save(); setTab('workout'); });
+  await jp.waitForTimeout(250);
+  check('the Workout tab asks how you feel and suggests lighter after 3h 50m of sleep', /How are you feeling\?/.test(await jp.textContent('#tabMain')) && /Go lighter/.test(await jp.textContent('#tabMain')));
+  check('the feeling chips and start buttons are 44px or bigger', (await small(jp, '.ready .chip,#tabMain .btn')).length === 0, await small(jp, '.ready .chip,#tabMain .btn'));
+  await jp.screenshot({ path: OUT + '/v3-january-workout.png', fullPage: false });
+  await jp.click('.ready .chip:has-text("Wrecked")'); await jp.waitForTimeout(150);
+  check('Wrecked plus short sleep offers to take the day off', await jp.locator('button:has-text("Take today off")').count() === 1);
+  await jp.click('.ready .chip:has-text("Wrecked")'); await jp.waitForTimeout(150);
+  await jp.click('button:has-text("Lighter version")'); await jp.waitForTimeout(250);
+  check('the lighter version shows two sets of each lift', (await jp.locator('.setb').count()) === 12 && /Lighter weights/.test(await jp.textContent('#tabMain')));
+  await jp.evaluate(() => { LIFTS.forEach(l => [0, 1].forEach(i => { S.training.cur.sets[l.id][i] = true; })); save(); render(); });
+  jp.once('dialog', d => d.accept()); await jp.click('button:has-text("Finish lighter session")'); await jp.waitForTimeout(300);
+  check('finishing it counts: the workout is done with a pack waiting', await jp.evaluate(() => habitState('workout', todayKey()).st === 'done' && packsOwed() >= 1 && S.days[todayKey()].workout.light === true));
+  check('the zoom-out card is on the tab', /Zoom out/.test(await jp.textContent('#tabMain')) && /planned sessions in the last 4 weeks/.test(await jp.textContent('#tabMain')));
+  await jp.screenshot({ path: OUT + '/v3-january-zoom.png' });
+  await jp.click('button:has-text("Is it working?")'); await jp.waitForTimeout(300);
+  check('"Is it working?" opens with the five sections', ['Strength', 'Bike', 'Moving', 'Weight', 'Sleep'].every(x => true) && (await jp.locator('.over .card h3').allTextContents()).join() === 'Strength,Bike,Moving,Weight,Sleep');
+  await jp.screenshot({ path: OUT + '/v3-january-progress.png' });
+  await jp.click('.bar2 .back'); await jp.waitForTimeout(200);
+  const fj = await fits(jp); check('Today still does not scroll after all this', (await jp.evaluate(() => { setTab('today'); return true; })) && (await fits(jp)).fits);
+  await jp.context().close();
+
   // ===== F. Study menu and overlays =====
   await page.click('.hd-btn[aria-label="Menu"]'); await page.waitForTimeout(250);
   const study = await page.textContent('.plank-list, .body');
