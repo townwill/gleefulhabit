@@ -490,7 +490,7 @@ const V2_KEY = 'gh2';
 const V1_KEY = 'habitflow';
 const LAUNCH = '2026-11-30';       // 3.0 day one (a Monday): the training plan and the packs start here
 const LEGACY_END = '2026-11-29';   // the old spending money stops here; it stays in History, read-only
-const APP_VERSION = '2027-01-02.0800';
+const APP_VERSION = '2027-01-02.1100';
 const HABITS = ['workout','protein','wind','sleep'];                 // the four on the main page. Less sugar is switched off (its data is kept) until January 2027.
 const LEGACY_HABITS = ['workout','protein','wind','sugar'];          // what 2.0 counted, for days before LAUNCH
 const SUGAR_CUTOFF_HOUR = 22;   // (2.0) Less sugar settled at 10pm
@@ -644,7 +644,7 @@ function blankState() {
     training: blankTraining(),   // the plan: current lift targets, the session in progress, finished sessions
     packs: { opened:0, log:[] }, // packs opened so far (earned ones are derived from the workouts)
     goals: cleanGoals(null),     // 2027 goals: her nights, eating out, Thursday/Friday ticks, check-ins, bests, books, card months, milestones handed over
-    ui: { lastVersion:null, v1Offer:'none', theme:'auto', from2:null, fiberAdded:true },
+    ui: { lastVersion:null, v1Offer:'none', theme:'auto', from2:null, fiberAdded:true, planRestart0104:true },
   };
 }
 
@@ -679,6 +679,7 @@ function migrateState(raw) {
   { const cut = Date.now() - 7 * 864e5; s.recentSuggestions = (Array.isArray(s.recentSuggestions) ? s.recentSuggestions : []).filter(x => x && typeof x.name === 'string' && x.name && +x.ts >= cut).map(x => ({ name:x.name.slice(0, 60), ts:+x.ts })).slice(-60); }
   s.dayInsights = cleanInsights(s.dayInsights);
   s.pantry = Array.isArray(raw.pantry) ? cleanPantry(raw.pantry) : seedPantry();     // an old save gets the seed; a deliberately emptied pantry stays empty
+  if (!s.ui.planRestart0104) { s.ui.planRestart0104 = true; if (s.training.planStart < '2027-01-04') s.training.planStart = '2027-01-04'; }   // Will asked for a restart on Monday 4 Jan 2027 (a warm-up ride doesn't count as week 1), once
   if (!s.ui.fiberAdded) { s.ui.fiberAdded = true; if (s.pantry.length && !s.pantry.some(x => x.id === 'p-psyllium' || /psyllium/i.test(x.name))) s.pantry.push(psylliumItem()); }   // the fiber powder joins an existing pantry, once
   { const cut = addDays(todayKey(), -365); s.mealChecks = s.mealChecks.filter(c => c && typeof c === 'object' && c.date >= cut); }
   for (const dk of Object.keys(s.days)) {
@@ -978,6 +979,8 @@ function isHPLS(f) { return (+f.protein || 0) >= 20 && (+f.sugar || 0) <= 5; }
    One pack per completed workout (one a day), plus one bonus pack for all five planned sessions in a plan week. Nothing else earns anything. */
 const PLAN_DAYS = { 1:{ kind:'strength' }, 2:{ kind:'bike' }, 3:{ kind:'strength' }, 4:{ kind:'rest' }, 5:{ kind:'bike' }, 6:{ kind:'rest' }, 0:{ kind:'bike', wild:true } };
 const PLANNED_DOWS = [1, 2, 3, 5, 0];              // Mon Tue Wed Fri Sun: the five planned sessions
+/* The first day that counts for "planned sessions": the launch, or a later restart (history and packs are never touched by a restart). */
+function planDay0() { return S.training.planStart > LAUNCH ? S.training.planStart : LAUNCH; }
 const planWeek = dk => Math.max(1, Math.floor(diffDays(weekStart(S.training.planStart), weekStart(dk)) / 7) + 1);
 function planFor(dk) {
   const p = PLAN_DAYS[parseDk(dk).getDay()];
@@ -2196,16 +2199,17 @@ function startButtons(fullLbl, lightLbl) {
 }
 
 /* ── Zoom out: a miss is one dot in a bigger picture ── */
-function plannedSoFar(wk) { const t = todayKey(); return weekDays(wk).filter(dk => PLANNED_DOWS.includes(parseDk(dk).getDay()) && dk >= LAUNCH && (dk < t || (dk === t && hasWorkout(dk)))).length; }
+function plannedSoFar(wk) { const t = todayKey(), d0 = planDay0(); return weekDays(wk).filter(dk => PLANNED_DOWS.includes(parseDk(dk).getDay()) && dk >= d0 && (dk < t || (dk === t && hasWorkout(dk)))).length; }
+function plannedDoneSince(wk) { const d0 = planDay0(); return weekDays(wk).filter(dk => PLANNED_DOWS.includes(parseDk(dk).getDay()) && dk >= d0 && hasWorkout(dk)).length; }
 function movedIn(from, to) { let n = 0; for (let dk = from; dk <= to; dk = addDays(dk, 1)) if (dk >= LAUNCH && hasWorkout(dk)) n++; return n; }
 function zoomData() {
   const t = todayKey(), cur = weekStart(t), sum = (ws, f) => ws.reduce((a, wk) => a + f(wk), 0);
   const last4 = [3, 2, 1, 0].map(i => addDays(cur, -7 * i)), prev4 = [7, 6, 5, 4].map(i => addDays(cur, -7 * i));
-  const rows = last4.map(wk => ({ wk, done:plannedDone(wk), planned:plannedSoFar(wk) }));
+  const rows = last4.map(wk => ({ wk, done:plannedDoneSince(wk), planned:plannedSoFar(wk) }));
   const y = addDays(t, -1), yp = planFor(y);
-  return { rows, done:sum(last4, plannedDone), planned:sum(last4, plannedSoFar), prevDone:sum(prev4, plannedDone), prevPlanned:sum(prev4, plannedSoFar),
-    days28:movedIn(addDays(t, -27), t), missedYesterday:y >= LAUNCH && PLANNED_DOWS.includes(parseDk(y).getDay()) && !hasWorkout(y) && !(S.days[y] && S.days[y].workout) && yp.kind !== 'rest',
-    monday:parseDk(t).getDay() === 1, quiet:movedIn(addDays(t, -9), t) === 0 && t > addDays(LAUNCH, 9) };
+  return { rows, done:sum(last4, plannedDoneSince), planned:sum(last4, plannedSoFar), prevDone:sum(prev4, plannedDoneSince), prevPlanned:sum(prev4, plannedSoFar),
+    days28:movedIn(addDays(t, -27), t), missedYesterday:y >= planDay0() && PLANNED_DOWS.includes(parseDk(y).getDay()) && !hasWorkout(y) && !(S.days[y] && S.days[y].workout) && yp.kind !== 'rest',
+    monday:parseDk(t).getDay() === 1, quiet:movedIn(addDays(t, -9), t) === 0 && t > addDays(planDay0(), 9) };
 }
 function zoomHTML() {
   const z = zoomData(), t = todayKey();
@@ -2214,7 +2218,7 @@ function zoomHTML() {
   const lbl = (wk, i) => i === 3 ? 'This week' : i === 2 ? 'Last week' : fmtShort(wk);
   const note = z.monday ? 'New week: this one starts blank.' : z.quiet ? 'It has been a few days. The lighter version counts, and it is a fine way back in.' : z.missedYesterday ? 'Missed yesterday? It is one dot in a bigger picture.' : '';
   return `<div class="panel zoom"><h3 class="ph2">Zoom out</h3>
-    <p class="pt" style="margin:0 0 8px"><b>${z.done} of ${z.planned}</b> planned sessions in the last 4 weeks${cmp ? ', ' + cmp : ''}. You moved on <b>${z.days28}</b> of the last 28 days.</p>
+    <p class="pt" style="margin:0 0 8px">${z.planned ? `<b>${z.done} of ${z.planned}</b> planned sessions in the last 4 weeks${cmp ? ', ' + cmp : ''}. ` : t < S.training.planStart ? `The plan restarts ${fmtShort(S.training.planStart)}, so nothing is counted against you yet. ` : ''}You moved on <b>${z.days28}</b> of the last 28 days.</p>
     <div class="zoomrow">${z.rows.map((r, i) => `<div class="zw${i === 3 ? ' now' : ''}"><b>${r.planned ? r.done + '/' + r.planned : '–'}</b><span>${lbl(r.wk, i)}</span></div>`).join('')}</div>
     ${note ? `<p class="pn" style="margin:8px 0 0">${esc(note)}</p>` : ''}
     <button class="btn" style="margin:10px 0 0" onclick="openProgress()">Is it working? Your numbers ›</button></div>`;
@@ -2231,6 +2235,28 @@ function progressData() {
   const avg = (from, to) => { const v = []; for (let dk = from; dk <= to; dk = addDays(dk, 1)) if (typeof S.sleep[dk] === 'number') v.push(S.sleep[dk]); return v.length ? { avg:Math.round(v.reduce((a, b) => a + b, 0) / v.length), n:v.length } : null; };
   const sleep = { now:avg(addDays(t, -6), t), before:avg(addDays(t, -13), addDays(t, -7)), goal:sleepGoalFor(t) };
   return { lifts, liftsUp:lifts.filter(l => l.up).length, bike, w28, p28, total, packs:packsEarned(), weight, sleep };
+}
+/* ── Restart the plan: week 1 again on a Monday (history, packs and logs are untouched) ── */
+let RP = null;
+const nextMonday = dk => { const ws = weekStart(dk); return dk === ws ? dk : addDays(ws, 7); };
+function openRestart() { RP = { reset:false }; SH = { kind:'restart' }; renderRestart(false); }
+function rpReset() { if (!RP) return; RP.reset = !RP.reset; renderRestart(true); }
+function renderRestart(inPlace) {
+  if (!RP) return;
+  const t = todayKey(), nm = nextMonday(t), tm = weekStart(t), cur = S.training.planStart;
+  openSheet(`<h2>Restart the plan</h2>
+    <p class="hint">Your history, packs and logs stay exactly as they are. Plan weeks count from week 1 again: weights hold for two weeks, the bike starts at 25 minutes.</p>
+    <p class="pn" style="margin:0 0 8px">Now: week ${planWeek(t)}, started ${esc(fmtShort(cur))}.</p>
+    <div class="chips"><button class="chip ${RP.reset ? 'on' : ''}" aria-pressed="${RP.reset}" onclick="rpReset()">Reset lift targets too</button></div>
+    <button class="btn primary" style="margin-top:10px" onclick="restartPlan('${nm}')">Restart ${nm === t ? 'today (Monday)' : 'next Monday · ' + esc(fmtShort(nm))}</button>
+    ${tm !== nm && tm !== cur ? `<button class="btn" onclick="restartPlan('${tm}')">Restart this week · Monday ${esc(fmtShort(tm))}</button>` : ''}`, inPlace);
+}
+function restartPlan(dk) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dk || '') || parseDk(dk).getDay() !== 1 || dk < LAUNCH) return false;
+  S.training.planStart = dk; S.training.ready = null;
+  if (RP && RP.reset) S.training.lifts = blankTraining().lifts;
+  RP = null; save(); closeSheet(); refresh();
+  toast(`Plan restarts ${fmtShort(dk)}. Week 1.`); return true;
 }
 function openProgress() { OV = 'progress'; renderProgressOver(true); }
 function renderProgressOver(first) {
@@ -2266,7 +2292,8 @@ function workoutTabHTML() {
   else body = `<div class="panel"><h2 class="ph">${p.wild ? 'Wild card ride' : 'Bike · Zone 2'}</h2><p class="pt">${p.wild ? 'No fixed time. If you miss it, skip it — don’t cram it into Monday.' : `Target ${bikeTarget(p.week)} minutes (week ${p.week}).`}</p>
     <p class="pn">${ZONE_NOTE}</p>${startButtons('Start ride', `Lighter ride · ${LIGHT_BIKE} minutes`)}</div>`;
   const canStart = st.st !== 'paused' && !(S.days[dk] && S.days[dk].workout) && p.kind !== 'rest';
-  return `${weekStripHTML()}${canStart ? readyHTML(dk) : ''}${body}${zoomHTML()}<button class="linkbtn" onclick="openWorkoutSheet()">Log a different workout</button>`;
+  const pre = dk < S.training.planStart ? `<div class="panel"><p class="pt" style="margin:0">The plan restarts <b>${esc(DOW_NAMES[parseDk(S.training.planStart).getDay()])} ${esc(fmtShort(S.training.planStart))}</b>. Until then a warm-up ride or any workout still counts; week 1 starts then.</p></div>` : '';
+  return `${weekStripHTML()}${pre}${canStart ? readyHTML(dk) : ''}${body}${zoomHTML()}<button class="linkbtn" onclick="openWorkoutSheet()">Log a different workout</button>`;
 }
 
 /* ── Sleep tab ── */
@@ -2369,6 +2396,7 @@ function studyHTML() {
     <div class="plank-list">
       <button class="plank" onclick="openWeight()"><b>Weight</b><span>Progress only</span></button>
       <button class="plank" onclick="openProgress()"><b>Is it working?</b><span>Lifts, bike, moving, weight and sleep: start vs now</span></button>
+      <button class="plank" onclick="openRestart()"><b>Restart the plan</b><span>Week 1 again on a Monday you pick</span></button>
       <button class="plank" onclick="openHistory()"><b>History</b><span>Calendar, pauses, the old spending money</span></button>
       <button class="plank" onclick="openLarder()"><b>Pantry &amp; lists</b><span>Foods you eat, grocery list, meal goals</span></button>
       <button class="plank" onclick="openBackup()"><b>Backup &amp; restore</b><span>Export, import, 2.0 data</span></button>

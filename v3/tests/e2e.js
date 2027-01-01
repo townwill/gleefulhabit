@@ -157,7 +157,7 @@ const small = (page, sel) => page.evaluate(sel => [...document.querySelectorAll(
   await bp.context().close();
 
   // ===== E3. January helpers: feeling check, lighter version, zoom out, is it working? =====
-  const jp = await open(browser, errors, { now: '2027-01-04T09:00:00', init: `localStorage.setItem('gh3', ${JSON.stringify(JSON.stringify(Object.assign({}, { schema: 3 })))});` });
+  const jp = await open(browser, errors, { now: '2027-01-04T09:00:00', init: `localStorage.setItem('gh3', ${JSON.stringify(JSON.stringify({ schema: 3, training: { planStart: '2026-11-30' }, ui: { planRestart0104: true } }))});` });
   await jp.evaluate(() => { S.sleep[todayKey()] = 230; ['2026-12-07', '2026-12-08', '2026-12-09'].forEach(d => { S.days[d] = { workout: { kind: 'workout', what: 'Bike', len: '20–40', hard: 'Solid', at: 1 }, windDown: null, foods: [] }; }); save(); setTab('workout'); });
   await jp.waitForTimeout(250);
   check('the Workout tab asks how you feel and suggests lighter after 3h 50m of sleep', /How are you feeling\?/.test(await jp.textContent('#tabMain')) && /Go lighter/.test(await jp.textContent('#tabMain')));
@@ -179,6 +179,20 @@ const small = (page, sel) => page.evaluate(sel => [...document.querySelectorAll(
   await jp.click('.bar2 .back'); await jp.waitForTimeout(200);
   const fj = await fits(jp); check('Today still does not scroll after all this', (await jp.evaluate(() => { setTab('today'); return true; })) && (await fits(jp)).fits);
   await jp.context().close();
+
+  // ===== E4. The plan restarts Monday 4 Jan (saves from before get that once) =====
+  const rp = await open(browser, errors, { now: '2027-01-01T15:00:00', init: `localStorage.setItem('gh3', ${JSON.stringify(JSON.stringify({ schema: 3, training: { planStart: '2026-11-30' } }))});` });
+  check('an older save is moved to a Monday 4 Jan 2027 restart once', await rp.evaluate(() => S.training.planStart === '2027-01-04'));
+  await rp.evaluate(() => setTab('workout')); await rp.waitForTimeout(250);
+  check('the Workout tab says the plan restarts Monday Jan 4', /The plan restarts/.test(await rp.textContent('#tabMain')) && /Mon Jan 4/.test(await rp.textContent('#tabMain')));
+  await rp.screenshot({ path: OUT + '/v3-restart-banner.png' });
+  await rp.click('.hd-btn[aria-label="Menu"]'); await rp.waitForTimeout(250);
+  await rp.click('#overRoot .plank:has-text("Restart the plan")'); await rp.waitForTimeout(250);
+  check('the restart sheet has 44px buttons and says history stays', (await small(rp, '.sheet .btn,.sheet .chip')).length === 0 && /history, packs and logs stay/i.test(await rp.textContent('.sheet')), await small(rp, '.sheet .btn,.sheet .chip'));
+  await rp.screenshot({ path: OUT + '/v3-restart-sheet.png' });
+  await rp.click('.sheet button:has-text("next Monday")'); await rp.waitForTimeout(250);
+  check('restarting next Monday keeps Jan 4 and closes the sheet', (await rp.locator('.sheet').count()) === 0 && (await rp.evaluate(() => S.training.planStart)) === '2027-01-04');
+  await rp.context().close();
 
   // ===== F. Study menu and overlays =====
   await page.click('.hd-btn[aria-label="Menu"]'); await page.waitForTimeout(250);
