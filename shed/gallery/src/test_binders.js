@@ -1,0 +1,24 @@
+const {chromium}=require('playwright'),fs=require('fs'),http=require('http'),R='/home/claude/gleefulhabit/';
+const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0],f=u=='/shed/'?'/tmp/t/live.html':R+u;let b;try{b=fs.readFileSync(f)}catch{r.writeHead(404);return r.end()}if(u=='/shed/')b=b.toString().replace(/<script type="module">\s*\/\* TOWNWILL-CLOUD-BEGIN[\s\S]*?<\/script>/,()=>'<script>'+fake+'</script>');r.end(b)}).listen(9790);
+const M=new Map();// path -> {v,d}
+const fake=`(()=>{const J=x=>JSON.parse(JSON.stringify(x)),wd=(p,r)=>({id:p.split('/').pop(),exists:!!r,data:()=>r&&J(r.d)}),
+poll=(get,next)=>{let last='';const f=async()=>{const x=await get();if(x.k!=last){last=x.k;next(x.s)}};f();const t=setInterval(f,250);return()=>clearInterval(t)};
+const doc=p=>({id:p.split('/').pop(),path:p,get:async()=>wd(p,await dbGet(p)),set:d=>dbSet(p,J(d)),update:d=>dbUpd(p,J(d)),delete:()=>dbDel(p),onSnapshot:n=>poll(async()=>{const r=await dbGet(p);return{k:JSON.stringify(r)||'none',s:wd(p,r)}},n),collection:s=>col(p+'/'+s)});
+const qy=(c,w)=>{const get=async()=>{const l=(await dbList(c)).filter(([p,r])=>w.every(([f,o,v])=>r.d[f]===v));return{k:JSON.stringify(l),s:{docs:l.map(([p,r])=>wd(p,r)),size:l.length,empty:!l.length,docChanges:()=>l.map(([p,r])=>({type:'added',doc:wd(p,r)}))}}};return{where:(f,o,v)=>qy(c,[...w,[f,o,v]]),orderBy(){return this},limit(){return this},get:async()=>(await get()).s,onSnapshot:n=>poll(get,n)}};
+const col=c=>Object.assign(qy(c,[]),{path:c,doc:id=>doc(c+'/'+(id||Math.random().toString(36).slice(2)))});
+const tx=async(p,fn)=>{for(let i=0;i<60;i++){const r=await dbGet(p),o=fn(r?J(r.d):null);if(!o.set)return o.out;if(await dbCas(p,r?r.v:0,J(o.set)))return o.out;await new Promise(q=>setTimeout(q,Math.random()*30))}throw new Error('tx')};
+(window.__townwillCloudResolve||(()=>{}))({doc,collection:col,tx})})()`;
+let clash=0;const err=[],T=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),nap=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const br=await chromium.launch({args:['--no-sandbox','--use-gl=swiftshader']});
+const dev=async(id,name)=>{const c=await br.newContext({viewport:process.argv[2]=='desk'?{width:1500,height:900}:{width:390,height:844}});await c.exposeFunction('dbGet',p=>M.get(p)||null);await c.exposeFunction('dbSet',(p,d)=>{M.set(p,{v:(M.get(p)?.v||0)+1,d})});await c.exposeFunction('dbUpd',(p,d)=>{const o=M.get(p);if(!o)throw new Error('not-found');M.set(p,{v:o.v+1,d:{...o.d,...d}})});await c.exposeFunction('dbDel',p=>{M.delete(p)});await c.exposeFunction('dbList',c=>[...M].filter(([p])=>p.startsWith(c+'/')&&!p.slice(c.length+1).includes('/')));await c.exposeFunction('dbCas',(p,v,d)=>{if((M.get(p)?.v||0)!=v){clash++;return false}M.set(p,{v:v+1,d});return true});
+ await c.route('**/*',r=>r.request().url().startsWith('http://localhost:9790')?r.continue():r.abort());const p=await c.newPage();p.setDefaultTimeout(9000);p.on('pageerror',e=>err.push(name+': '+e.message));await go(p,id,name);return p};
+const go=async(p,id,name)=>{await p.goto('http://localhost:9790/shed/');await nap(1500);if((await p.content()).includes('firebaseConfig'))throw 'real cloud!';await p.evaluate(()=>{try{localStorage.getItem('shed_notesSeen')||localStorage.setItem('shed_notesSeen','102')}catch{}});await p.evaluate(([i,n])=>choose({id:i,name:n,color:'#c33'}),[id,name]);await nap(2500)};
+const W=await dev('will','Will'),C=await dev('colton','Colton'),X=await dev('max','Max');const both=[['Will',W],['Colton',C]];const txt=(p,s)=>p.evaluate(s=>document.querySelector(s)?.innerText||'',s),clear=p=>p.addStyleTag({content:'#modal,.celebrate,#toasts{display:none!important}'});
+for(const [n,p] of both)await clear(p);
+const shot=(p,n)=>p.screenshot({path:'/tmp/t/sl-'+n+'.png'});
+
+const k=process.argv[2]||'phone';
+await W.evaluate(()=>{const g=TG._.G();g.wel=1;g.mg10=1;g.mute=true;g.boxes=[];g.base={11:2,1:1,5:1};g.items=[{i:2,c:'s1-0',l:'a',g:9,sn:6},{i:4,c:'c1-6',n:1,l:'s'},{i:5,c:'c2-0',l:'s'}];g.id=50;g.mb='2099-01-01';TG.open('cards')});await nap(1200);await shot(W,'shelf-'+k);
+T('no inserts binder',!await W.locator('[data-t=ins]').count());
+for(const [t,c,nm] of [['sk','s','Sketches'],['co','c','Comet Shot']]){await W.locator('[data-t='+t+']').first().click();await nap(900);await shot(W,'bk-'+t+k);const x=await W.evaluate(()=>document.querySelector('#tg').innerText);T(nm+' opens',x.includes(nm)&&/of 10 players/i.test(x),x.match(/.*of 10 players.*/i)?.[0]);T(nm+' has a card',await W.locator('[data-q]').count()>0);await W.click('#tgback');await nap(600)}
+console.log('errors',err.join()||'none');await br.close();srv.close()})().catch(e=>{console.log('FAIL',e.message);process.exit(1)})

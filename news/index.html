@@ -1,0 +1,619 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What&#39;s Going On</title>
+<meta name="claude:search" content="A daily news front page with colour-coded desks for politics, tech, world, entertainment, business and sports. Each story gives the facts, what it means and what each side says, with a copy button for a follow-up prompt. It also has a personal watchlist, an Apple stock chart and a few deals of the day. Like a wire-service front page or a morning news briefing.">
+<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"%3E%3Crect width="64" height="64" rx="14" fill="%23111114"/%3E%3Crect x="10" y="10" width="44" height="6" rx="1.5" fill="%23fff"/%3E%3Crect x="10" y="21" width="44" height="5" rx="1.5" fill="%231f4fff"/%3E%3Crect x="10" y="29" width="36" height="5" rx="1.5" fill="%2300a36c"/%3E%3Crect x="10" y="37" width="40" height="5" rx="1.5" fill="%23ff5a1f"/%3E%3Crect x="10" y="45" width="30" height="5" rx="1.5" fill="%23e0148a"/%3E%3Crect x="44" y="45" width="10" height="5" rx="1.5" fill="%23f2b705"/%3E%3C/svg%3E'>
+<link rel="icon" type="image/png" sizes="32x32" href="https://townwill.github.io/gleefulhabit/news/favicon-32.png">
+<link rel="apple-touch-icon" href="https://townwill.github.io/gleefulhabit/news/apple-touch-icon.png">
+<meta name="theme-color" content="#111114">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800;9..144,900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a fast, loud newsstand front page with calm, neutral copy underneath.
+   IDEA: a wire-service front page: giant masthead, colour-coded desks.
+   PICTURE: the masthead band, with five stacked headline strips, one per desk.
+   COLOUR/TYPE: white ground and ink; each desk owns one flat colour. Anton for headlines, Inter for body.
+   LAYOUT: masthead, desk filter, desk bands with story cards in a grid, notable strip, sources. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121214);--ink:light-dark(#111114,#f2f2f4);--soft:light-dark(#5a5a63,#a9a9b3);--rule:light-dark(#e4e4e8,#2a2a30);--card:light-dark(#f5f5f7,#1b1b1f);
+--pol:#1f4fff;--tech:#00a36c;--world:#ff5a1f;--ent:#e0148a;--spo:#f2b705;--biz:#0a7f86;--deal:#7a3cff;--mine:#0b84c6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,"Times New Roman",serif;font-weight:800;font-optical-sizing:auto;letter-spacing:-.01em;line-height:1.08;margin:0;text-wrap:balance}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.mast{background:#111114;color:#fff}
+.mast .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.mast h1{font-size:clamp(50px,8.5vw,112px);font-weight:900;letter-spacing:-.03em;line-height:.95;padding-bottom:14px;border-bottom:6px solid #fff}
+.mast .tag{font-size:17px;color:#c9c9d1;max-width:34ch;margin:14px 0 0}
+.mast .date{display:inline-block;margin-top:18px;font-weight:600;font-size:14px;background:#fff;color:#111;padding:6px 12px;border-radius:2px;box-shadow:4px 4px 0 #ff5a1f}
+.mast .date{margin-right:12px}
+.mast .refresh{display:inline-block;margin:18px 0 0 0;font-weight:600;font-size:14px;color:#fff;background:transparent;border:2px solid #fff;padding:4px 12px;border-radius:2px;text-decoration:none;box-shadow:4px 4px 0 #1f4fff;transition:transform .15s}
+.mast .refresh:hover,.mast .refresh:focus-visible{transform:translate(-2px,-2px);outline:none}
+.mast .refresh-msg{display:block;margin-top:10px;font-size:13px;color:#c9c9d1;max-width:40ch}
+.mast .refresh-msg:empty{display:none}
+.strips{display:grid;gap:8px}
+.strip{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:stretch;text-decoration:none;color:#111;border-radius:6px;overflow:hidden;transform:translateX(0);transition:transform .2s}
+.strip:hover,.strip:focus-visible{transform:translateX(-6px);outline:none}
+.strip b{font:600 13px Inter,sans-serif;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.22)}
+.strip span{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(17px,2vw,21px);line-height:1.1;padding:12px 14px}
+@media(max-width:760px){.mast .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band mast">
+  <div class="wrap">
+    <div>
+      <h1>What's Going On</h1>
+      <p class="tag">What happened, what it means, and what each side says. No spin.</p>
+      <span class="date">Thursday, December 31, 2026</span><a class="refresh" href="https://claude.ai/new?q=Run%20my%20scheduled%20task%20%22What%27s%20Going%20On%20daily%20refresh%22%20%28trig_01UQwAsZH7y7SBVQGTkGKhKp%29%20now%2C%20so%20my%20news%20page%20refreshes." target="_blank" rel="noopener" title="Opens Claude to run the daily refresh now">&#8635; Refresh now</a><script>/* Refresh now: artifact only. Inside Claude it runs the scheduled task directly (Claude Code Remote fire_trigger); if that isn't available it falls back to the link, which opens a Claude chat. Removed on GitHub Pages / townwill.com. */
+(function(){var b=document.currentScript.previousElementSibling;if(!b||!b.classList.contains('refresh'))return;
+if(/(^|\.)(github\.io|townwill\.com)$/.test(location.hostname)){b.remove();return}
+var s=document.createElement('span');s.className='refresh-msg';s.setAttribute('aria-live','polite');b.after(s);
+var mcp=null,busy=false,label=b.textContent;
+try{if(window.claude&&window.claude.use){window.claude.use('mcp').then(function(m){mcp=m}).catch(function(){})}}catch(e){}
+b.addEventListener('click',function(ev){if(!mcp)return;ev.preventDefault();if(busy)return;busy=true;b.textContent='↻ Starting…';s.textContent='';
+mcp.callTool('Claude Code Remote','fire_trigger',{trigger_id:'trig_01UQwAsZH7y7SBVQGTkGKhKp'}).then(function(){b.textContent='✓ Refresh started';s.textContent='New stories in about 10–15 minutes. You’ll get a notification when it’s done.'}).catch(function(e){var c=e&&e.code;b.textContent=label;
+if(c==='server_unavailable'||c==='upstream_error'||c==='cancelled'||c==='response_too_large'){s.textContent='Couldn’t confirm it started. Wait for a notification before tapping again.';setTimeout(function(){busy=false},60000);return}
+busy=false;
+if(c==='approval_required'||c==='consent_required')s.textContent='Needs your OK: tap again and choose Allow.';
+else if(c==='not_in_manifest')s.textContent='Claude Code Remote is turned off for this page. Turn it on in the artifact’s connector settings, then try again.';
+else if(c==='needs_reauth')s.textContent='Reconnect Claude Code Remote in Settings → Connectors, then try again.';
+else if(c==='server_not_connected'||c==='selection_required')s.textContent='Claude Code Remote isn’t connected here, so this opens a Claude chat instead.';
+else if(c==='tool_error')s.textContent='The refresh task didn’t start: '+String(e.message||'').slice(0,160);
+else s.textContent='Couldn’t start the refresh ('+String(c||'error')+').';
+if(c==='server_not_connected'||c==='selection_required'||c==='not_granted'||c==='capability_disabled'){mcp=null}})});})();</script>
+    </div>
+    <nav class="strips" aria-label="Top story from each desk">
+      <a class="strip" href="#watch" style="background:var(--mine);color:#fff"><b>Mine</b><span>Warriors edge Houston 106–105; Davis trade expected to be finalized Thursday as Podziemski gets an MRI</span></a>
+      <a class="strip" href="#aapl" style="background:var(--mine);color:#fff"><b>AAPL</b><span>Closed $339.98 Wednesday (−1.00%), a third straight dip after hawkish Fed minutes; −0.46% over 5 days</span></a>
+      <a class="strip" href="#politics" style="background:var(--pol);color:#fff"><b>Politics</b><span>White House reviews a 1954 anti-communist law after socialists condemn the Cuba strikes</span></a>
+      <a class="strip" href="#tech" style="background:var(--tech);color:#fff"><b>Tech</b><span>AI chip export law takes effect Jan. 1 without Trump’s signature</span></a>
+      <a class="strip" href="#world" style="background:var(--world);color:#fff"><b>World</b><span>Report: Trump weighs new Iran strikes as Tehran says mines hit 13 tankers</span></a>
+      <a class="strip" href="#entertainment" style="background:var(--ent);color:#fff"><b>Ent.</b><span>Times Square drops the ball tonight with 3,000 pounds of confetti</span></a>
+      <a class="strip" href="#business" style="background:var(--biz);color:#fff"><b>Business</b><span>Stocks slide on 2026’s last trading day as oil jumps on Iran reports</span></a>
+      <a class="strip" href="#sports" style="background:var(--spo)"><b>Sports</b><span>Warriors win by one; 49ers lead the NFL with 10 Pro Bowlers</span></a>
+      <a class="strip" href="#deals" style="background:var(--deal);color:#fff"><b>Deals</b><span>North Face fleece quarter-zip $34.96; free Walgreens 8×10 print starts today</span></a>
+    </nav>
+  </div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:10px max(5vw,16px)}
+.chips{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:600 14px Inter,sans-serif;min-height:40px;padding:0 16px;border-radius:3px;border:2px solid var(--c,var(--ink));background:transparent;color:var(--ink);cursor:pointer;transition:transform .12s,box-shadow .12s}
+.chip:hover{transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--c,var(--ink))}
+.chip[aria-pressed=true]{background:var(--c,var(--ink));color:#fff;transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--ink)}
+.chip[data-k=sports][aria-pressed=true]{color:#111}
+.chip:focus-visible{outline:3px solid var(--c,var(--ink));outline-offset:2px}
+.key{max-width:1240px;margin:8px auto 0;font-size:13px;color:var(--soft)}
+@media(max-width:600px){.key{display:none}}
+</style>
+<div class="bar">
+  <div class="chips" id="chips">
+    <button class="chip" data-k="all" aria-pressed="true">All desks</button>
+    <button class="chip" data-k="watch" style="--c:var(--mine)" aria-pressed="false">My watchlist</button>
+    <button class="chip" data-k="aapl" style="--c:var(--mine)" aria-pressed="false">Apple stock</button>
+    <button class="chip" data-k="politics" style="--c:var(--pol)" aria-pressed="false">Politics</button>
+    <button class="chip" data-k="tech" style="--c:var(--tech)" aria-pressed="false">Tech</button>
+    <button class="chip" data-k="world" style="--c:var(--world)" aria-pressed="false">World</button>
+    <button class="chip" data-k="entertainment" style="--c:var(--ent)" aria-pressed="false">Entertainment</button>
+    <button class="chip" data-k="business" style="--c:var(--biz)" aria-pressed="false">Business</button>
+    <button class="chip" data-k="sports" style="--c:var(--spo)" aria-pressed="false">Sports</button>
+    <button class="chip" data-k="deals" style="--c:var(--deal)" aria-pressed="false">Deals</button>
+  </div>
+  <p class="key">Each story: <strong>Facts</strong> · <strong>What it means</strong> · <strong>Each side</strong> (in their own words, where there are sides). Want more? Tap “Copy ‘tell me more’ prompt” on a story and paste it in the chat.</p>
+</div>
+
+<style>
+.desk{border-top:1px solid var(--rule)}
+.desk-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:22px}
+.desk-h h2{flex:0 0 auto;max-width:100%;overflow-wrap:anywhere}
+.desk-h small{flex:1 1 16ch}
+.desk-h h2{font-size:clamp(34px,4.6vw,48px);color:var(--c);font-weight:900;letter-spacing:-.02em}
+.desk-h{border-bottom:3px solid var(--ink);padding-bottom:8px}
+.desk-h small{color:var(--soft);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.story{background:var(--card);border-radius:14px;padding:22px 22px 18px;display:flex;flex-direction:column;gap:12px}
+.story h3{font-size:clamp(22px,2.3vw,27px);font-weight:700;border-top:5px solid var(--c);padding-top:12px}
+.row{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;font-size:16px}
+.row dt{font:700 12px/1.9 Inter,sans-serif;color:var(--c);text-transform:none}
+.row dd{margin:0}
+dl{margin:0;display:grid;gap:10px}
+.quick{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.quick li{padding-left:18px;position:relative}
+.quick li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--c)}
+.desk[hidden]{display:none}
+.ask{align-self:flex-start;margin-top:auto;font:600 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:3px;transition:transform .12s,box-shadow .12s;border:2px solid var(--c);background:transparent;color:var(--ink);cursor:pointer}
+.ask:hover{background:var(--c);color:#fff;transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--ink)}
+.ask:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.ask.done{background:var(--c);color:#fff}
+.ask-help{max-width:1240px;margin:6px auto 0;font-size:13px;color:var(--soft)}
+.ask-fallback{position:fixed;inset:auto 12px 12px 12px;z-index:20;background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:12px;display:grid;gap:8px;max-width:640px;margin:0 auto}
+.ask-fallback textarea{width:100%;min-height:110px;font:15px/1.4 Inter,sans-serif;padding:8px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink)}
+.ask-fallback button{justify-self:end;min-height:40px;padding:0 16px;border-radius:3px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr);gap:2px}}
+</style>
+<main id="desks"></main>
+
+<style>
+.notable{background:#111114;color:#fff}
+.notable h2{font-size:clamp(30px,4vw,44px);margin-bottom:16px}
+.notable .grid .story{background:#1e1e23;color:#fff}
+.notable .row dt{color:#9fb3ff}
+.src{border-top:1px solid var(--rule);font-size:14px;color:var(--soft);padding-block:20px}
+.src summary{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:24px;color:var(--ink);cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none}
+.src summary::-webkit-details-marker{display:none}
+.src summary::after{content:"+";font-family:Inter,sans-serif;font-weight:700;font-size:22px;color:var(--soft)}
+.src details[open] summary::after{content:"–"}
+.src summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.src ul{margin-top:10px}
+.src ul{columns:2 280px;padding-left:18px;margin:0}
+.src a{color:inherit}
+</style>
+
+
+
+<style>
+.deals{border-top:1px solid var(--rule)}
+.deals .desk-h h2{color:var(--deal)}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px}
+.deal{background:var(--card);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.deal .off{align-self:flex-start;background:var(--deal);color:#fff;font:700 13px Inter,sans-serif;padding:4px 18px 4px 10px;border-radius:0;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%)}
+.deal h3{font-size:24px}
+.price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.price strong{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:clamp(34px,4vw,44px);line-height:1;white-space:nowrap}
+.price s{color:var(--soft);white-space:nowrap}
+.deal p{margin:0;font-size:15px;color:var(--soft)}
+.deals .note{margin:16px 0 0;font-size:14px;color:var(--soft)}
+.deals .note a{color:inherit}
+</style>
+<style>
+.watch{border-top:1px solid var(--rule);background:light-dark(#eef7fc,#0f1a21)}
+.watch .desk-h h2{color:var(--mine)}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+.wcard{background:var(--bg);border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:10px;border:1px solid var(--rule)}
+.wcard h3{font-size:clamp(22px,2.3vw,27px);font-weight:700;color:var(--ink);border-top:5px solid var(--mine);padding-top:12px}
+.wcard .via{font-size:13px;color:var(--soft);margin:-4px 0 0}
+.wcard ul{margin:0;padding-left:18px;display:grid;gap:8px}
+.wcard li::marker{color:var(--mine)}
+</style>
+<section class="band watch desk" id="watch" data-k="watch" style="--c:var(--mine)">
+  <div class="wrap">
+    <div class="desk-h"><h2>My watchlist</h2><small>Your topics, checked every morning</small></div>
+    <div class="wgrid">
+      <article class="wcard"><h3>Golden State Warriors</h3><p class="via">All Warriors news, always including Anthony Slater (@anthonyVslater, ESPN)</p><ul>
+        <li>The Warriors (17–17) beat Houston 106–105 Wednesday without Stephen Curry (right knee bone bruise) or Anthony Davis; Brandin Podziemski scored 26, Yaxel Lendeborg had 19 and seven rebounds, and Lendeborg, Charles Bassey and Malevy Leons stopped Alperen Şengün at the rim on the last play, Yahoo Sports and Flashscore reported.</li>
+        <li>Podziemski left with 3:57 to go with a left hip injury; ESPN’s Anthony Slater reported Steve Kerr said he’ll get an MRI to see how serious it is, per Hoops Rumors. With De’Anthony Melton and Gary Payton II also out, Brandon Williams and two-way player LJ Cryer were the only healthy guards.</li>
+        <li>The Davis trade with Washington is expected to be finalized Thursday, with his debut lined up for Saturday vs. Brooklyn, Hoops Rumors reported; staff had already moved Davis’ nameplate and a No. 3 jersey into Draymond Green’s old locker, Yahoo Sports reported.</li>
+      </ul><button class="ask" type="button" data-p="Tell me more about the Golden State Warriors as of Thursday, December 31, 2026: Wednesday’s 106–105 win over Houston, Brandin Podziemski’s left hip injury and MRI results, whether the Anthony Davis trade with Washington has been finalized, Davis’ expected debut Saturday vs. Brooklyn, Stephen Curry’s knee, and what Anthony Slater (@anthonyVslater, ESPN) has reported. Search for the latest reporting.">Copy “tell me more” prompt</button></article>
+      <article class="wcard"><h3>San Francisco 49ers</h3><ul>
+        <li>The 49ers lead the NFL with 10 Pro Bowl picks: Brock Purdy, Christian McCaffrey, George Kittle, Nick Bosa, Fred Warner, Trent Williams, Kyle Juszczyk, Jake Brendel (his first), Siran Neal and Jon Weeks, the team said.</li>
+        <li>Kyle Shanahan said the team isn’t ready to open defensive end Sam Okuayinonu’s practice window (foot, out since Sept. 3), ESPN’s Nick Wagoner reported via Yahoo Sports.</li>
+        <li>The 49ers (13–2) host the Eagles Sunday at Levi’s Stadium with the NFC’s No. 1 seed still theirs to control.</li>
+      </ul><button class="ask" type="button" data-p="Tell me more about the San Francisco 49ers as of Thursday, December 31, 2026: their 10 Pro Bowl selections, the latest injury reports before Sunday’s game against the Eagles (Mike Evans, Deebo Samuel, Sam Okuayinonu), and what they need for the NFC’s No. 1 seed. Search for the latest reporting.">Copy “tell me more” prompt</button></article>
+      <article class="wcard"><h3>Back to the Future</h3><ul>
+        <li>The LEGO Speed Champions Back to the Future Time Machine (77256) was the most-owned 2026 set among Brickset members, about 15,500 owners, ahead of Lightning McQueen and the top Star Wars set, MovieWeb reported.</li>
+        <li>The musical’s UK tour finishes its Edinburgh run Jan. 2.</li>
+      </ul><button class="ask" type="button" data-p="Tell me more about the latest Back to the Future franchise news as of Thursday, December 31, 2026: the LEGO Time Machine’s popularity, the musical’s UK tour, screenings and merchandise. Search for the latest reporting.">Copy “tell me more” prompt</button></article>
+      <article class="wcard"><h3>Apple</h3><ul>
+        <li>Dan Ives of Yorkville Ives called Apple a “sleeping giant” on CNBC and estimated AI could add $75 a share to its value, Benzinga reported.</li>
+        <li>A leaker says a titanium iPhone 20 Pro could be slightly smaller than the iPhone 18 Pro, MacRumors reported; Apple hasn’t commented on future iPhones.</li>
+        <li>Gene Munster said iPhone delivery times are down to 2–3 days, writing “we are near supply-demand equilibrium for the iPhone,” per Benzinga.</li>
+      </ul><button class="ask" type="button" data-p="Tell me more about the latest Apple news as of Thursday, December 31, 2026: Dan Ives’ AI view, the titanium iPhone 20 Pro rumor, iPhone delivery times, and what Apple is expected to release in 2027. Search for the latest reporting.">Copy “tell me more” prompt</button></article>
+      <article class="wcard"><h3>GTA 6</h3><ul>
+        <li>Alinea Analytics estimates GTA 6 brought in about $5.7 billion in its first 40 days (through Dec. 28), Vice reported; Rockstar and Take-Two haven’t confirmed the figure.</li>
+        <li>Dataminer Tex2 found a hidden “Reduce Vignetting” setting he says Rockstar can switch on server-side, PlayStation LifeStyle reported; Rockstar hasn’t commented or dated the next patch.</li>
+      </ul><button class="ask" type="button" data-p="Tell me more about the latest GTA 6 news as of Thursday, December 31, 2026: Alinea Analytics’ $5.7 billion sales estimate, the hidden “Reduce Vignetting” setting, and when Rockstar’s next patch or online mode might arrive. No story spoilers. Search for the latest reporting.">Copy “tell me more” prompt</button></article>
+    </div>
+  </div>
+</section>
+
+<style>
+.aapl{border-top:1px solid var(--rule);background:light-dark(#eef7fc,#0f1a21)}
+.aapl .desk-h h2{color:var(--mine)}
+.agrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px;align-items:start}
+@media(max-width:820px){.agrid{grid-template-columns:minmax(0,1fr)}}
+.acard{background:var(--bg);border:1px solid var(--rule);border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.acard h3{font-size:clamp(20px,2.1vw,24px);font-weight:700;border-top:5px solid var(--mine);padding-top:12px}
+.aq{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.aq strong{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:clamp(40px,5vw,56px);line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.apill{font:700 15px Inter,sans-serif;padding:4px 10px;border-radius:3px;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
+.apill.up{background:#0d8a4f}.apill.down{background:#c62828}.apill.flat{background:#5a5a63}
+.asof{margin:-4px 0 0;font-size:13px;color:var(--soft)}
+.astats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.astats div{background:var(--card);border-radius:10px;padding:8px 10px}
+.astats dt{font:600 12px Inter,sans-serif;color:var(--soft)}
+.astats dd{margin:2px 0 0;font:700 17px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.astats .up{color:light-dark(#0b7a45,#4cd08a)}.astats .down{color:light-dark(#b71c1c,#ff7b7b)}
+.achart svg{width:100%;height:auto;display:block;overflow:visible}
+.achart .ln{fill:none;stroke:var(--mine);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.achart .ar{fill:var(--mine);opacity:.12}
+.achart .gd{stroke:var(--rule);stroke-width:1}
+.achart text{font:600 11px Inter,sans-serif;fill:var(--soft)}
+.achart .lb{fill:var(--ink);font-size:12px}
+.acard ul{margin:0;padding-left:18px;display:grid;gap:8px}
+.acard li::marker{color:var(--mine)}
+.anote{margin:0;font-size:13px;color:var(--soft)}
+</style>
+<section class="band aapl desk" id="aapl" data-k="aapl" style="--c:var(--mine)">
+  <div class="wrap">
+    <div class="desk-h"><h2>Apple stock</h2><small>AAPL on the Nasdaq: the last close, why it moved, and the trend</small></div>
+    <div class="agrid">
+      <article class="acard" id="aaplQuote"></article>
+      <article class="acard">
+        <h3>Why it moved</h3>
+        <ul id="aaplWhy"></ul>
+        <h3>This week</h3>
+        <ul id="aaplWeek"></ul>
+        <button class="ask" type="button" id="aaplAsk">Copy “tell me more” prompt</button>
+        <p class="anote">Reasons are what market reports cited; a single day’s move often has no one cause. Closing prices, not live. Not investment advice.</p>
+      </article>
+    </div>
+  </div>
+</section>
+<script>
+{
+/* AAPL: the daily refresh edits only this object. closes = last 10 trading days, oldest first, [label, close]. */
+const AAPL={
+ "asOf": "Wednesday, Dec 30 close ($339.98 per StockAnalysis; other sites show $339.79–$339.88). Thursday’s session was still open at press time.",
+ "closes": [
+  [
+   "Dec 16",
+   326.57
+  ],
+  [
+   "Dec 17",
+   328.73
+  ],
+  [
+   "Dec 18",
+   337.76
+  ],
+  [
+   "Dec 21",
+   342.01
+  ],
+  [
+   "Dec 22",
+   341.54
+  ],
+  [
+   "Dec 23",
+   342.43
+  ],
+  [
+   "Dec 24",
+   345.67
+  ],
+  [
+   "Dec 28",
+   343.76
+  ],
+  [
+   "Dec 29",
+   343.4
+  ],
+  [
+   "Dec 30",
+   339.98
+  ]
+ ],
+ "why": [
+  "Apple fell about 1.0% to $339.98 as all three major indexes dropped a third straight day after Fed minutes showed almost all officials expect further rate hikes; the Nasdaq lost 0.83%, Yahoo Finance and Portfolio Terminal reported.",
+  "Investing.com (via Yahoo Finance) reported Apple agreed to pay Samsung about 30% more for mobile memory chips, as memory makers move capacity to AI-server chips.",
+  "GuruFocus called the pullback “largely technical,” with shares slipping to the 50-day moving average near $340 and traders watching $345 as the next hurdle."
+ ],
+ "week": [
+  "Apple has fallen three days running (−0.55% Monday, −0.10% Tuesday, −1.00% Wednesday) after Thursday’s 0.95% gain, but is still about 4% above the Dec. 16 low of $326.57.",
+  "The biggest gain in the 10-day stretch was Dec. 18’s 2.75% on Apple’s roughly $8.5 billion memory deal with Micron.",
+  "Early in Thursday’s session, the last of 2026, Apple was down about 0.4% near $338.70 as the broader market fell with oil rising, Benzinga reported; next earnings are expected around Jan. 28."
+ ]
+};
+const c=AAPL.closes,last=c[c.length-1][1],prev=c[c.length-2][1],wk=c[Math.max(0,c.length-6)][1];
+const pct=(a,b)=>(a/b-1)*100,cls=v=>v>0.005?'up':v<-0.005?'down':'flat',sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2);
+const d=last-prev,dp=pct(last,prev),wp=pct(last,wk),tp=pct(last,c[0][1]);
+const esc=t=>String(t).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const draw=()=>{const box=document.querySelector('#aaplQuote .achart');const W=Math.max(280,Math.round((box&&box.clientWidth)||560)),H=Math.round(Math.min(220,Math.max(160,W*.42))),P={l:44,r:14,t:22,b:26};
+const vs=c.map(x=>x[1]),lo=Math.min(...vs),hi=Math.max(...vs),pad=(hi-lo)*.12||1,y0=lo-pad,y1=hi+pad;
+const X=i=>P.l+i*(W-P.l-P.r)/(c.length-1),Y=v=>P.t+(y1-v)*(H-P.t-P.b)/(y1-y0);
+const pts=c.map((x,i)=>X(i).toFixed(1)+','+Y(x[1]).toFixed(1)).join(' ');
+const ticks=[hi,(hi+lo)/2,lo];
+const svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="AAPL closing prices, ${esc(c[0][0])} to ${esc(c[c.length-1][0])}: from $${c[0][1].toFixed(2)} to $${last.toFixed(2)}">
+${ticks.map(v=>`<line class="gd" x1="${P.l}" x2="${W-P.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text x="${P.l-6}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end">$${Math.round(v)}</text>`).join('')}
+<polygon class="ar" points="${X(0)},${H-P.b} ${pts} ${X(c.length-1)},${H-P.b}"/>
+<polyline class="ln" points="${pts}"/>
+${c.map((x,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(x[1]).toFixed(1)}" r="${i===c.length-1?5:3}" fill="var(--mine)"><title>${esc(x[0])}: $${x[1].toFixed(2)}</title></circle>`).join('')}
+${c.map((x,i)=>i%2===(c.length-1)%2?`<text x="${X(i).toFixed(1)}" y="${H-6}" text-anchor="middle">${esc(x[0])}</text>`:'').join('')}
+<text class="lb" x="${X(c.length-1)-8}" y="${(Y(last)-10).toFixed(1)}" text-anchor="end">$${last.toFixed(2)}</text>
+</svg>`;
+if(box)box.innerHTML=svg;};
+document.getElementById('aaplQuote').innerHTML=`<h3>AAPL</h3>
+<div class="aq"><strong>$${last.toFixed(2)}</strong><span class="apill ${cls(dp)}">${sg(d)} (${sg(dp)}%)</span></div>
+<p class="asof">${esc(AAPL.asOf)}</p>
+<dl class="astats"><div><dt>Day</dt><dd class="${cls(dp)}">${sg(dp)}%</dd></div><div><dt>5 days</dt><dd class="${cls(wp)}">${sg(wp)}%</dd></div><div><dt>10 days</dt><dd class="${cls(tp)}">${sg(tp)}%</dd></div></dl>
+<div class="achart"></div>`;
+draw();let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(draw,150)});
+document.getElementById('aaplWhy').innerHTML=AAPL.why.map(t=>`<li>${esc(t)}</li>`).join('');
+document.getElementById('aaplWeek').innerHTML=AAPL.week.map(t=>`<li>${esc(t)}</li>`).join('');
+document.getElementById('aaplAsk').dataset.p=`Tell me more about Apple (AAPL) stock as of the ${AAPL.asOf}: it closed at $${last.toFixed(2)} (${sg(dp)}% on the day, ${sg(wp)}% over 5 trading days). What moved it today and this week, what analysts and each side are saying, and what's coming up (earnings, product news, court cases). Search for the latest. Facts only, no investment advice.`;
+}
+</script>
+<section class="band deals desk" id="deals" data-k="deals">
+  <div class="wrap">
+    <div class="desk-h"><h2>Deals of the day</h2><small>Picked from the Slickdeals front page</small></div>
+    <div class="dgrid">
+      <article class="deal"><h3>The North Face Men’s TKA Glacier 100 Fleece 1/4-Zip Jacket (various colors)</h3><div class="price"><strong>$34.96</strong></div><p>Free shipping · posted Dec. 30 · store not shown in the listing title</p></article>
+      <article class="deal"><h3>Walgreens Photo: one 8″×10″ photo print (glossy or matte) with free store pickup</h3><div class="price"><strong>Free</strong></div><p>Walgreens · starts Dec. 31</p></article>
+      <article class="deal"><h3>12L Hinton stainless-steel dog water fountain with filter (large dogs)</h3><div class="price"><strong>$24.99</strong></div><p>Free shipping with Prime or on $35+ · posted Dec. 30</p></article>
+      <article class="deal"><h3>Staples: 50% back in Rewards on New Year’s Eve balloons and party supplies</h3><div class="price"><strong>50% back</strong></div><p>Staples · ends Dec. 31</p></article>
+    </div>
+    <p class="note">Prices as listed on <a href="https://slickdeals.net/deals/">Slickdeals</a> on Dec. 30–31 and may have changed. Search showed only a few Slickdeals listings from the last day with a confirmed price; whether each made the front page couldn’t be confirmed, and original prices weren’t shown, so they’re left out. No Back to the Future, PlayStation or Switch deal turned up.</p>
+  </div>
+</section>
+<footer class="band src">
+  <div class="wrap">
+    <details>
+    <summary>Sources</summary>
+<p style="margin:10px 0 12px"><strong>Signals check (Thursday morning):</strong> X trends come from SuperX’s U.S. list as of 6:50 a.m. ET Thursday; Bluesky’s trending-topics feed couldn’t be reached (blocked from this session again), so stories are ranked on mainstream + X. Politics (Communist Control Act): mainstream + X (“COMMUNIST CONTROL ACT of 1954,” “NSPM-7,” “Communism MUST”); Zorro Ranch: mainstream + X. Tech (chip export law): mainstream only; Grok 5: X + tech press. World (Iran): mainstream only. Entertainment (New Year’s Eve): mainstream + X (“Happy New Year’s Eve,” “Happy 2027,” “Goodbye 2026”). Business (stocks and oil): mainstream only. Sports (Warriors): mainstream + X (“Podz,” “sengun”); Pro Bowl: mainstream + X (“Pro Bowl,” 38,000 posts); CFP: mainstream + X (“Utah,” “Dampier,” “Sugar Bowl,” “Rose Parade”).</p>
+    <ul>
+      <li><a href="https://uk.news.yahoo.com/democratic-socialists-america-condemned-trump-164150762.html">The Independent via Yahoo News: White House reviews the Communist Control Act after DSA statement</a></li>
+      <li><a href="https://www.malaymail.com/news/world/2026/12/31/cuba-will-never-kneel-before-us-diaz-canel-vows-after-airstrike/249022">AFP via Malay Mail: Díaz-Canel vows Cuba won’t “kneel”</a></li>
+      <li><a href="https://www.foxnews.com/live-news/trump-rubio-cuba-us-strikes-december-31">Fox News: Cuba live updates, Dec. 31</a></li>
+      <li><a href="https://abcnews.com/International/live-updates/cuba-strike-live-updates-trump-us-targeted-cuban/?id=139205514">ABC News: Cuba live updates (Rubio’s terms, House briefing)</a></li>
+      <li><a href="https://www.pbs.org/newshour/nation/staff-at-epsteins-new-mexico-ranch-saw-young-women-but-no-red-flags-state-report-says">AP via PBS NewsHour: New Mexico report on Epstein’s Zorro Ranch</a></li>
+      <li><a href="https://www.cbsnews.com/news/export-controls-modernization-act-ai-chips-china/">CBS News: Chip export law takes effect Jan. 1</a></li>
+      <li><a href="https://www.cnbc.com/2026/12/27/trump-chip-export-control-bill.html">CNBC: Trump will let the export bill become law unsigned</a></li>
+      <li><a href="https://www.androidauthority.com/claude-device-snooping-3750704/">Android Authority: Claude device screening in mobile apps</a></li>
+      <li><a href="https://www.tomshardware.com/tech-industry/artificial-intelligence/anthropic-disables-hidden-claude-desktop-device-inspection-test-following-spyware-accusations-umber-finch-component-could-tally-keypresses-check-open-ports-and-scan-hardware-to-detect-misuse">Tom’s Hardware: Anthropic disables Claude Desktop device-inspection test</a></li>
+      <li><a href="https://unusualwhales.com/news/musk-opens-grok-beta-to-select-users-spacex-shares-2026-12-30">Unusual Whales: Musk opens Grok 5 beta to select users</a></li>
+      <li><a href="https://www.aljazeera.com/economy/2026/12/31/oil-prices-spike-after-reports-trump-considering-new-strikes-on-iran">Al Jazeera: Oil spikes on reports Trump is weighing Iran strikes</a></li>
+      <li><a href="https://www.freemalaysiatoday.com/category/business/2026/12/31/oil-prices-surge-over-4-as-iran-reports-7-tanker-fires-us-weighs-fresh-strikes">Reuters via Free Malaysia Today: Iran reports tanker fires in Hormuz</a></li>
+      <li><a href="https://timesofisrael.com/israel-on-high-alert-as-trump-huddles-with-aides-on-whether-to-renew-iran-strikes">Times of Israel: Israel on alert as Trump weighs Iran strikes</a></li>
+      <li><a href="https://nbcnews.com/world/middle-east/iran-says-new-us-attack-threaten-whole-region-rcna617211">NBC News: Iran says a new U.S. attack would threaten the region</a></li>
+      <li><a href="https://www.cbsnews.com/news/ukraine-russia-war-ceasefire-new-year-prisoner-exchange/">CBS News: More prisoners swapped as New Year ceasefire starts</a></li>
+      <li><a href="https://www.cnn.com/2026/12/30/europe/russia-strikes-ukraine-power-new-year-ceasefire-intl-hnk">CNN: New Year ceasefire largely holding</a></li>
+      <li><a href="https://www.kyivpost.com/post/94250">Kyiv Post: Putin talks Cuba with Trump</a></li>
+      <li><a href="https://abc7ny.com/story/new-years-eve-nyc-times-square-tests-confetti-prepare-2027/20205027/">ABC7 New York: Times Square gets ready for New Year’s Eve</a></li>
+      <li><a href="https://www.boxofficepro.com/weekend-preview-doomsday-to-ring-in-the-new-year-on-top/">Boxoffice Pro: Doomsday to ring in the New Year on top</a></li>
+      <li><a href="https://www.nme.com/news/music/lana-del-rey-new-song-teases-new-years-eve-announcement-3979933">NME: Lana Del Rey teases a New Year’s Eve announcement</a></li>
+      <li><a href="https://www.pastemagazine.com/music/lana-del-rey/lana-del-rey-new-albums-finished">Paste: Lana Del Rey says her new albums are finished</a></li>
+      <li><a href="https://www.thepinknews.com/2026/12/28/ethel-cain-lana-del-rey-diss-track-response/">PinkNews: Ethel Cain responds to leaked Lana Del Rey song</a></li>
+      <li><a href="https://finance.yahoo.com/markets/live/stock-market-today-thursday-december-31-dow-sp-500-nasdaq-final-trading-day-123612599.html">Yahoo Finance: Stock market today, Dec. 31 (live)</a></li>
+      <li><a href="https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-addresses-national-security-risks-by-protecting-the-american-copper-refining-industry/">White House: Fact sheet on refined copper tariff</a></li>
+      <li><a href="https://qz.com/copper-jumps-us-tariff-refined-copper-imports-123126">Quartz: Copper jumps after U.S. tariff</a></li>
+      <li><a href="https://www.zacks.com/stock/news/3053176/company-news-for-dec-31-2026">Zacks: Company news for Dec. 31</a></li>
+      <li><a href="https://sports.yahoo.com/nba/articles/warriors-eke-win-over-rockets-065217853.html">Yahoo Sports: Warriors eke out win over Rockets</a></li>
+      <li><a href="https://www.flashscoreusa.com/news/nba-recap-december-30-2026/848LzeJa/">Flashscore: NBA recap, Dec. 30</a></li>
+      <li><a href="https://www.hoopsrumors.com/2026/12/brandin-podziemski-to-undergo-mri-on-hip.html">Hoops Rumors: Podziemski to undergo MRI (Slater); Davis trade timing</a></li>
+      <li><a href="https://www.49ers.com/news/10-san-francisco-49ers-selected-to-the-2027-pro-bowl">49ers.com: 10 49ers selected to the 2027 Pro Bowl</a></li>
+      <li><a href="https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/pro-bowl-rosters-announced-49ers-lead-with-10-players">NBC Sports (PFT): Pro Bowl rosters announced</a></li>
+      <li><a href="https://www.nbcsports.com/college-football/news/2026-27-cfp-quarterfinals-preview-full-schedule-matchups-key-storylines-how-to-watch-streaming-info">NBC Sports: CFP quarterfinals schedule</a></li>
+      <li><a href="https://sports.yahoo.com/nfl/articles/one-injured-49ers-player-wait-044014929.html">Yahoo Sports: Okuayinonu’s practice window</a></li>
+      <li><a href="https://movieweb.com/back-to-the-future-lego-beats-star-wars-2026/">MovieWeb: Back to the Future LEGO set tops 2026</a></li>
+      <li><a href="https://www.backtothefuture.com/events/2026/12/02/back-to-the-future-the-musical-edinburgh">BackToTheFuture.com: Edinburgh run</a></li>
+      <li><a href="https://www.benzinga.com/trading-ideas/movers/26/12/64528713/whats-going-on-with-apple-stock-on-thursday">Benzinga: What’s going on with Apple stock Thursday</a></li>
+      <li><a href="https://www.macrumors.com/">MacRumors: titanium iPhone 20 Pro rumor</a></li>
+      <li><a href="https://vice.com/en/article/gta-6-sales-revenue-december-2026">Vice: GTA 6 reportedly made $5.7 billion in 40 days</a></li>
+      <li><a href="https://www.playstationlifestyle.net/2026/12/30/gta-6-ps5-update-vignetting-change-leak">PlayStation LifeStyle: GTA 6 vignetting setting leak</a></li>
+      <li><a href="https://stockanalysis.com/stocks/aapl/history">StockAnalysis: AAPL price history (Dec. 30 close $339.98)</a></li>
+      <li><a href="https://portfolio-terminal.com/markets/stock-market-close/december-30-2026">Portfolio Terminal: Dec. 30 market close (AAPL −1.00%)</a></li>
+      <li><a href="https://www.gurufocus.com/news/9275825/apple-aapl-stock-slips-near-50day-average-at-340">GuruFocus: Apple slips near 50-day average at $340 (Dec. 30)</a></li>
+      <li><a href="https://finance.yahoo.com/technology/articles/apple-pay-samsung-30-more-092432762.html">Investing.com via Yahoo Finance: Apple to pay Samsung about 30% more for DRAM</a></li>
+      <li><a href="https://superx.so/twitter-trends/united-states">SuperX: U.S. X trends (Thursday morning)</a></li>
+      <li><a href="https://slickdeals.net/f/20610150-the-north-face-men-s-tka-glacier-100-fleece-1-4-zip-jacket-various-colors-34-96-free-shipping">Slickdeals (Dec. 30): North Face TKA Glacier fleece $34.96</a></li>
+      <li><a href="https://slickdeals.net/f/20577807-starts-12-31-walgreens-photo-8-x-10-photo-print-glossy-or-matte-free-free-store-pickup">Slickdeals: Free Walgreens 8×10 print (starts Dec. 31)</a></li>
+      <li><a href="https://slickdeals.net/f/20608203-12l-hinton-stainless-steel-dog-water-fountain-w-1-filter-4-stage-filtration-large-dogs-24-99-more-free-shipping-w-prime-or-on-35">Slickdeals (Dec. 30): Hinton dog water fountain $24.99</a></li>
+      <li><a href="https://slickdeals.net/f/20562282-staples-50-back-in-rewards-for-new-year-s-eve-balloons-and-party-supplies-exp-12-31-2026">Slickdeals: Staples 50% back on New Year’s Eve party supplies</a></li>
+    </ul>
+    </details>
+  </div>
+</footer>
+
+<script>
+{
+const D=[
+{
+"q": [],
+"k": "politics",
+"n": "Politics",
+"c": "var(--pol)",
+"note": "A Cold War law under review, Havana holds firm, the Zorro Ranch report",
+"s": [
+{
+"h": "White House takes a new look at a 1954 anti-communist law after socialists condemn the Cuba strikes",
+"f": "The administration is “taking a new look” at reviving the Communist Control Act of 1954, which aims to outlaw the Communist Party and strip related groups of some legal rights, Politico reported, as cited by The Independent (via Yahoo News). It follows a Democratic Socialists of America statement condemning the U.S. strikes on Cuba. White House adviser Stephen Miller wrote that NSPM-7, a directive aimed at left-wing groups, “will be a priority 2027.” “COMMUNIST CONTROL ACT of 1954” and “NSPM-7” were U.S. X trends Thursday morning.",
+"m": "Nothing has been announced; the DSA is not a political party, and Republican bills from Reps. Rich McCormick and Chip Roy that would name the DSA or strip members’ citizenship are only proposals.",
+"e": "The DSA said Cuba “is not now nor has it ever been a threat” to Americans. McCormick says DSA members want to “fundamentally restructure the government,” while Nico Perrino of FIRE called the 1954 law “unconstitutional on its face.” The White House and the DSA didn’t answer The Independent."
+},
+{
+"h": "Díaz-Canel vows Cuba won’t “kneel” as Rubio’s back channel comes to light",
+"f": "Cuban President Miguel Díaz-Canel told state radio Cuba is not prepared to “surrender and kneel before the empire” and said the destroyed weapons posed no threat to the U.S., AFP reported. The New York Times, CNN and Bloomberg reported that Secretary of State Marco Rubio has spoken with Raúl Castro’s grandson, Raúl Guillermo Rodríguez Castro; Bloomberg said Rubio warned of more strikes if Havana doesn’t cooperate. Cuban rights groups say at least seven opposition figures have been detained since the bombing.",
+"m": "Washington hasn’t published its terms; CIA and intelligence chiefs brief the House Intelligence Committee behind closed doors next week, and the new Congress convenes Sunday.",
+"e": "Rubio said the U.S. goal is democratic elections: “We don’t want dominion. We don’t want domination.” Díaz-Canel says some sites hit were kitchen-appliance plants, and Amnesty International called for the detainees’ release."
+},
+{
+"h": "New Mexico report details abuse at Epstein’s Zorro Ranch",
+"f": "A New Mexico legislative commission’s final report found Jeffrey Epstein and Ghislaine Maxwell regularly brought young women and girls to the ranch, faulted authorities for deferring to other states’ investigations, and made 18 recommendations, AP reported (via PBS). “Zorro Ranch” trended on X.",
+"m": "",
+"e": ""
+}
+]
+},
+{
+"q": [],
+"k": "tech",
+"n": "Tech",
+"c": "var(--tech)",
+"note": "A chip-export law kicks in, Anthropic pulls a hidden screening test, Grok 5 in beta",
+"s": [
+{
+"h": "AI chip export law takes effect Jan. 1 without Trump’s signature",
+"f": "The Export Controls Modernization Act, passed unanimously by both chambers, requires the Commerce Department to deny licenses for advanced AI processors to China and other “countries of concern,” orders rules on remote access to such computing, and raises penalties to $1.2 million per violation from about $374,000, CBS News reported. Trump said he would “allow this misguided Legislation to move forward” without signing it, CNBC reported.",
+"m": "Less advanced chips such as Nvidia’s H200 can still be sold, and exported data-center chips must carry a check against diversion within a year.",
+"e": "Trump called it “a very dangerous and unnecessary act” that hurts ties with China. Sen. John Kennedy called the issue “serious,” and analyst Dan Ives said the law aims to keep “Blackwell-class chips” out of China."
+},
+{
+"h": "Anthropic switches off a hidden device-screening test in Claude’s apps",
+"f": "Anthropic disabled a fraud-screening test in the Claude desktop app after users found it collecting device data, and confirmed similar code in its iOS and Android apps that flagged some accounts and gathered hardware, software and network details, Tom’s Hardware and Android Authority reported. Separately, Anthropic shares fell about 6% early Thursday after CEO Dario Amodei said the company would put more researchers on security “even if it slows down model development,” Yahoo Finance reported.",
+"m": "Anthropic says the collected data is being deleted and app updates will remove the code; users don’t need to do anything beyond updating.",
+"e": "Critics called the component spyware; Anthropic said the mobile tests are “turned off and no longer collecting data.”"
+},
+{
+"h": "Musk opens a Grok 5 beta to select users",
+"f": "Elon Musk said a new Grok model, which he named Grok 5, is in beta with select users and beats public frontier models on some Tesla and SpaceX engineering benchmarks; there is no outside test yet, Unusual Whales reported. “Grok 5” trended on X.",
+"m": "",
+"e": ""
+}
+]
+},
+{
+"q": [],
+"k": "world",
+"n": "World",
+"c": "var(--world)",
+"note": "Iran strike talk and mined tankers, a New Year truce holds, Putin relays Havana’s message",
+"s": [
+{
+"h": "Report: Trump weighs new strikes on Iran as Tehran says mines hit 13 tankers",
+"f": "Trump met Vice President JD Vance, Rubio, Defense Secretary Pete Hegseth, Gen. Dan Caine and CIA Director John Ratcliffe at Mar-a-Lago Wednesday to weigh options from a major or limited strike to continued economic pressure, The New York Times and Axios reported; officials said no decision has been made. Iran’s military said seven tankers hit naval mines in the eastern Strait of Hormuz overnight, 13 in two nights, Reuters (via Free Malaysia Today) and Al Jazeera reported, and Brent crude rose above $87 a barrel.",
+"m": "New strikes would end a fragile pause in fighting; Israel has raised its alert level, and higher oil prices can feed into gasoline and shipping costs.",
+"e": "A U.S. official told Axios it’s “the same discussion we have had multiple times over the last few months.” Iran said a new U.S. attack would threaten the whole region, NBC News reported, and its army says the tankers entered a restricted area without coordinating."
+},
+{
+"h": "Russia and Ukraine hold a 48-hour truce and finish a two-day prisoner swap",
+"f": "The New Year ceasefire, running until just after midnight on Jan. 2, was largely holding despite accusations of violations, CNN reported. Russia flew hundreds more Ukrainian prisoners to Belarus Thursday on the second day of an exchange expected to total about 1,400 per side, CBS News reported; Wednesday’s Russian strikes cut power in seven of Kyiv’s 10 districts.",
+"m": "Another short truce is planned around Orthodox Christmas on Jan. 7, and the Kremlin says U.S.-led peace talks could resume in January.",
+"e": "Russia’s Defense Ministry said it would respect the truce but answer any violation “appropriately”; Ukraine’s General Staff told people not to ignore air-raid alerts. Kursk’s governor said a Ukrainian drone strike killed at least 18 in Lgov, which CBS couldn’t verify."
+},
+{
+"h": "Putin relays Cuba’s de-escalation ideas to Trump",
+"f": "Kremlin aide Yuri Ushakov said Putin shared his assessment of the Havana strikes and Díaz-Canel’s ideas for avoiding escalation in a call with Trump on Wednesday, Kyiv Post and AFP reported.",
+"m": "",
+"e": ""
+}
+]
+},
+{
+"q": [],
+"k": "entertainment",
+"n": "Entertainment",
+"c": "var(--ent)",
+"note": "Times Square’s big night, Doomsday’s third weekend, Lana Del Rey’s promised news",
+"s": [
+{
+"h": "Times Square drops the ball tonight with 3,000 pounds of confetti",
+"f": "The Waterford crystal ball, with 5,000 crystals, starts its descent just before midnight, and crews tested the confetti drop Tuesday, ABC7 New York reported. Ryan Seacrest and Rita Ora host “Dick Clark’s New Year’s Rockin’ Eve” from 8 p.m. ET on ABC and Disney+, with Charlie Puth and Chaka Khan performing directly beneath the ball, a first. “Happy New Year’s Eve,” “Happy 2027” and “Goodbye 2026” led U.S. X trends.",
+"m": "The NYPD is deploying thousands of officers, so expect street closures and security screening around Times Square.",
+"e": ""
+},
+{
+"h": "Avengers: Doomsday is set for a third straight No. 1 weekend",
+"f": "Boxoffice Pro forecasts $50 million to $60 million over New Year’s weekend after a $117.6 million second weekend; the film has $658.4 million in North America and $1.59 billion worldwide. Jumanji: Open World ($55.6 million opening) and Dune: Part Three, which opens in China Thursday, are forecast second and third.",
+"m": "Dune: Part Three is expected to pass the first film’s $429.6 million global total around this weekend.",
+"e": ""
+},
+{
+"h": "Lana Del Rey’s promised New Year’s Eve news is due",
+"f": "Del Rey previewed a new song after Christmas and said she “can’t wait to show you everything,” hinting at news on Dec. 31, NME reported; she said this month her two new albums, including the long-teased Stove, are finished, Paste reported.",
+"m": "",
+"e": ""
+}
+]
+},
+{
+"q": [],
+"k": "business",
+"n": "Business",
+"c": "var(--biz)",
+"note": "A down final day for 2026 as oil jumps, a copper tariff starts Friday, Snap rallies",
+"s": [
+{
+"h": "Stocks fall on 2026’s last trading day as oil jumps on Iran strike reports",
+"f": "In late-morning trading Thursday the S&P 500 was down about 1.2% at 7,247, the Dow about 1.1% at 49,431 and the Nasdaq about 1.4% at 24,383, Yahoo Finance’s live coverage showed, headed for a fourth straight loss. Crude futures rose about 6% after reports Trump is weighing new Iran strikes. Through Wednesday the S&P 500 was up 6.9% for 2026, the Nasdaq 6.4% and the Dow 3.3%.",
+"m": "Markets are closed Friday for New Year’s Day; a lasting jump in oil would raise gasoline and shipping costs.",
+"e": "Sparta Commodities analyst June Goh said thin holiday trading makes prices more sensitive to geopolitical news, Al Jazeera reported."
+},
+{
+"h": "A 15% tariff on refined copper imports starts Friday",
+"f": "Trump signed a Section 232 proclamation putting a 15% tariff on imported refined copper and copper alloys from Jan. 1, rising to 30% in 2028, and the Commerce Department will propose adding copper products “in the coming weeks,” the White House said. London copper rose as much as 9% Thursday, Yahoo Finance reported.",
+"m": "Copper goes into wiring, plumbing, cars and power-grid equipment, so the tariff can raise costs for builders and manufacturers that use imported metal.",
+"e": "The White House says U.S. refining was lost to subsidized foreign competitors and that copper is vital to defense and the power grid; industry reaction wasn’t in the coverage reviewed."
+},
+{
+"h": "Snap and United rise; SpaceX and Lam Research fall",
+"f": "On Wednesday Snap rose 5% after its teen-safety settlement of up to $500 million and United Airlines 1.9% as oil fell, while SpaceX dropped 2.3% after a report on its engineers’ use of Anthropic’s AI and Lam Research 3% in a chip sell-off, Zacks reported.",
+"m": "",
+"e": ""
+}
+]
+},
+{
+"q": [],
+"k": "sports",
+"n": "Sports",
+"c": "#c99500",
+"note": "Warriors win by one, 49ers lead the Pro Bowl list, CFP quarterfinals Friday",
+"s": [
+{
+"h": "Warriors edge Houston 106–105 as the Anthony Davis trade nears the finish",
+"f": "Brandin Podziemski scored 26 before leaving late with a left hip injury, Yaxel Lendeborg added 19 and seven rebounds, and Lendeborg, Charles Bassey and Malevy Leons stopped Alperen Şengün at the rim on the final play, Yahoo Sports and Flashscore reported. Stephen Curry (right knee) sat and Davis watched from a suite; the trade with Washington is expected to be finalized Thursday, Hoops Rumors reported. “Podz” and “sengun” trended on X.",
+"m": "Golden State is 17–17; Davis is lined up to debut Saturday against Brooklyn, and the Warriors are down to two healthy guards.",
+"e": "Steve Kerr said Podziemski will get an MRI, ESPN’s Anthony Slater reported; the team couldn’t comment on Davis until the deal is official. Houston has lost three straight."
+},
+{
+"h": "49ers lead the NFL with 10 Pro Bowl selections",
+"f": "The 2027 Pro Bowl rosters named 88 players, and San Francisco’s 10 include Brock Purdy, Christian McCaffrey, George Kittle, Nick Bosa and Fred Warner; Cincinnati had seven, NBC Sports and the 49ers reported. “Pro Bowl” trended on X with about 38,000 posts.",
+"m": "The NFL has dropped the Pro Bowl game; players will be honored during the season and at a Pro Bowl weekend in Los Angeles.",
+"e": "Selections came from an equal-weighted vote of players, coaches and fans; first-timers include the Bears’ Caleb Williams and the Jaguars’ Travis Hunter."
+},
+{
+"h": "College Football Playoff quarterfinals fill New Year’s Day",
+"f": "No. 3 Notre Dame plays No. 11 Iowa in the Cotton Bowl (noon ET), No. 1 Georgia faces No. 8 BYU in the Peach Bowl (4 p.m.) and No. 5 Texas meets No. 4 Wake Forest in the Rose Bowl (8 p.m.) Friday; Utah already reached the semifinals, NBC Sports reported. “Utah,” “Dampier” and “Sugar Bowl” trended on X.",
+"m": "",
+"e": ""
+}
+]
+}
+];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const day=(document.querySelector('.mast .date')||{}).textContent||'today';
+const P=s=>`Tell me more about this news story from ${day}: "${s.h}". Here's the summary I saw: ${s.f}${s.m?' '+s.m:''} Give me fuller background, what led up to it, what happens next, and what each side is saying. Facts and each side's own words only, no commentary. Search for the latest reporting.`;
+const row=(l,t)=>t?`<div class="row"><dt>${l}</dt><dd>${esc(t)}</dd></div>`:'';
+document.getElementById('desks').innerHTML=D.map(d=>`
+<section class="band desk" id="${d.k}" data-k="${d.k}" style="--c:${d.c}">
+ <div class="wrap">
+  <div class="desk-h"><h2>${d.n}</h2><small>${esc(d.note)}</small></div>
+  <div class="grid">${d.s.map(s=>`<article class="story"><h3>${esc(s.h)}</h3><dl>${row('Facts',s.f)}${row('What it means',s.m)}${row('Each side',s.e)}</dl><button class="ask" type="button" data-p="${esc(P(s))}">Copy “tell me more” prompt</button></article>`).join('')}</div>
+  ${d.q.length?`<ul class="quick">${d.q.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+ </div>
+</section>`).join('');
+{const w=document.getElementById('watch'),m=document.getElementById('desks');if(w&&m)m.before(w);const a=document.getElementById('aapl');if(a&&m)m.before(a);}
+const fallback=t=>{let f=document.querySelector('.ask-fallback');if(!f){f=document.createElement('div');f.className='ask-fallback';f.innerHTML='<p style="margin:0;font-size:14px">Copy this prompt, then paste it in the chat:</p><textarea readonly></textarea><button type="button">Close</button>';document.body.appendChild(f);f.querySelector('button').addEventListener('click',()=>f.remove());}const ta=f.querySelector('textarea');ta.value=t;ta.focus();ta.select();};
+document.addEventListener('click',async e=>{const b=e.target.closest('.ask');if(!b)return;const t=b.dataset.p;const label=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied — paste it in the chat';b.classList.add('done');setTimeout(()=>{b.textContent=label;b.classList.remove('done')},2200);}catch(err){fallback(t);}});
+const chips=[...document.querySelectorAll('.chip')];
+const show=k=>{
+  chips.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===k)));
+  document.querySelectorAll('.desk').forEach(s=>s.hidden=!(k==='all'||s.dataset.k===k));
+  try{localStorage.setItem('jtf-desk',k)}catch(e){}
+};
+chips.forEach(b=>b.addEventListener('click',()=>show(b.dataset.k)));
+document.querySelectorAll('.strip').forEach(a=>a.addEventListener('click',()=>show('all')));
+let saved='all';try{saved=localStorage.getItem('jtf-desk')||'all'}catch(e){}
+show(chips.some(b=>b.dataset.k===saved)?saved:'all');
+}
+</script>
+</body>
+</html>
+
+
+</body></html>

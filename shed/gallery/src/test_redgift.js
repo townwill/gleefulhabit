@@ -1,0 +1,37 @@
+const {chromium}=require('playwright'),fs=require('fs'),http=require('http'),R='/home/claude/gleefulhabit/';
+const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0],f=u=='/shed/'?'/tmp/t/live.html':R+u;let b;try{b=fs.readFileSync(f)}catch{r.writeHead(404);return r.end()}if(u=='/shed/')b=b.toString().replace(/<script type="module">\s*\/\* TOWNWILL-CLOUD-BEGIN[\s\S]*?<\/script>/,()=>'<script>'+fake+'</script>');r.end(b)}).listen(9789);
+const M=new Map();// path -> {v,d}
+const fake=`(()=>{const J=x=>JSON.parse(JSON.stringify(x)),wd=(p,r)=>({id:p.split('/').pop(),exists:!!r,data:()=>r&&J(r.d)}),
+poll=(get,next)=>{let last='';const f=async()=>{const x=await get();if(x.k!=last){last=x.k;next(x.s)}};f();const t=setInterval(f,250);return()=>clearInterval(t)};
+const doc=p=>({id:p.split('/').pop(),path:p,get:async()=>wd(p,await dbGet(p)),set:d=>dbSet(p,J(d)),update:d=>dbUpd(p,J(d)),delete:()=>dbDel(p),onSnapshot:n=>poll(async()=>{const r=await dbGet(p);return{k:JSON.stringify(r)||'none',s:wd(p,r)}},n),collection:s=>col(p+'/'+s)});
+const qy=(c,w)=>{const get=async()=>{const l=(await dbList(c)).filter(([p,r])=>w.every(([f,o,v])=>r.d[f]===v));return{k:JSON.stringify(l),s:{docs:l.map(([p,r])=>wd(p,r)),size:l.length,empty:!l.length,docChanges:()=>l.map(([p,r])=>({type:'added',doc:wd(p,r)}))}}};return{where:(f,o,v)=>qy(c,[...w,[f,o,v]]),orderBy(){return this},limit(){return this},get:async()=>(await get()).s,onSnapshot:n=>poll(get,n)}};
+const col=c=>Object.assign(qy(c,[]),{path:c,doc:id=>doc(c+'/'+(id||Math.random().toString(36).slice(2)))});
+const tx=async(p,fn)=>{for(let i=0;i<60;i++){const r=await dbGet(p),o=fn(r?J(r.d):null);if(!o.set)return o.out;if(await dbCas(p,r?r.v:0,J(o.set)))return o.out;await new Promise(q=>setTimeout(q,Math.random()*30))}throw new Error('tx')};
+(window.__townwillCloudResolve||(()=>{}))({doc,collection:col,tx})})()`;
+let clash=0;const err=[],T=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),nap=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const br=await chromium.launch({args:['--no-sandbox','--use-gl=swiftshader']});
+const dev=async(id,name)=>{const c=await br.newContext({viewport:{width:390,height:844}});await c.exposeFunction('dbGet',p=>M.get(p)||null);await c.exposeFunction('dbSet',(p,d)=>{M.set(p,{v:(M.get(p)?.v||0)+1,d})});await c.exposeFunction('dbUpd',(p,d)=>{const o=M.get(p);if(!o)throw new Error('not-found');M.set(p,{v:o.v+1,d:{...o.d,...d}})});await c.exposeFunction('dbDel',p=>{M.delete(p)});await c.exposeFunction('dbList',c=>[...M].filter(([p])=>p.startsWith(c+'/')&&!p.slice(c.length+1).includes('/')));await c.exposeFunction('dbCas',(p,v,d)=>{if((M.get(p)?.v||0)!=v){clash++;return false}M.set(p,{v:v+1,d});return true});
+ await c.route('**/*',r=>r.request().url().startsWith('http://localhost:9789')?r.continue():r.abort());const p=await c.newPage();p.setDefaultTimeout(9000);p.on('pageerror',e=>err.push(name+': '+e.message));await go(p,id,name);return p};
+const go=async(p,id,name)=>{await p.goto('http://localhost:9789/shed/');await nap(1500);if((await p.content()).includes('firebaseConfig'))throw 'real cloud!';await p.evaluate(()=>{try{localStorage.getItem('shed_notesSeen')||localStorage.setItem('shed_notesSeen','102')}catch{}});await p.evaluate(([i,n])=>choose({id:i,name:n,color:'#c33'}),[id,name]);await nap(2500)};
+const W=await dev('will','Will'),C=await dev('colton','Colton'),X=await dev('max','Max');const both=[['Will',W],['Colton',C]];const txt=(p,s)=>p.evaluate(s=>document.querySelector(s)?.innerText||'',s),clear=p=>p.addStyleTag({content:'#modal,.celebrate,#toasts{display:none!important}'});
+for(const [n,p] of both)await clear(p);
+const shot=(p,n)=>p.screenshot({path:'/tmp/t/sl-'+n+'.png'});
+
+const box=(o={})=>({id:1,t:'b',o:1,p:Array.from({length:6},(_,i)=>['b'+(i*3+20)+'-0','b'+(i*3+21)+'-0','b'+(i*3+22)+'-0',o[i]||'b7-1'])});
+const set=async(p,b,x={})=>{await p.evaluate(([b,x])=>{const g=TG._.G();Object.assign(g,{wel:1,mg10:1,mute:true,boxes:[],items:[],base:{},cur:b,id:9000,rdx:0,rdt:0},x);TG.open('table')},[b,x]);await nap(700)},claims=m=>M.set('gallery/claims',{v:(M.get('gallery/claims')?.v||0)+1,d:{j:JSON.stringify(m)}}),cl=()=>JSON.parse(M.get('gallery/claims').d.j);
+const its0=0;const open1=async(p,sel='#k1')=>{for(let i=0;i<14&&!await p.locator('#k1').count();i++){if(await p.locator('#tgm button').isVisible().catch(()=>0))await p.click('#tgm button');await p.click('#z-h',{timeout:1500}).catch(()=>{});await nap(700)}await p.click(sel);await p.waitForSelector('#tgpk',{timeout:9000});await p.waitForSelector('#tgpk',{state:'detached',timeout:60000});await nap(600)},its=p=>p.evaluate(()=>TG._.G().items.map(i=>i.c+(i.n?':'+i.n:'')+(i.rd?'R':'')).join(' '));
+claims({'b9-4:3':'will'});await set(C,box());await open1(C);T('next pack holds the Curry redemption',/a1-6:1R/.test(await its(C)),await its(C));T('reserved for Colton',cl()['a1-6:1']=='colton');
+for(let i=0;i<3;i++){await C.click('#z-p');await nap(900)}await nap(1800);await shot(C,'red');T('announced as a redemption',/Redemption card!/.test(await txt(C,'#tcl'))&&/Stephen Curry/.test(await txt(C,'#tcl')),await txt(C,'#tcl'));
+await nap(2600);await C.evaluate(()=>{for(const e of [document.querySelector('#tg'),...document.querySelectorAll('#tg *')])if(e.scrollLeft)console.log(e.id,e.scrollLeft)});await shot(C,'letter');T('no secret letter',!/October 2009/.test(await txt(C,'#tgm')));await open1(C);T('only the one pack',(await its(C)).match(/a1-6/g).length==1&&!/R.*R/.test(await its(C)));
+await C.evaluate(()=>{const g=TG._.G();g.items.forEach(i=>{delete i.x;if(i.c=='a1-6'){i.l='h'}});g.cur=null;TG.open('mail')});await nap(500);await shot(C,'redmail');await C.evaluate(()=>{const i=TG._.G().items.find(i=>i.c=='a1-6');i.rd=2;i.dv=1;TG.open('mail')});await C.click('[data-o]');await nap(400);await C.click('#ek');await nap(2200);await shot(C,'redopen');await C.click('#ey');await nap(900);T('real card in the autograph binder',await C.evaluate(()=>!TG._.G().items.find(i=>i.c=='a1-6').rd)&&/Autographs/.test(await txt(C,'#tgtop')));
+// numbered card in that pack is kept
+claims({'b12-4:3':'colton'});await set(C,box({1:'b12-4:3'}));await open1(C);T('numbered card stays too',/b12-4:3/.test(await its(C))&&/a1-6:1R/.test(await its(C)),await its(C));
+// already taken by Will
+claims({'a1-6:1':'will'});await set(C,box());await open1(C);const a=await its(C);T('taken: another autograph redemption',/ [pa]\d+-6:1R/.test(' '+a)&&!/a1-6/.test(a)&&cl()['a1-6:1']=='will',a);
+// sitting in his own sealed box
+claims({'a1-6:1':'colton'});await set(C,box({4:'a1-6:1'}));await open1(C);T('already in his own box: moved up, not doubled',/a1-6:1R/.test(await its(C))&&!await C.evaluate(()=>JSON.stringify(TG._.G().cur.p.slice(2)).includes('a1-6')));
+// Will gets nothing extra
+claims({});await set(W,box());await open1(W);T('Will unchanged',!/R|a1-6/.test(await its(W))&&!cl()['a1-6:1'],await its(W));
+// offline: opens normally, tries again next pack
+claims({});await set(C,box());const real=M.set.bind(M);M.set=(k,v)=>{if(k=='gallery/claims')throw new Error('offline');return real(k,v)};await open1(C);M.set=real;T('offline: normal pack',!/a1-6/.test(await its(C)));await open1(C);T('then the next one has it',/a1-6:1R/.test(await its(C)));
+T('no errors',!err.length,[...new Set(err)].join('|'));await br.close();srv.close()})().catch(e=>{console.log('FAIL',e.stack||e,err.join('|'));process.exit(1)})

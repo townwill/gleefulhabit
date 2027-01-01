@@ -163,7 +163,7 @@
 <script>
 (()=>{
 // ---------- constants ----------
-const APP_VERSION = '2026-11-14.1200';
+const APP_VERSION = '2026-12-24.1200';
 const W=360, LH=560, H=700, CS=4, GW=W/CS, GH=LH/CS;
 const EMPTY=0, DIRT=1, ROCK=2;
 const MAXP=600, PR=3.2, HR=6.2;        // particle draw radius, interaction radius
@@ -177,7 +177,7 @@ let grid=new Uint8Array(GW*GH);
 const px=new Float32Array(MAXP), py=new Float32Array(MAXP), vx=new Float32Array(MAXP), vy=new Float32Array(MAXP);
 let np=0;
 let hardMode=false, waterScale=1; try{hardMode=localStorage.getItem('capy_hard')==='1';}catch(e){}
-const HARD_SCALE=/*HARD*/{"First Dig": 0.35, "Around the Rocks": 0.35, "Plug the Leak": 0.55, "Rockslide": 1, "Two Pools": 0.75, "Thirsty Moss": 0.7, "Bucket Gate": 0.6, "Floodgate": 0.65, "Leaf Lever": 0.6, "Spring Garden": 0.75, "Bamboo Bends": 0.45, "Pipe Puzzle": 0.4, "The Leap": 0.5, "Leap and Land": 0.65, "Balancing Act": 1, "Tortoise Crossing": 0.7, "Rush Hour": 0.75, "Tip and Jump": 0.95, "Two Springs": 1, "The Grand Spring": 0.7, "Uninvited Guest": 0.8, "Cat Nap": 0.55, "Paw Patrol": 0.95, "Moving Target": 0.85, "Bamboo Shower": 1.0, "Light Sleeper": 0.8, "Rush Hour Rumble": 0.9, "Cannonball": 1.0, "Leaf Ambush": 0.85, "Jaguar's Den": 0.8}/*END*/;
+const HARD_SCALE=/*HARD*/{"First Dig": 0.35, "Around the Rocks": 0.35, "Plug the Leak": 0.55, "Rockslide": 1, "Two Pools": 0.75, "Thirsty Moss": 0.7, "Bucket Gate": 0.6, "Floodgate": 0.65, "Leaf Lever": 0.6, "Spring Garden": 0.75, "Bamboo Bends": 0.45, "Pipe Puzzle": 0.4, "The Leap": 0.5, "Leap and Land": 0.65, "Balancing Act": 1, "Tortoise Crossing": 0.7, "Rush Hour": 0.75, "Tip and Jump": 0.95, "Two Springs": 1, "The Grand Spring": 0.7, "Uninvited Guest": 0.8, "Cat Nap": 0.55, "Paw Patrol": 0.95, "Moving Target": 0.85, "Bamboo Shower": 1.0, "Light Sleeper": 0.8, "Rush Hour Rumble": 0.9, "Cannonball": 1.0, "Leaf Ambush": 0.85, "Jaguar's Den": 0.8, "Double Trouble": 0.75, "Two Naps": 0.55, "Night Shift": 0.95, "Hot Pursuit": 1.0, "Gourd Guard": 0.95, "Double Cannonball": 1.0, "Tortoise and the Hunter": 1.0, "Sleeping Giants": 0.85, "Two Patrols": 1.0, "The Jaguar King": 0.6}/*END*/;
 const lvKey=n=>hardMode?n+' (hard)':n;
 function hardUnlocked(){ return unlockAll||allScores().some(v=>v.level==='The Grand Spring')||profiles.some(p=>!!(LS.get('capy_best_'+p.id,{})['The Grand Spring'])); }
 let L=null, levelIdx=0, fill=0, terrainDirty=true, fieldDirty=true, state='play', stateT=0, showLabels=false, frame=0;
@@ -939,6 +939,198 @@ const LEVELS=[
      moss:[{x:276,y:300,w:44,h:40,cap:60,got:0}],
      jaguars:[{kind:'sleep',x:185,y:300,dir:1,wakeR:62,away:1e9}]};
   }}]},
+ {name:'Double Trouble', hint:'Two jaguars, one tunnel. Splash both of them, then send your pool before either comes back.', need:110, build(){
+   grid.fill(DIRT); border();
+   blob(14,20,76,92,EMPTY);                                      // your pool
+   blob(104,34,64,44,EMPTY); blob(214,34,64,44,EMPTY);           // a drip pool over each cat
+   rect(24,236,316,54,EMPTY); rect(24,290,316,10,ROCK);          // their tunnel
+   rect(306,290,30,10,EMPTY);                                    // drain
+   blob(60,380,120,60,ROCK);
+   const it=lake(200,320);
+   const yz=[{x:136,y:170},{x:246,y:170},{x:321,y:360}];
+   yz.forEach(p=>circ(p.x,p.y,9,EMPTY));
+   yz.push({x:40,y:520,hidden:true});
+   spawnWater(22,108,60,190); spawnWater(110,76,52,34); spawnWater(220,76,52,34);
+   return {intake:it, yuzu:yz, gates:[], boulders:[], moss:[],
+     jaguars:[{kind:'drink',x:136,y:290,dir:-1,away:560},{kind:'drink',x:246,y:290,dir:-1,away:560}]};
+ }},
+ {name:'Two Naps', hint:'Two sleepers. Pour down the crack to chase off the first, or squeeze between both circles the long way.', need:100, build(){
+   grid.fill(DIRT); border();
+   blob(110,24,140,80,EMPTY);                                    // your pool
+   rect(150,252,70,48,EMPTY); rect(140,300,90,10,ROCK);          // the first den
+   rect(181,186,8,66,EMPTY);                                     // a crack above his back
+   rect(36,400,68,10,ROCK);                                      // the second one naps here
+   blob(250,360,90,60,ROCK);
+   const it=lake(140,220);
+   const yz=[{x:60,y:200},{x:200,y:262},{x:136,y:440}];
+   yz.forEach(p=>circ(p.x,p.y,9,EMPTY));
+   yz.push({x:330,y:520,hidden:true});
+   spawnWater(120,100,120,200);
+   return {intake:it, yuzu:yz, gates:[], boulders:[],
+     moss:[{x:276,y:300,w:44,h:40,cap:60,got:0}],
+     jaguars:[{kind:'sleep',x:185,y:300,dir:1,wakeR:62,away:1e9},{kind:'sleep',x:70,y:400,dir:1,wakeR:56,away:1e9}]};
+ }},
+ {name:'Night Shift', hint:'He paws the gap shut, and his friend naps below it. Dig right after the swipe, and curve around the circle.', need:130, build(){
+   grid.fill(DIRT); border();
+   blob(20,24,120,80,EMPTY);                                     // your pool
+   rect(150,146,200,50,EMPTY); rect(150,196,200,8,ROCK);         // the prowler's tunnel
+   rect(8,330,344,14,ROCK); rect(220,330,40,14,EMPTY);           // rock band with one gap
+   rect(212,446,66,10,ROCK);                                     // the sleeper's ledge
+   const it=lake(190,300);
+   const yz=[{x:60,y:260},{x:150,y:310},{x:168,y:420}];
+   yz.forEach(p=>circ(p.x,p.y,9,EMPTY));
+   yz.push({x:330,y:120,hidden:true});
+   spawnWater(30,100,100,200);
+   return {intake:it, yuzu:yz, gates:[], boulders:[], moss:[],
+     jaguars:[{kind:'prowl',x:250,y:196,dir:1,x0:180,x1:320,speed:0.7,every:340,warnT:100,zone:{x:206,y:300,w:68,h:60},away:720},
+              {kind:'sleep',x:245,y:446,dir:-1,wakeR:52,away:1e9}]};
+ }},
+ {name:'Hot Pursuit', hint:'A hunter! He follows your water down the tunnel. Lure him under the bamboo, then tap it.', need:125, build(){
+   grid.fill(DIRT); border();
+   blob(14,150,70,140,EMPTY);                                    // your pool, beside the tunnel
+   blob(204,22,92,62,EMPTY);                                     // shower pool
+   rect(186,84,128,40,ROCK);                                     // rock with a bamboo valve
+   rect(236,124,28,112,EMPTY);                                   // shower shaft
+   rect(92,236,248,54,EMPTY); rect(88,290,252,10,ROCK);          // his tunnel
+   rect(306,290,30,10,EMPTY);                                    // drain
+   blob(60,380,110,60,ROCK);
+   const it=lake(200,320);
+   const yz=[{x:150,y:268},{x:321,y:340},{x:250,y:200}];
+   yz.forEach(p=>circ(p.x,p.y,9,EMPTY));
+   yz.push({x:40,y:520,hidden:true});
+   spawnWater(20,286,58,200); spawnWater(210,80,80,70);
+   return {intake:it, yuzu:yz, gates:[], boulders:[], moss:[],
+     pipes:[{x:230,y:84,kind:'s',r:0,rot:true,slow:3}],
+     jaguars:[{kind:'chase',x:200,y:290,dir:-1,x0:138,x1:296,speed:0.8,away:420}]};
+ }},
+ {name:'Gourd Guard', hint:'Balance the gourds to open the pool. A jaguar drinks right under the trapdoor: drop the water straight onto his back.', need:100, build(){
+   grid.fill(DIRT); border();
+   blob(150,24,60,50,ROCK); rect(172,64,16,10,EMPTY);           // spring rock
+   rect(30,100,300,196,EMPTY); rect(30,296,300,10,ROCK);         // balance cave
+   rect(40,306,280,96,ROCK); blob(52,314,256,76,EMPTY);          // the pool, sealed in rock
+   rect(160,384,40,18,EMPTY);                                    // trapdoor hole
+   rect(24,420,316,50,EMPTY); rect(24,470,316,10,ROCK);          // his tunnel
+   rect(100,470,30,10,EMPTY);                                    // drain, past his nose
+   const it=lake(60,180);
+   const yz=[{x:180,y:430},{x:132,y:452},{x:115,y:520}];
+   yz.forEach(p=>circ(p.x,p.y,9,EMPTY));
+   yz.push({x:330,y:520,hidden:true});
+   spawnWater(66,384,228,170);
+   return {intake:it, yuzu:yz, gates:[], boulders:[], moss:[],
+     springs:[{x:180,y:68,total:115,every:3,mech:true}],
+     leaves:[{x:180,y:142,len:100,angA:-0.34,angB:0.34}],
+     balances:[{x:180,y:210,half:106,floor:296,need:30,tol:7,door:'flower'}],
+     doors:[{id:'flower',x:158,y:388,w:44,h:12,dx:-46,dy:0}],
+     jaguars:[{kind:'drink',x:180,y:470,dir:-1,away:900,splashV:0.9}]};
+ }},
+ {name:'Double Cannonball', hint:'Leap onto the first jaguar\'s back. Then dig the way down so the water lands on the second one too.', need:92, build(){
+   grid.fill(DIRT); border();
+   blob(26,26,150,96,EMPTY);
+   rect(196,8,60,142,ROCK);                                      // wall above the gap
+   rect(204,150,40,340,EMPTY);                                   // the gap
+   rect(244,150,12,100,ROCK);
+   rect(244,250,100,100,EMPTY);                                  // landing ledge
+   rect(196,330,8,230,ROCK); rect(244,330,12,230,ROCK); rect(196,490,60,70,ROCK);
+   rect(256,350,60,12,ROCK);                                     // ledge floor: the way down is behind him
+   rect(256,430,88,50,EMPTY); rect(276,480,68,10,ROCK);          // the lower cave, its drain in front of him
+   const it=lake(264,340);
+   const yz=[{x:150,y:176},{x:330,y:330},{x:296,y:404}];
+   yz.forEach(p=>circ(p.x,p.y,9,EMPTY));
+   yz.push({x:60,y:420,hidden:true});
+   spawnWater(32,120,138,200);
+   return {intake:it, yuzu:yz, gates:[], boulders:[], moss:[{x:204,y:440,w:40,h:50,cap:9999,got:0,drain:true}],
+     jaguars:[{kind:'drink',x:282,y:350,dir:-1,away:900},{kind:'drink',x:290,y:480,dir:-1,away:900}]};
+ }},
+ {name:'Tortoise and the Hunter', hint:'The tortoise drinks, and the hunter chases your water. Get it to the cracks while they\'re both elsewhere.', need:95, build(){
+   grid.fill(DIRT); border();
+   blob(26,44,104,70,EMPTY); blob(186,26,150,92,EMPTY);          // a little pool and a big one
+   rect(8,200,344,56,EMPTY);                                     // the tunnel
+   rect(8,256,344,12,ROCK); rect(28,256,32,12,EMPTY); rect(300,256,32,12,EMPTY);   // cracks at both ends
+   blob(120,330,120,70,ROCK);
+   const it=lake(130,230);
+   const yz=[{x:180,y:244},{x:44,y:320},{x:316,y:320}];
+   yz.forEach(p=>circ(p.x,p.y,9,EMPTY));
+   yz.push({x:180,y:520,hidden:true});
+   spawnWater(34,110,88,60); spawnWater(196,116,130,160);
+   return {intake:it, yuzu:yz, gates:[], boulders:[], moss:[],
+     movers:[{x0:12,x1:348,y:256,speed:0.6,x:170,dir:1}],
+     jaguars:[{kind:'chase',x:180,y:256,dir:-1,x0:30,x1:330,speed:0.7,away:540}]};
+ }},
+ {name:'Sleeping Giants', hint:'Three sleepers, three circles. Find a path between them, and don\'t dig inside a single one.', need:110, build(){
+   grid.fill(DIRT); border();
+   blob(110,20,140,74,EMPTY);                                    // your pool
+   rect(116,230,68,10,ROCK); rect(196,340,68,10,ROCK); rect(106,450,68,10,ROCK);   // their ledges
+   const it=lake(140,220);
+   const yz=[{x:300,y:200},{x:60,y:300},{x:300,y:420}];
+   yz.forEach(p=>circ(p.x,p.y,9,EMPTY));
+   yz.push({x:24,y:180,hidden:true});
+   spawnWater(120,90,120,200);
+   return {intake:it, yuzu:yz, gates:[], boulders:[],
+     moss:[{x:40,y:356,w:40,h:40,cap:45,got:0}],
+     jaguars:[{kind:'sleep',x:150,y:230,dir:1,wakeR:60,away:1e9},{kind:'sleep',x:230,y:340,dir:-1,wakeR:60,away:1e9},{kind:'sleep',x:140,y:450,dir:1,wakeR:55,away:1e9}]};
+ }},
+ {name:'Two Patrols', hint:'Two rock bands, two jaguars, two timers. Each one paws his own gap shut. Be quick, and be ready to re-dig.', need:160, build(){
+   grid.fill(DIRT); border();
+   blob(20,24,120,80,EMPTY);                                     // your pool
+   rect(150,140,200,46,EMPTY); rect(150,186,200,8,ROCK);         // first prowler's tunnel
+   rect(8,280,344,14,ROCK); rect(260,280,40,14,EMPTY);           // first band, gap on the right
+   rect(120,330,232,40,EMPTY); rect(120,370,232,8,ROCK);         // second prowler's tunnel
+   rect(8,420,344,14,ROCK); rect(150,420,40,14,EMPTY);           // second band, gap under his tunnel
+   const it=lake(150,260);
+   const yz=[{x:60,y:240},{x:180,y:304},{x:170,y:490}];
+   yz.forEach(p=>circ(p.x,p.y,9,EMPTY));
+   yz.push({x:330,y:520,hidden:true});
+   spawnWater(30,100,100,220);
+   return {intake:it, yuzu:yz, gates:[], boulders:[], moss:[],
+     jaguars:[{kind:'prowl',x:250,y:186,dir:1,x0:180,x1:320,speed:0.7,first:110,every:260,warnT:80,zone:{x:246,y:250,w:68,h:60},away:720},
+              {kind:'prowl',x:200,y:370,dir:-1,x0:140,x1:330,speed:0.7,first:100,every:300,warnT:80,zone:{x:136,y:390,w:68,h:58},away:720}]};
+ }},
+ {name:'The Jaguar King', hint:'The last stand: three layers, two jaguars in each. Fill each stone pool, then send the water down.', need:50, tiers:[
+  {hint:'Layer 1 of 3: two drinkers in the tunnel. Splash both, then send your pool past them into the stone pool.', build(n){
+   grid.fill(DIRT); border();
+   blob(14,20,76,92,EMPTY);
+   blob(104,34,64,44,EMPTY); blob(214,34,64,44,EMPTY);
+   rect(24,236,316,54,EMPTY); rect(24,290,316,10,ROCK);
+   rect(306,290,30,10,EMPTY);
+   rect(150,462,10,88,ROCK); rect(14,460,146,8,ROCK); rect(40,460,90,8,EMPTY); rect(22,468,128,82,EMPTY); // stone pool
+   const yz=[{x:136,y:170}];
+   yz.forEach(p=>circ(p.x,p.y,9,EMPTY));
+   yz.push({x:330,y:520,hidden:true});
+   spawnWater(22,108,60,200); spawnWater(110,76,52,34); spawnWater(220,76,52,34);
+   return {intake:{x:-99,y:-99,w:0,h:0}, stage:{x:22,y:468,w:128,h:82,max:220}, yuzu:yz, gates:[], boulders:[], moss:[],
+     jaguars:[{kind:'drink',x:136,y:290,dir:-1,away:560},{kind:'drink',x:246,y:290,dir:-1,away:560}]};
+  }},
+  {hint:'Layer 2 of 3: he paws the gap shut, and his friend naps below it. Dig after the swipe and curve around the circle.', build(n){
+   grid.fill(DIRT); border();
+   blob(20,24,120,80,EMPTY);
+   rect(150,146,200,50,EMPTY); rect(150,196,200,8,ROCK);
+   rect(8,330,344,14,ROCK); rect(220,330,40,14,EMPTY);
+   rect(146,440,68,10,ROCK);
+   rect(150,462,10,88,ROCK); rect(14,460,146,8,ROCK); rect(40,460,90,8,EMPTY); rect(22,468,128,82,EMPTY); // stone pool
+   const yz=[{x:60,y:260}];
+   yz.forEach(p=>circ(p.x,p.y,9,EMPTY));
+   spawnWater(30,100,100,n,true);
+   return {intake:{x:-99,y:-99,w:0,h:0}, stage:{x:22,y:468,w:128,h:82,max:220}, yuzu:yz, gates:[], boulders:[], moss:[],
+     jaguars:[{kind:'prowl',x:250,y:196,dir:1,x0:180,x1:320,speed:0.7,every:340,warnT:100,zone:{x:206,y:300,w:68,h:60},away:720},
+              {kind:'sleep',x:180,y:440,dir:-1,wakeR:50,away:1e9}]};
+  }},
+  {hint:'Layer 3 of 3: leap onto the first one\'s back, then drop the water on the second. The capybara is waiting!', build(n){
+   grid.fill(DIRT); border();
+   blob(26,26,150,96,EMPTY);
+   rect(196,8,60,142,ROCK);
+   rect(204,150,40,340,EMPTY);
+   rect(244,150,12,100,ROCK);
+   rect(244,250,100,100,EMPTY);
+   rect(196,330,8,230,ROCK); rect(244,330,12,230,ROCK); rect(196,490,60,70,ROCK);
+   rect(256,350,60,12,ROCK);
+   rect(256,430,88,50,EMPTY); rect(276,480,68,10,ROCK);
+   const it=lake(264,340);
+   const yz=[{x:150,y:176}];
+   yz.forEach(p=>circ(p.x,p.y,9,EMPTY));
+   spawnWater(32,120,138,n,true);
+   return {intake:it, yuzu:yz, gates:[], boulders:[], moss:[{x:204,y:440,w:40,h:50,cap:9999,got:0,drain:true}],
+     jaguars:[{kind:'drink',x:282,y:350,dir:-1,away:900},{kind:'drink',x:300,y:480,dir:-1,away:900}]};
+  }}]},
 ];
 
 function loadLevel(i){
@@ -1072,11 +1264,11 @@ function stepMovers(){
 // Any kind: enough water landing on his back and he shakes off, runs, stays away `away` frames, then comes back.
 let grid0=null;
 function jagSetup(j){ j.home=j.x; j.homeDir=j.dir=j.dir||1; j.base=j.kind==='sleep'?'sleep':j.kind==='drink'?'drink':'walk';
-  j.mode=j.base; j.t=0; j.drank=0; j.wet=0; j.alpha=1; j.swT=j.every||420; j.splashes=0; j.wakes=0; j.speed=j.speed||0.7; }
+  j.mode=j.base; j.t=0; j.drank=0; j.wet=0; j.alpha=1; j.swT=j.first||j.every||420; j.splashes=0; j.wakes=0; j.speed=j.speed||0.7; }
 function jagBox(j){ // his back: water landing here scares him
   return j.mode==='sleep'?{x0:j.x-30,x1:j.x+30,y0:j.y-30,y1:j.y-6}:{x0:j.x-24,x1:j.x+24,y0:j.y-44,y1:j.y-14}; }
 function jagMouth(j){ const a=j.x+j.dir*18, b=j.x+j.dir*44; return {x0:Math.min(a,b),x1:Math.max(a,b),y0:j.y-20,y1:j.y+3}; }
-function jagDrinks(j){ return j.mode==='drink'||(j.mode==='walk'&&j.kind==='patrol'); }
+function jagDrinks(j){ return j.mode==='drink'||(j.mode==='walk'&&(j.kind==='patrol'||j.kind==='chase')); }
 function jagRefill(x0,y0,x1,y1,circle){ // paw fresh-dug dirt back in; water in the way gets shoved up out of it
   if(!grid0)return 0; const occ=new Set();
   let n=0; const cx=(x0+x1)/2, cy=(y0+y1)/2, r=(x1-x0)/2;
@@ -1096,7 +1288,7 @@ function stepJaguars(){
     j.t++; if(j.stir>0)j.stir--;
     // water on his back?
     if(j.mode==='drink'||j.mode==='walk'||j.mode==='sleep'||j.mode==='warn'){
-      const b=jagBox(j); let c=0; for(let i=0;i<np;i++)if(px[i]>b.x0&&px[i]<b.x1&&py[i]>b.y0&&py[i]<b.y1&&vy[i]>0.15)c++;
+      const b=jagBox(j); let c=0; for(let i=0;i<np;i++)if(px[i]>b.x0&&px[i]<b.x1&&py[i]>b.y0&&py[i]<b.y1&&vy[i]>(j.splashV||0.15))c++;
       j.wet=j.wet*0.96+c; if(j.wet>(j.splash||10)){ j.mode='shake'; j.t=0; j.wet=0; j.splashes++; SFX.squish(); SFX.whoosh(); } }
     if(j.mode==='shake'){ if(j.t>=54){ j.mode='run'; j.t=0; j.dir=j.flee||-j.dir; } }
     else if(j.mode==='run'){ j.x+=j.dir*2.2; j.alpha=Math.max(0,1-j.t/36); if(j.t>=36){ j.mode='away'; j.t=0; } }
@@ -1105,6 +1297,14 @@ function stepJaguars(){
     else if(j.mode==='wake'){ if(j.t===22){ const r=j.wakeR; jagRefill(j.x-r,j.y-14-r,j.x+r,j.y-14+r,true); SFX.thud(); } if(j.t>=60){ j.mode='sleep'; j.t=0; } }
     else if(j.mode==='walk'){
       if(j.kind==='prowl'&&--j.swT<=0){ const zx=j.zone.x+j.zone.w/2; if(Math.abs(j.x-zx)<1.5){ j.mode='warn'; j.t=0; } else { j.dir=zx>j.x?1:-1; j.x+=j.dir*Math.min(j.speed*1.6,Math.abs(zx-j.x)); } }
+      else if(j.kind==='chase'){ // the hunter: heads for the water in his tunnel
+        // splashing water draws him first (that's how you lure him), then any water lying in his tunnel
+        let sx=0,c=0,fx=0,fc=0; for(let i=0;i<np;i++){ if(py[i]>j.y-90&&py[i]<j.y+4&&px[i]>j.x0-12&&px[i]<j.x1+12){
+          if(vy[i]>0.7&&py[i]<j.y-20){fx+=px[i];fc++;} else if(py[i]>j.y-46){sx+=px[i];c++;} } }
+        const tx=fc>3?fx/fc:(c>4?sx/c-j.dir*22:null);
+        if(tx!==null){ if(Math.abs(tx-j.x)>4){ j.dir=tx>j.x?1:-1; j.x+=j.dir*j.speed*1.35; } }
+        else j.x+=j.dir*j.speed;
+        if(j.x<j.x0){j.x=j.x0;j.dir=1;} if(j.x>j.x1){j.x=j.x1;j.dir=-1;} }
       else { j.x+=j.dir*j.speed; if(j.x<j.x0){j.x=j.x0;j.dir=1;} if(j.x>j.x1){j.x=j.x1;j.dir=-1;} } }
     else if(j.mode==='warn'){ if(j.t>=(j.warnT||100)){ j.mode='swipe'; j.t=0; } }
     else if(j.mode==='swipe'){ if(j.t===12){ const z=j.zone; if(jagRefill(z.x,z.y,z.x+z.w,z.y+z.h))SFX.thud(); } if(j.t>=36){ j.mode='walk'; j.t=0; j.swT=j.every||420; } }
