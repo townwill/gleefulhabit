@@ -39,18 +39,18 @@ const openResult = async (reply) => { closeSheet(); calls = []; queue = [reply];
   // ================= Seed + migration =================
   world();
   const seed = blankState().pantry;
-  ok('a fresh state seeds the 13 pantry items in the order given', seed.length === 13 && seed.map(p => p.name).join('|') === ['Wild Planet Skipjack Tuna, no salt added', 'Kirkland Nonfat Greek Yogurt', '365 Organic Light Mayo', 'Jones Golden Brown Turkey Sausage', 'Liquid egg whites', 'Whole egg', 'Low-fat cottage cheese', 'Blackberries', "Annie's Low-Sodium Chili", 'Icelandic Provisions Vanilla Skyr', 'NuttZo Mixed Nut & Seed Butter', 'The Only Bean Roasted Edamame', 'Fairlife 2% Ultra-Filtered Milk'].join('|'));
+  ok('a fresh state seeds the 14 pantry items in the order given', seed.length === 14 && seed.map(p => p.name).join('|') === ['Wild Planet Skipjack Tuna, no salt added', 'Kirkland Nonfat Greek Yogurt', '365 Organic Light Mayo', 'Jones Golden Brown Turkey Sausage', 'Liquid egg whites', 'Whole egg', 'Low-fat cottage cheese', 'Blackberries', "Annie's Low-Sodium Chili", 'Icelandic Provisions Vanilla Skyr', 'NuttZo Mixed Nut & Seed Butter', 'The Only Bean Roasted Edamame', 'Fairlife 2% Ultra-Filtered Milk', 'Kirkland Psyllium Fiber (sugar-free)'].join('|'));
   const want = { 'p-tuna': ['1 can (5 oz)', 32, 0, 0, 0.5], 'p-gyogurt': ['2/3 cup', 18, 0, 0, 0], 'p-mayo': ['1 tbsp', 0, 0, 0, 0], 'p-sausage': ['4 links', 10, 0, 0, 1.5], 'p-eggwhites': ['1 cup', 26, 0, 0, 0], 'p-egg': ['1 large', 6, 0, 0, 1.5], 'p-cottage': ['1/4 cup', 7, 0, 0, 0.5], 'p-blackberries': ['1 cup', 2, 0, 8, 0], 'p-chili': ['1 can', 29, 0, 14, 2], 'p-skyr': ['1 cup', 15, 6, 0, 1], 'p-nuttzo': ['2 tbsp', 6, 0, 3, 2], 'p-edamame': ['1 pack', 12, 0, 5, 1], 'p-fairlife': ['1 cup', 13, 0, 0, 3] };
   ok('every seeded serving and its protein / added sugar / fiber / sat fat match the list exactly', Object.keys(want).every(id => { const p = seed.find(x => x.id === id); return p && p.servingLabel === want[id][0] && p.protein === want[id][1] && p.addedSugar === want[id][2] && p.fiber === want[id][3] && p.satFat === want[id][4] && Array.isArray(p.aliases) && 'servingGrams' in p && 'brand' in p; }));
-  ok('OLD SAVE (no pantry) loads with the seed', migrateState({ schema: 2 }).pantry.length === 13);
+  ok('OLD SAVE (no pantry) loads with the seed', migrateState({ schema: 2 }).pantry.length === 14);
   ok('a deliberately emptied pantry stays empty', migrateState({ schema: 2, pantry: [] }).pantry.length === 0);
   let m = migrateState({ schema: 2, pantry: [null, 5, { id: 'a' }, { id: 'b', name: '  ' }, { id: 'c', name: 'Oats', brand: 7, servingLabel: '', servingGrams: -3, protein: '5', addedSugar: 'x', fiber: -1, satFat: null, aliases: [' Oatmeal ', '', null, 'rolled OATS'] }, { id: 'c', name: 'dup' }] });
-  ok('garbage entries dropped; fields normalised (serving default, bad numbers 0, aliases lowercased, no duplicate ids)', m.pantry.length === 1 && m.pantry[0].servingLabel === '1 serving' && m.pantry[0].servingGrams === null && m.pantry[0].protein === 5 && m.pantry[0].addedSugar === 0 && m.pantry[0].fiber === 0 && m.pantry[0].brand === '' && m.pantry[0].aliases.join() === 'oatmeal,rolled oats');
-  ok('an imported backup from before the pantry also gets the seed', (applyBackup({ schema: 2 }), S.pantry.length === 13));
+  ok('garbage entries dropped; fields normalised (serving default, bad numbers 0, aliases lowercased, no duplicate ids)', m.pantry.length === 2 && m.pantry[0].servingLabel === '1 serving' && m.pantry[0].servingGrams === null && m.pantry[0].protein === 5 && m.pantry[0].addedSugar === 0 && m.pantry[0].fiber === 0 && m.pantry[0].brand === '' && m.pantry[0].aliases.join() === 'oatmeal,rolled oats' && m.pantry[1].id === 'p-psyllium');
+  ok('an imported backup from before the pantry also gets the seed', (applyBackup({ schema: 2 }), S.pantry.length === 14));
   world(); S.pantry.push({ id: 'mine', name: 'My thing', brand: '', servingLabel: '1 bar', servingGrams: null, protein: 20, addedSugar: 3, fiber: 5, satFat: 2, aliases: ['bar'] });
   localStorage.setItem('gh_ai_key', 'sk-SECRET');
   const exp = JSON.stringify(exportObject()); S = blankState(); applyBackup(JSON.parse(exp));
-  ok('the pantry round-trips through backup; the API key is not in it', S.pantry.length === 14 && S.pantry.some(p => p.id === 'mine') && !exp.includes('SECRET'));
+  ok('the pantry round-trips through backup; the API key is not in it', S.pantry.length === 15 && S.pantry.some(p => p.id === 'mine') && !exp.includes('SECRET'));
   world();
 
   // ================= Amounts =================
@@ -121,7 +121,7 @@ const openResult = async (reply) => { closeSheet(); calls = []; queue = [reply];
   mcRowOpen(0);
   ok('an est. row offers "Save to pantry"; a pantry row does not', sheet().includes('>Save to pantry<') && (mcRowOpen === mcRowOpen) && (mcShow('result'), mcRowOpen(1), !sheet().includes('>Save to pantry<')));
   mcShow('result'); mcRowOpen(0); el('rName').value = 'My tuna'; el('rAmt').value = '1 can'; mcRowToPantry();
-  ok('SAVE TO PANTRY creates the item (serving = the amount) and links the row to it as a pantry row', S.pantry.length === 14 && S.pantry[13].name === 'My tuna' && S.pantry[13].servingLabel === '1 can' && S.pantry[13].protein === 30 && MC.result.lines[0].pantryId === S.pantry[13].id && MC.result.lines[0].source === 'pantry');
+  ok('SAVE TO PANTRY creates the item (serving = the amount) and links the row to it as a pantry row', S.pantry.length === 15 && S.pantry[14].name === 'My tuna' && S.pantry[14].servingLabel === '1 can' && S.pantry[14].protein === 30 && MC.result.lines[0].pantryId === S.pantry[14].id && MC.result.lines[0].source === 'pantry');
   mcRowOpen(0); el('rPan').value = 'p-tuna'; el('rAmt').value = '1 can'; mcRowSave();
   ok('SWAPPING a row to a different pantry item re-reads the numbers from that item', MC.result.lines[0].pantryId === 'p-tuna' && MC.result.lines[0].protein === 32 && MC.result.lines[0].satFat === 0.5);
   mcRowOpen(-1); el('rName').value = 'Celery'; el('rAmt').value = '2 stalks'; el('rProt').value = '0.6'; el('rFib').value = '1.2'; mcRowSave();
@@ -171,9 +171,9 @@ const openResult = async (reply) => { closeSheet(); calls = []; queue = [reply];
 
   // ================= The pantry screen =================
   world();
-  ok('the Pantry & lists page has a "My pantry · 13" card', larderHTML().includes('id="pantryCard"') && larderHTML().includes('My pantry · 13') && larderHTML().includes('openPantry()'));
+  ok('the Pantry & lists page has a "My pantry · 13" card', larderHTML().includes('id="pantryCard"') && larderHTML().includes('My pantry · 14') && larderHTML().includes('openPantry()'));
   openPantry();
-  ok('the pantry sheet lists all 13 items, with serving and protein, sorted by name', PN.view === 'list' && (sheet().match(/class="pn-row"/g) || []).length === 13 && sheet().indexOf('365 Organic Light Mayo') < sheet().indexOf('Wild Planet') && sheet().includes('1 can (5 oz)') && sheet().includes('id="pnQ"'));
+  ok('the pantry sheet lists all 14 items, with serving and protein, sorted by name', PN.view === 'list' && (sheet().match(/class="pn-row"/g) || []).length === 14 && sheet().indexOf('365 Organic Light Mayo') < sheet().indexOf('Wild Planet') && sheet().includes('1 can (5 oz)') && sheet().includes('id="pnQ"'));
   pnFilter('tuna');
   ok('SEARCH by name', (el('pnList').innerHTML.match(/class="pn-row"/g) || []).length === 1 && el('pnList').innerHTML.includes('Wild Planet'));
   pnFilter('annie');
@@ -186,29 +186,29 @@ const openResult = async (reply) => { closeSheet(); calls = []; queue = [reply];
   pnAdd();
   ok('ADD opens an empty form with every field', PN.view === 'form' && ['pnName', 'pnBrand', 'pnServ', 'pnGrams', 'pnProt', 'pnSug', 'pnFib', 'pnSat', 'pnAlias'].every(id => sheet().includes('id="' + id + '"')) && sheet().includes('>Snap label<'));
   pnSave();
-  ok('saving an empty form asks for a name', PN.view === 'form' && sheet().includes('Give it a name') && S.pantry.length === 13);
+  ok('saving an empty form asks for a name', PN.view === 'form' && sheet().includes('Give it a name') && S.pantry.length === 14);
   el('pnName').value = 'Chobani Zero Sugar'; pnSave();
   ok('...then a serving', sheet().includes('What is one serving'));
   el('pnName').value = 'Chobani Zero Sugar'; el('pnServ').value = '1 cup'; el('pnProt').value = '12'; pnSave();
-  ok('...then all four numbers (blank is not zero)', sheet().includes('Fill in all four numbers') && S.pantry.length === 13);
+  ok('...then all four numbers (blank is not zero)', sheet().includes('Fill in all four numbers') && S.pantry.length === 14);
   el('pnName').value = 'Chobani Zero Sugar'; el('pnBrand').value = 'Chobani'; el('pnServ').value = '1 cup'; el('pnGrams').value = '150'; el('pnProt').value = '12'; el('pnSug').value = '0'; el('pnFib').value = '0'; el('pnSat').value = '0'; el('pnAlias').value = ' Chobani , zero sugar yogurt ,'; pnSave();
   const nu = S.pantry.find(p => p.name === 'Chobani Zero Sugar');
-  ok('SAVE adds it: numbers, grams, aliases split and lowercased, back to the list', nu && S.pantry.length === 14 && nu.protein === 12 && nu.servingGrams === 150 && nu.brand === 'Chobani' && nu.aliases.join() === 'chobani,zero sugar yogurt' && PN.view === 'list' && sheet().includes('Chobani Zero Sugar'));
-  ok('...it is saved to state and persists', JSON.parse(localStorage.getItem('gh3')).pantry.length === 14);
+  ok('SAVE adds it: numbers, grams, aliases split and lowercased, back to the list', nu && S.pantry.length === 15 && nu.protein === 12 && nu.servingGrams === 150 && nu.brand === 'Chobani' && nu.aliases.join() === 'chobani,zero sugar yogurt' && PN.view === 'list' && sheet().includes('Chobani Zero Sugar'));
+  ok('...it is saved to state and persists', JSON.parse(localStorage.getItem('gh3')).pantry.length === 15);
   // edit
   pnEdit(nu.id);
   ok('EDIT opens the form filled in', PN.view === 'form' && el('pnName').value === 'Chobani Zero Sugar' && el('pnProt').value == 12 && el('pnAlias').value === 'chobani, zero sugar yogurt');
   el('pnProt').value = '13'; el('pnServ').value = '3/4 cup'; pnSave();
-  ok('...saving updates it in place (same id, no duplicate)', S.pantry.length === 14 && pantryById(nu.id).protein === 13 && pantryById(nu.id).servingLabel === '3/4 cup');
+  ok('...saving updates it in place (same id, no duplicate)', S.pantry.length === 15 && pantryById(nu.id).protein === 13 && pantryById(nu.id).servingLabel === '3/4 cup');
   // delete
   pnEdit(nu.id); pnDelete();
-  ok('DELETE asks twice', S.pantry.length === 14 && sheet().includes('Tap again to delete'));
+  ok('DELETE asks twice', S.pantry.length === 15 && sheet().includes('Tap again to delete'));
   pnDelete();
-  ok('...the second tap removes it', S.pantry.length === 13 && !pantryById(nu.id) && PN.view === 'list');
+  ok('...the second tap removes it', S.pantry.length === 14 && !pantryById(nu.id) && PN.view === 'list');
   pnEdit('p-tuna'); pnBack();
-  ok('Cancel goes back without changing anything', PN.view === 'list' && S.pantry.length === 13);
+  ok('Cancel goes back without changing anything', PN.view === 'list' && S.pantry.length === 14);
   closeSheet();
-  ok('closing redraws the Pantry & lists card with the new count', (S.pantry.pop(), _groceryDirty = true, OV = 'larder', closeSheet(), document.getElementById('overRoot').innerHTML.includes('My pantry · 12')));
+  ok('closing redraws the Pantry & lists card with the new count', (S.pantry.pop(), _groceryDirty = true, OV = 'larder', closeSheet(), document.getElementById('overRoot').innerHTML.includes('My pantry · 13')));
   world();
 
   // ---- the estimate uses an edited pantry item ----
@@ -221,7 +221,7 @@ const openResult = async (reply) => { closeSheet(); calls = []; queue = [reply];
   openPantry(); pnAdd(); calls = []; queue = [LABEL];
   await pnLabelPicked({ target: { files: [{ name: 'label.jpg' }] } });
   ok('SNAP LABEL sends the photo to the AI call with the label prompt', calls.length === 1 && calls[0].body.messages[0].content[0].type === 'image' && /Nutrition Facts/.test(calls[0].body.system) && calls[0].body.max_tokens >= 300);
-  ok('...and pre-fills the form (serving, protein, added sugar, fiber, sat fat) WITHOUT saving', PN.view === 'form' && el('pnName').value === "Siggi's Vanilla Skyr" && el('pnServ').value === '3/4 cup (170g)' && el('pnGrams').value == 170 && el('pnProt').value == 15 && el('pnSug').value == 7 && el('pnFib').value == 0 && el('pnSat').value == 0 && S.pantry.length === 13 && sheet().includes('Check these against the label'));
+  ok('...and pre-fills the form (serving, protein, added sugar, fiber, sat fat) WITHOUT saving', PN.view === 'form' && el('pnName').value === "Siggi's Vanilla Skyr" && el('pnServ').value === '3/4 cup (170g)' && el('pnGrams').value == 170 && el('pnProt').value == 15 && el('pnSug').value == 7 && el('pnFib').value == 0 && el('pnSat').value == 0 && S.pantry.length === 14 && sheet().includes('Check these against the label'));
   pnSave();
   const lp = S.pantry.find(p => p.name === "Siggi's Vanilla Skyr");
   ok('after I confirm (Save) the pantry item is correct', lp && lp.protein === 15 && lp.addedSugar === 7 && lp.fiber === 0 && lp.satFat === 0 && lp.servingLabel === '3/4 cup (170g)' && lp.servingGrams === 170 && lp.brand === "Siggi's");

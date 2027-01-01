@@ -490,7 +490,7 @@ const V2_KEY = 'gh2';
 const V1_KEY = 'habitflow';
 const LAUNCH = '2026-11-30';       // 3.0 day one (a Monday): the training plan and the packs start here
 const LEGACY_END = '2026-11-29';   // the old spending money stops here; it stays in History, read-only
-const APP_VERSION = '2027-01-01.1500';
+const APP_VERSION = '2027-01-01.1900';
 const HABITS = ['workout','protein','wind','sleep'];                 // the four on the main page. Less sugar is switched off (its data is kept) until January 2027.
 const LEGACY_HABITS = ['workout','protein','wind','sugar'];          // what 2.0 counted, for days before LAUNCH
 const SUGAR_CUTOFF_HOUR = 22;   // (2.0) Less sugar settled at 10pm
@@ -533,6 +533,8 @@ let _groceryDirty = false;   // the list changed inside a sheet: redraw the Weig
 /* My pantry: foods I actually eat, with the numbers off the label. Seeded once; a deliberately emptied pantry stays empty.
    Defined up here (hoisted) because migrateState runs before the rest of the script. */
 const PANTRY_MAX = 150;
+/* Kirkland sugar-free psyllium fiber powder, off the label (1 rounded tsp = 5.8 g: 15 cal, 3 g fiber). Added to an existing pantry once (ui.fiberAdded). */
+function psylliumItem() { return { id:'p-psyllium', name:'Kirkland Psyllium Fiber (sugar-free)', brand:'Kirkland', servingLabel:'1 tsp (rounded)', servingGrams:5.8, protein:0, addedSugar:0, fiber:3, satFat:0, aliases:['psyllium', 'psyllium husk', 'fiber powder', 'fiber supplement', 'metamucil', 'kirkland fiber'] }; }
 function seedPantry() {
   const P = (id, name, brand, servingLabel, protein, addedSugar, fiber, satFat, aliases) => ({ id, name, brand, servingLabel, servingGrams:null, protein, addedSugar, fiber, satFat, aliases });
   return [
@@ -549,6 +551,7 @@ function seedPantry() {
     P('p-nuttzo', 'NuttZo Mixed Nut & Seed Butter', 'NuttZo', '2 tbsp', 6, 0, 3, 2, ['nuttzo', 'nut butter', 'seed butter', '7 nut butter']),
     P('p-edamame', 'The Only Bean Roasted Edamame', 'The Only Bean', '1 pack', 12, 0, 5, 1, ['edamame', 'only bean', 'roasted edamame']),
     P('p-fairlife', 'Fairlife 2% Ultra-Filtered Milk', 'Fairlife', '1 cup', 13, 0, 0, 3, ['fairlife', 'fairlife milk', 'milk']),
+    psylliumItem(),
   ];
 }
 function cleanPantry(raw) {
@@ -641,7 +644,7 @@ function blankState() {
     training: blankTraining(),   // the plan: current lift targets, the session in progress, finished sessions
     packs: { opened:0, log:[] }, // packs opened so far (earned ones are derived from the workouts)
     goals: cleanGoals(null),     // 2027 goals: her nights, eating out, Thursday/Friday ticks, check-ins, bests, books, card months, milestones handed over
-    ui: { lastVersion:null, v1Offer:'none', theme:'auto', from2:null },
+    ui: { lastVersion:null, v1Offer:'none', theme:'auto', from2:null, fiberAdded:true },
   };
 }
 
@@ -676,6 +679,7 @@ function migrateState(raw) {
   { const cut = Date.now() - 7 * 864e5; s.recentSuggestions = (Array.isArray(s.recentSuggestions) ? s.recentSuggestions : []).filter(x => x && typeof x.name === 'string' && x.name && +x.ts >= cut).map(x => ({ name:x.name.slice(0, 60), ts:+x.ts })).slice(-60); }
   s.dayInsights = cleanInsights(s.dayInsights);
   s.pantry = Array.isArray(raw.pantry) ? cleanPantry(raw.pantry) : seedPantry();     // an old save gets the seed; a deliberately emptied pantry stays empty
+  if (!s.ui.fiberAdded) { s.ui.fiberAdded = true; if (s.pantry.length && !s.pantry.some(x => x.id === 'p-psyllium' || /psyllium/i.test(x.name))) s.pantry.push(psylliumItem()); }   // the fiber powder joins an existing pantry, once
   { const cut = addDays(todayKey(), -365); s.mealChecks = s.mealChecks.filter(c => c && typeof c === 'object' && c.date >= cut); }
   for (const dk of Object.keys(s.days)) {
     const d = s.days[dk];
@@ -928,7 +932,8 @@ function clearWind(dk) { if (!canLogWind(dk)) return; dayOf(dk).windDown = null;
 function addFood(dk, f) {
   if (!canLog(dk)) { toast('That day is locked'); return false; }
   const protein = round1(+f.protein || 0), sugar = round1(Math.max(0, +f.sugar || 0));
-  if (protein <= 0 && f.src !== 'check') { toast('Enter the protein grams'); return false; }
+  const fib0 = optNum(f.fiber), sat0 = optNum(f.satFat);
+  if (protein <= 0 && f.src !== 'check' && fib0 === undefined && sat0 === undefined && !(sugar > 0)) { toast('Enter the protein or fiber grams'); return false; }   // fiber powder, mayo, a piece of fruit: zero protein is fine when something else is known
   resumeIfPaused('protein', dk);
   const entry = { id:uid(), label:String(f.label || 'Manual entry').slice(0, 60), protein, sugar, src:f.src || 'manual', at:Date.now() };
   if (f.mc) entry.mc = f.mc;
@@ -2043,7 +2048,7 @@ function psResults(q) {
 }
 function psListHTML() {
   PS.list = psResults(PS.q);
-  const rows = PS.list.map((r, i) => `<button class="ps-row" onclick="psAdd(${i})"><span class="ps-l"><b>${esc(r.label)}</b><span>${esc(r.sub)}</span></span><span class="it-n num"><b>${r.protein} g</b><small>tap to add</small></span></button>`).join('');
+  const rows = PS.list.map((r, i) => `<button class="ps-row" onclick="psAdd(${i})"><span class="ps-l"><b>${esc(r.label)}</b><span>${esc(r.sub)}</span></span><span class="it-n num"><b>${r.protein > 0 ? r.protein + ' g' : r.fiber > 0 ? r.fiber + ' g fiber' : 'add'}</b><small>${r.protein > 0 ? 'protein · tap to add' : 'tap to add'}</small></span></button>`).join('');
   const ai = PS.q.trim() ? `<button class="ps-row ai" onclick="psAsk()"><span class="ps-l"><b>Estimate “${esc(PS.q.trim().slice(0, 30))}”</b><span>Let Claude work out the protein</span></span></button>` : '';
   return rows + ai || '<p class="hint">Nothing yet. Log a few meals and they show up here.</p>';
 }
@@ -2052,9 +2057,9 @@ function psFilter(v) { if (!PS) return; PS.q = v; const el = $('psList'); if (el
 function psAdd(i) {
   const r = PS && PS.list[i]; if (!r) return;
   if (addFood(todayKey(), { label:r.label, protein:r.protein, sugar:r.sugar, fiber:r.fiber, satFat:r.satFat, src:r.src === 'pantry' ? 'pantry' : 'chip' })) {
-    PS.note = `Added ${r.label} · +${r.protein} g · ${proteinOn(todayKey())} of ${S.settings.proteinGoal} g today`;
+    PS.note = r.protein > 0 ? `Added ${r.label} · +${r.protein} g · ${proteinOn(todayKey())} of ${S.settings.proteinGoal} g today` : `Added ${r.label}${r.fiber > 0 ? ' · +' + r.fiber + ' g fiber' : ''}`;
     const n = $('psNote'); if (n) n.textContent = PS.note;
-    toast(`+${r.protein} g protein`);
+    toast(r.protein > 0 ? `+${r.protein} g protein` : r.fiber > 0 ? `+${r.fiber} g fiber` : 'Added');
   }
 }
 function psAsk() { const q = PS ? PS.q.trim() : ''; closeSheet(); openProtein(); onSayIt(); setTimeout(() => { const t = $('aiText'); if (t) t.value = q; }, 90); }
@@ -3106,11 +3111,11 @@ function proteinOverHTML() {
   </div>`;
 }
 function renderProteinOver(first) { setOver(proteinOverHTML(), first); }
-function quickAdd(i) { const c = quickChips(8)[i]; if (c && addFood(protDay, { label:c.label, protein:c.protein, sugar:c.sugar, fiber:c.fiber, satFat:c.satFat, src:'chip' })) toast(`+${c.protein} g · ${c.label}${earnedTxt()}`); }
+function quickAdd(i) { const c = quickChips(8)[i]; if (c && addFood(protDay, { label:c.label, protein:c.protein, sugar:c.sugar, fiber:c.fiber, satFat:c.satFat, src:'chip' })) toast(c.protein > 0 ? `+${c.protein} g · ${c.label}${earnedTxt()}` : `Added ${c.label}`); }
 function manualAdd() {
-  const p = parseFloat($('fProt').value), sg = parseFloat($('fSugar').value) || 0;
-  if (!(p > 0)) { toast('Enter the protein grams'); return; }
-  if (addFood(protDay, { label:$('fLabel').value.trim() || 'Manual entry', protein:p, sugar:sg, fiber:$('fFiber').value, satFat:$('fSat').value, src:'manual' })) toast(`+${p} g protein${earnedTxt()}`);
+  const p = parseFloat($('fProt').value) || 0, sg = parseFloat($('fSugar').value) || 0, fb = optNum($('fFiber').value), st = optNum($('fSat').value);
+  if (!(p > 0) && fb === undefined && st === undefined && !(sg > 0)) { toast('Enter the protein or fiber grams'); return; }
+  if (addFood(protDay, { label:$('fLabel').value.trim() || 'Manual entry', protein:p, sugar:sg, fiber:$('fFiber').value, satFat:$('fSat').value, src:'manual' })) toast(p > 0 ? `+${p} g protein${earnedTxt()}` : fb !== undefined ? `+${fb} g fiber` : 'Added');
 }
 function delFood(id) { if (deleteFood(protDay, id)) toast('Entry deleted'); }
 function openFoodEdit(id) {
@@ -3127,7 +3132,8 @@ function openFoodEdit(id) {
 }
 function saveFoodEdit() {
   const p = parseFloat($('eProt').value), f = foodsOn(protDay).find(x => x.id === SH.id);
-  if (!(p > 0) && !(p === 0 && f && f.src === 'check')) { toast('Protein must be above 0'); return; }   // a Check-a-meal entry (fruit, black coffee) may be 0 g
+  const hasOther = optNum($('eFiber').value) !== undefined || optNum($('eSat').value) !== undefined || (parseFloat($('eSugar').value) || 0) > 0 || (f && (f.src === 'check' || f.src === 'pantry'));
+  if (!(p > 0) && !(p === 0 && hasOther)) { toast('Enter the protein or fiber grams'); return; }   // fiber powder, fruit or a Check-a-meal entry may be 0 g protein
   if (updateFood(protDay, SH.id, { label:$('eLabel').value.trim(), protein:p, sugar:parseFloat($('eSugar').value) || 0, fiber:$('eFiber').value, satFat:$('eSat').value })) { closeSheet(); toast('Saved'); }
 }
 function delFoodFromSheet() { const id = SH.id; closeSheet(); delFood(id); }

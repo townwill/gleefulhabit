@@ -18,7 +18,7 @@ const v2 = { schema: 2, startDate: '2026-10-01', settings: { monthly: 200, drip:
 localStorage.setItem('gh2', JSON.stringify(v2));
 const before2 = localStorage.getItem('gh2');
 let s3 = loadState();
-ok('FIRST OPEN with no 3.0 save copies the 2.0 save: days, spends, wins, weight, pantry, grocery, saved meals all come over', s3.schema === 3 && s3.days['2026-11-02'].foods[0].label === 'Eggs' && s3.spends.length === 1 && s3.wins.length === 1 && s3.weight.logs['2026-11-02'] === 200 && s3.pantry.length === 1 && s3.groceryList[0].count === 2 && s3.savedMeals.length === 0 && s3.startDate === '2026-10-01');
+ok('FIRST OPEN with no 3.0 save copies the 2.0 save: days, spends, wins, weight, pantry, grocery, saved meals all come over', s3.schema === 3 && s3.days['2026-11-02'].foods[0].label === 'Eggs' && s3.spends.length === 1 && s3.wins.length === 1 && s3.weight.logs['2026-11-02'] === 200 && s3.pantry.length === 2 && s3.pantry.some(x => x.id === 'p-psyllium') && s3.groceryList[0].count === 2 && s3.savedMeals.length === 0 && s3.startDate === '2026-10-01');
 ok('...with the 3.0 parts defaulted, and a note that it came from 2.0', JSON.stringify(s3.sleep) === '{}' && s3.training.planStart === LAUNCH && s3.packs.opened === 0 && s3.ui.from2 && s3.ui.from2.days === 1);
 ok('...and 2.0\'s own save is left exactly as it was (the copy never writes gh2)', localStorage.getItem('gh2') === before2);
 S = s3; save();
