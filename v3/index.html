@@ -490,7 +490,7 @@ const V2_KEY = 'gh2';
 const V1_KEY = 'habitflow';
 const LAUNCH = '2026-11-30';       // 3.0 day one (a Monday): the training plan and the packs start here
 const LEGACY_END = '2026-11-29';   // the old spending money stops here; it stays in History, read-only
-const APP_VERSION = '2027-01-01.1900';
+const APP_VERSION = '2027-01-02.0800';
 const HABITS = ['workout','protein','wind','sleep'];                 // the four on the main page. Less sugar is switched off (its data is kept) until January 2027.
 const LEGACY_HABITS = ['workout','protein','wind','sugar'];          // what 2.0 counted, for days before LAUNCH
 const SUGAR_CUTOFF_HOUR = 22;   // (2.0) Less sugar settled at 10pm
@@ -964,7 +964,7 @@ function deleteFood(dk, id) {
 function quickChips(max) {
   const map = {};
   for (const dk of Object.keys(S.days).sort()) for (const f of S.days[dk].foods) {
-    if (f.imp || /^(manual entry|imported total)$/i.test(f.label)) continue;
+    if (f.imp || f.src === 'loseit' || /^(manual entry|imported total)$/i.test(f.label)) continue;
     const k = f.label.trim().toLowerCase();
     const e = map[k] || (map[k] = { label:f.label, n:0, protein:0, sugar:0 });
     e.n++; e.label = f.label; e.protein = f.protein; e.sugar = f.sugar || 0; e.fiber = foodFiber(f); e.satFat = foodSatFat(f);
@@ -2034,6 +2034,7 @@ function renderProteinPick(inPlace) {
   openSheet(`<h2>Add protein</h2><p class="hint">Snap your meal or look it up.</p>
     <label class="btn primary big ps-big">Take a picture<input type="file" id="tileSnap" accept="image/*" capture="environment" style="display:none" onchange="onTileSnap(event)"></label>
     <button class="btn big ps-big" onclick="psOpenSearch()">Search foods</button>
+    <button class="btn big ps-big" onclick="closeSheet();openLoseIt()">Day totals from Lose It</button>
     <button class="linkbtn" onclick="closeSheet();openProtein()">Type it in instead</button>`, inPlace);
 }
 /* Pantry matches first, then foods you have logged before (most used first); with nothing typed, recent foods lead. */
@@ -2872,6 +2873,45 @@ function wdPick_lights(i) { SH.lights = WIND_LIGHTS[i]; renderWindSheet(true); }
 function wdSave() { if (SH.what.length && SH.len && SH.lights && logWind(SH.dk, { what:SH.what, len:SH.len, lights:SH.lights })) { closeSheet(); toast('Wind-down logged' + earnedTxt()); } }
 function wdRemove() { clearWind(SH.dk); closeSheet(); }
 
+/* ── Lose It: log food there, type the day's totals here (one entry per day, updated each time, src 'loseit') ── */
+let LT = null;
+const liEntry = dk => foodsOn(dk).find(f => f.src === 'loseit') || null;
+function openLoseIt(dk) {
+  const t = todayKey(); dk = dk && canLog(dk) ? dk : t;
+  LT = { dk }; SH = { kind:'loseit' }; renderLoseIt(false);
+}
+function liDay(dk) { LT = { dk }; renderLoseIt(true); }
+function renderLoseIt(inPlace) {
+  if (!LT) return;
+  const dk = LT.dk, e = liEntry(dk), v = x => x == null ? '' : x;
+  openSheet(`<h2>Day totals from Lose It</h2>
+    <p class="hint">Log your food in Lose It, then type its daily totals here. Saving again later the same day updates it, it does not add.</p>
+    ${daySeg(dk, 'liDay')}
+    <div class="row2" style="margin-top:10px"><div><label class="flab" for="liP">Protein g</label><input class="field num" id="liP" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 128" value="${v(e && e.protein)}"></div>
+      <div><label class="flab" for="liF">Fiber g</label><input class="field num" id="liF" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 24" value="${v(e && e.fiber)}"></div></div>
+    <div class="row2" style="margin-top:8px"><div><label class="flab" for="liS">Sat fat g</label><input class="field num" id="liS" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 14" value="${v(e && e.satFat)}"></div>
+      <div><label class="flab" for="liA">Added sugar g</label><input class="field num" id="liA" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="${e && e.sugar ? e.sugar : ''}" onkeydown="if(event.key==='Enter')liSave()"></div></div>
+    <p class="small muted" style="margin:6px 0 0">Blank fiber or sat fat means unknown, not zero. Lose It shows total sugar; only type added sugar here (0 if none).</p>
+    <button class="btn primary" onclick="liSave()">${e ? 'Update' : 'Save'} totals</button>
+    ${e ? `<button class="btn danger" onclick="liClear()">Remove these totals</button>` : ''}`, inPlace);
+  setTimeout(() => { const t = $('liP'); if (t && t.focus && !e) t.focus(); }, 60);
+}
+function liSave() {
+  if (!LT) return false;
+  const dk = LT.dk, num = id => { const el = $(id); const t = String(el ? el.value : '').replace(',', '.').trim(); return t === '' ? '' : t; };
+  const p = num('liP'), f = num('liF'), sat = num('liS'), a = num('liA');
+  const pn = p === '' ? 0 : parseFloat(p), an = a === '' ? 0 : parseFloat(a);
+  if (!isFinite(pn) || pn < 0 || !isFinite(an) || an < 0 || (f !== '' && optNum(f) === undefined) || (sat !== '' && optNum(sat) === undefined)) { toast('Numbers only, like 128 or 24.5'); return false; }
+  if (p === '' && f === '' && sat === '' && a === '') { toast('Enter at least the protein'); return false; }
+  const e = liEntry(dk);
+  const ok = e ? updateFood(dk, e.id, { label:'From Lose It', protein:pn, sugar:an, fiber:f, satFat:sat })
+    : addFood(dk, { label:'From Lose It', protein:pn, sugar:an, fiber:f, satFat:sat, src:'loseit' });
+  if (!ok) return false;
+  closeSheet(); toast(`Lose It totals saved · ${proteinOn(dk)} of ${S.settings.proteinGoal} g protein`);
+  return true;
+}
+function liClear() { if (!LT) return; const e = liEntry(LT.dk); if (e && deleteFood(LT.dk, e.id)) { closeSheet(); toast('Removed'); } }
+
 /* ── Protein page ── */
 let protDay = null, aiMode = null, aiPhoto = null, keyOpen = false;
 function openProtein() { OV = 'protein'; protDay = todayKey(); aiMode = null; aiPhoto = null; DC = dcFresh(); renderProteinOver(true); }
@@ -3090,6 +3130,7 @@ function proteinOverHTML() {
       <label class="btn primary" style="margin:0">Snap meal<input type="file" accept="image/*" id="snapFile" style="display:none" onchange="onSnap(event)"></label>
       <button class="btn primary" style="margin:0" onclick="onSayIt()">Say it</button>
     </div>
+    <button class="btn" style="margin:8px 0 0" onclick="openLoseIt(protDay)">Day totals from Lose It</button>
     ${hasKey() ? `<div class="row2" style="margin-top:8px"><button class="btn" style="margin:0" onclick="onCheckMeal()">Check a meal</button><button class="btn" style="margin:0" onclick="onMealIdeas()">Meal ideas</button></div>` : `<button class="btn" onclick="onCheckMeal()">Add your API key in settings</button>`}
     ${aiMode ? `<div class="card" style="margin-top:10px">
       ${aiPhoto ? `<img src="${aiPhoto.url}" alt="" style="width:100%;max-height:150px;object-fit:cover;border-radius:12px;margin-bottom:8px">` : ''}
