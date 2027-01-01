@@ -6033,6 +6033,7 @@ async function freshCloud(id){
 const LAUNCHED=new Set();
 /* ---------- Release notes: what's new in each update. Newest first; give every new entry the next id. ---------- */
 const RELEASE_NOTES=[
+  {id:131,d:'Dec 31',t:"Colton's ideas",items:['💲 Sell cheap cards now goes all the way up to $200. Above $100 it asks if you are sure and shows the best cards going.','🛟 Sell cheap cards never sells Squish Pals, and it always keeps one of each Snowman, Team Card, Thunder Blast and NBA All Time card.','🔂 Regrade all 6 and under is now Regrade all 7 and under. Careful: a 7 can go up or down!']},
   {id:130,fam:1,d:'Dec 31',t:'Every new card goes in its binder',items:["📖 After you sort a box, you now watch every new card slide into its own binder, not just the base cards.","⏩ In a hurry? Skip to the end skips all of the binders."]},
   {id:129,fam:1,d:'Dec 31',t:'More NBA Today cards',items:["🗞️ You can now buy up to 20 of each NBA Today card. It was 5.","🏀 The Anthony Davis card is still 1 ticket, and it's on sale until Saturday night."]},
   {id:128,fam:1,d:'Dec 31',t:'Bigger wall cards and two new binders',items:["🖼️ The frames are gone from the Gallery wall, so your cards and slabs hang much bigger!","➕ Empty spots have a thin dashed outline. Tap one to hang a card.","📚 The Inserts binder is now two binders: Sketches and Comet Shot."]},
@@ -9663,30 +9664,35 @@ function sellDupes(){
 }
 // cheap singles: every free copy worth under $1, never autos, relics, slabs, numbered cards, 1/1s,
 // Team USA or College cards, Steamrollers, or your last card of a player you still need for a set
-const CHEAP_STEPS=[.1,.25,.5,1,2,3,5,10,25,50,100];
+const CHEAP_STEPS=[.1,.25,.5,1,2,3,5,10,25,50,100,150,200],CHEAP_SURE=100; // above CHEAP_SURE it asks first
+// special cards: one of each always stays (Team Cards, NBA All Time, Snowmen, plain Thunder Blast). Squish Pals (19) are never sold here
+const cheapSpecial=c=>c.par>=20&&c.par<=27;
 const cheapMax=()=>CHEAP_STEPS.includes(S.cheapMax)?S.cheapMax:1;
 function cheapInfo(max=cheapMax(),ids=null,keep1=false){
   const plan=[],need={};
   SETS.forEach(s=>{if(S.sets[s.id]==='claimed'||(s.g&&!S.garageOpen)||(s.lost&&!S.basementOpen))return;s.pids.forEach(id=>{need[id]=need[id]||{any:false,rc:false};if(s.rc)need[id].rc=true;else need[id].any=true})});
   const left={};for(const k in S.stacks){const pid=+k.split('.')[0];left[pid]=(left[pid]||0)+S.stacks[k]}
-  const keys=Object.keys(S.stacks).map(k=>({k,c:fromKey(k)})).filter(({c})=>!c.g&&![6,7,8,9,10,12,13,14,15].includes(c.par)&&!isNumbered(c)&&!isSteam(c)&&valueOf(c)<max&&(!ids||ids.has(c.pid))).sort((a,b)=>valueOf(a.c)-valueOf(b.c));
+  const keys=Object.keys(S.stacks).map(k=>({k,c:fromKey(k)})).filter(({c})=>!c.g&&![6,7,8,9,10,12,13,14,15,19].includes(c.par)&&!isNumbered(c)&&!isSteam(c)&&valueOf(c)<max&&(!ids||ids.has(c.pid))).sort((a,b)=>valueOf(a.c)-valueOf(b.c));
   const rate=up('bulk')?1:.5;let n=0,v=0;
-  for(const {k,c} of keys){let free=avail(k)-scCount(k);if(keep1)free=Math.min(free,(S.stacks[k]||0)-1);if(free<=0)continue;const nd=need[c.pid];
+  for(const {k,c} of keys){let free=avail(k)-scCount(k);if(keep1||cheapSpecial(c))free=Math.min(free,(S.stacks[k]||0)-1);if(free<=0)continue;const nd=need[c.pid];
     if(nd){if(nd.rc&&isRC(c))continue;if(nd.any)free=Math.min(free,left[c.pid]-1)}
     if(free<=0)continue;left[c.pid]-=free;plan.push({k,n:free});n+=free;v+=free*valueOf(c)*rate}
   return {n,v:Math.round(v*100)/100,plan}}
 function sellCheap(after){
   const m=modal(`<h2>Sell cheap cards</h2><p>Sell every card worth under <b id="chAmt"></b>, even if it's your only copy.</p>
   <input type="range" id="chSl" min="0" max="${CHEAP_STEPS.length-1}" step="1" value="${CHEAP_STEPS.indexOf(cheapMax())}" style="width:100%;accent-color:var(--bulb)">
-  <div class="note" style="display:flex;justify-content:space-between;margin-bottom:8px"><span>${money(CHEAP_STEPS[0])}</span><span>${money(CHEAP_STEPS[CHEAP_STEPS.length-1])}</span></div>
-  <p id="chSum"></p><p class="note" style="margin:0">Never sold: autos, relics, graded slabs, numbered cards, 1/1s, Team USA and College cards, Steamrollers and your Save list, anything starred, shelved or in the showcase, and your last card of a player you still need for a set.</p>
+  <div class="note" style="display:flex;width:100%;max-width:none;justify-content:space-between;margin-bottom:8px"><span>${money(CHEAP_STEPS[0])}</span><span>${money(CHEAP_STEPS[CHEAP_STEPS.length-1])}</span></div>
+  <p id="chSum"></p><p class="note" style="margin:0">Never sold: autos, relics, graded slabs, numbered cards, 1/1s, Team USA and College cards, Squish Pals, Steamrollers and your Save list, anything starred, shelved or in the showcase, and your last card of a player you still need for a set. One of each Snowman, Team Card, Thunder Blast and NBA All Time card always stays.</p>
   <div class="row2"><button class="btn go" id="cheapYes">Sell</button><button class="btn" data-close>Keep them</button></div>`);
-  let ci;const sl=$('#chSl',m);
-  const draw=()=>{const max=CHEAP_STEPS[+sl.value];S.cheapMax=max;ci=cheapInfo(max);$('#chAmt',m).textContent=money(max);
+  let ci,sure=false;const sl=$('#chSl',m);
+  const draw=()=>{const max=CHEAP_STEPS[+sl.value];sure=false;S.cheapMax=max;ci=cheapInfo(max);$('#chAmt',m).textContent=money(max);
     $('#chSum',m).innerHTML=ci.n?`That's <b>${num(ci.n)}</b> cards for <b style="color:var(--good)">${money(ci.v)}</b>.`:'Nothing to sell at that amount.';
     const b=$('#cheapYes',m);b.disabled=!ci.n;b.textContent=ci.n?`Sell ${num(ci.n)} · ${money(ci.v)}`:'Sell'};
   sl.oninput=draw;draw();
-  $('#cheapYes',m).onclick=()=>{if(!ci.n)return;for(const x of ci.plan)removeCards(x.k,x.n);S.cash+=ci.v;S.stats.sold+=ci.n;S.stats.earned+=ci.v;addXP(Math.max(1,Math.round(ci.n*.2)));
+  $('#cheapYes',m).onclick=()=>{if(!ci.n)return;
+    if(!sure&&cheapMax()>CHEAP_SURE&&ci.plan.some(x=>valueOf(fromKey(x.k))>=1)){sure=true;const top=[...ci.plan].sort((a,b)=>valueOf(fromKey(b.k))-valueOf(fromKey(a.k))).slice(0,5);
+      $('#chSum',m).innerHTML=`<b>Are you sure?</b> ${num(ci.n)} card${ci.n>1?'s':''} will be gone for good. The best ones going:<ul class="dupelist">${top.map(x=>`<li>${esc(cardTitle(fromKey(x.k)))}${x.n>1?` ×${x.n}`:''} <b>${money(valueOf(fromKey(x.k)))}</b></li>`).join('')}</ul>`;$('#cheapYes',m).textContent=`Yes, sell ${num(ci.n)} · ${money(ci.v)}`;return}
+    for(const x of ci.plan)removeCards(x.k,x.n);S.cash+=ci.v;S.stats.sold+=ci.n;S.stats.earned+=ci.v;addXP(Math.max(1,Math.round(ci.n*.2)));
     closeModal(true);toast(`Sold ${num(ci.n)} cards under ${money(cheapMax())} for ${money(ci.v)}.`,'good');save('now');updateHeader();if(tab==='binder')render();if(after)after()}}
 // big save reminder (Colton's idea): when the save file gets large, suggest selling some cards first
 const SAVE_WARN=400000;let lastPack=0,sizeWarned=false;
@@ -9839,15 +9845,16 @@ function revealGrade(i){
 }
 function tierPick(){const t=gTier(S.gradeTier);return `<div class="gtiers">${Object.entries(GTIERS).map(([id,o])=>`<button class="gtier${id===t?' on':''}" data-gtier="${id}"><b>${o.name}</b><span>${msText(o.ms())}</span><span>${o.fee===1?'normal price':o.fee+'× price'}</span></button>`).join('')}</div>`}
 // every slab graded 6 or lower that's free (not on the shelf, in the showcase or a 1/1)
-function lowSlabs(){return Object.keys(S.stacks).filter(k=>{const c=fromKey(k);return c.g&&c.g<=6&&!isOne(c)&&(S.stacks[k]||0)-shelfCount(k)-scCount(k)>0})}
+const LOW_G=7; // Regrade all N and under (Colton: 7, it was 6). A 7 rolls the normal odds and can drop; 6 and under get the second chance in regradeRoll
+function lowSlabs(){return Object.keys(S.stacks).filter(k=>{const c=fromKey(k);return c.g&&c.g<=LOW_G&&!isOne(c)&&(S.stacks[k]||0)-shelfCount(k)-scCount(k)>0})}
 function regradeLow(){const ks=lowSlabs();let sent=0,broke=false;
   for(const k of ks){let n=(S.stacks[k]||0)-shelfCount(k)-scCount(k);while(n-->0){const r=resubmit(k,S.gradeTier,true);if(r===true)sent++;else{if(r==='cash')broke=true;break}}if(broke)break}
-  toast(sent?`Sent ${sent} slab${sent>1?'s':''} graded 6 or lower back to Slab Happy (${GTIERS[gTier(S.gradeTier)].name}). Most come back 7 or better.${broke?' Ran out of cash for the rest.':''}`:broke?'Not enough cash to regrade.':'No slabs graded 6 or lower.','good');
+  toast(sent?`Sent ${sent} slab${sent>1?'s':''} graded ${LOW_G} or lower back to Slab Happy (${GTIERS[gTier(S.gradeTier)].name}).${broke?' Ran out of cash for the rest.':''}`:broke?'Not enough cash to regrade.':`No slabs graded ${LOW_G} or lower.`,'good');
   save(true);updateHeader();renderGrader();if(tab==='binder')renderBinder()}
 function renderGrader(){
   const b=$('#grader');if(!b)return;runGradeQueue();const q=S.grading||[];
   const low=up('regrade')?lowSlabs().reduce((a,k)=>a+(S.stacks[k]||0)-shelfCount(k)-scCount(k),0):0,lowCost=low?lowSlabs().reduce((a,k)=>a+tierFee({...fromKey(k),g:0},S.gradeTier)*((S.stacks[k]||0)-shelfCount(k)-scCount(k)),0):0;
-  const pick=`${up('autograde')?`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px"><span>🤖 Auto Grader: <b>${S.agOff?'Off':'On'}</b> <small class="note">(raw cards $${AG_MIN}+${(S.agPend||[]).length?` · ${S.agPend.length} waiting`:''})</small></span><button class="btn sm" id="agTog">Turn ${S.agOff?'on':'off'}</button></div>`:''}<p class="note" style="margin:0 0 6px">Grading speed for the Binder's Grade buttons:</p>${tierPick()}${low?`<div style="margin-top:8px"><button class="btn go sm" id="regLow">Regrade all 6 and under (${low}) · ${money(lowCost)}</button></div>`:''}`;
+  const pick=`${up('autograde')?`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px"><span>🤖 Auto Grader: <b>${S.agOff?'Off':'On'}</b> <small class="note">(raw cards $${AG_MIN}+${(S.agPend||[]).length?` · ${S.agPend.length} waiting`:''})</small></span><button class="btn sm" id="agTog">Turn ${S.agOff?'on':'off'}</button></div>`:''}<p class="note" style="margin:0 0 6px">Grading speed for the Binder's Grade buttons:</p>${tierPick()}${low?`<div style="margin-top:8px"><button class="btn go sm" id="regLow">Regrade all ${LOW_G} and under (${low}) · ${money(lowCost)}</button><p class="note" style="margin:4px 0 0">Most 6s and lower come back better. A 7 can go up or down.</p></div>`:''}`;
   if(!q.length){b.innerHTML=`<div class="panel gpanel"><h3>At the grader</h3>${pick}<p class="note" style="margin:8px 0 0">Send a card to Slab Happy with the Grade button. You get a grade from 1 to 10, and a 10 is worth 8× the raw card. Vintage cards are hard to get high grades on. The grader works on ${gradeMax()} cards at a time; send as many as you like and the rest wait in line.</p></div>`}
   else{const order=q.map((x,i)=>i).sort((a,b)=>{const A=q[a],B=q[b],r=x=>x.wait?2:Date.now()>=x.ready?0:1;return r(A)-r(B)||(A.wait?0:A.ready-B.ready)});
   const done=q.filter(x=>!x.wait&&Date.now()>=x.ready).length;
@@ -10680,6 +10687,9 @@ tcmorn|b|t|1|🌅|Free morning Blaster|A free box every day at 6
 pics|b|g|1|🖼️|Profile pictures|A card or an emoji next to your name
 tcval|b|t|0|⚖️|Trade totals|What both sides are worth, and the difference
 tcfileall|b|t|0|📖|Watch every new card go into its binder|Foils, inserts, numbered cards and autographs too, not only base
+cheap200|s|g|0|💲|Sell cheap cards up to $200|The price slider goes higher now
+regr7|s|g|0|🔂|Regrade all 7 and under|One button for your low slabs
+fixcheap|f|g|0|🛟|Sell cheap cards keeps your special cards|Pals stay, and one of each Snowman and Team Card
 tctwo|b|t|0|📚|Sketches and Comet Shot binders|The inserts binder is now two binders, one for each set
 tcbig|b|t|0|🖼️|Bigger cards on the wall|No more frames, so cards and slabs are bigger
 tcnow|b|t|1|🗞️|NBA Today cards|Real NBA news on a card, for a few days only
@@ -12315,7 +12325,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('beforeunload',()=>save('now'));
 window.addEventListener('pagehide',()=>save('now'));
 /* update check: the page is cached for a while, so look for a newer version and offer a one-tap update */
-const APP_VERSION = '2026-12-31.2010';
+const APP_VERSION = '2026-12-31.2017';
 let updateShown=false;
 async function checkForUpdate(){if(updateShown||location.protocol==='file:')return;
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
