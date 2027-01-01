@@ -194,6 +194,20 @@ const small = (page, sel) => page.evaluate(sel => [...document.querySelectorAll(
   check('restarting next Monday keeps Jan 4 and closes the sheet', (await rp.locator('.sheet').count()) === 0 && (await rp.evaluate(() => S.training.planStart)) === '2027-01-04');
   await rp.context().close();
 
+  // ===== E5. Import from Health =====
+  const hp = await open(browser, errors, { now: '2027-01-02T09:00:00', init: `localStorage.setItem('gh3', ${JSON.stringify(JSON.stringify({ schema: 3, training: { planStart: '2027-01-04' }, ui: { planRestart0104: true } }))});` });
+  await hp.evaluate(() => setTab('sleep')); await hp.waitForTimeout(250);
+  await hp.click('button:has-text("Import from Health")'); await hp.waitForTimeout(250);
+  check('the paste step has 44px buttons', (await small(hp, '.sheet .btn')).length === 0, await small(hp, '.sheet .btn'));
+  await hp.fill('#hiTxt', ['sleep|Core|2027-01-01T23:10|2027-01-02T04:00', 'sleep|REM|2027-01-02T04:00|2027-01-02T06:40', 'workout|Indoor Cycling|2027-01-01T20:30|2027-01-01T20:51|118'].join('\n'));
+  await hp.click('button:has-text("Read what I pasted")'); await hp.waitForTimeout(250);
+  check('the preview lists the night and the ride', (await hp.locator('.hrow').count()) === 2 && /Import 2 items/.test(await hp.textContent('.sheet')));
+  check('rows are 44px tall', (await small(hp, '.hrow')).length === 0, await small(hp, '.hrow'));
+  await hp.screenshot({ path: OUT + '/v3-health-preview.png' });
+  await hp.click('.sheet .btn.primary'); await hp.waitForTimeout(400);
+  check('importing saves sleep and the ride and closes the sheet', (await hp.evaluate(() => S.sleep['2027-01-02'] === 450 && hasWorkout('2027-01-01'))) && (await hp.locator('.sheet').count()) === 0);
+  await hp.context().close();
+
   // ===== F. Study menu and overlays =====
   await page.click('.hd-btn[aria-label="Menu"]'); await page.waitForTimeout(250);
   const study = await page.textContent('.plank-list, .body');

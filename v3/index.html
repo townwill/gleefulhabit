@@ -115,6 +115,12 @@ input,textarea{font:inherit;color:inherit}
 .chip{min-height:44px;padding:0 14px;border-radius:22px;background:var(--chipbg);font-size:15px;font-weight:500;display:flex;align-items:center;justify-content:center}
 .chip.on{background:var(--green);color:#fff}
 .chip.sm{min-height:44px;padding:0 12px;font-size:14px}
+.hrows{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.hrow{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 10px;border-radius:12px;background:var(--chipbg);border:1px solid #c9b385;text-align:left}
+.hrow.on{background:rgba(31,95,58,.14);border-color:#1f5f3a}.hrow.dim{opacity:.6}
+.hrow .hk{flex:0 0 26px;height:26px;border-radius:8px;border:1.5px solid #9c8860;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff}.hrow.on .hk{background:#1f5f3a;border-color:#1f5f3a}
+.hrow .ht{flex:1;min-width:0;display:flex;flex-direction:column}.hrow .ht span{font-size:14px;opacity:.75}.hrow .hg{font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.7}
+.hi-steps{padding-left:20px;margin:10px 0;font-size:15px;line-height:1.45}.hi-steps li{margin-bottom:8px}.hi-steps code{font-size:13px;background:rgba(0,0,0,.08);padding:1px 4px;border-radius:4px;word-break:break-all}
 .field{width:100%;height:48px;border-radius:12px;border:1.5px solid var(--line);padding:0 14px;font-size:17px;background:var(--paperhi);outline:none}
 .field:focus{border-color:var(--acc)}
 textarea.field{height:76px;padding:10px 14px;resize:none}
@@ -490,7 +496,7 @@ const V2_KEY = 'gh2';
 const V1_KEY = 'habitflow';
 const LAUNCH = '2026-11-30';       // 3.0 day one (a Monday): the training plan and the packs start here
 const LEGACY_END = '2026-11-29';   // the old spending money stops here; it stays in History, read-only
-const APP_VERSION = '2027-01-02.1100';
+const APP_VERSION = '2027-01-02.1400';
 const HABITS = ['workout','protein','wind','sleep'];                 // the four on the main page. Less sugar is switched off (its data is kept) until January 2027.
 const LEGACY_HABITS = ['workout','protein','wind','sugar'];          // what 2.0 counted, for days before LAUNCH
 const SUGAR_CUTOFF_HOUR = 22;   // (2.0) Less sugar settled at 10pm
@@ -2293,7 +2299,7 @@ function workoutTabHTML() {
     <p class="pn">${ZONE_NOTE}</p>${startButtons('Start ride', `Lighter ride · ${LIGHT_BIKE} minutes`)}</div>`;
   const canStart = st.st !== 'paused' && !(S.days[dk] && S.days[dk].workout) && p.kind !== 'rest';
   const pre = dk < S.training.planStart ? `<div class="panel"><p class="pt" style="margin:0">The plan restarts <b>${esc(DOW_NAMES[parseDk(S.training.planStart).getDay()])} ${esc(fmtShort(S.training.planStart))}</b>. Until then a warm-up ride or any workout still counts; week 1 starts then.</p></div>` : '';
-  return `${weekStripHTML()}${pre}${canStart ? readyHTML(dk) : ''}${body}${zoomHTML()}<button class="linkbtn" onclick="openWorkoutSheet()">Log a different workout</button>`;
+  return `${weekStripHTML()}${pre}${canStart ? readyHTML(dk) : ''}${body}${zoomHTML()}<button class="linkbtn" onclick="openWorkoutSheet()">Log a different workout</button><button class="linkbtn" onclick="openHealth()">Import from Health</button>`;
 }
 
 /* ── Sleep tab ── */
@@ -2348,7 +2354,7 @@ function sleepTabHTML() {
     <p class="pn">${(() => { const g = goalWeek(weekStart(addDays(dk, -1))); return g.logged ? `This week: ${g.ownBed} of ${g.logged} nights in your own bed.` : 'Counts toward the starter wins on the 2027 tab.'; })()}</p></div>`;
   return `<div class="panel"><h2 class="ph">${dk === t ? 'Last night' : 'Night of ' + DOW3[parseDk(addDays(dk, -1)).getDay()] + ' ' + fmtShort(addDays(dk, -1))}</h2>${picker}</div>${herHTML}
     <div class="panel avgp"><div class="slabel" style="margin-top:0">Week average</div><div class="avg num">${w.avg == null ? '—' : fmtHM(w.avg)}</div><div class="pn" style="margin:2px 0 0">${status}${w.n ? ` · ${w.n} night${w.n === 1 ? '' : 's'}` : ''}</div><div class="pn" style="margin:2px 0 0">${pre27 ? 'December goal: average over 6 hours a night.' : `${monthName(ymOf(wk)).split(' ')[0]} goal: average ${fmtGoalH(sg)} a night, building to 6½.`}</div></div>
-    <div class="panel"><div class="wknav"><button aria-label="Previous week" onclick="sleepNav(-1)">‹</button><b>${thisWk ? 'This week' : fmtShort(wk) + ' – ' + fmtShort(addDays(wk, 6))}</b><button aria-label="Next week" ${thisWk ? 'disabled' : ''} onclick="sleepNav(1)">›</button></div>${sleepChartHTML(w)}</div>`;
+    <div class="panel"><div class="wknav"><button aria-label="Previous week" onclick="sleepNav(-1)">‹</button><b>${thisWk ? 'This week' : fmtShort(wk) + ' – ' + fmtShort(addDays(wk, 6))}</b><button aria-label="Next week" ${thisWk ? 'disabled' : ''} onclick="sleepNav(1)">›</button></div>${sleepChartHTML(w)}</div><button class="linkbtn" onclick="openHealth()">Import from Health</button>`;
 }
 
 /* ── Rewards tab: packs earned by workouts, opened by Colton ── */
@@ -2397,6 +2403,7 @@ function studyHTML() {
       <button class="plank" onclick="openWeight()"><b>Weight</b><span>Progress only</span></button>
       <button class="plank" onclick="openProgress()"><b>Is it working?</b><span>Lifts, bike, moving, weight and sleep: start vs now</span></button>
       <button class="plank" onclick="openRestart()"><b>Restart the plan</b><span>Week 1 again on a Monday you pick</span></button>
+      <button class="plank" onclick="openHealth()"><b>Import from Health</b><span>Paste sleep and workouts from your iPhone shortcut</span></button>
       <button class="plank" onclick="openHistory()"><b>History</b><span>Calendar, pauses, the old spending money</span></button>
       <button class="plank" onclick="openLarder()"><b>Pantry &amp; lists</b><span>Foods you eat, grocery list, meal goals</span></button>
       <button class="plank" onclick="openBackup()"><b>Backup &amp; restore</b><span>Export, import, 2.0 data</span></button>
@@ -2939,6 +2946,152 @@ function liSave() {
   return true;
 }
 function liClear() { if (!LT) return; const e = liEntry(LT.dk); if (e && deleteFood(LT.dk, e.id)) { closeSheet(); toast('Removed'); } }
+
+/* ── Import from Health: an iPhone Shortcut copies sleep + workouts as plain text lines, you paste them here ──
+   Lines (one per record, fields split by |):  sleep|Stage|start|end   workout|Type|start|end|avgHR|minutes
+   The app does the sums (union of overlapping samples, asleep stages only, main sleep per wake date) so the Shortcut stays dumb. */
+const HI_DAYS = 7;                                        // same window as sleep/wind-down backfill: today and the 6 days before
+function hParseDate(v) {
+  const x = String(v == null ? '' : v).trim().replace(/\s+at\s+/i, ' ').replace(/\u202f/g, ' ');
+  let m = x.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+  if (m) return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0));
+  const t = Date.parse(x);
+  return isNaN(t) ? null : new Date(t);
+}
+/* Health's sleep stages by name or by HealthKit number (0 in bed, 1 asleep, 2 awake, 3 core, 4 deep, 5 REM). Only real sleep counts. */
+function hAsleep(stage) {
+  const x = String(stage == null ? '' : stage).trim().toLowerCase();
+  if (/^\d+$/.test(x)) return x === '1' || x === '3' || x === '4' || x === '5';
+  return /asleep|core|deep|rem/.test(x) && !/awake|in ?bed/.test(x);
+}
+function parseHealth(text) {
+  const out = { sleep:[], workouts:[], bad:0, lines:0 };
+  String(text || '').split(/\r?\n/).forEach(line => {
+    const l = line.trim();
+    if (!l || l[0] === '#' || /^ghh\d/i.test(l)) return;
+    out.lines++;
+    const f = l.split('|').map(x => x.trim()), k = (f[0] || '').toLowerCase();
+    if (k === 'sleep' && f.length >= 4) {
+      const a = hParseDate(f[2]), b = hParseDate(f[3]);
+      if (a && b && b > a) out.sleep.push({ stage:f[1], s:a, e:b }); else out.bad++;
+    } else if (k === 'workout' && f.length >= 4) {
+      const a = hParseDate(f[2]), b = hParseDate(f[3]);
+      if (a && b && b > a) out.workouts.push({ type:f[1], s:a, e:b, hr:f[4] && +f[4] > 0 ? Math.round(+f[4]) : 0, mins:f[5] && +f[5] > 0 ? Math.round(+f[5]) : Math.round((b - a) / 60000) }); else out.bad++;
+    } else out.bad++;
+  });
+  return out;
+}
+/* Time asleep per wake date: overlapping samples (watch + phone) are merged, samples less than 2 h apart are one sleep, the longest sleep ending on a date wins. */
+function healthNights(samples) {
+  const iv = samples.filter(x => hAsleep(x.stage) && x.e > x.s).map(x => [+x.s, +x.e]).sort((a, b) => a[0] - b[0]), merged = [];
+  for (const v of iv) { const l = merged[merged.length - 1]; if (l && v[0] <= l[1]) l[1] = Math.max(l[1], v[1]); else merged.push([v[0], v[1]]); }
+  const sess = [];
+  for (const v of merged) { const l = sess[sess.length - 1]; if (l && v[0] - l.end <= 120 * 60000) { l.mins += (v[1] - v[0]) / 60000; l.end = v[1]; } else sess.push({ start:v[0], end:v[1], mins:(v[1] - v[0]) / 60000 }); }
+  const by = {};
+  for (const x of sess) { const wake = dkOf(new Date(x.end)); if (!by[wake] || x.mins > by[wake].mins) by[wake] = x; }
+  return Object.keys(by).sort().map(wake => ({ wake, mins:Math.round(by[wake].mins), nap:by[wake].mins < 120 }));
+}
+/* What Health calls a workout -> what the app calls it. Cycling is the only one the plan cares about. */
+function healthWhat(type) {
+  const x = String(type || '').toLowerCase();
+  if (/cycl|bik|spin/.test(x)) return { what:'Bike', bike:true };
+  if (/strength|weight|lift|kettle/.test(x)) return { what:/kettle/.test(x) ? 'Kettlebell' : 'Weights' };
+  if (/basketball/.test(x)) return { what:'Basketball' };
+  if (/yoga|pilates|flex|stretch|mind/.test(x)) return { what:'Yoga' };
+  if (/walk|run|hik/.test(x)) return { what:'Walk/Run' };
+  if (/hiit|interval|circuit|core|cross|function|mixed/.test(x)) return { what:'Circuit' };
+  return { what:String(type || 'Workout').replace(/\s+/g, ' ').slice(0, 24) || 'Workout' };
+}
+const lenBucket = m => m < 20 ? WORKOUT_LEN[0] : m < 40 ? WORKOUT_LEN[1] : m < 60 ? WORKOUT_LEN[2] : WORKOUT_LEN[3];
+/* Turn pasted text into a list of things to add: { id, kind, dk, label, detail, state:new|change|same|skip, why, ... } */
+function healthPlan(text) {
+  const P = parseHealth(text), t = todayKey(), lo = addDays(t, -(HI_DAYS - 1)), inWin = dk => dk >= lo && dk <= t && dk >= LAUNCH, items = [];
+  for (const n of healthNights(P.sleep)) {
+    const night = addDays(n.wake, -1), label = `Sleep · night of ${DOW3[parseDk(night).getDay()]} ${fmtShort(night)}`, cur = S.sleep[n.wake];
+    if (!inWin(n.wake)) continue;
+    if (n.nap) { items.push({ id:'s:' + n.wake, kind:'sleep', dk:n.wake, label, detail:fmtHM(n.mins), state:'skip', why:'just a nap' }); continue; }
+    const same = typeof cur === 'number' && cur === n.mins;
+    items.push({ id:'s:' + n.wake, kind:'sleep', dk:n.wake, label, mins:n.mins, detail:fmtHM(n.mins) + (typeof cur === 'number' && !same ? ` (was ${fmtHM(cur)})` : ''), state:same ? 'same' : typeof cur === 'number' ? 'change' : 'new' });
+  }
+  const byDay = {};
+  for (const w of P.workouts) { const dk = dkOf(w.s); if (w.mins >= 5 && inWin(dk) && (!byDay[dk] || w.mins > byDay[dk].mins)) byDay[dk] = w; }
+  for (const dk of Object.keys(byDay).sort()) {
+    const w = byDay[dk], m = healthWhat(w.type), ex = S.days[dk] && S.days[dk].workout, label = `${m.what} · ${DOW3[parseDk(dk).getDay()]} ${fmtShort(dk)}`;
+    const detail = `${w.mins} min${w.hr ? ' · avg ' + w.hr + ' bpm' : ''}`;
+    if (ex && ex.kind === 'workout') items.push({ id:'w:' + dk, kind:'workout', dk, label, detail, state:'skip', why:'already logged' });
+    else items.push({ id:'w:' + dk, kind:'workout', dk, label, detail:detail + (ex ? ' (replaces the rest day)' : ''), state:ex ? 'change' : 'new', w, m });
+  }
+  items.sort((a, b) => a.dk < b.dk ? 1 : a.dk > b.dk ? -1 : a.kind < b.kind ? -1 : 1);
+  return { items, bad:P.bad, lines:P.lines };
+}
+let HI = null;
+function openHealth() { HI = { plan:null, off:{}, help:false }; SH = { kind:'health' }; renderHealth(false); }
+function hiSteps() {
+  return `<ol class="hi-steps"><li>In Shortcuts, make a new shortcut called <b>Health to GleefulHabit</b>.</li>
+    <li>Add <b>Find Health Samples</b>: Type is <b>Sleep</b>, Start Date is in the last <b>8 days</b>. Then <b>Repeat with Each</b> sample, with a <b>Text</b> action inside: <code>sleep|</code> then the sample's <b>Value</b>, <code>|</code>, its <b>Start Date</b>, <code>|</code>, its <b>End Date</b>. Format both dates with <b>Format Date</b>, Custom, <code>yyyy-MM-dd'T'HH:mm</code>.</li>
+    <li>Add <b>Find Workouts</b> (last 8 days). Repeat with Each, Text: <code>workout|</code> the <b>Workout Type</b>, <code>|</code> Start Date, <code>|</code> End Date (same date format).</li>
+    <li>Add <b>Combine Text</b> (New Lines) on everything, then <b>Copy to Clipboard</b>.</li>
+    <li>Run it, open this page and tap <b>Paste from Health</b>.</li></ol>
+    <p class="small muted">Health is locked while the phone is locked, so run it by tap rather than waiting for a timer. The first run asks permission to read Sleep and Workouts.</p>`;
+}
+function renderHealth(inPlace) {
+  if (!HI) return;
+  if (!HI.plan) {
+    openSheet(`<h2>Import from Health</h2>
+      <p class="hint">Run your Health shortcut, then paste what it copied. You see everything before anything is saved.</p>
+      <button class="btn primary" onclick="hiPaste()">Paste from Health</button>
+      <textarea class="field" id="hiTxt" placeholder="Or paste the text here" aria-label="Pasted Health text"></textarea>
+      <button class="btn" onclick="hiRead()">Read what I pasted</button>
+      <button class="btn quiet" onclick="hiHelp()">${HI.help ? 'Hide' : 'Show'} how to set up the shortcut</button>${HI.help ? hiSteps() : ''}`, inPlace);
+    return;
+  }
+  const pl = HI.plan, use = pl.items.filter(i => (i.state === 'new' || i.state === 'change') && !HI.off[i.id]), pick = pl.items.filter(i => i.state === 'new' || i.state === 'change');
+  const rows = pl.items.map(i => {
+    const sel = (i.state === 'new' || i.state === 'change');
+    const tag = i.state === 'skip' ? i.why : i.state === 'same' ? 'already matches' : i.state === 'change' ? 'update' : 'new';
+    return `<button class="hrow ${sel && !HI.off[i.id] ? 'on' : ''} ${sel ? '' : 'dim'}" ${sel ? `aria-pressed="${!HI.off[i.id]}" onclick="hiToggle('${i.id}')"` : 'disabled'}><span class="hk">${sel ? (HI.off[i.id] ? '' : '✓') : '–'}</span><span class="ht"><b>${esc(i.label)}</b><span>${esc(i.detail)}</span></span><span class="hg">${esc(tag)}</span></button>`;
+  }).join('');
+  openSheet(`<h2>Import from Health</h2>
+    ${pl.items.length ? `<p class="hint">Tap a row to leave it out. Nothing is saved until you tap Import.</p><div class="hrows">${rows}</div>` : `<p class="pt">Nothing from the last ${HI_DAYS} days to add.</p>`}
+    ${pl.bad ? `<p class="small muted">${pl.bad} line${pl.bad === 1 ? '' : 's'} could not be read and ${pl.bad === 1 ? 'was' : 'were'} skipped.</p>` : ''}
+    <button class="btn primary" ${use.length ? '' : 'disabled'} onclick="hiApply()">${use.length ? 'Import ' + use.length + (use.length === 1 ? ' item' : ' items') : 'Nothing to import'}</button>
+    <button class="btn quiet" onclick="hiAgain()">Start over</button>`, inPlace);
+}
+function hiHelp() { HI.help = !HI.help; renderHealth(true); }
+function hiAgain() { HI = { plan:null, off:{}, help:false }; renderHealth(true); }
+function hiToggle(id) { if (!HI || !HI.plan) return; if (HI.off[id]) delete HI.off[id]; else HI.off[id] = true; renderHealth(true); }
+function hiLoad(text) {
+  if (!HI) return false;
+  const pl = healthPlan(text);
+  if (!pl.lines || (pl.bad === pl.lines && !pl.items.length)) { toast("That doesn't look like the Health shortcut's text"); return false; }
+  HI.plan = pl; HI.off = {}; renderHealth(true); return true;
+}
+function hiRead() { const el = $('hiTxt'); return hiLoad(el ? el.value : ''); }
+async function hiPaste() {
+  let text = '';
+  try { text = await navigator.clipboard.readText(); } catch (e) { toast("Couldn't read the clipboard. Paste it in the box instead."); return false; }
+  return hiLoad(text);
+}
+function hiApply() {
+  if (!HI || !HI.plan) return false;
+  const use = HI.plan.items.filter(i => (i.state === 'new' || i.state === 'change') && !HI.off[i.id]);
+  let ns = 0, nw = 0;
+  for (const i of use) {
+    if (i.kind === 'sleep') { resumeIfPaused('sleep', i.dk); S.sleep[i.dk] = i.mins; ns++; }
+    else {
+      const w = i.w, m = i.m, o = { kind:'workout', what:m.what, len:lenBucket(w.mins), hard:'Solid', at:Date.now(), src:'health' };
+      if (w.hr) o.hr = w.hr;
+      if (m.bike) {
+        o.plan = 'bike'; o.mins = w.mins;
+        if (!S.training.log.some(x => x.dk === i.dk && x.kind === 'bike')) S.training.log.push({ dk:i.dk, kind:'bike', week:planWeek(i.dk), mins:w.mins, sets:0, hit:[] });
+      }
+      resumeIfPaused('workout', i.dk); dayOf(i.dk).workout = o; nw++;
+    }
+  }
+  HI = null; closeSheet(); afterLog(todayKey());
+  toast(`Imported ${[ns ? ns + ' night' + (ns === 1 ? '' : 's') : '', nw ? nw + ' workout' + (nw === 1 ? '' : 's') : ''].filter(Boolean).join(' and ') || 'nothing'}` + earnedTxt());
+  return true;
+}
 
 /* ── Protein page ── */
 let protDay = null, aiMode = null, aiPhoto = null, keyOpen = false;
