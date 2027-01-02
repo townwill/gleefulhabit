@@ -85,3 +85,19 @@ ok('Study, Workout tab and Sleep tab all link to it', (openStudy(), /openHealth\
 fresh('2027-01-02T09:00:00'); openHealth(); hiLoad('workout|Cycling|' + D('2027-01-01', '18:00') + '|' + D('2027-01-01', '18:30') + '|121'); hiApply();
 const back = migrateState(JSON.parse(JSON.stringify(S)));
 ok('an imported workout survives save and restore', back.days['2027-01-01'].workout.src === 'health' && back.days['2027-01-01'].workout.hr === 121);
+
+// ---- Shortcuts' own text export (Duration,End Date,Start Date,Type,uuid,Value), narrow no-break space before AM/PM ----
+{
+  const N = '\u202f';
+  const txt = ['Duration,End Date,Start Date,Type,uuid,Value',
+    `30,Dec 30, 2026 at 1:30${N}AM,Dec 30, 2026 at 1:00${N}AM,Sleep,AAAA-1,Core`,
+    `60,Dec 30, 2026 at 2:30${N}AM,Dec 30, 2026 at 1:30${N}AM,Sleep,AAAA-2,Deep`,
+    `10,Dec 30, 2026 at 2:40${N}AM,Dec 30, 2026 at 2:30${N}AM,Sleep,AAAA-3,Awake`,
+    `90,Dec 31, 2026 at 1:30${N}AM,Dec 30, 2026 at 11:45${N}PM,Sleep,AAAA-4,REM`].join('\n');
+  const p = parseHealth(txt);
+  ok('the Shortcuts text export is read: header skipped, 4 sleep rows, none bad', p.lines === 4 && p.sleep.length === 4 && p.bad === 0);
+  ok('...dates come out right, including 11:45 PM the night before', +p.sleep[3].s === +new Date(2026, 11, 30, 23, 45) && +p.sleep[0].e === +new Date(2026, 11, 30, 1, 30));
+  const n = healthNights(p.sleep);
+  ok('...Awake is not sleep: the wake date Dec 30 gets 90 min, the night ending Dec 31 gets 105', n.find(x => x.wake === '2026-12-30').mins === 90 && n.find(x => x.wake === '2026-12-31').mins === 105);
+  ok('...a row with an unknown type counts as bad, not a crash', parseHealth(`5,Dec 30, 2026 at 1:30${N}AM,Dec 30, 2026 at 1:25${N}AM,Steps,ZZ,12`).bad === 1);
+}

@@ -3006,9 +3006,12 @@ function hParseDate(v) {
   const x = String(v == null ? '' : v).trim().replace(/\s+at\s+/i, ' ').replace(/\u202f/g, ' ');
   let m = x.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{1,2}):(\d{2})(?::(\d{2}))?$/);
   if (m) return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0));
+  m = x.replace(/\s+/g, ' ').match(/^([A-Za-z]{3,9})\.? (\d{1,2}),? (\d{4}),? (\d{1,2}):(\d{2})(?::(\d{2}))? ?([AaPp][Mm])?$/);   // Dec 30, 2026 at 1:30 AM (Shortcuts' own text)
+  if (m && H_MON[m[1].slice(0, 3).toLowerCase()] !== undefined) { let h = +m[4]; if (m[7]) h = h % 12 + (/p/i.test(m[7]) ? 12 : 0); return new Date(+m[3], H_MON[m[1].slice(0, 3).toLowerCase()], +m[2], h, +m[5], +(m[6] || 0)); }
   const t = Date.parse(x);
   return isNaN(t) ? null : new Date(t);
 }
+const H_MON = { jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11 };
 /* Health's sleep stages by name or by HealthKit number (0 in bed, 1 asleep, 2 awake, 3 core, 4 deep, 5 REM). Only real sleep counts. */
 function hAsleep(stage) {
   const x = String(stage == null ? '' : stage).trim().toLowerCase();
@@ -3019,8 +3022,14 @@ function parseHealth(text) {
   const out = { sleep:[], workouts:[], bad:0, lines:0 };
   String(text || '').split(/\r?\n/).forEach(line => {
     const l = line.trim();
-    if (!l || l[0] === '#' || /^ghh\d/i.test(l)) return;
+    if (!l || l[0] === '#' || /^ghh\d/i.test(l) || /^duration\s*,/i.test(l)) return;
     out.lines++;
+    const ds = l.indexOf('|') < 0 ? l.match(/[A-Za-z]{3,9}\.? \d{1,2}, \d{4}(?: at)?[\s\u202f]+\d{1,2}:\d{2}(?::\d{2})?[\s\u202f]*[AaPp][Mm]/g) : null;
+    if (ds && ds.length >= 2) {                        // a row of Shortcuts' own text export: Duration,End Date,Start Date,Type,uuid,Value
+      const a = hParseDate(ds[0]), b = hParseDate(ds[1]), tail = l.slice(l.lastIndexOf(ds[1]) + ds[1].length).split(',').map(x => x.trim());
+      if (a && b && +a !== +b && /^sleep/i.test(tail[1] || '') && tail.length >= 3) out.sleep.push({ stage:tail[tail.length - 1], s:a < b ? a : b, e:a < b ? b : a }); else out.bad++;
+      return;
+    }
     const f = l.split('|').map(x => x.trim()), k = (f[0] || '').toLowerCase();
     if (k === 'sleep' && f.length >= 4) {
       const a = hParseDate(f[2]), b = hParseDate(f[3]);
