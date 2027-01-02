@@ -6,7 +6,7 @@ let bad=0;const T=(n,c,x='')=>{if(!c)bad++;console.log(c?'PASS':'FAIL',n,x)};
 const p=await cx.newPage(),err=[];p.setDefaultTimeout(8000);p.on('pageerror',e=>err.push(e.message));const js=(f,a)=>p.evaluate(f,a),w=n=>p.waitForTimeout(n),at=t=>p.clock.setFixedTime(new Date(t+'-08:00')),shot=n=>p.screenshot({path:`/tmp/t/${W}-am-${n}.png`});
 const txt=()=>js(()=>document.getElementById('tgm').hidden?'':document.getElementById('tgm').innerText),nb=()=>js(()=>TG._.G().boxes.length),open=async v=>{await js(v=>TG.open(v),v||'room');await w(400)};
 await at('2026-12-27T21:50:00');await p.goto(`http://localhost:${port}/shed/`);await w(1200);if((await p.content()).includes('firebaseConfig'))throw 'cloud still there';
-await js(()=>choose({id:'colton',name:'Colton'}));await w(1500);await p.addStyleTag({content:'#modal,#breakLock,#toasts,.celebrate{display:none!important}'});await js(()=>{const g=TG._.G();g.wel=1;g.mg10=1;g.rdx=1;g.mute=true;g.tk=0;g.boxes=[];g.cur=null});
+await js(()=>choose({id:'colton',name:'Colton'}));await w(1500);await p.addStyleTag({content:'#modal,#breakLock,#toasts,.celebrate{display:none!important}'});await js(()=>{const g=TG._.G();g.wel=1;g.mg10=1;g.gcg1=1;g.rdx=1;g.mute=true;g.tk=0;g.boxes=[];g.cur=null});
 await open();T('not tonight',!await txt());
 await at('2026-12-28T05:59:00');await open();T('not before 6am',!await txt());
 await at('2026-12-28T06:01:00');T('badge on the Shed button',/Free Blaster/.test(await js(()=>TG.entry())));await open();await shot('pop');T('pop-up at 6am',/free Blaster Box/.test(await txt()));

@@ -18,7 +18,7 @@ const W=await dev('will','Will'),C=await dev('colton','Colton'),X=await dev('max
 for(const [n,p] of both)await clear(p);
 const shot=(p,n)=>p.screenshot({path:'/tmp/t/nd-'+n+'.png'});
 
-const base=`const g=TG._.G();g.wel=1;g.mg10=1;g.rdx=1;g.mute=true;g.boxes=[];g.cur=null;g.wall=[];g.mb='2099-01-01';`;
+const base=`const g=TG._.G();g.wel=1;g.mg10=1;g.gcg1=1;g.rdx=1;g.mute=true;g.boxes=[];g.cur=null;g.wall=[];g.mb='2099-01-01';`;
 await W.evaluate(b=>{eval(b+`g.base={5:3};g.items=[{i:9001,c:'b11-1',l:'s'},{i:9002,c:'b20-0',l:'a',g:10,sn:3}];g.id=9100;`);TG.open('trade')},base);
 await C.evaluate(b=>{eval(b+`g.base={7:2};g.items=[{i:9001,c:'b50-5',n:3,l:'s'}];g.id=9100;`);TG.open('trade')},base);await nap(3500);
 await C.evaluate(()=>{const b=document.querySelector('#tgm:not([hidden]) [data-v]');b&&b.click()});await C.evaluate(()=>TG.open('trade'));await nap(400);

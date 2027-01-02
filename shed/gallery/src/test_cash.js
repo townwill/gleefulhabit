@@ -18,9 +18,9 @@ const W=await dev('will','Will'),C=await dev('colton','Colton');const both=[['Wi
 for(const [n,p] of both)await clear(p);
 const shot=(p,n)=>p.screenshot({path:'/tmp/t/gc-'+(process.argv[2]||'phone')+'-'+n+'.png'});
 const set=(p,f)=>p.evaluate(f),g=(p,e)=>p.evaluate(e=>{const g=TG._.G();return eval(e)},e);
-await C.evaluate(()=>{const g=TG._.G();g.wel=1;g.mg10=1;g.ny27=1;g.mute=true;g.boxes=[];g.base={7:1};g.items=[{i:9001,c:'b12-5',n:1,l:'s'}];g.id=9100;TG.open('room')}).catch(()=>{});
+await C.evaluate(()=>{const g=TG._.G();g.wel=1;g.mg10=1;g.gcg1=1;g.ny27=1;g.mute=true;g.boxes=[];g.base={7:1};g.items=[{i:9001,c:'b12-5',n:1,l:'s'}];g.id=9100;TG.open('room')}).catch(()=>{});
 await C.evaluate(()=>TG.open('cards'));await C.click('[data-t=sk]').catch(()=>{});await nap(300);
-await W.evaluate(()=>{const g=TG._.G();g.wel=1;g.mg10=1;g.ny27=1;g.mute=true;g.boxes=[];g.base={5:3,1:1};g.tk=0;g.du={d:'2999-01-01',n:0};g.items=[{i:9001,c:'b11-1',l:'s'},{i:9002,c:'b11-1',l:'s'},{i:9004,c:'b13-4',n:3,l:'s'},{i:9005,c:'b13-4',n:5,l:'s'},{i:9006,c:'b12-5',n:2,l:'s'},{i:9007,c:'b12-5',n:4,l:'a',g:10,sn:4},{i:9008,c:'s1-2',n:7,l:'s'},{i:9009,c:'s1-2',n:8,l:'h'},{i:9010,c:'b14-6',n:1,l:'s'}];g.id=9100;TG.open('store')});await nap(500);
+await W.evaluate(()=>{const g=TG._.G();g.wel=1;g.mg10=1;g.gcg1=1;g.ny27=1;g.mute=true;g.boxes=[];g.base={5:3,1:1};g.tk=0;g.du={d:'2999-01-01',n:0};g.items=[{i:9001,c:'b11-1',l:'s'},{i:9002,c:'b11-1',l:'s'},{i:9004,c:'b13-4',n:3,l:'s'},{i:9005,c:'b13-4',n:5,l:'s'},{i:9006,c:'b12-5',n:2,l:'s'},{i:9007,c:'b12-5',n:4,l:'a',g:10,sn:4},{i:9008,c:'s1-2',n:7,l:'s'},{i:9009,c:'s1-2',n:8,l:'h'},{i:9010,c:'b14-6',n:1,l:'s'}];g.id=9100;TG.open('store')});await nap(500);
 T('no cash yet, cannot buy',await W.locator('#gcb').isDisabled()&&/\$0 Gallery cash/.test(await txt(W,'.tgi')));
 const shed=await W.evaluate(()=>S.cash);
 await W.click('#gcd');await nap(500);T('See my doubles opens them',/extra cards/.test(await txt(W,'#tgv h3')),await txt(W,'#tgv h3'));await shot(W,'dup');

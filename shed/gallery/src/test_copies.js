@@ -18,7 +18,7 @@ const W=await dev('will','Will'),C=await dev('colton','Colton'),X=await dev('max
 for(const [n,p] of both)await clear(p);
 const shot=(p,n)=>p.screenshot({path:'/tmp/t/cp-'+n+'.png'});
 
-const base=`const g=TG._.G();g.wel=1;g.mg10=1;g.rdx=1;g.mute=true;g.boxes=[];g.cur=null;g.wall=[];g.mb='2099-01-01';`;
+const base=`const g=TG._.G();g.wel=1;g.mg10=1;g.gcg1=1;g.rdx=1;g.mute=true;g.boxes=[];g.cur=null;g.wall=[];g.mb='2099-01-01';`;
 await W.evaluate(b=>{eval(b+`g.base={5:3,1:1,60:2};g.items=[{i:9001,c:'b11-1',l:'s'},{i:9002,c:'b20-0',l:'a',g:10,sn:3},{i:9003,c:'b30-1',l:'s',x:1},{i:9004,c:'b2-6',n:1,l:'h'},{i:9005,c:'b41-5',n:2,l:'s'},{i:9006,c:'c2-0',l:'s'},{i:9007,c:'c2-0',l:'s'}];g.id=9100;`);TG.open('room')},base);
 await C.evaluate(b=>{eval(b+`g.base={7:2,8:1,9:1,5:4,20:3};g.items=[{i:9001,c:'b12-1',l:'s'},{i:9002,c:'b12-1',l:'h'},{i:9003,c:'b11-1',l:'s'},{i:9004,c:'b11-1',l:'s'},{i:9005,c:'s1-0',l:'a',g:9,sn:7},{i:9006,c:'s1-0',l:'s'},{i:9007,c:'c6-0',l:'h'},{i:9009,c:'b8-0',l:'a',g:10,sn:8},{i:9010,c:'b30-1',l:'s'},{i:9012,c:'b40-4',n:3,l:'s',rd:1},{i:9014,c:'b50-5',n:3,l:'s'},{i:9020,c:'b1-6',n:1,l:'s'},{i:9021,c:'b3-6',n:1,l:'g',at:Date.now()+9e6,sn:1},{i:9022,c:'a2-6',n:1,l:'h',rd:2,dv:Date.now()+9e8},{i:9023,c:'b4-6',n:1,l:'q',x:1},{i:9024,c:'x1-6',n:1,l:'h'},{i:9025,c:'b60-0',l:'g',at:Date.now()+9e6,sn:2}];g.boxes=[{id:1,t:'s',p:[['b1-0','b2-0','b3-0','b4-0','b5-0','b6-6:1']]}];g.id=9100;`);TG.open('trade')},base);await nap(400);await nap(3200);
 const js=(p,f,a)=>p.evaluate(f,a);
