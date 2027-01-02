@@ -316,7 +316,7 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--ink);ou
 .next .pill{flex:none;height:44px;padding:0 18px;border-radius:999px;background:var(--nx-pill);color:var(--nx-pillfg);font-weight:700;font-size:14px;display:flex;align-items:center}
 .next:active{opacity:.85}
 /* tab bar */
-.tabbar{flex:none;display:grid;grid-template-columns:repeat(5,1fr);height:calc(var(--tabh) + var(--sab));padding:6px 4px var(--sab);background:var(--tabbg);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:1px solid var(--line);position:relative;z-index:5}
+.tabbar{flex:none;display:grid;grid-template-columns:repeat(6,1fr);height:calc(var(--tabh) + var(--sab));padding:6px 4px var(--sab);background:var(--tabbg);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:1px solid var(--line);position:relative;z-index:5}
 .tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);min-height:50px;font-size:10.5px;font-weight:600;border-radius:12px}
 .tab svg{width:25px;height:25px}
 .tab.on{color:var(--ink)}.tab.on svg{stroke-width:2.6}
@@ -462,6 +462,25 @@ svg .goal{stroke:var(--bad);stroke-width:2;stroke-dasharray:6 4}svg .goalt{fill:
 .pl-tg{display:flex;flex-wrap:wrap;gap:4px 10px;margin:4px 0 6px;font-size:13px;color:var(--muted)}.pl-tg b{color:var(--ink)}
 .pl-t{margin-top:8px}.pl-t>b{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}.pl-t ul{margin:4px 0 0;padding-left:18px}.pl-t li{font-size:15px;line-height:1.3;margin:3px 0}
 .hrow{border-color:var(--line)}.hrow.on{background:color-mix(in srgb,var(--green) 16%,var(--card));border-color:var(--green)}.hrow .hk{border-color:var(--tabic)}
+/* Trends */
+.rng{display:flex;gap:6px;margin:0 0 12px}
+.rng button{flex:1;min-height:44px;border-radius:14px;background:var(--card);box-shadow:var(--shadow);font-size:14px;font-weight:700;color:var(--muted)}
+.rng button.on{background:var(--ink);color:var(--card)}
+.tr{background:var(--card);border-radius:24px;box-shadow:var(--shadow);padding:14px 16px 10px;margin:0 0 12px;--hc:var(--ink)}
+.tr.sl{--hc:var(--c-sl)}.tr.wo{--hc:var(--c-wo)}.tr.pr{--hc:var(--c-pr)}.tr.wt{--hc:var(--c-wd)}
+.tr h3{margin:0;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--hc)}
+.tr .big{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:4px 0 0;color:var(--ink)}
+.tr .big small{font-size:14px;font-weight:700;color:var(--muted);letter-spacing:0;margin-left:4px}
+.tr .sub{margin:2px 0 6px;font-size:13px;color:var(--muted)}
+.tr svg{display:block;width:100%;height:auto}
+.tr .bar{fill:var(--hc)}.tr .bar.dim{fill:color-mix(in srgb,var(--hc) 35%,var(--card))}
+.tr .none{fill:var(--line)}
+.tr .gl{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3;opacity:.7}
+.tr .ln{fill:none;stroke:var(--hc);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.tr .dot{fill:var(--hc)}
+.tr .xl{fill:var(--muted);font-size:10px;font-weight:600}
+.tr .gt{fill:var(--muted);font-size:10px;font-weight:700}
+.trlink{display:block;width:100%;min-height:44px;border-radius:14px;background:var(--card);box-shadow:var(--shadow);font-size:14px;font-weight:700;color:var(--c-sl);margin:0 0 12px}
 @media (max-height:700px){.next{display:none}.today{grid-template-rows:auto minmax(0,1fr) auto}.hd{min-height:56px;padding-top:4px}.hd-title{font-size:28px}.tile{padding:10px 12px 2px}.tabmain{padding:6px 14px 8px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -485,7 +504,7 @@ const V2_KEY = 'gh2';
 const V1_KEY = 'habitflow';
 const LAUNCH = '2026-11-30';       // 3.0 day one (a Monday): the training plan and the packs start here
 const LEGACY_END = '2026-11-29';   // the old spending money stops here; it stays in History, read-only
-const APP_VERSION = '2027-01-02.2200';
+const APP_VERSION = '2027-01-02.2330';
 const HABITS = ['workout','protein','wind','sleep'];                 // the four on the main page. Less sugar is switched off (its data is kept) until January 2027.
 const LEGACY_HABITS = ['workout','protein','wind','sugar'];          // what 2.0 counted, for days before LAUNCH
 const SUGAR_CUTOFF_HOUR = 22;   // (2.0) Less sugar settled at 10pm
@@ -1938,17 +1957,18 @@ function sleepWeek(wk) {
 
 /* ── Shell: header, four tabs (Today · Workout · Sleep · Rewards), overlays for everything secondary ── */
 let TAB = 'today';
-function setTab(t) { if (['today', 'workout', 'sleep', 'goals', 'rewards'].indexOf(t) < 0) return; TAB = t; if (OV) closeOver(); render(); }
+function setTab(t) { if (['today', 'workout', 'sleep', 'trends', 'goals', 'rewards'].indexOf(t) < 0) return; TAB = t; if (OV) closeOver(); render(); }
 const ICONS = {
   today:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15 16 5l12 10"/><path d="M7 13v14h18V13"/><path d="M13 27v-8h6v8"/></svg>',
   workout:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v8M7 9v14M25 9v14M29 12v8M7 16h18"/></svg>',
   sleep:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 20.5A10 10 0 0 1 11.5 8 10 10 0 1 0 24 20.5Z"/></svg>',
   rewards:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="13" width="24" height="14" rx="2"/><path d="M4 13a12 7 0 0 1 24 0"/><path d="M16 13v6"/><circle cx="16" cy="21" r="1.6"/></svg>',
+  trends:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 26h24"/><path d="M6 20l6-6 5 4 9-10"/><path d="M21 8h5v5"/></svg>',
   goals:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 27 12 12l5 8 4-6 8 13Z"/><path d="M12 12V4l6 2.5-6 2.5"/></svg>',
   star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8z"/></svg>',
   menu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
 };
-const TABS = [['today', 'Today'], ['workout', 'Workout'], ['sleep', 'Sleep'], ['goals', '2027'], ['rewards', 'Rewards']];
+const TABS = [['today', 'Today'], ['workout', 'Workout'], ['sleep', 'Sleep'], ['trends', 'Trends'], ['goals', '2027'], ['rewards', 'Rewards']];
 function headerHTML() {
   const d = new Date(), day = d.toLocaleDateString('en-US', { weekday:'long' }), date = d.toLocaleDateString('en-US', { month:'long', day:'numeric' });
   const sub = TAB === 'today' ? day : `${day} · ${date}`, title = TAB === 'today' ? date : (TABS.find(t => t[0] === TAB) || ['', 'GleefulHabit'])[1];
@@ -2844,7 +2864,90 @@ function renderPlanOver(first) {
 
 /* ── Today / render / refresh ── */
 let OV = null;   // which full-screen page is open: 'protein' | 'history' | 'study' | 'weight' | 'larder' | 'backup' | 'plan' | null
-function tabHTML() { return ({ today:todayHTML, workout:workoutTabHTML, sleep:sleepTabHTML, goals:goalsTabHTML, rewards:rewardsTabHTML })[TAB](); }
+/* ── Trends: derived from what is already logged, nothing stored except which range you last looked at ── */
+let TR = 'week';
+const TR_DEF = { week:{ days:7, weeks:4, label:'Last 7 days' }, month:{ days:30, weeks:5, label:'Last 30 days' }, quarter:{ days:91, weeks:13, label:'Last 3 months' } };
+function trSetRange(r) { if (!TR_DEF[r]) return; TR = r; render(); }
+const trMean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+/* Bars: points = [{v|null, l}], a dashed goal line, unknown days are a small grey stub, never a zero. */
+function trBars(pts, o) {
+  o = o || {};
+  const W = 340, H = 104, top = 12, bot = 18, ch = H - top - bot, n = pts.length, slot = W / n, bw = Math.min(26, slot * .62);
+  const vals = pts.filter(x => x.v != null).map(x => x.v), mx = Math.max(o.goal || 0, ...vals, 1) * 1.1, y = v => top + ch - ch * v / mx;
+  const every = n <= 8 ? 1 : n <= 14 ? 2 : Math.ceil(n / 6);
+  let g = '';
+  pts.forEach((x, i) => {
+    const cx = slot * i + slot / 2;
+    if (x.v == null) g += `<rect class="none" x="${(cx - bw / 2).toFixed(1)}" y="${top + ch - 3}" width="${bw.toFixed(1)}" height="3" rx="1.5"/>`;
+    else { const h = Math.max(3, top + ch - y(x.v)); g += `<rect class="bar${o.dim && o.dim(x) ? ' dim' : ''}" x="${(cx - bw / 2).toFixed(1)}" y="${(top + ch - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(6, bw / 2).toFixed(1)}"/>`; }
+    if (i % every === 0 || i === n - 1) g += `<text class="xl" x="${cx.toFixed(1)}" y="${H - 3}" text-anchor="middle">${esc(x.l)}</text>`;
+  });
+  if (o.goal) g += `<line class="gl" x1="0" x2="${W}" y1="${y(o.goal).toFixed(1)}" y2="${y(o.goal).toFixed(1)}"/><text class="gt" x="${W}" y="${(y(o.goal) - 3).toFixed(1)}" text-anchor="end">${esc(o.goalLbl || 'goal')}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria || 'chart')}">${g}</svg>`;
+}
+function trLine(pts, o) {
+  const W = 340, H = 104, top = 12, bot = 18, pl = 6, ch = H - top - bot, ok = pts.filter(p => p.v != null);
+  if (!ok.length) return '';
+  const lo = Math.min(...ok.map(p => p.v)), hi = Math.max(...ok.map(p => p.v)), pad2 = Math.max(.5, (hi - lo) * .2), a = lo - pad2, b = hi + pad2;
+  const x = i => pl + (W - 2 * pl) * (pts.length === 1 ? .5 : i / (pts.length - 1)), y = v => top + ch - ch * (v - a) / (b - a);
+  const path = ok.map((p, i) => `${i ? 'L' : 'M'}${x(p.i).toFixed(1)} ${y(p.v).toFixed(1)}`).join(' ');
+  const dots = ok.map(p => `<circle class="dot" cx="${x(p.i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="3.5"/>`).join('');
+  const lbl = `<text class="xl" x="${pl}" y="${H - 3}" text-anchor="start">${esc(pts[0].l)}</text><text class="xl" x="${W - pl}" y="${H - 3}" text-anchor="end">${esc(pts[pts.length - 1].l)}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria || 'chart')}">${ok.length > 1 ? `<path class="ln" d="${path}"/>` : ''}${dots}${lbl}</svg>`;
+}
+function trailDays(n) { const t = todayKey(), out = []; for (let i = n - 1; i >= 0; i--) out.push(addDays(t, -i)); return out.filter(dk => dk >= LAUNCH); }
+/* A day's or a week's label for the x axis. */
+const trLab = (dk, n) => n <= 7 ? 'SMTWTFS'[parseDk(dk).getDay()] : parseDk(dk).getDate() === 1 || false ? fmtShort(dk) : String(parseDk(dk).getDate());
+/* Groups a list of days into weeks (Mon-Sun) when the range is long, averaging only the known values. */
+function trSeries(days, valueOf, weekly) {
+  if (!weekly) return days.map(dk => ({ dk, v:valueOf(dk), l:trLab(dk, days.length) }));
+  const by = {};
+  days.forEach(dk => { const w = weekStart(dk); (by[w] = by[w] || []).push(valueOf(dk)); });
+  return Object.keys(by).sort().map(w => { const k = by[w].filter(v => v != null); return { dk:w, v:k.length ? trMean(k) : null, l:fmtShort(w) }; });
+}
+function trendsData(r) {
+  const D = TR_DEF[r], t = todayKey(), days = trailDays(D.days), weekly = r === 'quarter';
+  const goal = sleepGoalFor(t) / 60;               // hours
+  // Sleep is filed by the morning you woke, shown by the night you went to bed
+  const sl = trSeries(days, dk => typeof S.sleep[addDays(dk, 1)] === 'number' ? S.sleep[addDays(dk, 1)] / 60 : null, weekly);
+  const slKnown = days.map(dk => S.sleep[addDays(dk, 1)]).filter(v => typeof v === 'number');
+  // Protein: a day with no food logged is unknown, not zero
+  const pg = S.settings.proteinGoal, pr = trSeries(days, dk => foodsOn(dk).length ? proteinOn(dk) : null, weekly);
+  const prDays = days.filter(dk => foodsOn(dk).length), prVals = prDays.map(dk => proteinOn(dk));
+  // Workouts per plan week, this week so far counts
+  const ws = []; let w0 = weekStart(t); for (let i = 0; i < D.weeks; i++) { ws.unshift(addDays(w0, -7 * i)); }
+  const wk = ws.filter(w => addDays(w, 6) >= LAUNCH).map(w => { let n = 0; for (let i = 0; i < 7; i++) { const dk = addDays(w, i); if (dk <= t && dk >= LAUNCH && hasWorkout(dk)) n++; } return { dk:w, v:n, l:fmtShort(w), cur:w === weekStart(t) }; });
+  // Weight: always the last 2 weeks, whatever range is picked (Will, 2027-01-02)
+  const wDays = trailDays(14), wpts = wDays.map((dk, i) => ({ i, dk, v:typeof S.weight.logs[dk] === 'number' ? S.weight.logs[dk] : null, l:fmtShort(dk) }));
+  // Zone 2 of rides in the range
+  const z2 = []; days.forEach(dk => { const w = (S.days[dk] || {}).workout; if (w && w.kind === 'workout' && typeof w.z2 === 'number') z2.push({ dk, v:w.z2, l:fmtShort(dk) }); });
+  return { D, days, weekly, goal, sl, slKnown, pg, pr, prDays, prVals, wk, wpts, z2 };
+}
+function trendsTabHTML() {
+  const d = trendsData(TR), u = S.weight.unit || 'lbs', rng = Object.keys(TR_DEF);
+  const chips = `<div class="rng" role="group" aria-label="Range">${rng.map(r => `<button class="${TR === r ? 'on' : ''}" aria-pressed="${TR === r}" onclick="trSetRange('${r}')">${({ week:'Week', month:'Month', quarter:'3 months' })[r]}</button>`).join('')}</div>`;
+  const card = (cls, h, big, sub, chart) => `<div class="tr ${cls}"><h3>${h}</h3><div class="big">${big}</div><div class="sub">${sub}</div>${chart}</div>`;
+  // Sleep
+  const sa = trMean(d.slKnown);
+  const sleepCard = card('sl', 'Sleep', sa == null ? '–' : fmtHM(Math.round(sa)) + '<small>a night</small>', sa == null ? 'Log a few mornings and it shows here.' : `${d.slKnown.length} night${d.slKnown.length === 1 ? '' : 's'} logged · goal ${fmtGoalH(d.goal * 60)} · ${sa >= d.goal * 60 ? 'on target' : fmtHM(Math.round(d.goal * 60 - sa)) + ' under'}`,
+    trBars(d.sl, { goal:d.goal, goalLbl:fmtGoalH(d.goal * 60), dim:x => x.v < d.goal, aria:'Sleep per night, hours' }));
+  // Workouts
+  const wtot = d.wk.reduce((a, x) => a + x.v, 0), wavg = d.wk.length ? wtot / d.wk.length : 0, cw = d.wk.find(x => x.cur);
+  const woCard = card('wo', 'Workouts', `${wtot}<small>in ${d.wk.length} week${d.wk.length === 1 ? '' : 's'}</small>`, `${round1(wavg)} a week on average · plan is 5${cw ? ` · this week ${cw.v} so far` : ''}`,
+    trBars(d.wk, { goal:5, goalLbl:'plan 5', dim:x => x.v < 5, aria:'Workouts per week' }));
+  // Protein
+  const pa = trMean(d.prVals), hit = d.prVals.filter(v => v >= d.pg).length;
+  const prCard = card('pr', 'Protein', pa == null ? '–' : Math.round(pa) + '<small>g a day</small>', pa == null ? 'No food logged in this range yet.' : `Goal ${d.pg} g · hit on ${hit} of ${d.prVals.length} logged day${d.prVals.length === 1 ? '' : 's'}${d.weekly ? ' · bars are weekly averages' : ''}`,
+    trBars(d.pr, { goal:d.pg, goalLbl:d.pg + ' g', dim:x => x.v < d.pg, aria:'Protein per day, grams' }));
+  // Weight
+  const wv = d.wpts.filter(p => p.v != null), wf = wv[0], wl = wv[wv.length - 1];
+  const wtCard = card('wt', 'Weight', wl ? `${wl.v}<small>${u}</small>` : '–', !wl ? 'No weigh-ins in the last 2 weeks. Log or import one and the line shows here.' : wv.length < 2 ? 'One weigh-in in the last 2 weeks; a second shows the direction.' : `${round1(wl.v - wf.v) === 0 ? 'No change' : (wl.v > wf.v ? '▲ ' : '▼ ') + Math.abs(round1(wl.v - wf.v)) + ' ' + u} since ${fmtShort(wf.dk)} · ${wv.length} weigh-in${wv.length === 1 ? '' : 's'} · last 2 weeks`,
+    wl ? trLine(d.wpts, { aria:'Weight' }) : '');
+  // Zone 2 (only when a ride in range has heart rate)
+  const z2Card = d.z2.length ? card('wo', 'Zone 2', Math.round(trMean(d.z2.map(x => x.v))) + '<small>% of ride time</small>', `${d.z2.length} ride${d.z2.length === 1 ? '' : 's'} with heart rate · Zone 2 is ${Z2_LO}–${Z2_HI} bpm`, trBars(d.z2, { aria:'Zone 2 share per ride' })) : '';
+  return `<div class="trends">${chips}${sleepCard}${woCard}${prCard}${wtCard}${z2Card}<button class="trlink" onclick="openProgress()">Is it working? Lifts, rides and the bigger picture ›</button></div>`;
+}
+function tabHTML() { return ({ today:todayHTML, workout:workoutTabHTML, sleep:sleepTabHTML, trends:trendsTabHTML, goals:goalsTabHTML, rewards:rewardsTabHTML })[TAB](); }
 function render() {
   const m = document.querySelector && document.querySelector('#tabMain'), top = m ? m.scrollTop : 0, same = m && m.getAttribute && m.getAttribute('data-tab') === TAB;
   _litNext = new Set();

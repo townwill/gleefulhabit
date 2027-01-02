@@ -64,7 +64,7 @@ TAB = 'today'; onTile('wind'); ok('the Wind down tile opens the wind-down sheet'
 // ---- the header ----
 const hd = headerHTML();
 ok('the header has the little-win star and the menu, and the date', /January|December|November|February/.test(hd) && /aria-label="[^"]*[Ww]in/.test(hd) && /aria-label="[^"]*[Mm]enu/.test(hd) || /Study/.test(hd));
-ok('the tab bar has Today, Workout, Sleep, 2027, Rewards', tabbarHTML().match(/class="tab /g).length === 5 && ['Today', 'Workout', 'Sleep', '2027', 'Rewards'].every(t => tabbarHTML().includes(t)));
+ok('the tab bar has Today, Workout, Sleep, Trends, 2027, Rewards', tabbarHTML().match(/class="tab /g).length === 6 && ['Today', 'Workout', 'Sleep', 'Trends', '2027', 'Rewards'].every(t => tabbarHTML().includes(t)));
 
 // ---- pausing ----
 fresh('2026-12-02T10:00:00');

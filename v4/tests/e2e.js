@@ -31,7 +31,7 @@ const small = (page, sel) => page.evaluate(sel => [...document.querySelectorAll(
   check('exactly four habit tiles', (await page.locator('.tile').count()) === 4);
   check('tiles read Workout, Protein, Wind down, Sleep', (await page.locator('.tile .t-nm').allTextContents()).join() === 'Workout,Protein,Wind down,Sleep');
   check('a ring on every tile and one week strip of seven dots', (await page.locator('.tile .ring').count()) === 4 && (await page.locator('.wkstrip .rv').count()) === 7);
-  check('five tabs: Today Workout Sleep 2027 Rewards', (await page.locator('.tabbar .tab span').allTextContents()).join() === 'Today,Workout,Sleep,2027,Rewards');
+  check('six tabs: Today Workout Sleep Trends 2027 Rewards', (await page.locator('.tabbar .tab span').allTextContents()).join() === 'Today,Workout,Sleep,Trends,2027,Rewards');
   check('no dollar amounts on Today', !/\$\d/.test(await page.innerText('#app')));
   check('fresh install is schema 4 under gh4 (not gh3 or gh2)', await page.evaluate(() => JSON.parse(localStorage.getItem('gh4')).schema === 4 && localStorage.getItem('gh3') === null && localStorage.getItem('gh2') === null));
   const icons = await page.evaluate(() => ({ ap: (document.querySelector('link[rel=apple-touch-icon]') || {}).href, fav: (document.querySelector('link[rel=icon]') || {}).href }));
@@ -75,7 +75,7 @@ const small = (page, sel) => page.evaluate(sel => [...document.querySelectorAll(
   check('Today: the Workout ring is full and one dot in the week strip is lit', (await page.locator('.tile.workout .ring .rp').getAttribute('stroke-dashoffset')) !== null && (await page.locator('.wkstrip .rv.on').count()) === 1);
 
   // ===== B2. The 2027 tab: scrolls, starter win from Her night, plan page =====
-  await page.click('.tabbar .tab:nth-child(4)'); await page.waitForTimeout(250);
+  await page.click('.tabbar .tab:nth-child(5)'); await page.waitForTimeout(250);
   check('2027 tab shows the three goals', /Body/.test(await page.textContent('#tabMain')) && /Home & money/.test(await page.textContent('#tabMain')) && /Being present/.test(await page.textContent('#tabMain')));
   check('2027 tab taps are at least 44px', await page.evaluate(() => [...document.querySelectorAll('#tabMain button')].filter(b => b.offsetParent).every(b => b.getBoundingClientRect().height >= 44)));
   await page.click('button:has-text("The whole plan")'); await page.waitForTimeout(350);
@@ -84,13 +84,29 @@ const small = (page, sel) => page.evaluate(sel => [...document.querySelectorAll(
   await page.evaluate(() => { S.goals.nights[todayKey()] = 'slept'; save(); render(); });
 
   // ===== C. Rewards: Colton opens the pack =====
-  await page.click('.tabbar .tab:nth-child(5)'); await page.waitForTimeout(250);
+  await page.click('.tabbar .tab:nth-child(6)'); await page.waitForTimeout(250);
   check('Rewards shows one pack token', (await page.locator('.cubbies .token').count()) === 1);
   await page.click('button:has-text("Open")'); await page.waitForTimeout(300);
   check('opening spends it', await page.evaluate(() => S.packs.opened === 1 && packsOwed() === 0));
   await page.click('button:has-text("Undo")').catch(() => {}); await page.waitForTimeout(200);
   check('undo puts it back (or is hidden if nothing to undo)', await page.evaluate(() => packsOwed() === 1 || S.packs.opened === 1));
   check('no money on Rewards', !/\$\d/.test(await page.textContent('#tabMain')));
+
+  // ===== C2. Trends: ranges, charts, no scrolling sideways, taps >= 44px =====
+  await page.click('.tabbar .tab:nth-child(4)'); await page.waitForTimeout(250);
+  check('Trends shows Sleep, Workouts, Protein and Weight cards', (await page.locator('.tr').count()) >= 4 && /Sleep/.test(await page.textContent('.trends')) && /Workouts/.test(await page.textContent('.trends')));
+  check('Trends draws real charts (svg with bars)', (await page.locator('.tr svg rect.bar').count()) >= 1);
+  await page.click('.rng button:has-text("Month")'); await page.waitForTimeout(200);
+  check('Month range is selected and charts redraw', await page.evaluate(() => TR === 'month') && (await page.locator('.rng button.on').textContent()) === 'Month');
+  await page.click('.rng button:has-text("3 months")'); await page.waitForTimeout(200);
+  check('3 months range works', await page.evaluate(() => TR === 'quarter') && (await page.locator('.tr svg').count()) >= 3);
+  check('Trends taps are 44px or bigger', (await small(page, '.rng button,.trlink')).length === 0, await small(page, '.rng button,.trlink'));
+  check('Trends does not scroll sideways', (await fits(page)).hx);
+  await page.screenshot({ path: OUT + '/v4-trends.png' });
+  await page.click('.trlink'); await page.waitForTimeout(250);
+  check('the Is it working? link opens that page', (await page.locator('.over').count()) === 1);
+  await page.click('.over .back').catch(() => {}); await page.waitForTimeout(200);
+
 
   // ===== D. Sleep: two taps =====
   await page.click('.tabbar .tab:nth-child(3)'); await page.waitForTimeout(250);
