@@ -34,7 +34,7 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--ink);ou
 .tabmain.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch}
 /* Today */
 .today{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:10px}
-.sync{justify-self:start;display:flex;align-items:center;min-height:40px;margin:-4px 0 -4px -2px;padding:0}
+.sync{justify-self:start;display:flex;align-items:center;min-height:44px;margin:-6px 0 -6px -2px;padding:0}
 .sync .sp{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:8px 14px;background:var(--card);box-shadow:var(--shadow);font-size:14px;font-weight:600;color:var(--ink)}
 .sync .sd{width:8px;height:8px;border-radius:50%;background:var(--c-pr);flex:none}
 .sync.warn .sd{background:var(--warn)}

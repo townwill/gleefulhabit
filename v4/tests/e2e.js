@@ -72,7 +72,7 @@ const small = (page, sel) => page.evaluate(sel => [...document.querySelectorAll(
   check('finishing ticks the Workout habit and earns a pack', await page.evaluate(() => habitState('workout', todayKey()).st === 'done' && packsOwed() === 1));
   check('...but week 2 targets hold', await page.evaluate(() => S.training.lifts.goblet.reps === 10));
   await page.click('.tabbar .tab:nth-child(1)'); await page.waitForTimeout(200);
-  check('Today shows the Workout tile sealed and one rivet lit', (await page.locator('.tile.workout .seal').count()) === 1 && (await page.locator('.tile.workout .rv.on').count()) === 1);
+  check('Today: the Workout ring is full and one dot in the week strip is lit', (await page.locator('.tile.workout .ring .rp').getAttribute('stroke-dashoffset')) !== null && (await page.locator('.wkstrip .rv.on').count()) === 1);
 
   // ===== B2. The 2027 tab: scrolls, starter win from Her night, plan page =====
   await page.click('.tabbar .tab:nth-child(4)'); await page.waitForTimeout(250);
@@ -103,7 +103,7 @@ const small = (page, sel) => page.evaluate(sel => [...document.querySelectorAll(
   check('tapping an earlier morning logs that night (6h 20m two days back)', await page.evaluate(() => { const d = new Date(); d.setDate(d.getDate() - 2); const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); return S.sleep[k] === 380; }));
   await page.click('.nights button >> nth=6'); await page.waitForTimeout(200);
   await page.click('.tabbar .tab:nth-child(1)'); await page.waitForTimeout(250);
-  check('Today: the Sleep tile is sealed and says 7h 30m', (await page.locator('.tile.sleep .seal').count()) === 1 && /7h 30m/.test(await page.textContent('.tile.sleep')));
+  check('Today: the Sleep ring says 7h 30m', (await page.locator('.tile.sleep .ring').count()) === 1 && /7h 30m/.test(await page.textContent('.tile.sleep')));
   const f2 = await fits(page); check('Today still does not scroll with data on it', f2.fits && f2.doc, f2);
 
   // ===== E. Protein tile: take a picture, or search =====
@@ -138,7 +138,7 @@ const small = (page, sel) => page.evaluate(sel => [...document.querySelectorAll(
   await page.click('.ps-row >> nth=0'); await page.waitForTimeout(250);
   check('one tap on a result logs it', await page.evaluate(b => proteinOn(todayKey()) > b, before) && /Added/.test(await page.textContent('#psNote')));
   await page.click('.sheet button:has-text("Done")'); await page.waitForTimeout(200);
-  check('Done closes the sheet and the tile shows the grams', (await page.locator('.sheet').count()) === 0 && !/^0\b/.test((await page.textContent('.tile.protein .t-big')).trim()));
+  check('Done closes the sheet and the tile shows the grams', (await page.locator('.sheet').count()) === 0 && !/^0\b/.test((await page.textContent('.tile.protein .ri')).trim()));
 
   // ===== E2. Bike day: set the time, and fix it afterwards =====
   const bp = await open(browser, errors, { now: '2026-12-08T18:00:00' });   // Tuesday: bike
@@ -264,7 +264,7 @@ const small = (page, sel) => page.evaluate(sel => [...document.querySelectorAll(
   // ===== J. Reading the 2.0 save the first time =====
   const v2 = { schema: 2, startDate: '2026-10-01', settings: { monthly: 200, drip: 100, pool: 50, proteinGoal: 150, sugarBudget: 25, workoutWeek: 3, freeDaysPerYear: 10, fiberGoal: 30, satFatGoal: 18, satFatV: 1 }, days: { '2026-11-02': { workout: { kind: 'workout', what: 'Bike', len: '20–40', hard: 'Solid', at: 1 }, windDown: null, foods: [] } }, pauses: [], freeDays: [], spends: [], wins: [], weight: { unit: 'lbs', goal: null, logs: { '2026-11-02': 201 } }, months: {}, comeback: null, imported: null, ui: { lastVersion: 'x', v1Offer: 'done' }, savedMeals: [], groceryList: [], pantry: [], mealChecks: [], recentSuggestions: [], dayInsights: {} };
   const p2 = await open(browser, errors, { init: `if(!localStorage.getItem('gh4')&&!sessionStorage.getItem('seeded')){localStorage.setItem('gh2', ${JSON.stringify(JSON.stringify(v2))});sessionStorage.setItem('seeded','1');}` });
-  check('first open copies the 2.0 save into gh3', await p2.evaluate(() => { const s = JSON.parse(localStorage.getItem('gh4')); return s.schema === 3 && s.weight.logs['2026-11-02'] === 201 && !!s.days['2026-11-02']; }));
+  check('first open copies the 2.0 save into gh4', await p2.evaluate(() => { const s = JSON.parse(localStorage.getItem('gh4')); return s.schema === 4 && s.weight.logs['2026-11-02'] === 201 && !!s.days['2026-11-02']; }));
   check('...and leaves gh2 exactly as it was', await p2.evaluate(() => { const s = JSON.parse(localStorage.getItem('gh2')); return s.schema === 2 && s.weight.logs['2026-11-02'] === 201; }));
   await p2.context().close();
 

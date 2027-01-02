@@ -46,3 +46,7 @@ Single file, no backend, localStorage. `APP_VERSION` on every deploy. `migrateSt
 3. **Tabs:** Today / Trends / Plan / Rewards fine?
 4. **Colton's packs:** keep exactly as they are (derived from workouts), yes?
 5. **Wind down:** stays a manual tap (nothing to read it from), or should bedtime from Health count as the wind-down?
+
+
+## Decision update (2027-01-02)
+Theme chosen: **Lodge Modern** in light, **Midnight** in dark, following the phone's setting. Step 1 (look + new Today) is built in `v4/index.html`.
