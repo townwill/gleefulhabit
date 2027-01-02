@@ -18,7 +18,7 @@ for(const [n,p] of both)await clear(p);
 const shot=(p,n)=>p.screenshot({path:'/tmp/t/sl-'+n+'.png'});
 
 const k=process.argv[2]||'phone';
-await W.evaluate(()=>{const g=TG._.G();g.wel=1;g.mg10=1;g.mute=true;g.boxes=[];g.base={11:2,1:1,5:1};g.items=[{i:2,c:'s1-0',l:'a',g:9,sn:6},{i:4,c:'c1-6',n:1,l:'s'},{i:5,c:'c2-0',l:'s'}];g.id=50;g.mb='2099-01-01';TG.open('cards')});await nap(1200);await shot(W,'shelf-'+k);
+await W.evaluate(()=>{const g=TG._.G();g.wel=1;g.mg10=1;g.gcg1=1;g.mute=true;g.boxes=[];g.base={11:2,1:1,5:1};g.items=[{i:2,c:'s1-0',l:'a',g:9,sn:6},{i:4,c:'c1-6',n:1,l:'s'},{i:5,c:'c2-0',l:'s'}];g.id=50;g.mb='2099-01-01';TG.open('cards')});await nap(1200);await shot(W,'shelf-'+k);
 T('no inserts binder',!await W.locator('[data-t=ins]').count());
 for(const [t,c,nm] of [['sk','s','Sketches'],['co','c','Comet Shot']]){await W.locator('[data-t='+t+']').first().click();await nap(900);await shot(W,'bk-'+t+k);const x=await W.evaluate(()=>document.querySelector('#tg').innerText);T(nm+' opens',x.includes(nm)&&/of 10 players/i.test(x),x.match(/.*of 10 players.*/i)?.[0]);T(nm+' has a card',await W.locator('[data-q]').count()>0);await W.click('#tgback');await nap(600)}
 console.log('errors',err.join()||'none');await br.close();srv.close()})().catch(e=>{console.log('FAIL',e.message);process.exit(1)})
