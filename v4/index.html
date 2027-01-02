@@ -2321,7 +2321,7 @@ function renderProgressOver(first) {
   const delta = (n, unit, goodUp) => n === 0 ? 'no change' : `${n > 0 ? '▲' : '▼'} ${Math.abs(n)}${unit ? ' ' + unit : ''}`;
   const sec = (h, body) => `<div class="card"><h3>${h}</h3>${body}</div>`;
   const liftsBody = `<p class="pn" style="margin:0 0 6px">${d.liftsUp ? `<b>${d.liftsUp} of 6</b> lifts have gone up since the start.` : 'Targets start going up in plan week 3, when you hit all three sets.'}</p>${d.lifts.map(l => `<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line)" class="small"><span>${l.name}</span><span class="num">${l.up ? `${esc(l.from)} → <b>${esc(l.to)}</b> ▲` : esc(l.to)}</span></div>`).join('')}`;
-  const bikeBody = d.bike ? `<p class="pt" style="margin:0"><b>${d.bike.recent} min</b> a ride lately, up from ${d.bike.first} on your first${d.bike.first === d.bike.recent ? ' (same so far)' : ''}. Best: ${d.bike.best} min over ${d.bike.n} ride${d.bike.n === 1 ? '' : 's'}.</p>` : '<p class="pn" style="margin:0">Finish a ride and it shows up here.</p>';
+  const bikeBody = d.bike ? `<p class="pt" style="margin:0"><b>${d.bike.recent} min</b> a ride lately, up from ${d.bike.first} on your first${d.bike.first === d.bike.recent ? ' (same so far)' : ''}. Best: ${d.bike.best} min over ${d.bike.n} ride${d.bike.n === 1 ? '' : 's'}.${lastZ2() != null ? ` Last ride with heart rate: ${lastZ2()}% in Zone 2.` : ''}</p>` : '<p class="pn" style="margin:0">Finish a ride and it shows up here.</p>';
   const moveBody = `<p class="pt" style="margin:0"><b>${d.w28}</b> workout days in the last 28${d.p28 || d.total > d.w28 ? `, ${d.w28 > d.p28 ? 'up from' : d.w28 === d.p28 ? 'the same as' : 'down from'} ${d.p28} the 28 before` : ''}. ${d.total} since November 30, ${d.packs} pack${d.packs === 1 ? '' : 's'} earned.</p>`;
   const weightBody = !d.weight ? '<p class="pn" style="margin:0">Log your weight a few times and the trend shows up here.</p>'
     : d.weight.single ? `<p class="pt" style="margin:0"><b>${d.weight.latest} ${u}</b>. One weigh-in so far; a second one shows the direction.</p>`
@@ -2339,7 +2339,7 @@ function workoutTabHTML() {
   if (c && c.dk === dk) return sessionHTML(c);
   let body;
   if (st.st === 'paused') body = `<div class="panel"><h2 class="ph">Workout is paused</h2><p class="pt">Day ${pauseDayN(st.pause, dk)}. Your plan is waiting when you are.</p><button class="btn primary" onclick="onPauseTap('workout')">Resume</button></div>`;
-  else if (hasWorkout(dk)) { const w = S.days[dk].workout; body = `<div class="panel"><h2 class="ph">Done for today</h2><p class="pt">${esc(w.plan === 'bike' ? 'Bike' : w.plan === 'strength' ? 'Weights' : (w.what || 'Workout'))}${w.light ? ' (lighter)' : ''}${w.mins ? ' · ' + w.mins + ' min' : ''}. A pack is waiting in Rewards.</p>
+  else if (hasWorkout(dk)) { const w = S.days[dk].workout; body = `<div class="panel"><h2 class="ph">Done for today</h2><p class="pt">${esc(w.plan === 'bike' ? 'Bike' : w.plan === 'strength' ? 'Weights' : (w.what || 'Workout'))}${w.light ? ' (lighter)' : ''}${w.mins ? ' · ' + w.mins + ' min' : ''}. A pack is waiting in Rewards.</p>${hrLineHTML(w)}
     ${w.plan === 'bike' && canLog(dk) ? `<label class="flab" for="bikeFix" style="margin-top:6px">Fix the time (minutes)</label><input class="field num" id="bikeFix" type="text" inputmode="numeric" autocomplete="off" value="${w.mins || 30}" onkeydown="if(event.key==='Enter')editBikeMins('${dk}',this.value)"><button class="btn primary" style="margin:8px 0 0" onclick="editBikeMins('${dk}',$('bikeFix').value)">Update time</button>` : ''}</div>`; }
   else if (S.days[dk] && S.days[dk].workout && S.days[dk].workout.kind === 'rest') body = `<div class="panel"><h2 class="ph">Resting today</h2><p class="pt">Rest is part of the plan. Tomorrow is a fresh day.</p></div>`;
   else if (p.kind === 'rest') body = `<div class="panel"><h2 class="ph">Rest day</h2><p class="pt">${DOW_NAMES[parseDk(dk).getDay()] === 'Thu' ? 'Thursday' : 'Saturday'} is for recovering. Nothing to log.</p></div>`;
@@ -3019,10 +3019,10 @@ function hAsleep(stage) {
   return /asleep|core|deep|rem/.test(x) && !/awake|in ?bed/.test(x);
 }
 function parseHealth(text) {
-  const out = { sleep:[], workouts:[], bad:0, lines:0 };
+  const out = { sleep:[], workouts:[], hr:[], bad:0, lines:0 };
   String(text || '').split(/\r?\n/).forEach(line => {
     const l = line.trim();
-    if (!l || l[0] === '#' || /^ghh\d/i.test(l) || /^duration\s*,/i.test(l)) return;
+    if (!l || l[0] === '#' || /^ghh\d/i.test(l) || /^(duration|heart rate)\s*,/i.test(l)) return;
     out.lines++;
     const ds = l.indexOf('|') < 0 ? l.match(/[A-Za-z]{3,9}\.? \d{1,2}, \d{4}(?: at)?[\s\u202f]+\d{1,2}:\d{2}(?::\d{2})?[\s\u202f]*[AaPp][Mm]/g) : null;
     if (ds && ds.length >= 2) {                        // a row of Shortcuts' own text export: Duration,End Date,Start Date,Type,uuid,Value
@@ -3030,10 +3030,14 @@ function parseHealth(text) {
       if (a && b && +a !== +b && /^sleep/i.test(tail[1] || '') && tail.length >= 3) out.sleep.push({ stage:tail[tail.length - 1], s:a < b ? a : b, e:a < b ? b : a }); else out.bad++;
       return;
     }
+    const hm = l.indexOf('|') < 0 ? l.match(/^(\d+(?:\.\d+)?),\s*[\d:]*,\s*(.+)$/) : null;     // Shortcuts' heart-rate export: Heart Rate,Interval,Time
+    if (hm) { const t = hParseDate(hm[2]); if (t && +hm[1] >= 30 && +hm[1] <= 250) out.hr.push({ t, bpm:+hm[1] }); else out.bad++; return; }
     const f = l.split('|').map(x => x.trim()), k = (f[0] || '').toLowerCase();
     if (k === 'sleep' && f.length >= 4) {
       const a = hParseDate(f[2]), b = hParseDate(f[3]);
       if (a && b && b > a) out.sleep.push({ stage:f[1], s:a, e:b }); else out.bad++;
+    } else if (k === 'hr' && f.length >= 3) {
+      const t = hParseDate(f[1]); if (t && +f[2] >= 30 && +f[2] <= 250) out.hr.push({ t, bpm:+f[2] }); else out.bad++;
     } else if (k === 'workout' && f.length >= 4) {
       const a = hParseDate(f[2]), b = hParseDate(f[3]);
       if (a && b && b > a) out.workouts.push({ type:f[1], s:a, e:b, hr:f[4] && +f[4] > 0 ? Math.round(+f[4]) : 0, mins:f[5] && +f[5] > 0 ? Math.round(+f[5]) : Math.round((b - a) / 60000) }); else out.bad++;
@@ -3051,6 +3055,22 @@ function healthNights(samples) {
   for (const x of sess) { const wake = dkOf(new Date(x.end)); if (!by[wake] || x.mins > by[wake].mins) by[wake] = x; }
   return Object.keys(by).sort().map(wake => ({ wake, mins:Math.round(by[wake].mins), nap:by[wake].mins < 120 }));
 }
+/* Heart rate inside one workout: samples are bucketed by minute (the export only has minutes), then average, peak and the share of minutes in Zone 2. Under 5 minutes of samples = not enough to say. */
+const Z2_LO = 107, Z2_HI = 125;
+function hrStats(samples, s, e) {
+  const lo = Math.floor(+s / 60000) * 60000, hi = +e, by = {};
+  let mx = 0;
+  for (const x of samples || []) { const m = Math.floor(+x.t / 60000) * 60000; if (m < lo || m > hi) continue; (by[m] = by[m] || []).push(x.bpm); mx = Math.max(mx, x.bpm); }
+  const mm = Object.keys(by).map(k => by[k].reduce((a, b) => a + b, 0) / by[k].length);
+  if (mm.length < 5) return null;
+  return { avg:Math.round(mm.reduce((a, b) => a + b, 0) / mm.length), max:Math.round(mx), z2:Math.round(100 * mm.filter(x => x >= Z2_LO - .5 && x < Z2_HI + .5).length / mm.length), n:mm.length };
+}
+function hrLineHTML(w) {
+  if (!w || !(w.hr > 0)) return '';
+  const z = typeof w.z2 === 'number';
+  return `<p class="pn" style="margin:6px 0 0">Heart rate · avg <b>${Math.round(w.hr)}</b>${w.hrMax ? ' · max ' + Math.round(w.hrMax) : ''}${z ? ` · <b>${Math.round(w.z2)}%</b> of the ride in Zone 2 (${Z2_LO}–${Z2_HI})` : ''}</p>`;
+}
+function lastZ2() { const ks = Object.keys(S.days).sort().reverse(); for (const k of ks) { const w = S.days[k].workout; if (w && w.plan === 'bike' && typeof w.z2 === 'number') return w.z2; } return null; }
 /* What Health calls a workout -> what the app calls it. Cycling is the only one the plan cares about. */
 function healthWhat(type) {
   const x = String(type || '').toLowerCase();
@@ -3077,9 +3097,13 @@ function healthPlan(text) {
   for (const w of P.workouts) { const dk = dkOf(w.s); if (w.mins >= 5 && inWin(dk) && (!byDay[dk] || w.mins > byDay[dk].mins)) byDay[dk] = w; }
   for (const dk of Object.keys(byDay).sort()) {
     const w = byDay[dk], m = healthWhat(w.type), ex = S.days[dk] && S.days[dk].workout, label = `${m.what} · ${DOW3[parseDk(dk).getDay()]} ${fmtShort(dk)}`;
-    const detail = `${w.mins} min${w.hr ? ' · avg ' + w.hr + ' bpm' : ''}`;
-    if (ex && ex.kind === 'workout') items.push({ id:'w:' + dk, kind:'workout', dk, label, detail, state:'skip', why:'already logged' });
-    else items.push({ id:'w:' + dk, kind:'workout', dk, label, detail:detail + (ex ? ' (replaces the rest day)' : ''), state:ex ? 'change' : 'new', w, m });
+    const hs = hrStats(P.hr, w.s, w.e), avg = hs ? hs.avg : w.hr;
+    const detail = `${w.mins} min${avg ? ' · avg ' + avg + ' bpm' : ''}${hs ? ' · ' + hs.z2 + '% in Zone 2' : ''}`;
+    if (ex && ex.kind === 'workout') {
+      if (hs && !(ex.z2 === hs.z2 && ex.hr === hs.avg)) items.push({ id:'w:' + dk, kind:'workout', dk, label:'Heart rate · ' + label, detail:`${hs.z2}% in Zone 2 · avg ${hs.avg} · max ${hs.max}` + (typeof ex.z2 === 'number' ? ' (was ' + ex.z2 + '%)' : ''), state:'change', hrOnly:true, hs });
+      else items.push({ id:'w:' + dk, kind:'workout', dk, label, detail, state:'skip', why:'already logged' });
+    }
+    else items.push({ id:'w:' + dk, kind:'workout', dk, label, detail:detail + (ex ? ' (replaces the rest day)' : ''), state:ex ? 'change' : 'new', w, m, hs });
   }
   items.sort((a, b) => a.dk < b.dk ? 1 : a.dk > b.dk ? -1 : a.kind < b.kind ? -1 : 1);
   return { items, bad:P.bad, lines:P.lines };
@@ -3090,6 +3114,7 @@ function hiSteps() {
   return `<ol class="hi-steps"><li>In Shortcuts, make a new shortcut called <b>Health to GleefulHabit</b>.</li>
     <li>Add <b>Find Health Samples</b>: Type is <b>Sleep</b>, Start Date is in the last <b>8 days</b>. Then <b>Repeat with Each</b> sample, with a <b>Text</b> action inside: <code>sleep|</code> then the sample's <b>Value</b>, <code>|</code>, its <b>Start Date</b>, <code>|</code>, its <b>End Date</b>. Format both dates with <b>Format Date</b>, Custom, <code>yyyy-MM-dd'T'HH:mm</code>.</li>
     <li>Add <b>Find Workouts</b> (last 8 days). Repeat with Each, Text: <code>workout|</code> the <b>Workout Type</b>, <code>|</code> Start Date, <code>|</code> End Date (same date format).</li>
+    <li>Optional, for Zone 2: add <b>Find Health Samples</b>: Type <b>Heart Rate</b>, Start Date in the last <b>3 days</b>. Repeat with Each, Text: <code>hr|</code> the <b>Start Date</b> (same date format) <code>|</code> the <b>Value</b>. The app only uses the minutes inside a workout.</li>
     <li>Add <b>Combine Text</b> (New Lines) on everything, then <b>Copy to Clipboard</b>.</li>
     <li>Run it, open this page and tap <b>Paste from Health</b>.</li></ol>
     <p class="small muted">Health is locked while the phone is locked, so run it by tap rather than waiting for a timer. The first run asks permission to read Sleep and Workouts.</p>`;
@@ -3135,12 +3160,14 @@ async function hiPaste() {
 function hiApply() {
   if (!HI || !HI.plan) return false;
   const use = HI.plan.items.filter(i => (i.state === 'new' || i.state === 'change') && !HI.off[i.id]);
-  let ns = 0, nw = 0;
+  let ns = 0, nw = 0, nh = 0;
   for (const i of use) {
+    if (i.hrOnly) { const ex = dayOf(i.dk).workout; if (ex && ex.kind === 'workout') { ex.hr = i.hs.avg; ex.hrMax = i.hs.max; ex.z2 = i.hs.z2; ex.hrN = i.hs.n; nh++; } continue; }
     if (i.kind === 'sleep') { resumeIfPaused('sleep', i.dk); S.sleep[i.dk] = i.mins; S.sleepSrc[i.dk] = 'health'; ns++; }
     else {
       const w = i.w, m = i.m, o = { kind:'workout', what:m.what, len:lenBucket(w.mins), hard:'Solid', at:Date.now(), src:'health' };
       if (w.hr) o.hr = w.hr;
+      if (i.hs) { o.hr = i.hs.avg; o.hrMax = i.hs.max; o.z2 = i.hs.z2; o.hrN = i.hs.n; }
       if (m.bike) {
         o.plan = 'bike'; o.mins = w.mins;
         if (!S.training.log.some(x => x.dk === i.dk && x.kind === 'bike')) S.training.log.push({ dk:i.dk, kind:'bike', week:planWeek(i.dk), mins:w.mins, sets:0, hit:[] });
@@ -3150,7 +3177,7 @@ function hiApply() {
   }
   S.sync = { lastAt:Date.now(), lastCount:ns + nw };
   HI = null; closeSheet(); afterLog(todayKey());
-  toast(`Imported ${[ns ? ns + ' night' + (ns === 1 ? '' : 's') : '', nw ? nw + ' workout' + (nw === 1 ? '' : 's') : ''].filter(Boolean).join(' and ') || 'nothing'}` + earnedTxt());
+  toast(`Imported ${[ns ? ns + ' night' + (ns === 1 ? '' : 's') : '', nw ? nw + ' workout' + (nw === 1 ? '' : 's') : '', nh ? 'heart rate for ' + nh + ' workout' + (nh === 1 ? '' : 's') : ''].filter(Boolean).join(' and ') || 'nothing'}` + earnedTxt());
   return true;
 }
 

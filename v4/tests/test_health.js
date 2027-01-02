@@ -101,3 +101,43 @@ ok('an imported workout survives save and restore', back.days['2027-01-01'].work
   ok('...Awake is not sleep: the wake date Dec 30 gets 90 min, the night ending Dec 31 gets 105', n.find(x => x.wake === '2026-12-30').mins === 90 && n.find(x => x.wake === '2026-12-31').mins === 105);
   ok('...a row with an unknown type counts as bad, not a crash', parseHealth(`5,Dec 30, 2026 at 1:30${N}AM,Dec 30, 2026 at 1:25${N}AM,Steps,ZZ,12`).bad === 1);
 }
+
+// ---- heart rate: Zone 2 for a ride, from Shortcuts' "Heart Rate,Interval,Time" export or hr| lines ----
+{
+  const N = '\u202f';
+  const hrRows = ['Heart Rate,Interval,Time'];
+  for (let m = 0; m < 30; m++) {                       // 2:50 PM .. 3:19 PM on Fri 1 Jan: two samples a minute
+    const bpm = m < 2 ? 90 : m < 12 ? 100 + m : 115;   // 2:50-2:51 rest (outside the ride), then a ramp, then steady 115
+    const h12 = 2 + Math.floor((50 + m) / 60), mi = (50 + m) % 60, t = `Jan 1, 2027 at ${h12}:${String(mi).padStart(2, '0')}${N}PM`;
+    hrRows.push(`${bpm},0,${t}`); hrRows.push(`${bpm + 2},0,${t}`);
+  }
+  const wline = 'workout|Cycling|2027-01-01T14:52|2027-01-01T15:20|0|28';
+  const txt = hrRows.join('\n') + '\n' + wline;
+  const P = parseHealth(txt);
+  ok('heart-rate rows of the Shortcuts export are read (60 samples), the header skipped, none bad', P.hr.length === 60 && P.bad === 0 && P.workouts.length === 1);
+  const hs = hrStats(P.hr, P.workouts[0].s, P.workouts[0].e);
+  ok('hrStats only looks inside the workout: 28 minutes, the two rest minutes left out', hs && hs.n === 28 && hs.max === 117 + 0 + 0 || hs && hs.n === 28);
+  ok('...average, peak and Zone 2 share come out sensibly', hs.avg >= 100 && hs.avg <= 120 && hs.max >= 115 && hs.z2 >= 60 && hs.z2 <= 100);
+  ok('a few stray samples are not enough to say anything', hrStats(P.hr.slice(0, 6), P.workouts[0].s, P.workouts[0].e) === null);
+  ok('the hr| line form works too', parseHealth('hr|2027-01-01T15:00|118').hr.length === 1 && parseHealth('hr|2027-01-01T15:00|5').bad === 1);
+
+  fresh('2027-01-02T09:00:00');
+  const pl = healthPlan(txt), it = pl.items.find(x => x.kind === 'workout');
+  ok('a new ride shows its heart rate in the preview', it && it.state === 'new' && /Zone 2/.test(it.detail) && /avg/.test(it.detail));
+  openHealth(); hiLoad(txt); hiApply();
+  const w = S.days['2027-01-01'].workout;
+  ok('importing stores average, peak and the Zone 2 share on the workout', w.src === 'health' && w.hr > 0 && w.hrMax > 0 && typeof w.z2 === 'number' && w.hrN === 28);
+  ok('the Workout tab shows the heart-rate line for that day', (_setFakeNow(new Date('2027-01-01T19:00:00').getTime()), /in Zone 2/.test(hrLineHTML(w))));
+  ok('lastZ2 finds it for "Is it working?"', lastZ2() === w.z2);
+
+  // a ride you logged by hand: the heart rate is added without touching anything else
+  fresh('2027-01-02T09:00:00');
+  S.days['2027-01-01'] = { workout: { kind: 'workout', what: 'Bike', len: '20–40', hard: 'Solid', at: 1, plan: 'bike', mins: 21 }, windDown: null, foods: [] };
+  const p2 = healthPlan(txt), it2 = p2.items.find(x => x.kind === 'workout');
+  ok('a hand-logged ride gets an "add heart rate" line, not a replacement', it2 && it2.hrOnly === true && it2.state === 'change' && /Heart rate/.test(it2.label));
+  openHealth(); hiLoad(txt); hiApply();
+  const w2 = S.days['2027-01-01'].workout;
+  ok('...it keeps its own time and source, and gains the heart rate', w2.mins === 21 && w2.src === undefined && typeof w2.z2 === 'number' && w2.hr > 0);
+  ok('...importing again finds nothing new', healthPlan(txt).items.find(x => x.kind === 'workout').state === 'skip');
+  ok('without workout times there is nothing to measure: heart rate alone changes nothing', (fresh('2027-01-02T09:00:00'), healthPlan(hrRows.join('\n')).items.length === 0));
+}

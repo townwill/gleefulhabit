@@ -54,3 +54,15 @@ Example of what ends up on the clipboard:
     workout|Cycling|2027-01-02T08:00|2027-01-02T08:21|121|21
     weight|2027-01-02T07:05|214.6
     food|2027-01-01|152|31|17|22|2180
+
+## 5. Heart rate for Zone 2 (works today in 3.0 and 4.0)
+
+The app needs each workout's start and end (section 2 already sends them) plus heart-rate samples.
+
+- Action: Find Health Samples, Type = Heart Rate, Start Date is in the last 3 days. Repeat with Each, Text: `hr|` Start Date `|` Value. (The Shortcuts export `Heart Rate,Interval,Time` also works as it is.)
+- The app only uses the minutes inside a workout. Average, peak and the share of the ride in Zone 2 (107 to 125 bpm) are shown on the Workout tab.
+- A ride you logged by hand gets "Heart rate" added on import; nothing else about it changes.
+
+## 6. Shortcuts' own text export also works for sleep
+
+Rows like `1:29,Dec 30, 2026 at 1:30 AM,Dec 30, 2026 at 1:29 AM,Sleep,<uuid>,Core` (Duration, End Date, Start Date, Type, uuid, Value) are read as they are.
