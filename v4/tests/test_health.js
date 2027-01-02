@@ -140,4 +140,26 @@ ok('an imported workout survives save and restore', back.days['2027-01-01'].work
   ok('...it keeps its own time and source, and gains the heart rate', w2.mins === 21 && w2.src === undefined && typeof w2.z2 === 'number' && w2.hr > 0);
   ok('...importing again finds nothing new', healthPlan(txt).items.find(x => x.kind === 'workout').state === 'skip');
   ok('without workout times there is nothing to measure: heart rate alone changes nothing', (fresh('2027-01-02T09:00:00'), healthPlan(hrRows.join('\n')).items.length === 0));
+
+  // ---- 4.0 step 2: weight and food day totals ----
+  fresh('2027-01-02T09:00:00');
+  const wt = 'GHH1\nweight|2027-01-02T07:05|214.6\nweight|2027-01-02T06:00|215.4\nweight|2027-01-01T07:10|97.5|kg\nfood|2027-01-01|152|31|17|22|2180\nfood|2027-01-02||12||';
+  const PW = parseHealth(wt);
+  ok('weight and food lines are read, none bad', PW.weight.length === 3 && PW.food.length === 2 && PW.bad === 0);
+  ok('a food line with nothing known is bad', parseHealth('food|2027-01-01|||').bad === 1 && parseHealth('weight|2027-01-01T07:00|abc').bad === 1);
+  const plw = healthPlan(wt), g2 = plw.items.find(x => x.id === 'g:2027-01-02'), g1 = plw.items.find(x => x.id === 'g:2027-01-01');
+  ok('the latest weight of the day is used', g2 && g2.v === 214.6 && g2.state === 'new');
+  ok('kilograms are converted to pounds (97.5 kg = 215)', g1 && g1.v === 215);
+  const f1 = plw.items.find(x => x.id === 'f:2027-01-01');
+  ok('food totals show protein, fiber, sat fat; sugar and calories are not imported', f1 && /152 g protein/.test(f1.detail) && /31 g fiber/.test(f1.detail) && !/sugar|2180/.test(f1.detail));
+  openHealth(); hiLoad(wt); hiApply();
+  ok('importing stores the weights', S.weight.logs['2027-01-02'] === 214.6 && S.weight.logs['2027-01-01'] === 215);
+  const fe = liEntry('2027-01-01');
+  ok('food lands as the one Lose It entry of the day', fe && fe.protein === 152 && fe.fiber === 31 && fe.satFat === 17 && fe.sugar === 0 && proteinOn('2027-01-01') === 152);
+  ok('a line with only some fields leaves the rest unknown', liEntry('2027-01-02').fiber === 12 && liEntry('2027-01-02').satFat === undefined);
+  ok('importing again finds nothing new', healthPlan(wt).items.filter(x => x.kind === 'weight' || x.kind === 'food').every(x => x.state === 'same'));
+  const wt2 = wt.replace('|152|31|17|', '|160|33|18|');
+  const f2 = healthPlan(wt2).items.find(x => x.id === 'f:2027-01-01');
+  ok('changed totals update the same entry instead of adding another', f2.state === 'change' && (openHealth(), hiLoad(wt2), hiApply(), foodsOn('2027-01-01').length === 1 && liEntry('2027-01-01').protein === 160));
+  ok('the sync note counts them', S.sync.lastCount >= 1);
 }

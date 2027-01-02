@@ -485,7 +485,7 @@ const V2_KEY = 'gh2';
 const V1_KEY = 'habitflow';
 const LAUNCH = '2026-11-30';       // 3.0 day one (a Monday): the training plan and the packs start here
 const LEGACY_END = '2026-11-29';   // the old spending money stops here; it stays in History, read-only
-const APP_VERSION = '2027-01-02.2100';
+const APP_VERSION = '2027-01-02.2200';
 const HABITS = ['workout','protein','wind','sleep'];                 // the four on the main page. Less sugar is switched off (its data is kept) until January 2027.
 const LEGACY_HABITS = ['workout','protein','wind','sugar'];          // what 2.0 counted, for days before LAUNCH
 const SUGAR_CUTOFF_HOUR = 22;   // (2.0) Less sugar settled at 10pm
@@ -3019,7 +3019,7 @@ function hAsleep(stage) {
   return /asleep|core|deep|rem/.test(x) && !/awake|in ?bed/.test(x);
 }
 function parseHealth(text) {
-  const out = { sleep:[], workouts:[], hr:[], bad:0, lines:0 };
+  const out = { sleep:[], workouts:[], hr:[], weight:[], food:[], bad:0, lines:0 };
   String(text || '').split(/\r?\n/).forEach(line => {
     const l = line.trim();
     if (!l || l[0] === '#' || /^ghh\d/i.test(l) || /^(duration|heart rate)\s*,/i.test(l)) return;
@@ -3036,6 +3036,13 @@ function parseHealth(text) {
     if (k === 'sleep' && f.length >= 4) {
       const a = hParseDate(f[2]), b = hParseDate(f[3]);
       if (a && b && b > a) out.sleep.push({ stage:f[1], s:a, e:b }); else out.bad++;
+    } else if (k === 'weight' && f.length >= 3) {      // weight|date-time|value[|kg or lb]
+      const t = hParseDate(f[1]), v = parseFloat(String(f[2]).replace(',', '.')), u = /^kg/i.test(f[3] || '') ? 'kg' : /^lb/i.test(f[3] || '') ? 'lbs' : '';
+      if (t && isFinite(v) && v > 0) out.weight.push({ t, v, u }); else out.bad++;
+    } else if (k === 'food' && f.length >= 3) {        // food|date|protein|fiber|satFat|sugar|calories  (a day's totals; blank = unknown)
+      const t = hParseDate(/^\d{4}-\d{2}-\d{2}$/.test(f[1]) ? f[1] + 'T12:00' : f[1]), n = i => { const x = optNum(f[i]); return x === undefined ? undefined : x; };
+      const pr = n(2), fi = n(3), sat = n(4);
+      if (t && (pr !== undefined || fi !== undefined || sat !== undefined)) out.food.push({ dk:dkOf(t), protein:pr, fiber:fi, satFat:sat, cal:n(6) }); else out.bad++;
     } else if (k === 'hr' && f.length >= 3) {
       const t = hParseDate(f[1]); if (t && +f[2] >= 30 && +f[2] <= 250) out.hr.push({ t, bpm:+f[2] }); else out.bad++;
     } else if (k === 'workout' && f.length >= 4) {
@@ -3105,6 +3112,23 @@ function healthPlan(text) {
     }
     else items.push({ id:'w:' + dk, kind:'workout', dk, label, detail:detail + (ex ? ' (replaces the rest day)' : ''), state:ex ? 'change' : 'new', w, m, hs });
   }
+  const wBy = {};                                        // weight: the latest reading of each day
+  for (const x of P.weight) { const dk = dkOf(x.t); if (inWin(dk) && (!wBy[dk] || x.t > wBy[dk].t)) wBy[dk] = x; }
+  for (const dk of Object.keys(wBy)) {
+    const x = wBy[dk], unit = S.weight.unit || 'lbs', from = x.u || unit;
+    const v = round1(from === unit ? x.v : from === 'kg' ? x.v * 2.20462 : x.v / 2.20462), cur = S.weight.logs[dk], label = `Weight · ${DOW3[parseDk(dk).getDay()]} ${fmtShort(dk)}`;
+    if (!(v >= 20 && v <= 1000)) continue;
+    const same = typeof cur === 'number' && Math.abs(cur - v) < .05;
+    items.push({ id:'g:' + dk, kind:'weight', dk, label, v, detail:`${v} ${unit}` + (typeof cur === 'number' && !same ? ` (was ${cur})` : ''), state:same ? 'same' : typeof cur === 'number' ? 'change' : 'new' });
+  }
+  const fBy = {};                                        // food: one set of day totals per day (the last line wins)
+  for (const x of P.food) if (inWin(x.dk)) fBy[x.dk] = x;
+  for (const dk of Object.keys(fBy)) {
+    const x = fBy[dk], ex = liEntry(dk), label = `Food totals · ${DOW3[parseDk(dk).getDay()]} ${fmtShort(dk)}`;
+    const detail = [x.protein !== undefined ? x.protein + ' g protein' : '', x.fiber !== undefined ? x.fiber + ' g fiber' : '', x.satFat !== undefined ? x.satFat + ' g sat fat' : ''].filter(Boolean).join(' · ');
+    const same = ex && (x.protein === undefined || ex.protein === x.protein) && (x.fiber === undefined || ex.fiber === x.fiber) && (x.satFat === undefined || ex.satFat === x.satFat);
+    items.push({ id:'f:' + dk, kind:'food', dk, label, f:x, detail:detail + (ex && !same ? ' (replaces the Lose It totals here)' : ''), state:same ? 'same' : ex ? 'change' : 'new' });
+  }
   items.sort((a, b) => a.dk < b.dk ? 1 : a.dk > b.dk ? -1 : a.kind < b.kind ? -1 : 1);
   return { items, bad:P.bad, lines:P.lines };
 }
@@ -3115,6 +3139,8 @@ function hiSteps() {
     <li>Add <b>Find Health Samples</b>: Type is <b>Sleep</b>, Start Date is in the last <b>8 days</b>. Then <b>Repeat with Each</b> sample, with a <b>Text</b> action inside: <code>sleep|</code> then the sample's <b>Value</b>, <code>|</code>, its <b>Start Date</b>, <code>|</code>, its <b>End Date</b>. Format both dates with <b>Format Date</b>, Custom, <code>yyyy-MM-dd'T'HH:mm</code>.</li>
     <li>Add <b>Find Workouts</b> (last 8 days). Repeat with Each, Text: <code>workout|</code> the <b>Workout Type</b>, <code>|</code> Start Date, <code>|</code> End Date (same date format).</li>
     <li>Optional, for Zone 2: add <b>Find Health Samples</b>: Type <b>Heart Rate</b>, Start Date in the last <b>3 days</b>. Repeat with Each, Text: <code>hr|</code> the <b>Start Date</b> (same date format) <code>|</code> the <b>Value</b>. The app only uses the minutes inside a workout.</li>
+    <li>Optional, weight: <b>Find Health Samples</b>, Type <b>Body Mass</b>, last 8 days. Repeat with Each, Text: <code>weight|</code> Start Date <code>|</code> Value (add <code>|kg</code> if it gives kilograms).</li>
+    <li>Optional, food: if Lose It writes to Health, add one line per day: <code>food|</code>date<code>|</code>protein<code>|</code>fiber<code>|</code>sat fat. Blank means unknown.</li>
     <li>Add <b>Combine Text</b> (New Lines) on everything, then <b>Copy to Clipboard</b>.</li>
     <li>Run it, open this page and tap <b>Paste from Health</b>.</li></ol>
     <p class="small muted">Health is locked while the phone is locked, so run it by tap rather than waiting for a timer. The first run asks permission to read Sleep and Workouts.</p>`;
@@ -3160,8 +3186,15 @@ async function hiPaste() {
 function hiApply() {
   if (!HI || !HI.plan) return false;
   const use = HI.plan.items.filter(i => (i.state === 'new' || i.state === 'change') && !HI.off[i.id]);
-  let ns = 0, nw = 0, nh = 0;
+  let ns = 0, nw = 0, nh = 0, ng = 0, nf = 0;
   for (const i of use) {
+    if (i.kind === 'weight') { S.weight.logs[i.dk] = i.v; ng++; continue; }
+    if (i.kind === 'food') {
+      const x = i.f, ex = liEntry(i.dk);
+      if (ex) { if (x.protein !== undefined) ex.protein = x.protein; if (x.fiber !== undefined) ex.fiber = x.fiber; if (x.satFat !== undefined) ex.satFat = x.satFat; }
+      else { resumeIfPaused('protein', i.dk); const e = { id:uid(), label:'From Lose It', protein:x.protein || 0, sugar:0, src:'loseit', at:Date.now() }; if (x.fiber !== undefined) e.fiber = x.fiber; if (x.satFat !== undefined) e.satFat = x.satFat; dayOf(i.dk).foods.push(e); }
+      nf++; continue;
+    }
     if (i.hrOnly) { const ex = dayOf(i.dk).workout; if (ex && ex.kind === 'workout') { ex.hr = i.hs.avg; ex.hrMax = i.hs.max; ex.z2 = i.hs.z2; ex.hrN = i.hs.n; nh++; } continue; }
     if (i.kind === 'sleep') { resumeIfPaused('sleep', i.dk); S.sleep[i.dk] = i.mins; S.sleepSrc[i.dk] = 'health'; ns++; }
     else {
@@ -3175,9 +3208,9 @@ function hiApply() {
       resumeIfPaused('workout', i.dk); dayOf(i.dk).workout = o; nw++;
     }
   }
-  S.sync = { lastAt:Date.now(), lastCount:ns + nw };
+  S.sync = { lastAt:Date.now(), lastCount:ns + nw + ng + nf };
   HI = null; closeSheet(); afterLog(todayKey());
-  toast(`Imported ${[ns ? ns + ' night' + (ns === 1 ? '' : 's') : '', nw ? nw + ' workout' + (nw === 1 ? '' : 's') : '', nh ? 'heart rate for ' + nh + ' workout' + (nh === 1 ? '' : 's') : ''].filter(Boolean).join(' and ') || 'nothing'}` + earnedTxt());
+  toast(`Imported ${[ns ? ns + ' night' + (ns === 1 ? '' : 's') : '', nw ? nw + ' workout' + (nw === 1 ? '' : 's') : '', nh ? 'heart rate for ' + nh + ' workout' + (nh === 1 ? '' : 's') : '', ng ? ng + ' weight' + (ng === 1 ? '' : 's') : '', nf ? 'food for ' + nf + ' day' + (nf === 1 ? '' : 's') : ''].filter(Boolean).join(' and ') || 'nothing'}` + earnedTxt());
   return true;
 }
 

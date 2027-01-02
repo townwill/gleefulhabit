@@ -24,20 +24,21 @@ One line per workout from the last 8 days:
 - Type = Workout Type (Cycling, Traditional Strength Training, Basketball, Yoga, Walking, Running, HIIT...).
 - avgHR = average heart rate (a number, blank if none). minutes = duration in whole minutes.
 
-## 3. Weight (I will add this to the app in 4.0 step 2)
+## 3. Weight (works in 4.0)
 
     weight|date-time|pounds
 
 - Health type: Body Mass. One line for each sample in the last 8 days (the app uses the latest per day). If the Shortcut only gives kg, send kg and add `|kg`.
 
-## 4. Food day totals (4.0 step 2; only if Lose It writes to Health)
+## 4. Food day totals (works in 4.0; only if Lose It writes to Health)
 
 Check first: in Health, Browse, Nutrition, is there Protein or Fiber with Lose It as the source? If yes:
 
     food|date|protein|fiber|satFat|sugar|calories
 
 - One line per day for the last 8 days, each number the day's total in g (calories in kcal). Leave a field blank if Health has no value.
-- Health only has total sugar, not added sugar. Send total; the app will keep its own added-sugar box.
+- Health only has total sugar, not added sugar, so the app ignores the sugar and calorie fields (you can leave them blank). Protein, fiber and sat fat go into the day's one "From Lose It" entry, replacing what was there for those fields.
+- Only the last 7 days are read, and a day already matching shows "already matches".
 - If Lose It does not write to Health, skip this. The app keeps the "Day totals from Lose It" typing sheet.
 
 ## How the Shortcut ends
